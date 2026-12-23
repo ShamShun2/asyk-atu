@@ -49,18 +49,18 @@
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1 }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard) agree(c); else oops(r.error); }
-    function agree(c) { const own = $("nt").textContent === tr("Дуэль"); card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Кто первым наберёт 8 очков, тот победил.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard) agree(c); else oops(r.error); }
+    function agree(c) { const own = $("nt").textContent === tr("Дуэль"); card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
     const BOTS = { batyr: { name: "Батыр", sd: 1.3, tries: 27 }, mergen: { name: "Мерген-ата", sd: .8, tries: 40 } };
     function rival(k) { card(tr("Соперник: {0}", tr(BOTS[k].name)), [modes("", true), el("label", { text: "Арена" }), arenas(), el("p", { cls: "gap" }), big("Играть", () => { press1(); fight(k); })]); }
     function fight(k) {
       show("net", false); net = day = null; pane = "solo"; const h = !!id.hard, n = bot && bot.k === k ? bot.n + 1 : 0, first = bot && bot.k === k ? 1 - bot.first : Math.random() < .5 ? 0 : 1, wins = bot && bot.k === k ? bot.wins : [0, 0]; bot = { k, n, first, wins };
-      const mix = mixing(); open(Object.assign({}, mix ? Asyk.mixed(arena, h) : h ? Asyk.hard(arena) : ARENA[arena], { curl: true }, BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h, mix }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
+      const mix = mixing(); open(Object.assign({}, mix ? Asyk.mixed(arena, h) : h ? Asyk.hard(arena) : ARENA[arena], { curl: true }, BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h, mix }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.fair = true; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
     }
     function botEnd(gift) {
       const win = M.over === "win", b = bot; b.wins[win ? 0 : 1]++; if (win) { save.stat.bots++; keep(); saved(); Snd.win(true); } else Snd.lose();
@@ -120,7 +120,7 @@
     }
     const rules = v => v.mix ? Asyk.mixed(v.arena, v.hard) : v.hard ? Asyk.hard(v.arena) : ARENA[v.arena];
     function deal(v) {                                   // a new round, or coming back into a running one
-      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix) M.load(v.m); hud();
+      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair) M.load(v.m); hud();
       if (M.over) { state = "wait"; t0 = clock; } else { turn(); if (!v.shots.length) say((M.turn === net.me ? tr("Вы бросаете первым.") : tr("Первым бросает {0}.", net.foe)) + " " + (v.hard ? tr("Звание соперника: {0}.", tr(RANKS[rank(v.p[1 - v.me].pts)][1])) + " " : "") + tr(M.L.tip), 5500); }
     }
     function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++];

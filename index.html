@@ -100,13 +100,13 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #bar{display:flex;align-items:center;gap:8px;padding:12px 12px 0;max-width:720px;margin:0 auto}
 #bar button{pointer-events:auto}
 #name{flex:1;text-align:center;font:600 15px/1.2 Unbounded,"Golos Text",sans-serif;text-shadow:0 2px 6px #000c}
-#goal{display:flex;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 12px}.side{padding:4px 10px 3px;border-radius:13px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f}
+#goal{display:flex;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 12px}#goal .fin{font-weight:800;font-size:13px;line-height:1.1;color:#ffd76a;white-space:nowrap;align-self:center;margin-left:3px}.side{padding:4px 10px 3px;border-radius:13px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f}
 .side b{font-weight:700;font-size:15px;text-shadow:0 1px 4px #000c}.side p{display:flex;height:24px;margin:1px 0 0 -3px}
 .side i{width:23px;height:24px;flex:0 1 23px;background:center/27px no-repeat;opacity:.34;filter:grayscale(.7)}
 .side i.b{background-image:var(--b)}.side i.s{background-image:var(--s)}.side i.khan{background-image:var(--k)}
 .side i.on{opacity:1;filter:none}
 .foe{text-align:right}.foe p{justify-content:flex-end;margin:1px -3px 0 0}
-.side.act b{color:var(--gold)}
+.side{min-width:0}.side.last{flex:none}.side.act b{color:var(--gold)}
 #say{position:absolute;left:16px;right:16px;top:126px;text-align:center;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none}
 #say span{display:inline-block;max-width:420px;padding:9px 16px;border-radius:14px;background:#04181ce6;box-shadow:inset 0 1px 0 #ffffff22,0 8px 20px #0007}
 #say.on{opacity:1;transform:none}
@@ -166,7 +166,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="say" role="status"><span id="sayt"></span></div>
   <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
+    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
     <div id="today"></div>
     <div id="dyes"></div></div></div>
   <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
@@ -468,15 +468,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
       this.air();
     }
     lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
     /* What is special about this throw. A level names it itself; in a duel with events (mix) one event is drawn for a pair of turns,
-       so both players throw under the same one. The very first turn is calm, and the pair starts with the other player: who throws first has the better odds anyway */
+       so both players throw under the same one. The very first turn is calm, and the pair starts with the other player: who throws first has the better odds anyway. The answering turn is calm */
     mood() {
       const L = this.L, T = this.T; let far = 0; for (const b of T.bones) far = Math.max(far, len(b.hx, b.hy)); far += 4.5;
-      if (L.mix && (this.leg & 1 || !this.leg) && this.leg !== this.drawn) {
+      if (this.last) this.ev = ""; else if (L.mix && (this.leg & 1 || !this.leg) && this.leg !== this.drawn) {
         const rnd = this.lot(this.leg), all = EVENTS.filter(e => e !== this.ev && (e !== "ring" || far < L.R - 3)); this.drawn = this.leg; this.ev = this.leg && rnd() < .8 ? all[Math.floor(rnd() * all.length)] : "";
       }
       const e = this.ev, p = L.side ? this.side[this.turn] : -1; this.fog = !!L.fog || e === "fog"; this.grip = p === 9 || e === "alshy" ? "alshy" : p === 0 ? "buk" : "";
@@ -507,6 +507,16 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     get khan() { return this.khans >= this.kings; }
     get kings() { return this.L.set.filter(p => p[2]).length; }
     get need() { return this.L.duel || (this.L.attack ? this.L.set.length : this.L.need); }
+    /* A duel between two people (fair). Whoever throws first and reaches the goal has to wait: eleven asyks are set up again and the other one answers
+       with a last turn, bonus throw included. More points than the first one has win, a tie is not enough. leg is even while the one who began is throwing.
+       Eleven and not fifteen, because on a full row the one who answers would win too often (tools/fair-sim.js) */
+    after(w, n, near) {
+      const answer = this.leg & 1, more = n && !near, lead = this.score[w] - this.score[1 - w]; this.near = false; let end = null;
+      if (this.last ? lead > 0 : answer && this.score[w] >= this.need) end = w; else if (more && (this.last || this.score[w] < this.need)) this.near = true; else if (this.last) end = 1 - w;
+      if (end !== null) { this.over = end ? "lose" : "win"; return false; } if (this.near) return false;
+      this.turn = 1 - w; this.leg++; if (this.score[w] < this.need) return false;
+      this.last = 1; const all = new Table(this.L).bones, cut = (all.length - 11) / 2; this.T.bones = all.filter((_, i) => i >= cut && i < all.length - cut); this.moved = {}; return true;
+    }
     /* call when everything has stopped; returns what happened */
     finish() {
       if (this.T.saka) this.side[this.turn] = this.T.pose();
@@ -515,7 +525,9 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       if (w === 0) { this.points += n * 100 + (n > 1 ? (n - 1) * 100 : 0) + (this.L.attack ? got.filter(b => b.khan).length * 100 : 0); this.best = Math.max(this.best, n); }
       if (!wasNear && !this.L.duel) this.throws--;
       const done = this.score[w] >= this.need && (this.L.attack || !this.L.khan || this.khan);
-      if (done) this.over = w === 0 ? "win" : "lose";
+      let set = false;
+      if (this.fair) set = this.after(w, n, wasNear);
+      else if (done) this.over = w === 0 ? "win" : "lose";
       else if (this.L.duel) {
         if (n && !wasNear) this.near = true; else { this.near = false; this.turn = 1 - w; this.leg++; }
         if (!this.T.bones.length) this.over = this.score[0] > this.score[1] ? "win" : "lose";
@@ -525,15 +537,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         if (short && !this.L.attack || (!this.near && this.throws <= 0)) this.over = "lose";
       }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
-      const taken = this.over ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
+      const taken = this.over || set ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
       if (this.L.shrink && !n) { let far = 0; for (const b of this.T.bones) far = Math.max(far, len(b.hx, b.hy)); this.rim = Math.min(this.rim, Math.max(far + 4.5, this.rim - this.L.shrink)); }
-      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken };
+      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken, set };
     }
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
-    pass() { const w = this.turn; this.near = false; this.turn = 1 - w; this.leg++; this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
+    pass() { const w = this.turn; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }; }
-    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
+    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
+    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
     play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
     stars() {
@@ -546,7 +558,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   /* ---------- playing with friends ---------- */
   const full = o => Object.assign({ R: 41, line: 87, duel: 8, drag: 1.4, small: .68, set: row(15, 5.25) }, o);
   const ARENAS = {
-    felt:   full({ name: "Войлок", place: "felt", tip: "Ровный войлок. Первый, кто выбьет 8 асыков, победил" }),
+    felt:   full({ name: "Войлок", place: "felt", tip: "Ровный войлок. Игра до 8 асыков" }),
     ice:    full({ name: "Лёд", place: "ice", drag: 2.5, tip: "Лёд: всё скользит дальше. Игра до 8 асыков" }),
     jailau: full({ name: "Склон", place: "jailau", drag: 1.3, slope: 24, tip: "Склон уводит бросок вправо. Игра до 8 асыков" }),
     sand:   full({ name: "Пески", place: "sand", drag: 1, movers: [{ y: 68, r: 5.2, amp: 30, w: 1.25 }], tip: "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков" }),
@@ -1184,7 +1196,7 @@ const KK = Object.assign(Object.create(null), {
   "Орбита": "Орбита", "Посередине камень. Садитесь сразу за ним или сбоку": "Ортада тас тұр. Соның дәл артына немесе бүйіріне қондырыңыз",
   "Стыковка": "Түйісу", "Перелетайте преграды и выбейте хана и ещё четырёх": "Кедергілердің үстінен ұшырып, ханды және тағы төрт асықты шығарыңыз",
   "Чемпионка Байконура. Большая партия: 15 асыков, до 8": "Байқоңыр чемпионы. Үлкен ойын: 15 асық, 8-ге дейін",
-  "Войлок": "Киіз", "Ровный войлок. Первый, кто выбьет 8 асыков, победил": "Тегіс киіз. 8 асықты бірінші шығарған жеңеді",
+  "Войлок": "Киіз",
   "Лёд": "Мұз", "Лёд: всё скользит дальше. Игра до 8 асыков": "Мұз: бәрі алысқа сырғиды. Ойын 8 асыққа дейін",
   "Склон уводит бросок вправо. Игра до 8 асыков": "Еңіс сақаны оңға ауытқытады. Ойын 8 асыққа дейін",
   "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков": "Қаңбақ домалап кеткенше күтіңіз. Ойын 8 асыққа дейін",
@@ -1215,7 +1227,7 @@ const KK = Object.assign(Object.create(null), {
   "Без линии прицела, 15 секунд на бросок, ветер, хан за 3 очка и случайные события.": "Көздеу сызығы жоқ, бір лақтыруға 15 секунд, жел бар, хан 3 ұпай береді, кездейсоқ оқиғалар болады.", "Партия идёт в таблицу сезона, ваше имя увидят все игроки.": "Ойын маусым кестесіне түседі, атыңызды барлық ойыншы көреді.",
   "Обычная": "Кәдімгі", "Сложная": "Күрделі", "Видна линия прицела, думать можно сколько угодно.": "Көздеу сызығы көрінеді, ойлануға уақыт шектеусіз.",
   "Код": "Код", "Код игры": "Ойын коды", "Дуэль": "Жекпе-жек", "Арена": "Алаң", "Позвать друга": "Досты шақыру", "Друг уже прислал код?": "Досыңыз код жіберді ме?", "Войти": "Кіру",
-  "Сложная дуэль": "Күрделі жекпе-жек", "Кто первым наберёт 8 очков, тот победил.": "8 ұпайды бірінші жинаған жеңеді.", "Не сейчас": "Қазір емес", "Сложная дуэль: {0}": "Күрделі: {0}", "Первым бросает {0}.": "Бірінші лақтыратын: {0}.", "Вы бросаете первым.": "Бірінші сіз лақтырасыз.",
+  "Сложная дуэль": "Күрделі жекпе-жек", "Не сейчас": "Қазір емес", "Сложная дуэль: {0}": "Күрделі: {0}", "Первым бросает {0}.": "Бірінші лақтыратын: {0}.", "Вы бросаете первым.": "Бірінші сіз лақтырасыз.",
   "Победил {0}": "{0} жеңді", "Время вышло три раза подряд.": "Уақыт қатарынан үш рет бітті.", "Счёт партий: {0}:{1}": "Ойындар есебі: {0}:{1}", "Арена для новой партии": "Жаңа ойынның алаңы", "Ещё партию": "Тағы бір ойын",
   "Новичок": "Жаңа ойыншы", "ученик": "шәкірт", "Ойыншы": "Ойыншы", "игрок": "ойыншы", "Шебер": "Шебер", "мастер": "шебер", "Мерген": "Мерген", "меткий стрелок": "мерген",
   "январь": "қаңтар", "февраль": "ақпан", "март": "наурыз", "апрель": "сәуір", "май": "мамыр", "июнь": "маусым", "июль": "шілде", "август": "тамыз", "сентябрь": "қыркүйек", "октябрь": "қазан", "ноябрь": "қараша", "декабрь": "желтоқсан",
@@ -1324,6 +1336,12 @@ const KK = Object.assign(Object.create(null), {
   "Навес: сақа летит выше преград, но бьёт слабее": "Асыра лақтыру: сақа кедергілерден биік ұшады, бірақ әлсіз соғады",
   "Показать, как бросить": "Қалай лақтыруды көрсету",
   "Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.": "«Асыра» түймесі тас бар жерде және жекпе-жекте шығады: сақа кедергіден ұшып өтіп, сақинаға түседі, бірақ әлсіздеу соғады.",
+  "Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.": "Жекпе-жек 8-ге дейін. Егер 8-ді бірінші лақтырған ойыншы жинаса, екіншісінің соңғы жүрісі бар: шеңберге қайтадан 11 асық тізіледі, қарсыластан асып түсу керек. Ұпай тең болса, 8-ді бірінші жинаған жеңеді.",
+  "Ровный войлок. Игра до 8 асыков": "Тегіс киіз. Ойын 8 асыққа дейін",
+  "Игра до 8 очков, у второго есть ответный ход.": "Ойын 8 ұпайға дейін, екіншісінің жауап жүрісі бар.",
+  "Последний ход: нужно {0}": "Соңғы жүріс: {0} керек",
+  "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}": "Соңғы жүрісіңіз! Асықтар қайтадан шеңберде, жеңу үшін керек ұпай: {0}",
+  "Последний ход соперника. Ему для победы нужно очков: {0}": "Қарсыластың соңғы жүрісі. Жеңу үшін оған керек ұпай: {0}",
 });
 </script>
 <script>
@@ -1359,6 +1377,7 @@ const KK = Object.assign(Object.create(null), {
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let drop = false;                                    // the asyks come down anew for the last turn of a duel
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
@@ -1441,7 +1460,8 @@ const KK = Object.assign(Object.create(null), {
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = me(), b = 1 - a;
-    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${pip(M.score[a], L.duel, "b")}</p></div><div class="side foe ${M.turn === b ? "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${pip(M.score[b], L.duel, "b")}</p></div>`;
+    const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
+    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${row2(b)}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
@@ -1475,7 +1495,8 @@ const KK = Object.assign(Object.create(null), {
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
-    if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
+    if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
+    else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
@@ -1533,7 +1554,7 @@ const KK = Object.assign(Object.create(null), {
       for (const e of T.events) {
         if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
-          if (M.score[M.turn] + gain >= M.need && !calm) slow = .5;
+          if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
         else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); }
       }
@@ -1545,7 +1566,7 @@ const KK = Object.assign(Object.create(null), {
   function land() {
     const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
-    const r = M.finish(); ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
+    const r = M.finish(); drop = r.set; if (drop) { dress(); for (const b of T.bones) { b.fx = b.hx; b.fy = b.hy; b.fa = b.ha; b.fr = 9; } } ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
@@ -1556,8 +1577,8 @@ const KK = Object.assign(Object.create(null), {
     hud(); state = "back"; t0 = clock;
   }
   function back() {
-    const p = Math.min(1, (clock - t0) / (prey ? 1 : M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
-    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * (prey && prey.b === b ? 13 : 5) : 0; }
+    const p = Math.min(1, (clock - t0) / (prey ? 1 : drop ? .8 : M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
+    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = drop ? (1 - e) * 26 : Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * (prey && prey.b === b ? 13 : 5) : 0; }
     for (const b of ghosts) { b.fade = e; b.z = e * 9; }
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
@@ -1737,18 +1758,18 @@ const KK = Object.assign(Object.create(null), {
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1 }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard) agree(c); else oops(r.error); }
-    function agree(c) { const own = $("nt").textContent === tr("Дуэль"); card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Кто первым наберёт 8 очков, тот победил.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard) agree(c); else oops(r.error); }
+    function agree(c) { const own = $("nt").textContent === tr("Дуэль"); card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
     const BOTS = { batyr: { name: "Батыр", sd: 1.3, tries: 27 }, mergen: { name: "Мерген-ата", sd: .8, tries: 40 } };
     function rival(k) { card(tr("Соперник: {0}", tr(BOTS[k].name)), [modes("", true), el("label", { text: "Арена" }), arenas(), el("p", { cls: "gap" }), big("Играть", () => { press1(); fight(k); })]); }
     function fight(k) {
       show("net", false); net = day = null; pane = "solo"; const h = !!id.hard, n = bot && bot.k === k ? bot.n + 1 : 0, first = bot && bot.k === k ? 1 - bot.first : Math.random() < .5 ? 0 : 1, wins = bot && bot.k === k ? bot.wins : [0, 0]; bot = { k, n, first, wins };
-      const mix = mixing(); open(Object.assign({}, mix ? Asyk.mixed(arena, h) : h ? Asyk.hard(arena) : ARENA[arena], { curl: true }, BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h, mix }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
+      const mix = mixing(); open(Object.assign({}, mix ? Asyk.mixed(arena, h) : h ? Asyk.hard(arena) : ARENA[arena], { curl: true }, BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h, mix }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.fair = true; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
     }
     function botEnd(gift) {
       const win = M.over === "win", b = bot; b.wins[win ? 0 : 1]++; if (win) { save.stat.bots++; keep(); saved(); Snd.win(true); } else Snd.lose();
@@ -1808,7 +1829,7 @@ const KK = Object.assign(Object.create(null), {
     }
     const rules = v => v.mix ? Asyk.mixed(v.arena, v.hard) : v.hard ? Asyk.hard(v.arena) : ARENA[v.arena];
     function deal(v) {                                   // a new round, or coming back into a running one
-      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix) M.load(v.m); hud();
+      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair) M.load(v.m); hud();
       if (M.over) { state = "wait"; t0 = clock; } else { turn(); if (!v.shots.length) say((M.turn === net.me ? tr("Вы бросаете первым.") : tr("Первым бросает {0}.", net.foe)) + " " + (v.hard ? tr("Звание соперника: {0}.", tr(RANKS[rank(v.p[1 - v.me].pts)][1])) + " " : "") + tr(M.L.tip), 5500); }
     }
     function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++];
@@ -1929,7 +1950,7 @@ const KK = Object.assign(Object.create(null), {
       } finally { busy = false; }
     }
     function tell() {
-      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first }); else g.level = level; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
+      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else g.level = level; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
@@ -1946,12 +1967,12 @@ const KK = Object.assign(Object.create(null), {
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing() }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1 }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }

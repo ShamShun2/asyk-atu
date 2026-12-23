@@ -30,6 +30,7 @@
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let drop = false;                                    // the asyks come down anew for the last turn of a duel
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
@@ -112,7 +113,8 @@
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = me(), b = 1 - a;
-    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${pip(M.score[a], L.duel, "b")}</p></div><div class="side foe ${M.turn === b ? "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${pip(M.score[b], L.duel, "b")}</p></div>`;
+    const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
+    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${row2(b)}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
@@ -146,7 +148,8 @@
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
-    if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
+    if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
+    else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
@@ -204,7 +207,7 @@
       for (const e of T.events) {
         if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
-          if (M.score[M.turn] + gain >= M.need && !calm) slow = .5;
+          if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
         else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); }
       }
@@ -216,7 +219,7 @@
   function land() {
     const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
-    const r = M.finish(); ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
+    const r = M.finish(); drop = r.set; if (drop) { dress(); for (const b of T.bones) { b.fx = b.hx; b.fy = b.hy; b.fa = b.ha; b.fr = 9; } } ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
@@ -227,8 +230,8 @@
     hud(); state = "back"; t0 = clock;
   }
   function back() {
-    const p = Math.min(1, (clock - t0) / (prey ? 1 : M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
-    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * (prey && prey.b === b ? 13 : 5) : 0; }
+    const p = Math.min(1, (clock - t0) / (prey ? 1 : drop ? .8 : M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
+    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = drop ? (1 - e) * 26 : Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * (prey && prey.b === b ? 13 : 5) : 0; }
     for (const b of ghosts) { b.fade = e; b.z = e * 9; }
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }

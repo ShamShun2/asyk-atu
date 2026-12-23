@@ -291,15 +291,15 @@
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
       this.air();
     }
     lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
     /* What is special about this throw. A level names it itself; in a duel with events (mix) one event is drawn for a pair of turns,
-       so both players throw under the same one. The very first turn is calm, and the pair starts with the other player: who throws first has the better odds anyway */
+       so both players throw under the same one. The very first turn is calm, and the pair starts with the other player: who throws first has the better odds anyway. The answering turn is calm */
     mood() {
       const L = this.L, T = this.T; let far = 0; for (const b of T.bones) far = Math.max(far, len(b.hx, b.hy)); far += 4.5;
-      if (L.mix && (this.leg & 1 || !this.leg) && this.leg !== this.drawn) {
+      if (this.last) this.ev = ""; else if (L.mix && (this.leg & 1 || !this.leg) && this.leg !== this.drawn) {
         const rnd = this.lot(this.leg), all = EVENTS.filter(e => e !== this.ev && (e !== "ring" || far < L.R - 3)); this.drawn = this.leg; this.ev = this.leg && rnd() < .8 ? all[Math.floor(rnd() * all.length)] : "";
       }
       const e = this.ev, p = L.side ? this.side[this.turn] : -1; this.fog = !!L.fog || e === "fog"; this.grip = p === 9 || e === "alshy" ? "alshy" : p === 0 ? "buk" : "";
@@ -330,6 +330,16 @@
     get khan() { return this.khans >= this.kings; }
     get kings() { return this.L.set.filter(p => p[2]).length; }
     get need() { return this.L.duel || (this.L.attack ? this.L.set.length : this.L.need); }
+    /* A duel between two people (fair). Whoever throws first and reaches the goal has to wait: eleven asyks are set up again and the other one answers
+       with a last turn, bonus throw included. More points than the first one has win, a tie is not enough. leg is even while the one who began is throwing.
+       Eleven and not fifteen, because on a full row the one who answers would win too often (tools/fair-sim.js) */
+    after(w, n, near) {
+      const answer = this.leg & 1, more = n && !near, lead = this.score[w] - this.score[1 - w]; this.near = false; let end = null;
+      if (this.last ? lead > 0 : answer && this.score[w] >= this.need) end = w; else if (more && (this.last || this.score[w] < this.need)) this.near = true; else if (this.last) end = 1 - w;
+      if (end !== null) { this.over = end ? "lose" : "win"; return false; } if (this.near) return false;
+      this.turn = 1 - w; this.leg++; if (this.score[w] < this.need) return false;
+      this.last = 1; const all = new Table(this.L).bones, cut = (all.length - 11) / 2; this.T.bones = all.filter((_, i) => i >= cut && i < all.length - cut); this.moved = {}; return true;
+    }
     /* call when everything has stopped; returns what happened */
     finish() {
       if (this.T.saka) this.side[this.turn] = this.T.pose();
@@ -338,7 +348,9 @@
       if (w === 0) { this.points += n * 100 + (n > 1 ? (n - 1) * 100 : 0) + (this.L.attack ? got.filter(b => b.khan).length * 100 : 0); this.best = Math.max(this.best, n); }
       if (!wasNear && !this.L.duel) this.throws--;
       const done = this.score[w] >= this.need && (this.L.attack || !this.L.khan || this.khan);
-      if (done) this.over = w === 0 ? "win" : "lose";
+      let set = false;
+      if (this.fair) set = this.after(w, n, wasNear);
+      else if (done) this.over = w === 0 ? "win" : "lose";
       else if (this.L.duel) {
         if (n && !wasNear) this.near = true; else { this.near = false; this.turn = 1 - w; this.leg++; }
         if (!this.T.bones.length) this.over = this.score[0] > this.score[1] ? "win" : "lose";
@@ -348,15 +360,15 @@
         if (short && !this.L.attack || (!this.near && this.throws <= 0)) this.over = "lose";
       }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
-      const taken = this.over ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
+      const taken = this.over || set ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
       if (this.L.shrink && !n) { let far = 0; for (const b of this.T.bones) far = Math.max(far, len(b.hx, b.hy)); this.rim = Math.min(this.rim, Math.max(far + 4.5, this.rim - this.L.shrink)); }
-      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken };
+      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken, set };
     }
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
-    pass() { const w = this.turn; this.near = false; this.turn = 1 - w; this.leg++; this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
+    pass() { const w = this.turn; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }; }
-    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
+    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
+    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
     play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
     stars() {
@@ -369,7 +381,7 @@
   /* ---------- playing with friends ---------- */
   const full = o => Object.assign({ R: 41, line: 87, duel: 8, drag: 1.4, small: .68, set: row(15, 5.25) }, o);
   const ARENAS = {
-    felt:   full({ name: "Войлок", place: "felt", tip: "Ровный войлок. Первый, кто выбьет 8 асыков, победил" }),
+    felt:   full({ name: "Войлок", place: "felt", tip: "Ровный войлок. Игра до 8 асыков" }),
     ice:    full({ name: "Лёд", place: "ice", drag: 2.5, tip: "Лёд: всё скользит дальше. Игра до 8 асыков" }),
     jailau: full({ name: "Склон", place: "jailau", drag: 1.3, slope: 24, tip: "Склон уводит бросок вправо. Игра до 8 асыков" }),
     sand:   full({ name: "Пески", place: "sand", drag: 1, movers: [{ y: 68, r: 5.2, amp: 30, w: 1.25 }], tip: "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков" }),
