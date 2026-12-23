@@ -2,7 +2,7 @@
     const TASK = { day: "Сыграйте уровень дня", duel: "Сыграйте дуэль: с другом, ботом или чемпионом уровней", out: "Выбейте 20 асыков", win: "Победите 3 раза", stars: "Возьмите три звезды на двух уровнях", pair: "Выбейте два асыка одним броском, два раза", khan: "Выбейте хана: он есть на уровне 6 и в сложной дуэли", chain: "Сделайте три метких броска подряд" };
     let looked = 0, busy = false, toastT = 0; const ready = () => save.purse.day === dayOf() ? save.purse.list.filter(q => q.got >= q.n).length : 0;
     function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3600); }
-    function chips() { $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
+    function chips() { trekChip(); $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
     function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "От 3 до 8 друзей, проигравший выбывает"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); }
     function got(p, quiet) {
       if (p.now) { const d = p.now - Date.now(); skew = Math.abs(d) > 9e4 ? d : 0; if (Math.abs(skew - (id.skew || 0)) > 9e4) { id.skew = skew; keepId(); } delete p.now; }
@@ -35,12 +35,12 @@
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1 }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, lv: 1 }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, lv: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
@@ -75,6 +75,6 @@
     const toCup = (kind, v) => kind("К турниру", () => { Snd.tap(); menu(); openCup(v.cup); });
     function meet(v) { const foe = v.p[1 - v.me].name; card("Ждём соперника", [el("p", { cls: "mid", text: tr("{0} ещё не в игре. В сложном турнире часы идут, поэтому играют вместе. Матч начнётся сам, как только соперник зайдёт.", foe) }), toCup(soft, v)], leave); }
     function cupEnd(v, win, gift) {
-      const last = cup && cup.size && cup.m.findIndex(m => m.room === v.code) === cup.size - 2; if (win) Snd.bonus(); card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: last ? win ? "Это был финал, турнир ваш!" : "Это был финал, у вас второе место." : win ? "Вы проходите дальше." : "На этом турнир для вас закончен, но можно посмотреть, кто победит." }), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), toCup(big, v)], leave);
+      const last = cup && cup.size && cup.m.findIndex(m => m.room === v.code) === cup.size - 2; if (win) Snd.bonus(); card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: last ? win ? "Это был финал, турнир ваш!" : "Это был финал, у вас второе место." : win ? "Вы проходите дальше." : "На этом турнир для вас закончен, но можно посмотреть, кто победит." }), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), toCup(big, v), repBtn()], leave);
     }
 

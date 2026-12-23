@@ -1,7 +1,7 @@
 // one copy of the real page in jsdom with a painted canvas and a hand-driven clock
 const NM = "/home/user/asyk/node_modules/", { JSDOM, VirtualConsole } = require(NM + "jsdom"), C = require(NM + "@napi-rs/canvas"), fs = require("fs");
 module.exports = async (page, w, h, url, opt = {}) => {
-  const errs = [], vc = new VirtualConsole(); vc.on("jsdomError", e => errs.push(String(e.detail && e.detail.stack || e.message || e).slice(0, 700))); for (const k of ["error", "warn"]) vc.on(k, (...a) => errs.push(a.map(x => x && x.stack || x).join(" ")));
+  const errs = [], vc = new VirtualConsole(); vc.on("jsdomError", e => errs.push(String(e.detail && e.detail.stack || e.cause && e.cause.stack || e.message || e).slice(0, 700))); for (const k of ["error", "warn"]) vc.on(k, (...a) => errs.push(a.map(x => x && x.stack || x).join(" ")));
   let html = fs.readFileSync(page, "utf8").replace(/<link rel="stylesheet"[^>]*>/, "").replace("<script>\n/* Асық ату: everything", "<script>{const O=Asyk.Match;Asyk.Match=class extends O{constructor(i){super(i);window.__M=this}}}</script><script>\n/* Асық ату: everything");
   if (opt.hook) html = html.replace("/* ---------- begin ---------- */", "window.__ui = t => eval(t);");
   let q = [], now = 0, P = { draw: !!opt.draw }, get;

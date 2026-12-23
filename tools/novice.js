@@ -32,7 +32,7 @@ function game(L, sd, way) {
       a = { x: p.x, pow: p.pow, cur: p.cur || 0, lob: p.lob, ang: Math.atan2(p.b.x - p.x - m.T.gx * .003 * y - (p.cur ? m.T.bend(y, p.pow, p.cur) * (.9 + rnd() * .2) : 0), y) + A.gauss(rnd) * err + A.gauss(rnd) * A.spread(p.pow) * .8 * (m.sharp == null ? 1 : m.sharp) * (p.lob ? 1.5 : 1) }; }
     const me = !m.turn; m.T.launch(a.x, m.near, a.ang, a.pow, a.cur, a.lob); while (m.T.tick()); if (m.finish().n && me) h++;
   }
-  return { w: m.over === "win", t, o, h };
+  return { w: m.over === "win", t, o, h, got: m.score[0], left: m.throws };
 }
 /* «Один бросок»: a person tries an idea (a place and an asyk), does not repeat it, and turns a little when it almost worked. How many tries until it is solved */
 function puzzle(L, sd, most = 40) {

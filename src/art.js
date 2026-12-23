@@ -235,8 +235,17 @@
     });
 
     at(() => {
-      for (const [x, y, r] of X.pools || []) {         // puddles
+      for (const [x, y, r, sort] of X.pools || []) {   // puddles, sheets of ice, sand
         const edge = (k, dy) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU, q = r * k * (1 + .09 * Math.sin(t * 2 + x) + .07 * Math.sin(t * 3 + y) + .04 * Math.sin(t * 5)); g.lineTo(x + Math.cos(t) * q * 1.12, y + dy + Math.sin(t) * q * .9); } g.closePath(); };
+        if (sort) {
+          const ice = sort === 1, e = g.createRadialGradient(x - r * .3, y - r * .5, r * .1, x, y, r * 1.25), rn = rng(Math.round(x * 7 + y * 13) + 400);
+          g.fillStyle = ice ? "rgba(4,30,58,.4)" : "rgba(60,30,8,.4)"; edge(1.1, .5); g.fill(); if (ice) { e.addColorStop(0, "#f4fdff"); e.addColorStop(.5, "#b4e6f8"); e.addColorStop(1, "#6bb9dc"); } else { e.addColorStop(0, "#ffe2a4"); e.addColorStop(.6, "#e6b465"); e.addColorStop(1, "#bf8540"); } g.fillStyle = e; edge(1, 0); g.fill();
+          g.save(); edge(1, 0); g.clip(); g.lineCap = "round";
+          if (ice) for (let i = 0; i < 7; i++) { let a = x + (rn() - .5) * r * 1.6, b = y + (rn() - .5) * r * 1.4; g.strokeStyle = i & 1 ? "rgba(255,255,255,.95)" : "rgba(54,128,172,.6)"; g.lineWidth = i & 1 ? .3 : .22; g.beginPath(); g.moveTo(a, b); for (let j = 0; j < 4; j++) g.lineTo(a += (rn() - .35) * r * .5, b += (rn() - .5) * r * .5); g.stroke(); }
+          else { for (let i = -4; i < 5; i++) { g.strokeStyle = i & 1 ? "rgba(140,86,34,.42)" : "rgba(255,240,196,.6)"; g.lineWidth = .5; g.beginPath(); for (let j = -8; j <= 8; j++) g.lineTo(x + j * r * .16, y + i * r * .24 + Math.sin(j * .9 + i) * r * .06); g.stroke(); } for (let i = 0; i < 46; i++) { g.fillStyle = i & 1 ? "rgba(122,72,26,.55)" : "rgba(255,246,214,.8)"; g.beginPath(); g.arc(x + (rn() - .5) * r * 2.2, y + (rn() - .5) * r * 1.8, .16 + rn() * .16, 0, TAU); g.fill(); } }
+          if (ice) { g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.ellipse(x - r * .45, y - r * .45, r * .34, r * .08, -.4, 0, TAU); g.fill(); } g.restore();
+          g.strokeStyle = ice ? "rgba(255,255,255,.95)" : "rgba(255,236,186,.8)"; g.lineWidth = .5; edge(1, 0); g.stroke(); continue;
+        }
         g.fillStyle = "rgba(10,8,34,.35)"; edge(1.13, 0); g.fill(); g.fillStyle = "rgba(8,8,36,.6)"; edge(1.04, -.3); g.fill();
         const e = g.createRadialGradient(x - r * .2, y - r * .5, r * .1, x, y, r * 1.2); e.addColorStop(0, "#a9e4ff"); e.addColorStop(.45, "#3f8fe0"); e.addColorStop(1, "#163c93"); g.fillStyle = e; edge(.98, .25); g.fill();
         g.save(); edge(.98, .25); g.clip(); g.lineCap = "round";
@@ -340,6 +349,16 @@
   }
 
   /* перекати-поле: a ball of dry twigs, drawn once, then turned as it rolls */
+  /* баран: runs across the field sideways to us, painted once per frame from simple shapes. d: which way, t: how far it has run */
+  function ram(g, x, y, r, d, t, still) {
+    const u = r / 5, hop = still ? 0 : Math.abs(Math.sin(t * .5)) * 1.1 * u, leg = (px, ph) => { const a = still ? 0 : Math.sin(t + ph) * .55; g.save(); g.translate(px, 1.2); g.rotate(a); g.fillStyle = "#3a2a22"; g.beginPath(); g.roundRect(-.55, 0, 1.1, 4.6, .5); g.fill(); g.fillStyle = "#14100e"; g.fillRect(-.6, 4, 1.25, .8); g.restore(); };
+    g.globalAlpha = .75; g.drawImage(shadow, x - r * 1.75, y - r * .35, r * 3.7, r * 1.5); g.globalAlpha = 1; g.save(); g.translate(x, y - r * .75 - hop); g.scale(u * d * 1.12, u * 1.12);
+    leg(-3.4, 0); leg(3, 2.2); leg(-2.2, 3.1); leg(4.1, 5.2);
+    const wool = (c, k, dx, dy) => { g.fillStyle = c; g.beginPath(); for (const [a, b, q] of [[-4.4, -.6, 2.5], [-2.6, -2.7, 2.7], [.2, -3.3, 2.8], [2.8, -2.4, 2.6], [4, -.2, 2.4], [2.2, 1.5, 2.5], [-.6, 1.9, 2.6], [-3.2, 1.3, 2.5], [0, -.6, 3.6]]) { g.moveTo(a + dx + q * k, b + dy); g.arc(a + dx, b + dy, q * k, 0, TAU); } g.fill(); };
+    wool("#5b4a3e", 1.1, 0, .25); wool("#efe3cd", 1, 0, 0); wool("#fffaf0", .62, -.3, -.9); g.strokeStyle = "rgba(150,124,94,.75)"; g.lineWidth = .32; g.lineCap = "round"; for (const [a, b] of [[-3.6, -.8], [-1.4, .7], [1, -1.4], [2.6, .6], [-1.8, -2.4], [.4, 1.6]]) { g.beginPath(); g.arc(a, b, .85, .4, 3.6); g.stroke(); }
+    g.save(); g.translate(6.1, -2.3); g.rotate(still ? 0 : Math.sin(t * .5) * .1); g.fillStyle = "#2c1f1a"; g.beginPath(); g.ellipse(1.2, .5, 2.7, 1.75, .5, 0, TAU); g.fill(); g.fillStyle = "#4a362c"; g.beginPath(); g.ellipse(.9, .1, 2, 1.15, .5, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(1.2, -.35, .5, 0, TAU); g.fill(); g.fillStyle = "#000"; g.beginPath(); g.arc(1.35, -.35, .27, 0, TAU); g.fill();
+    for (const [c, w] of [["#5c3a16", 1.75], ["#f0b84e", 1.1]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 22; i++) { const a = -2.3 - i / 22 * 5.4, q = 2.5 * (1 - i / 34); g.lineTo(-.9 + Math.cos(a) * q, .1 + Math.sin(a) * q); } g.stroke(); } g.restore(); g.restore();
+  }
   let weed; function tumble(g, x, y, r, turn, hop) {
     if (!weed) {
       weed = mk(200, 200); const q = weed.getContext("2d"), rn = rng(19); q.translate(100, 100); const e = q.createRadialGradient(-20, -26, 6, 0, 0, 88); e.addColorStop(0, "rgba(150,104,52,.9)"); e.addColorStop(1, "rgba(66,38,18,.92)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, 80, 0, TAU); q.fill(); q.lineCap = "round";
@@ -401,6 +420,7 @@
       const P = (x, y) => [V.cx + x * V.s, V.cy + y * V.s * K], [x0, y0] = P(D.guide.x, D.guide.y); g.fillStyle = g.strokeStyle = "#ffd23f"; g.lineWidth = 1.1 * V.s; g.beginPath(); g.ellipse(x0, y0, 9.5 * V.s, 9.5 * V.s * K, 0, 0, TAU); g.globalAlpha = .3; g.fill(); g.globalAlpha = 1; g.stroke();
       let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
     }
+    if (D.trail) { g.lineCap = g.lineJoin = "round"; for (const [c, w] of [["rgba(20,10,0,.35)", 3.4], ["rgba(255,215,106,.85)", 1.5]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); for (const p of D.trail) g.lineTo(X({ x: p[0] }), Y({ y: p[1] }) - p[2] * V.s); g.stroke(); } }
     if (D.aim) aim(g, V, D.aim);
     if (D.kind && D.kind !== "usual") { const b = D.bones.find(q => q.saka); if (b && !b.fade) { g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 10.5 * V.s; g.lineCap = "butt"; g.setLineDash(D.kind === "lead" ? [] : D.kind === "heavy" ? [q * .9, q * .147] : [q * .26, q * .2636]); g.lineWidth = 2.2 * V.s; g.strokeStyle = "rgba(10,14,18,.5)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = { heavy: "#ffb84d", light: "#a8f0ff", lead: "#c3ccd6" }[D.kind]; g.stroke(); g.setLineDash([]); g.restore(); } }
     for (const b of D.bones) if (b.white && !b.fade) {   // the white one stands on a round mat of its own, so it is known by its shape and not only by its colour
@@ -416,7 +436,7 @@
       g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
     }
     if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
-    for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
+    for (const m of D.movers || []) if (m.ram) ram(g, X(m), Y(m), m.r * V.s, Math.cos(D.clk * m.w + m.ph) < 0 ? -1 : 1, m.x * .62, D.calm); else tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
     if (D.wave > 0 && D.wave < 1) {                    // the Caspian runs over the field and draws back
       const e = Math.sin(D.wave * Math.PI), y0 = V.cy + (-D.R - 8 + e * (2 * D.R + 14)) * V.s * K, path = (d, al, col) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, y0 + d); for (let x = 0; x <= V.w + 12; x += 12) { const u = x / V.s; g.lineTo(x, y0 + d + (Math.sin(u * .12 + D.time * 3) * 2 + Math.sin(u * .31 - D.time * 2) * .8) * V.s); } g.lineTo(V.w, 0); g.fill(); };

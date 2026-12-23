@@ -1,7 +1,7 @@
 // hard duels and the season by the server's rules, kept in memory
 const S = require("../server/asyk.js"), A = require("../src/engine.js").Asyk, assert = require("assert"), store = require("../server/memory.js")(); let now = Date.parse("2026-12-23T10:00:00Z");
 const K = c => c.repeat(32), call = async (key, a, o) => (await S.handle(Object.assign({ key, a }, o), store, now)).json;
-async function start(a, b, arena, na = "А", nb = "Б") { const c = (await call(a, "create", { arena, name: na, hard: true })).view.code; const no = await call(b, "join", { code: c, name: nb }); assert(no.hard && !no.ok); const r = await call(b, "join", { code: c, name: nb, hard: true }); assert(r.ok, r.error); return r.view; }
+async function start(a, b, arena, na = "А", nb = "Б") { const c = (await call(a, "create", { lv: 1, arena, name: na, hard: true })).view.code; const no = await call(b, "join", { lv: 1, code: c, name: nb }); assert(no.hard && !no.ok); const r = await call(b, "join", { lv: 1, code: c, name: nb, hard: true }); assert(r.ok, r.error); return r.view; }
 async function round(keys, v, sd, stop) {                  // sd per player; stop: number of throws
   let n = 0; while (v.phase === "play" && (!stop || n < stop)) { const M = new A.Match(A.hard(v.arena)).load(v.m); assert(Math.abs(M.breeze) <= 3); const w = v.m.turn, t = A.think(M.T, M.near, sd[w], Math.random, 6); t.ang = Math.max(-1.3, Math.min(1.3, t.ang)); M.play({ x: t.x, ang: t.ang, pow: t.pow, clk: 3 }); now += 6000; const r = await call(keys[w], "shot", { code: v.code, round: v.round, n: v.shots.length, shot: M.T.last }); assert(r.ok, r.error); assert.deepEqual(r.view.m, M.dump()); v = r.view; n++; } return v; }
 (async () => {

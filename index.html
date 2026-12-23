@@ -59,7 +59,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .way::before{content:"";position:absolute;right:19px;top:50%;width:10px;height:10px;margin-top:-6px;border:solid #fff;border-width:3px 3px 0 0;border-radius:2px;transform:rotate(45deg);opacity:.85}
 .red{--w1:#f3614a;--w2:#d23722;--w3:#ff9d8a;--w4:#8c1f12}.gold{--w1:#d9962f;--w2:#a4601a;--w3:#ffd98a;--w4:#52300c}.teal{--w1:#1f7a78;--w2:#0f4b50;--w3:#6cc9bb;--w4:#052a2e}
 #friends .way{min-height:68px}.short .way{min-height:66px}.short #hm,.short #friends{gap:11px}.short #friends .way{min-height:62px}
-#solo{display:flex;flex-direction:column;gap:8px}#solo label{margin:3px 0 -2px;font-size:15px;color:var(--dim)}#solo div{display:flex;gap:8px}#solo .soft{flex:1 1 0;padding:6px 8px;white-space:nowrap}#solo #bday{flex:none;background:linear-gradient(#d9962f,#a4601a);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208}
+#solo{display:flex;flex-direction:column;gap:8px}#solo label{margin:3px 0 -2px;font-size:15px;color:var(--dim)}#solo div{display:flex;gap:8px}#solo .soft{flex:1 1 0;padding:6px 8px;white-space:nowrap}#solo #btrek{white-space:normal;line-height:1.2}#solo #bday{background:linear-gradient(#d9962f,#a4601a);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208}
 .short:not(.wide) [data-pane=solo] #hero{display:none}#menu[data-pane=home] #ph,#app:not(.wide) #menu:not([data-pane=home]) header{display:none}
 #bcup.on::after,#go2.on::after{content:"";position:absolute;right:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2.5px #fff8e6}#friends a{text-decoration:none}.wide #friends,.wide #hm,.wide #ph,.wide #solo{width:400px}
 #net .card{max-width:440px;text-align:left}#net header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#net h2{font-size:22px}
@@ -117,7 +117,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #tick{min-width:48px;text-align:center;font:800 19px/36px Unbounded,"Golos Text",sans-serif}#tick.low{background:#b52a18;color:#fff}#tick.off{visibility:hidden}
 .hard #say{top:172px}.wide.short.hard #say{top:126px}
 #mood{display:flex;align-items:center;gap:7px;height:36px;margin-right:auto;padding:0 12px 0 10px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f;font-weight:700;font-size:15px;white-space:nowrap}#wind:not([hidden])+#mood{margin-left:8px}#mood::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--m,#8fa7a5)}#tipb{min-height:40px;padding:0 14px;font-size:15px;margin-left:8px;pointer-events:auto;background:linear-gradient(#ffd564,#e59a22);color:#3d2203}#kind{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 13px 0 10px;font-size:15px;margin-left:8px;pointer-events:auto}#mood[hidden]~#kind{margin-left:auto}#kind svg,#kinds svg,.kd svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}#kind svg path,#kinds svg path,.kd svg path{fill:none}#kind.slim{padding:0;width:42px;justify-content:center}#kind.slim span{display:none}#kind.hint{animation:call 1.3s ease-in-out infinite}.kd{display:inline-block;width:17px;height:17px;margin-left:5px;vertical-align:-3px}.kd svg{width:17px;height:17px}#kinds button{display:flex;align-items:center;gap:13px;width:100%;margin:0 0 9px;padding:11px 14px;border-radius:15px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c;text-align:left}#kinds svg{flex:none;width:30px;height:30px;color:var(--gold)}#kinds b,#kinds small{display:block}#kinds b{font-size:17px}#kinds small{font-size:15px;line-height:1.3;color:#cfe9e0}#kinds [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:-1px;background:#e0a13a2e}#kinds p{margin-top:12px;font-size:15px;color:#cfe9e0}#goalc{position:absolute;left:16px;right:16px;top:50%;max-width:430px;margin:0 auto;padding:16px 18px 18px;border-radius:20px;background:#04181cee;box-shadow:inset 0 1px 0 #ffffff2a,0 14px 34px #000a;text-align:center;pointer-events:none}#goalc h2{margin:0 0 6px;font-size:26px;line-height:1.15;color:#ffd76a}#goalc p{margin:0;font-size:17px;line-height:1.35}#mood[data-k=one]{--m:#ff6a4a}#mood[data-k=white]{--m:#fff}#mood[data-k=order]{--m:#ffd23f}#mood[data-k=fog]{--m:#d5ebf2}#mood[data-k=eagle],#mood[data-k=ring]{--m:#ffc845}#mood[data-k=alshy]{--m:#ff6a4a}#mood[data-k=buk]{--m:#5fe0cf}#tick{margin-left:auto}
-#lob,#curl{position:absolute;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:var(--lh,46px);padding:0 15px 1px 12px;font-size:15px}#lob svg,#curl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#lob svg path,#curl svg path,.arr.spin svg path{fill:none}#lob[aria-pressed=true],#curl[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}#lob{right:auto;left:12px}#ohint{width:100%;margin-top:14px}#lob.hint,#curl.hint{animation:call 1.3s ease-in-out infinite}
+#lob,#curl{position:absolute;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:var(--lh,46px);padding:0 15px 1px 12px;font-size:15px}#lob svg,#curl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#lob svg path,#curl svg path,.arr.spin svg path{fill:none}#lob[aria-pressed=true],#curl[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}#lob{right:auto;left:12px}#ohint,.soft.wide{width:100%;margin-top:14px}#rep{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#020e11d9,#020e1100 120px),linear-gradient(#020e1100 calc(100% - 110px),#020e11d9)}#rep[hidden]{display:none}#rep>div{text-align:center}#rep b{display:block;font:800 22px/1.2 Unbounded,"Golos Text",sans-serif;color:#ffd76a;text-shadow:0 2px 6px #000c}#rep span{font-size:17px;text-shadow:0 1px 4px #000c}#rep p{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:0}#rep button{pointer-events:auto;flex:1 1 0;max-width:220px;min-height:50px;white-space:nowrap;padding-inline:12px}.soft.gold{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}.lf{display:inline-flex;gap:3px;vertical-align:-3px}.lf svg{width:20px;height:20px}.lf path{fill:#0006;stroke:#ffffff70;stroke-width:1.6}.lf .on path{fill:#ff5a45;stroke:#ffd0c4}#name .lf{display:flex;justify-content:center;margin-top:3px}.lives{display:flex;justify-content:center;align-items:center;gap:12px}.lives .lf svg{width:26px;height:26px}#btrek small{display:block;font-size:13px;font-weight:500;line-height:1.2;color:#cfe9e0}#lob.hint,#curl.hint{animation:call 1.3s ease-in-out infinite}
 #lock{position:absolute;left:12px;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;justify-content:space-between;max-width:520px;margin:0 auto;pointer-events:none}#lock button{pointer-events:auto;min-height:var(--lh,46px);padding-block:0;font-size:15px}#cgo{background:linear-gradient(#f3614a,#d93a25);box-shadow:inset 0 1px 0 #ff9d8a,0 4px 0 #8c1f12,0 10px 18px #0006}.arr.spin{background:linear-gradient(#ffd564,#e59a22);color:#3d2203}
 @keyframes call{50%{transform:translateY(-3px);box-shadow:0 0 0 4px #ffc845cc,0 12px 22px #0008}}
 .arr{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;opacity:.9}
@@ -149,7 +149,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     <div id="hero"></div>
     <div id="lv"><div id="tabs"><button data-p="0" id="tab0" aria-label="Уровни 1–12">1–12</button><button data-p="1" id="tab1" aria-label="Уровни 13–24">13–24</button><button data-p="2" id="tab2" aria-label="Уровни 25–36">25–36</button><button data-p="3" id="tab3" aria-label="Уровни 37–48">37–48</button></div><div id="levels"></div></div>
     <div id="row"><button class="big" id="play">Играть</button></div>
-    <div id="solo" hidden><button class="soft" id="bday">Уровень дня</button><label>Сильные соперники</label><div><button class="soft" id="bbat">Батыр</button><button class="soft" id="bmer">Мерген-ата</button></div></div>
+    <div id="solo" hidden><div><button class="soft" id="bday">Уровень дня</button><button class="soft" id="btrek">Бесконечный поход</button></div><label>Сильные соперники</label><div><button class="soft" id="bbat">Батыр</button><button class="soft" id="bmer">Мерген-ата</button></div></div>
     <div id="friends"><button class="way gold" id="bduel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/></svg><span><b>Дуэль</b><small>Один на один, по ссылке или коду</small></span></button><button class="way gold" id="bcup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M12 14v5M8 20h8"/></svg><span><b>Турнир</b><small id="scup">От 3 до 8 друзей, проигравший выбывает</small></span></button><button class="way teal" id="btab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span><b>Таблица друзей</b><small>Кто больше выбил на уровне дня</small></span></button><button class="way teal" id="bsea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12z"/></svg><span><b>Сезон</b><small>Звания и лучшие игроки месяца</small></span></button></div>
     <div id="hm"><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><span id="tcoin" hidden><i class="coin" aria-hidden="true"></i><span id="coins">0</span></span><div><button class="soft" id="bhelp" aria-label="Как играть">?</button></div></div><button class="way red" id="go1"><i style="--i:var(--b)"></i><span><b>Играть одному</b><small id="sm1"></small></span></button><button class="way gold" id="go2"><i class="duo"></i><span><b>С друзьями</b><small id="sm2">Дуэль, турнир, таблица и сезон</small></span></button><button class="way teal" id="bdye"><i style="--i:var(--k)"></i><span><b>Коллекция</b><small id="sm3"></small></span></button></div>
   </div>
@@ -165,13 +165,14 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="lock" hidden><button class="soft" id="cno">Отмена</button><button class="soft" id="cgo">Бросить</button></div>
   <div id="goalc" role="status" hidden><h2 id="goalt"></h2><p id="goalp"></p></div>
   <div id="say" role="status"><span id="sayt"></span></div>
-  <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
+  <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><button class="soft wide" id="orep" hidden>Повтор лучшего броска</button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
+    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li><li>«Бесконечный поход»: каждое поле новое и чуть труднее, а жизней три. Выйти можно когда угодно, поход подождёт.</li><li>Арена «Живое поле»: лёд ускоряет, песок тормозит, ветер сносит, а от барана всё отскакивает.</li><li>После игры можно посмотреть свой лучший бросок ещё раз, медленно, и отправить его другу ссылкой.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
     <div id="kinds" hidden></div>
     <div id="today"></div>
     <div id="dyes"></div></div></div>
   <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
+  <div id="rep" hidden><div><b id="rept"></b><span id="reps" role="status"></span></div><p><button class="soft" id="ragain" hidden>Ещё раз</button><button class="soft" id="rsend">Отправить другу</button><button class="soft gold" id="rclose">Закрыть</button></p></div>
   <div id="toast" role="status"></div>
   <div id="load">Раскладываем асыки…</div>
 </div>
@@ -281,11 +282,11 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     { name: "Сұңқар", place: "charyn", R: 36, line: 80, duel: 6, sd: 1.5, tries: 12, drag: 1.5, set: row(11, 6.3), small: .84, walls: [[-39, 62, -39, 16], [39, 62, 39, 16]], rocks: [[0, 47, 5]],
       tip: "Чемпион Чарына. Дуэль до 6 асыков между скал" },
 
-    { name: "Прибой", place: "caspi", R: 34, line: 76, need: 4, throws: 7, drag: .58, set: [[-10, -6], [0, -6], [10, -6], [-5, 4], [5, 4], [0, 14]], wave: [[0, 0], [9, 0], [0, 0], [-9, 0]],
+    { name: "Прибой", place: "caspi", R: 34, line: 76, need: 4, throws: 7, drag: .63, set: [[-10, -6], [0, -6], [10, -6], [-5, 4], [5, 4], [0, 14]], wave: [[0, 0], [9, 0], [0, 0], [-9, 0]],
       tip: "После каждого броска волна сдвигает асыки вбок" },
     { name: "Прилив", place: "caspi", goal: "order", R: 34, line: 78, need: 5, throws: 9, drag: .81, set: [[-12, 8, 0, 1], [12, 8, 0, 2], [0, -2, 0, 3], [-14, -10, 0, 4], [14, -10, 0, 5]], wave: [[0, 0], [7, 0], [0, 3], [-7, 0]],
       tip: "Волна сдвигает асыки, а номера идут по порядку: от 1 до 5" },
-    { name: "Лебедь", place: "caspi", goal: "white", R: 34, line: 78, need: 4, throws: 8, set: [[15, -15, 2], [-18, -12], [-18, 1], [-9, 11], [3, 12]], wave: [[0, 0], [-7, -3], [0, 0], [7, -3]],
+    { name: "Лебедь", place: "caspi", goal: "white", R: 34, line: 78, need: 4, throws: 8, drag: 1.05, set: [[15, -15, 2], [-18, -12], [-18, 1], [-9, 11], [3, 12]], wave: [[0, 0], [-7, -3], [0, 0], [7, -3]],
       tip: "Белый качается на волнах вместе со всеми. Он должен остаться в круге" },
     { name: "Маржан", place: "caspi", R: 38, line: 82, duel: 6, sd: 5, tries: 7, drag: 1.3, set: row(11, 5.8), small: .76, wave: [[0, 0], [5, 7], [0, 0], [-5, -7]],
       tip: "Чемпионка Каспия. Дуэль до 6 асыков на волнах" },
@@ -355,7 +356,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) m.x = sin(this.clk * m.w + m.ph) * m.amp; }
-    wet(b) { for (const p of this.pools) { const dx = b.x - p[0], dy = b.y - p[1]; if (dx * dx + dy * dy < p[2] * p[2]) return 2.6; } return 1; }
+    wet(b) { for (const p of this.pools) { const dx = b.x - p[0], dy = b.y - p[1]; if (dx * dx + dy * dy < p[2] * p[2]) return p[3] === 1 ? .3 : p[3] === 2 ? 2.2 : 2.6; } return 1; }      // the fourth number: 1 ice, 2 sand, nothing for a puddle
     lineY(near) { return near ? this.R + 9 : this.L.line; }
     launch(x, near, ang, pow, cur, lob) {            // ang 0 = straight up the field; cur -1..1 = the twist, to the left or to the right
       ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); lob = lob && this.high ? 1 : 0; cur = this.L.hop || lob ? 0 : fix(cur || 0, 100); this.last = { x, ang, pow, clk: this.clk, cur, lob }; this.n = 0; this.close = near;
@@ -478,7 +479,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; this.kinds = ["usual", "usual"]; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.seed = this.L.seed || 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; this.kinds = ["usual", "usual"]; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
       this.air();
     }
     lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
@@ -498,7 +499,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       const T = this.T, b = T.bones.find(q => q.id === T.mark); if (!b) return null; const rnd = this.lot(this.count * 2), k = b.k * (LOBE + ARM), from = [b.hx, b.hy];
       for (let i = 0; i < 60; i++) {
         const a = rnd() * PI2, q = Math.sqrt(rnd()) * (T.R - 8), x = fix(cos(a) * q, 100), y = fix(sin(a) * q, 100);
-        if (len(x - b.hx, y - b.hy) < 12 || T.bones.some(o => o !== b && len(o.hx - x, o.hy - y) < k + o.k * (LOBE + ARM) + .6) || T.rocks.some(r => len(r.x - x, r.y - y) < r.r + k + 1)) continue;
+        if (len(x - b.hx, y - b.hy) < 12 || T.bones.some(o => o !== b && len(o.hx - x, o.hy - y) < k + o.k * (LOBE + ARM) + .6) || T.rocks.some(r => len(r.x - x, r.y - y) < r.r + k + 1) || T.movers.some(m => m.y < T.L.R && Math.abs(m.y - y) < m.r + k + 1)) continue;
         b.x = b.hx = x; b.y = b.hy = y; this.moved[b.id] = [x, y]; return { b, from };
       }
       return null;
@@ -511,7 +512,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       this.breeze = w - 3; this.T.wind = this.breeze * WIND;
     }
     /* Caspian: after a throw the wave carries every standing asyk to its next place. The places come round again, so nothing gets lost */
-    surge() { const W = this.L.wave; if (!W) return; const a = W[(this.count - 1) % W.length], b = W[this.count % W.length]; for (const q of this.T.bones) { q.hx += b[0] - a[0]; q.hy += b[1] - a[1]; } }
+    surge() { const W = this.L.wave; if (!W) return; const a = W[(this.count - 1) % W.length], b = W[this.count % W.length]; for (const q of this.T.bones) { q.x = q.hx += b[0] - a[0]; q.y = q.hy += b[1] - a[1]; } }
     get worth() { return this.L.worth || 1; }
     value(got) { return got.length + got.filter(b => b.khan).length * (this.worth - 1); }
     get khan() { return this.khans >= this.kings; }
@@ -560,8 +561,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
     pass() { const w = this.turn; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, this.kinds.some(k => k !== "usual") ? { kinds: this.kinds.slice() } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
-    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.kinds = (d.kinds || ["usual", "usual"]).slice(); this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
+    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, this.kinds.some(k => k !== "usual") ? { kinds: this.kinds.slice() } : {}, this.L.shrink ? { rim: this.rim } : {}, this.L.side ? { side: this.side.slice() } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
+    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.kinds = (d.kinds || ["usual", "usual"]).slice(); if (d.rim) this.rim = d.rim; if (d.side) this.side = d.side.slice(); this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); if (this.L.wave) { const n = this.count; for (this.count = 1; this.count <= n; this.count++) this.surge(); this.count = n; } for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
     play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
     stars() {
@@ -580,6 +581,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     jailau: full({ name: "Склон", place: "jailau", drag: 1.3, slope: 24, tip: "Склон уводит бросок вправо. Игра до 8 асыков" }),
     sand:   full({ name: "Пески", place: "sand", drag: 1, movers: [{ y: 68, r: 5.2, amp: 30, w: 1.25 }], tip: "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков" }),
     night:  full({ name: "Ночь", place: "night", pools: [[0, 64, 10], [-21, 26, 7.5], [21, 26, 7.5]], tip: "Лужи тормозят бросок. Игра до 8 асыков" }),
+    live:   full({ name: "Живое поле", place: "burkit", wind: true, pools: [[-17, 61, 10.5, 1], [17, 61, 10.5, 2], [15, -17, 8, 1], [-15, -17, 8, 2]], movers: [{ y: 21, r: 5, amp: 62, w: .62, ram: 1 }], tip: "Лёд ускоряет, песок тормозит, ветер сносит, а через круг бегает баран. Игра до 8 асыков" }),
   };
   /* The hard duel: the same arenas with wind, 15 seconds for a throw and a heavy khan worth 3 in the middle of the row */
   const LINE = [...Array.from({ length: 7 }, (_, i) => [-37.5 + i * 5.25, 0]), [0, 0, 1], ...Array.from({ length: 7 }, (_, i) => [6 + i * 5.25, 0])];
@@ -605,6 +607,45 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     L.tip = L.khan ? "5 бросков. Выбейте как можно больше, за хана двойные очки" : "5 бросков. Выбейте как можно больше"; return L;
   }
 
+  /* ---------- Бесконечный поход ----------
+     One field after another, each one new and a little harder, three lost fields end the march. A field grows from the run's seed: k is its number in the run
+     (a lost one counts too, so the same field never comes twice), n is how many are already passed, that decides how hard it is.
+     probe() tells how many asyks a plain throw takes there, HAND how much each trouble spoils a beginner's hand (measured by tools/trek-sim.js);
+     what is asked for is that number times a share that grows with n */
+  const LAND = [["felt", 1.1], ["steppe", .75], ["ice", 1.35], ["jailau", 1], ["sand", .7], ["night", 1], ["charyn", .95], ["caspi", .8], ["baikonur", 1.2], ["altai", .95], ["burkit", .85], ["nauryz", 1.05]];
+  const WILD = { rocks: [2, "steppe ice jailau sand night charyn caspi baikonur altai burkit"], slope: [3, "jailau altai burkit sand ice charyn"], pools: [4, "night altai jailau caspi"], patch: [5, "steppe jailau sand night charyn caspi baikonur altai burkit nauryz"], weed: [6, "steppe sand burkit charyn"], eagle: [7, "burkit altai steppe jailau charyn"], wind: [8, ""], ram: [9, "felt jailau altai burkit nauryz steppe"], fog: [11, "altai night caspi ice charyn"], shrink: [13, ""] };
+  const HAND = { rocks: .86, slope: 1.1, pools: .93, patch: 1.05, weed: .68, eagle: 1.6, wind: 1, ram: .83, fog: 1, shrink: 1.15, khan: .9, white: .6, order: .6 };
+  /* tries the empty field with a few straight throws, two at every asyk: how many go out on the average. Only exact arithmetic, so everybody gets the same number */
+  function probe(L) {
+    const T = new Table(L), y = L.line, list = T.bones.filter(b => !b.white); T.movers = []; let sum = 0, all = 0;
+    for (const b of list) {
+      let x = 0; for (const c of [0, 8, -8, 16, -16]) { const l = len(b.x - c, b.y - y); if (!T.rocks.some(r => Math.abs((r.x - c) * (b.y - y) - (r.y - y) * (b.x - c)) / l < r.r + 6)) { x = c; break; } }
+      const t = (b.x - x) / (y - b.y), a = t / (1 + .28 * t * t) - T.gx * .003;
+      for (const d of [-.03, .03]) { const got = T.simulate(x, false, a + d, .8, 0, 0); all++; if (L.goal === "order") sum += got.some(q => q.id === b.id) ? 1 : 0; else if (!got.some(q => q.white)) sum += got.length; }
+    }
+    return sum / all;
+  }
+  function trek(seed, k, n) {
+    let h = (seed % 2147483646 + 1 + k * 104729) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647, pick = l => l[Math.floor(rnd() * l.length)]; for (let i = 0; i < 6; i++) rnd();
+    const [place, drag] = n < 2 ? LAND[0] : LAND[(seed % 12 + k * 5) % 12], can = Object.keys(WILD).filter(w => WILD[w][0] <= n && (!WILD[w][1] || WILD[w][1].split(" ").includes(place))), has = [], most = n < 2 ? 0 : n < 8 ? 1 : n < 14 ? 1 + (rnd() < .5 ? 1 : 0) : n < 24 ? 2 : 2 + (rnd() < .6 ? 1 : 0);
+    while (has.length < most && can.length) has.push(can.splice(Math.floor(rnd() * can.length), 1)[0]);
+    const goal = n > 4 && rnd() < .36 ? pick(n > 7 ? ["khan", "white", "order"] : ["khan", "white"]) : "", on = w => has.includes(w), low = on("ram") ? 7 : 12, R = 33 + Math.floor(rnd() * 4) + (on("ram") ? 2 : 0), N = goal === "order" ? 5 : 6 + Math.min(3, Math.floor(n / 7)) + Math.floor(rnd() * 2), side = rnd() < .5 ? -1 : 1, set = [];
+    const free = (x, y, d) => y <= low && len(x, y) < R - 8.5 && set.every(p => len(p[0] - x, p[1] - y) >= d), add = l => { for (const p of l) if (set.length < N && free(p[0], p[1], 9)) set.push([p[0], p[1]]); }, shape = goal === "order" ? 9 : Math.floor(rnd() * 7);
+    if (shape === 0) add(ring(N, 15 + rnd() * 3, rnd() * PI2)); if (shape === 1) { const a = Math.ceil(N / 2); add(row(a, 9.6, 4)); add(row(N - a, 9.6, -8)); } if (shape === 2) for (let i = 1, y = low - 3; i < 5; i++, y -= 9.4) add(row(i, 11.5, y));
+    if (shape === 3) for (let i = 0; i < N; i++) { const a = PI * (1.12 + .76 * i / (N - 1)); add([[cos(a) * 20, 12 + sin(a) * 20]]); } if (shape === 4) add([[0, 0], [0, -10], [0, 10], [-11, 0], [11, 0], [0, -20], [-22, 0], [22, 0]]); if (shape === 5) for (let i = 0; i < N; i++) add([[(i - (N - 1) / 2) * 7.4, i & 1 ? 3 : -7]]);
+    for (let i = 0; i < 1500 && set.length < N; i++) { const a = rnd() * PI2, q = Math.sqrt(rnd()) * (R - 11); if (free(cos(a) * q, sin(a) * q - 2, i < 900 ? 11 : 9.2)) set.push([cos(a) * q, sin(a) * q - 2]); }
+    const pts = set.map(p => [fix(p[0], 100), fix(p[1], 100)]), far = pts.reduce((b, p, i) => p[1] < pts[b][1] ? i : b, 0), L = { trek: true, place, R, line: 73 + Math.floor(rnd() * 8), drag: fix(drag * (.95 + rnd() * .1), 100), set: pts, has, seed: Math.floor(rnd() * 2e9) };
+    if (goal === "khan") { L.khan = true; pts[far].push(1); } if (goal === "white") { L.goal = goal; pts[rnd() < .5 ? far : Math.floor(rnd() * pts.length)].push(2); } if (goal === "order") { L.goal = goal; pts.sort((a, b) => b[1] - a[1]).forEach((p, i) => p.push(0, i + 1)); }
+    if (on("rocks")) L.rocks = [[[side * 7, 25, 4.4]], [[-15, 25, 4.6], [15, 25, 4.6]], [[0, 34, 5]], [[side * 14, 40, 5], [-side * 5, 27, 3.8]]][Math.floor(rnd() * 4)];
+    if (on("slope")) L.slope = side * (14 + Math.min(16, Math.floor(n / 3)) + Math.floor(rnd() * 6)); if (on("pools")) L.pools = [[side * 6, R + 14, 9.5], [-side * 16, 24, 6.5]]; if (on("patch")) L.pools = (L.pools || []).concat([[side * 16, R + 21, 9.5, 1], [-side * 13, R + 23, 9.5, 2]], rnd() < .5 ? [[-side * 12, -14, 8, 1]] : []);
+    if (on("weed")) L.movers = [{ y: R + 9, r: 5.2, amp: 27, w: fix(1.1 + rnd() * .4, 100) }]; if (on("ram")) L.movers = (L.movers || []).concat({ y: 22, r: 5, amp: 58, w: fix(.55 + rnd() * .2, 100), ram: 1 });
+    if (on("wind")) L.wind = true; if (on("fog")) L.fog = true; if (on("eagle")) L.eagle = true; if (on("shrink")) L.shrink = 3;
+    let y = probe(L); for (let i = 0; i < 2 && (y < .65 || y > 1.6); i++) { L.drag = fix(Math.max(.35, Math.min(2.6, L.drag * (y < .3 ? .5 : y < .65 ? .7 : 1.35))), 100); y = probe(L); }
+    L.probe = y; y = .95 + y * .9; if (goal) y *= HAND[goal] || 1; for (const w of has) y *= HAND[w] || 1;
+    const ask = .42 + .026 * n, top = N - (goal === "white" ? 1 : 0); let best = 9; for (let t = 7; t > 2; t--) { const need = Math.max(2, Math.min(top, Math.round(t * y * ask))), miss = Math.abs(need / t / y - ask) + Math.abs(t - 5) * .015; if (miss < best) { best = miss; L.throws = t; L.need = need; } }
+    return L;
+  }
+
   /* Three small tasks a day, the same for everybody: one about where to play, one about how much, one about skill.
      The numbers come from throws that the server repeats itself, so coins can't be made up. */
   const TASKS = [[["day", 1], ["duel", 1]], [["out", 20], ["win", 3], ["stars", 2]], [["pair", 2], ["khan", 1], ["chain", 1]]], COIN = 20;
@@ -614,7 +655,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
 
-  root.Asyk = { KINDS, kindOf, quests, tally, count, SHOP, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
+  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);
 </script>
 <script>
@@ -855,8 +897,17 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     });
 
     at(() => {
-      for (const [x, y, r] of X.pools || []) {         // puddles
+      for (const [x, y, r, sort] of X.pools || []) {   // puddles, sheets of ice, sand
         const edge = (k, dy) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU, q = r * k * (1 + .09 * Math.sin(t * 2 + x) + .07 * Math.sin(t * 3 + y) + .04 * Math.sin(t * 5)); g.lineTo(x + Math.cos(t) * q * 1.12, y + dy + Math.sin(t) * q * .9); } g.closePath(); };
+        if (sort) {
+          const ice = sort === 1, e = g.createRadialGradient(x - r * .3, y - r * .5, r * .1, x, y, r * 1.25), rn = rng(Math.round(x * 7 + y * 13) + 400);
+          g.fillStyle = ice ? "rgba(4,30,58,.4)" : "rgba(60,30,8,.4)"; edge(1.1, .5); g.fill(); if (ice) { e.addColorStop(0, "#f4fdff"); e.addColorStop(.5, "#b4e6f8"); e.addColorStop(1, "#6bb9dc"); } else { e.addColorStop(0, "#ffe2a4"); e.addColorStop(.6, "#e6b465"); e.addColorStop(1, "#bf8540"); } g.fillStyle = e; edge(1, 0); g.fill();
+          g.save(); edge(1, 0); g.clip(); g.lineCap = "round";
+          if (ice) for (let i = 0; i < 7; i++) { let a = x + (rn() - .5) * r * 1.6, b = y + (rn() - .5) * r * 1.4; g.strokeStyle = i & 1 ? "rgba(255,255,255,.95)" : "rgba(54,128,172,.6)"; g.lineWidth = i & 1 ? .3 : .22; g.beginPath(); g.moveTo(a, b); for (let j = 0; j < 4; j++) g.lineTo(a += (rn() - .35) * r * .5, b += (rn() - .5) * r * .5); g.stroke(); }
+          else { for (let i = -4; i < 5; i++) { g.strokeStyle = i & 1 ? "rgba(140,86,34,.42)" : "rgba(255,240,196,.6)"; g.lineWidth = .5; g.beginPath(); for (let j = -8; j <= 8; j++) g.lineTo(x + j * r * .16, y + i * r * .24 + Math.sin(j * .9 + i) * r * .06); g.stroke(); } for (let i = 0; i < 46; i++) { g.fillStyle = i & 1 ? "rgba(122,72,26,.55)" : "rgba(255,246,214,.8)"; g.beginPath(); g.arc(x + (rn() - .5) * r * 2.2, y + (rn() - .5) * r * 1.8, .16 + rn() * .16, 0, TAU); g.fill(); } }
+          if (ice) { g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.ellipse(x - r * .45, y - r * .45, r * .34, r * .08, -.4, 0, TAU); g.fill(); } g.restore();
+          g.strokeStyle = ice ? "rgba(255,255,255,.95)" : "rgba(255,236,186,.8)"; g.lineWidth = .5; edge(1, 0); g.stroke(); continue;
+        }
         g.fillStyle = "rgba(10,8,34,.35)"; edge(1.13, 0); g.fill(); g.fillStyle = "rgba(8,8,36,.6)"; edge(1.04, -.3); g.fill();
         const e = g.createRadialGradient(x - r * .2, y - r * .5, r * .1, x, y, r * 1.2); e.addColorStop(0, "#a9e4ff"); e.addColorStop(.45, "#3f8fe0"); e.addColorStop(1, "#163c93"); g.fillStyle = e; edge(.98, .25); g.fill();
         g.save(); edge(.98, .25); g.clip(); g.lineCap = "round";
@@ -960,6 +1011,16 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   }
 
   /* перекати-поле: a ball of dry twigs, drawn once, then turned as it rolls */
+  /* баран: runs across the field sideways to us, painted once per frame from simple shapes. d: which way, t: how far it has run */
+  function ram(g, x, y, r, d, t, still) {
+    const u = r / 5, hop = still ? 0 : Math.abs(Math.sin(t * .5)) * 1.1 * u, leg = (px, ph) => { const a = still ? 0 : Math.sin(t + ph) * .55; g.save(); g.translate(px, 1.2); g.rotate(a); g.fillStyle = "#3a2a22"; g.beginPath(); g.roundRect(-.55, 0, 1.1, 4.6, .5); g.fill(); g.fillStyle = "#14100e"; g.fillRect(-.6, 4, 1.25, .8); g.restore(); };
+    g.globalAlpha = .75; g.drawImage(shadow, x - r * 1.75, y - r * .35, r * 3.7, r * 1.5); g.globalAlpha = 1; g.save(); g.translate(x, y - r * .75 - hop); g.scale(u * d * 1.12, u * 1.12);
+    leg(-3.4, 0); leg(3, 2.2); leg(-2.2, 3.1); leg(4.1, 5.2);
+    const wool = (c, k, dx, dy) => { g.fillStyle = c; g.beginPath(); for (const [a, b, q] of [[-4.4, -.6, 2.5], [-2.6, -2.7, 2.7], [.2, -3.3, 2.8], [2.8, -2.4, 2.6], [4, -.2, 2.4], [2.2, 1.5, 2.5], [-.6, 1.9, 2.6], [-3.2, 1.3, 2.5], [0, -.6, 3.6]]) { g.moveTo(a + dx + q * k, b + dy); g.arc(a + dx, b + dy, q * k, 0, TAU); } g.fill(); };
+    wool("#5b4a3e", 1.1, 0, .25); wool("#efe3cd", 1, 0, 0); wool("#fffaf0", .62, -.3, -.9); g.strokeStyle = "rgba(150,124,94,.75)"; g.lineWidth = .32; g.lineCap = "round"; for (const [a, b] of [[-3.6, -.8], [-1.4, .7], [1, -1.4], [2.6, .6], [-1.8, -2.4], [.4, 1.6]]) { g.beginPath(); g.arc(a, b, .85, .4, 3.6); g.stroke(); }
+    g.save(); g.translate(6.1, -2.3); g.rotate(still ? 0 : Math.sin(t * .5) * .1); g.fillStyle = "#2c1f1a"; g.beginPath(); g.ellipse(1.2, .5, 2.7, 1.75, .5, 0, TAU); g.fill(); g.fillStyle = "#4a362c"; g.beginPath(); g.ellipse(.9, .1, 2, 1.15, .5, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(1.2, -.35, .5, 0, TAU); g.fill(); g.fillStyle = "#000"; g.beginPath(); g.arc(1.35, -.35, .27, 0, TAU); g.fill();
+    for (const [c, w] of [["#5c3a16", 1.75], ["#f0b84e", 1.1]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 22; i++) { const a = -2.3 - i / 22 * 5.4, q = 2.5 * (1 - i / 34); g.lineTo(-.9 + Math.cos(a) * q, .1 + Math.sin(a) * q); } g.stroke(); } g.restore(); g.restore();
+  }
   let weed; function tumble(g, x, y, r, turn, hop) {
     if (!weed) {
       weed = mk(200, 200); const q = weed.getContext("2d"), rn = rng(19); q.translate(100, 100); const e = q.createRadialGradient(-20, -26, 6, 0, 0, 88); e.addColorStop(0, "rgba(150,104,52,.9)"); e.addColorStop(1, "rgba(66,38,18,.92)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, 80, 0, TAU); q.fill(); q.lineCap = "round";
@@ -1021,6 +1082,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       const P = (x, y) => [V.cx + x * V.s, V.cy + y * V.s * K], [x0, y0] = P(D.guide.x, D.guide.y); g.fillStyle = g.strokeStyle = "#ffd23f"; g.lineWidth = 1.1 * V.s; g.beginPath(); g.ellipse(x0, y0, 9.5 * V.s, 9.5 * V.s * K, 0, 0, TAU); g.globalAlpha = .3; g.fill(); g.globalAlpha = 1; g.stroke();
       let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
     }
+    if (D.trail) { g.lineCap = g.lineJoin = "round"; for (const [c, w] of [["rgba(20,10,0,.35)", 3.4], ["rgba(255,215,106,.85)", 1.5]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); for (const p of D.trail) g.lineTo(X({ x: p[0] }), Y({ y: p[1] }) - p[2] * V.s); g.stroke(); } }
     if (D.aim) aim(g, V, D.aim);
     if (D.kind && D.kind !== "usual") { const b = D.bones.find(q => q.saka); if (b && !b.fade) { g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 10.5 * V.s; g.lineCap = "butt"; g.setLineDash(D.kind === "lead" ? [] : D.kind === "heavy" ? [q * .9, q * .147] : [q * .26, q * .2636]); g.lineWidth = 2.2 * V.s; g.strokeStyle = "rgba(10,14,18,.5)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = { heavy: "#ffb84d", light: "#a8f0ff", lead: "#c3ccd6" }[D.kind]; g.stroke(); g.setLineDash([]); g.restore(); } }
     for (const b of D.bones) if (b.white && !b.fade) {   // the white one stands on a round mat of its own, so it is known by its shape and not only by its colour
@@ -1036,7 +1098,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
     }
     if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
-    for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
+    for (const m of D.movers || []) if (m.ram) ram(g, X(m), Y(m), m.r * V.s, Math.cos(D.clk * m.w + m.ph) < 0 ? -1 : 1, m.x * .62, D.calm); else tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
     if (D.wave > 0 && D.wave < 1) {                    // the Caspian runs over the field and draws back
       const e = Math.sin(D.wave * Math.PI), y0 = V.cy + (-D.R - 8 + e * (2 * D.R + 14)) * V.s * K, path = (d, al, col) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, y0 + d); for (let x = 0; x <= V.w + 12; x += 12) { const u = x / V.s; g.lineTo(x, y0 + d + (Math.sin(u * .12 + D.time * 3) * 2 + Math.sin(u * .31 - D.time * 2) * .8) * V.s); } g.lineTo(V.w, 0); g.fill(); };
@@ -1431,10 +1493,76 @@ const KK = Object.assign(Object.create(null), {
   "Задание выполнено! Монет: +{0}, асыков: +{1}": "Тапсырма орындалды! Тиын: +{0}, асық: +{1}",
   "За каждое задание 20 монет и 2 асыка в мешочек, за все три ещё столько же. Завтра будут новые.": "Әр тапсырмаға 20 тиын және қалтаға 2 асық, үшеуіне тағы сонша. Ертең жаңалары болады.",
   "В мешочке {0}": "Қалтада {0}",
-  "Их ставят в дуэли с другом, победитель забирает всё. Больше всего было: {0}. Если осталось меньше 5, на другой день снова будет 5.": "Оларды доспен дуэльде тігеді, жеңген бәрін алады. Ең көп болғаны: {0}. 5-тен аз қалса, келесі күні қайта 5 болады.",
+  "Их ставят в дуэли с другом, победитель забирает всё. Больше всего было: {0}. Если осталось меньше 5, на другой день снова будет 5.": "Оларды доспен жекпе-жекте тігеді, жеңген бәрін алады. Ең көп болғаны: {0}. 5-тен аз қалса, келесі күні қайта 5 болады.",
   "Ждём ответа, {0} ещё думает.": "Жауап күтеміз, {0} ойланып жатыр.",
   "{0} зовёт сыграть ещё, на кону снова {1}.": "{0} тағы ойнауға шақырады, тігілетіні қайта {1}.",
-  "На кону снова будет {1}, если согласны оба.": "Екеуіңіз де келіссеңіз, қайта {1} тігіледі."
+  "На кону снова будет {1}, если согласны оба.": "Екеуіңіз де келіссеңіз, қайта {1} тігіледі.",
+  "Жизней: {0}": "Жан саны: {0}",
+  "Живое поле": "Тірі алаң",
+  "Лёд ускоряет, песок тормозит, ветер сносит, а через круг бегает баран. Игра до 8 асыков": "Мұз жылдамдатады, құм тежейді, жел ауытқытады, шеңберден қошқар жүгіріп өтеді. Ойын 8 асыққа дейін",
+  "Поле {0}": "{0}-алаң",
+  "ещё не ходит": "әлі шықпаған",
+  "Здесь видно, кто дальше всех ушёл в бесконечном походе.": "Мұнда шексіз жорықта кім ең алысқа барғаны көрінеді.",
+  "Поход": "Жорық",
+  "Сколько полей прошёл каждый за один поход, лучший результат.": "Әркім бір жорықта неше алаңнан өтті, ең жақсы нәтижесі.",
+  "В поход": "Жорыққа",
+  "полей в походе, рекорд": "жорықтағы алаң, рекорд",
+  "поле": "алаң",
+  "поля": "алаң",
+  "полей": "алаң",
+  "камни": "тастар",
+  "склон": "еңіс",
+  "лужи": "шалшықтар",
+  "лёд и песок": "мұз бен құм",
+  "перекати-поле": "қаңбақ",
+  "беркут": "бүркіт",
+  "ветер": "жел",
+  "баран": "қошқар",
+  "туман": "тұман",
+  "круг сужается": "шеңбер тарылады",
+  "Выбейте {0}, а белый пусть останется в круге.": "{0} асық шығарыңыз, ал ағы шеңберде қалсын.",
+  "Выбейте по номерам, нужно {0}.": "Нөмірімен шығарыңыз, керегі {0}.",
+  "Выбейте {0} из {1}, хан обязательно.": "{1} асықтың {0} шығарыңыз, хан міндетті.",
+  "Выбейте {0} из {1}.": "{1} асықтың {0} шығарыңыз.",
+  "На поле: {0}.": "Алаңда: {0}.",
+  "Бесконечный поход": "Шексіз жорық",
+  "Поле за полем, каждое новое и чуть труднее. Проиграли три поля, и поход окончен. Друзья видят, как далеко вы дошли.": "Алаңнан кейін алаң, әрқайсысы жаңа әрі сәл қиынырақ. Үш алаңда жеңілсеңіз, жорық бітеді. Қанша жерге жеткеніңізді достарыңыз көреді.",
+  "Ваш рекорд: {0}": "Рекордыңыз: {0}",
+  "Первый поход": "Алғашқы жорық",
+  "Ваш рекорд": "Рекордыңыз",
+  "Продолжить": "Жалғастыру",
+  "Начать заново": "Басынан бастау",
+  "Начать заново?": "Басынан бастаймыз ба?",
+  "Этот поход закончится на поле {0}. Рекорд останется.": "Бұл жорық {0}-алаңда аяқталады. Рекорд сақталады.",
+  "Рекорды друзей": "Достар рекорды",
+  "Для нового похода нужна связь. Дальше можно играть и без неё.": "Жаңа жорыққа байланыс керек. Одан кейін онсыз да ойнауға болады.",
+  "Белый за кругом.": "Ағы шеңберден шықты.",
+  "Это ваш новый рекорд!": "Бұл сіздің жаңа рекордыңыз!",
+  "Новый поход": "Жаңа жорық",
+  "Дальше поля будут труднее.": "Келесі алаңдар қиынырақ болады.",
+  "Вы прошли дальше, чем когда-либо: {0}.": "Бұрын-соңды мұнша алысқа бармағансыз: {0}.",
+  "Пройдено: {0}.": "Өткеніңіз: {0}.",
+  "Следующее поле будет другим.": "Келесі алаң басқа болады.",
+  "Отдохнуть": "Дем алу",
+  "Поход окончен": "Жорық аяқталды",
+  "Поле пройдено": "Алаңнан өттіңіз",
+  "Поле не пройдено": "Алаңнан өтпедіңіз",
+  "Рекорд попадёт в таблицу друзей, когда будет связь.": "Байланыс болғанда рекорд достар кестесіне түседі.",
+  "Вы на поле {0}": "Сіз {0}-алаңдасыз",
+  "Рекорд: {0}": "Рекорд: {0}",
+  "Смотри, {0} одним броском! Сможешь так же?": "Қара, бір лақтырыста {0}! Сен де сөйте аласың ба?",
+  "Смотри, какой бросок! Сможешь так же?": "Лақтырысты қара! Сен де сөйте аласың ба?",
+  "Не получилось скопировать ссылку": "Сілтеме көшірілмеді",
+  "Бросок друга": "Достың лақтырысы",
+  "Повтор не открылся: ссылка неполная или сделана в другой версии игры.": "Қайталау ашылмады: сілтеме толық емес немесе ойынның басқа нұсқасында жасалған.",
+  "Повтор лучшего броска": "Үздік лақтырысты қайта көру",
+  "Лучший бросок": "Үздік лақтырыс",
+  "Выбито одним броском: {0}": "Бір лақтырыста шыққаны: {0}",
+  "В вашем мешочке меньше асыков, чем ставка": "Қалтаңыздағы асық тігілетін саннан аз",
+  "«Бесконечный поход»: каждое поле новое и чуть труднее, а жизней три. Выйти можно когда угодно, поход подождёт.": "«Шексіз жорық»: әр алаң жаңа әрі сәл қиынырақ, ал жан саны үшеу. Кез келген уақытта шығуға болады, жорық күтіп тұрады.",
+  "Арена «Живое поле»: лёд ускоряет, песок тормозит, ветер сносит, а от барана всё отскакивает.": "«Тірі алаң» аренасы: мұз жылдамдатады, құм тежейді, жел ауытқытады, ал қошқарға тигеннің бәрі серпіледі.",
+  "После игры можно посмотреть свой лучший бросок ещё раз, медленно, и отправить его другу ссылкой.": "Ойыннан кейін ең жақсы лақтырысыңызды баяу қайта көріп, досыңызға сілтемемен жібере аласыз.",
+  "Отправить другу": "Досқа жіберу"
 });
 </script>
 <script>
@@ -1478,8 +1606,8 @@ const KK = Object.assign(Object.create(null), {
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
-  let Online = null, net = null, day = null, bot = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
-  const me = () => net ? net.me : 0, foeName = () => net ? net.foe : tr(M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  let Online = null, net = null, day = null, bot = null, trek = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
+  const me = () => rep && M ? M.turn : net ? net.me : 0, foeName = () => net ? net.foe : tr(M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   /* ---------- layout ---------- */
   function measure() {
@@ -1514,7 +1642,7 @@ const KK = Object.assign(Object.create(null), {
   const PANES = { solo: "Играть одному", pals: "С друзьями" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
   const show = (id, on) => { $(id).hidden = !on; settle(); };
   function depth() {
-    const d = pane === "home" ? 0 : 1; if (mode === "game") return d + 1; if (!$("net").hidden) return d + (up ? 2 : 1); return $("sheet").hidden ? d : d + 1;
+    const d = (pane === "home" ? 0 : 1) + (rep ? 1 : 0); if (mode === "game") return d + 1; if (!$("net").hidden) return d + (up ? 2 : 1); return $("sheet").hidden ? d : d + 1;
   }
   function settle() {
     if (!Online || due || going) return; due = setTimeout(() => {
@@ -1523,9 +1651,9 @@ const KK = Object.assign(Object.create(null), {
     });
   }
   function rise() {                                    // one step up; false: the player has to ask twice
-    if (!$("sheet").hidden) return show("sheet", false);
+    if (!$("sheet").hidden) return show("sheet", false); if (rep) return void repClose();
     if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
-    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500 || locked && Date.now() - asked > 3500) { asked = Date.now(); say(tr(locked ? "Проводите пальцем посередине экрана, а не с края" : "Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
+    if (mode === "game") { if (!net && !trek && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500 || locked && Date.now() - asked > 3500) { asked = Date.now(); say(tr(locked ? "Проводите пальцем посередине экрана, а не с края" : "Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
     if (pane !== "home") menu("home");
   }
   const deeper = f => { up = f; settle(); };
@@ -1533,7 +1661,7 @@ const KK = Object.assign(Object.create(null), {
   const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? "on" : ""}" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>`;
   function menu(to) {
     Art.trim();
-    if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
+    if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = trek = best = null; if (rep) repStop(); M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); goalCard(false); show("over", false); show("sheet", false); for (const b of ["left", "right", "lob", "curl", "lock", "kind"]) show(b, false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
     const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз" };
@@ -1546,18 +1674,18 @@ const KK = Object.assign(Object.create(null), {
     measure();
   }
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
-  function open(i, title) {                             // i: a level's number, or a whole level made for friends
-    Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side || M.L.goal); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (!M.L.goal) say(tr(M.L.tip), 5200);
+  function open(i, title, run) {                             // i: a level's number, or a whole level made for friends
+    Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.wind || M.L.mix || M.L.side || M.L.goal); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.wind); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (!M.L.goal && !M.L.trek) say(tr(M.L.tip), 5200);
   }
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
   const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку" };
-  function goalCard(on) { const k = on && M && M.L.goal; show("goalc", !!k); if (k) { $("goalt").textContent = tr(GOAL[k]); $("goalp").textContent = tr(M.L.tip); } }
+  function goalCard(on) { const k = on && M && (M.L.goal || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
   function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
     const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
   function start(i, show1) {
-    help = !!show1; net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
+    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : b.white ? "white" : save.set; } }
   function hud() {
@@ -1578,7 +1706,7 @@ const KK = Object.assign(Object.create(null), {
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""); e.hidden = !k; if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
   function air() {                                     // the wind of this throw
-    chip(); if (!M.L.hard) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = `<span>${tr(w ? "Ветер" : "Штиль")}</span>` + wing.repeat(Math.abs(w));
+    chip(); if (!M.L.wind) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = `<span>${tr(w ? "Ветер" : "Штиль")}</span>` + wing.repeat(Math.abs(w));
     e.setAttribute("aria-label", w ? tr(w < 0 ? "Ветер влево, сила {0} из 3" : "Ветер вправо, сила {0} из 3", Math.abs(w)) : tr("Ветра нет"));
   }
   /* seconds left for the throw. In a duel with a friend the server keeps the time, against a bot the game does */
@@ -1596,9 +1724,9 @@ const KK = Object.assign(Object.create(null), {
 
   /* ---------- the turn ---------- */
   /* the сақа is chosen until the first throw of a game. The level of the day and tournaments are the same for everybody: the usual one */
-  const canKind = () => !!M && mode === "game" && !M.mine && !day && M.turn === me() && (net ? Online.kinds() : bot || level > 1);
+  const canKind = () => !!M && mode === "game" && !M.mine && !day && M.turn === me() && (net ? Online.kinds() : bot || trek || level > 1);
   function take() { if (M.mine || M.turn !== me()) return; M.kinds[me()] = canKind() && !(help && M.L.sol) ? save.kind : "usual"; M.air(); }
-  function kindBtn() { const on = state === "aim" && canKind(), b = $("kind"), k = M ? M.kinds[me()] : "usual"; show("kind", on); if (on) { show("air", true); app.classList.add("hard"); b.className = "soft" + (M.L.hard || !$("mood").hidden || !$("tipb").hidden ? " slim" : "") + (save.tips.kind || level >= 0 && level < 4 ? "" : " hint"); b.innerHTML = kindPic(k) + `<span>${tr(KIND[k][0])}</span>`; b.setAttribute("aria-label", tr("Сақа: {0}. Выбрать другую", tr(KIND[k][0]))); } }
+  function kindBtn() { const on = state === "aim" && canKind(), b = $("kind"), k = M ? M.kinds[me()] : "usual"; show("kind", on); if (on) { show("air", true); app.classList.add("hard"); b.className = "soft" + (M.L.wind || !$("mood").hidden || !$("tipb").hidden ? " slim" : "") + (save.tips.kind || level >= 0 && level < 4 || trek ? "" : " hint"); b.innerHTML = kindPic(k) + `<span>${tr(KIND[k][0])}</span>`; b.setAttribute("aria-label", tr("Сақа: {0}. Выбрать другую", tr(KIND[k][0]))); } }
   function kindSheet() {
     $("st").textContent = tr("Какой сақа бросать"); for (const e of ["help", "today", "dyes"]) $(e).hidden = true; const B = $("kinds"); B.hidden = false; B.textContent = "";
     for (const k in KIND) { const b = document.createElement("button"); b.setAttribute("aria-pressed", M.kinds[me()] === k); b.innerHTML = `${kindPic(k)}<span><b>${tr(KIND[k][0])}</b><small>${tr(KIND[k][1])}</small></span>`; b.onclick = () => { Snd.tap(); save.kind = k; keep(); show("sheet", false); if (M && canKind()) { help = help && !M.L.sol; guide = help ? { n: 0, best: null } : null; take(); kindBtn(); dirty = true; } }; B.append(b); }
@@ -1619,14 +1747,14 @@ const KK = Object.assign(Object.create(null), {
   function shoot(a, p, c, l) {
     if (M.turn === me()) M.mine = true; goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
-    const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
-    t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
+    const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
+    t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
   }
   /* the twist: press the button, aim as usual and let go, then draw a finger to the side. The arrows and the button «Бросить» do the same without a gesture */
-  const canTwist = () => M && !M.L.hop && !!(M.L.curl || net || bot || day || next() > 35), taught = () => save.stars[36] > 0 || wish2 && M.log.some(s => s.cur);
+  const canTwist = () => M && !M.L.hop && !!(M.L.curl || net || bot || day || next() > 35) && !rep, taught = () => save.stars[36] > 0 || wish2 && M.log.some(s => s.cur);
   /* навес: the сақа flies over whatever stands in the way and comes down where the ring is. Softer and less exact than a straight throw */
-  const canLob = () => !!M && M.T.high && !!(M.L.curl || M.L.rocks || net || bot || day);
+  const canLob = () => !!M && M.T.high && !!(M.L.curl || M.L.rocks || net || bot || day || trek) && !rep;
   function blocked() {                                 // is a stone on the straight line that is being aimed
     const y = M.T.lineY(M.near), dx = Math.sin(ang), dy = -Math.cos(ang); return M.T.rocks.some(q => { const a = (q.x - sx) * dx + (q.y - y) * dy, b = Math.abs((q.x - sx) * dy - (q.y - y) * dx); return a > 6 && b < q.r + 4.5; });
   }
@@ -1673,7 +1801,7 @@ const KK = Object.assign(Object.create(null), {
         if (e.t === "out" && (e.b.white || early)) { Snd.rock(60); flash = .5; floats.push({ x: e.b.x, y: e.b.y, l: 1.3, text: tr(e.b.white ? "Белый!" : "Рано!"), c: "#ff8a70" }); puff(e.b.x, e.b.y, 8, 26); }
         else if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
-          if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm) slow = .5;
+          if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm && !rep) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
         else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); }
       }
@@ -1683,14 +1811,14 @@ const KK = Object.assign(Object.create(null), {
     if (T.n >= 2160 || !T.moving() && T.all().every(b => Math.abs(b.roll - Math.round(b.roll / 3) * 3) < .12)) land();
   }
   function land() {
-    const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
+    if (rep) return shown1(); const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
     const r = M.finish(); drop = r.set; if (drop) { dress(); for (const b of T.bones) { b.fx = b.hx; b.fy = b.hy; b.fa = b.ha; b.fr = 9; } } ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
     if (r.wrong && !M.over) word = tr(r.n ? "Ещё бросок. Дальше номер {0}" : "Сейчас очередь номера {0}, остальные вернулись", M.score[0] + 1);
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
-      const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
+      noteBest(r); const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
       if (r.n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (r.n > 2 ? "Керемет!" : "Жақсы!") + " ×" + r.n, c: "#ffd76a" });
       if (pose === 9 && level >= 0) { M.points += 50; floats.push({ x: last.x, y: last.y, l: 1.2, text: "Алшы! +50", c: "#ffd76a" }); Snd.bonus(); } else if (r.bonus) Snd.bonus();
     }
@@ -1704,7 +1832,7 @@ const KK = Object.assign(Object.create(null), {
   }
   function end() {
     if (M.L.goal === "one" && M.over === "lose" && !net && !bot && !day) { fails[level] = (fails[level] || 0) + 1; word = tr(fails[level] === 3 ? "Нужна подсказка? Кнопка справа вверху" : "Выбито {0} из {1}. Попробуйте ещё раз", M.score[0], M.need); return retry(); }
-    state = "done"; if (Online && !net && !day) Online.tell(); const gift = played(); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
+    state = "done"; if (Online && !net && !day && !trek) Online.tell(); const gift = played(); if (trek) return Online.trekEnd(gift); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
     const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(has).length, before = dyes();
     if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3 || L.goal === "one";
     const last = level === LEVELS.length - 1;
@@ -1714,7 +1842,7 @@ const KK = Object.assign(Object.create(null), {
     $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr("Выбито {0} из {1}, но белый должен остаться в круге.", M.score[0], M.need) : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
     const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? menu() : start(level + 1)) : start(level, help); };
-    again.hidden = !win; show("over", true); main.focus({ preventScroll: true });
+    again.hidden = !win; $("orep").hidden = !best; show("over", true); main.focus({ preventScroll: true });
   }
 
   /* ---------- the opponent ---------- */
@@ -1746,7 +1874,7 @@ const KK = Object.assign(Object.create(null), {
   $("curl").onclick = () => { Snd.tap(); twist = wish2 = !twist; lob = wish3 = false; if (twist) say(tr("Прицельтесь и отпустите, как обычно. Потом закрутите"), 3200); else cur = 0; knob(); dirty = true; };
   $("cgo").onclick = () => { Snd.wake(); if (state === "aim" && locked && pow > 0) fire(); }; $("cno").onclick = () => { Snd.tap(); if (state === "aim") lock(false); };
   addEventListener("keydown", e => {
-    if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
+    if (!$("net").hidden || rep || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
     const k = e.key.toLowerCase(), big = e.shiftKey ? 3 : 1; Snd.wake();
     if (k === "escape") return rise(); if ((k === "r" || k === "к") && level >= 0) return start(level);
     if (state !== "aim") return;
@@ -1759,7 +1887,7 @@ const KK = Object.assign(Object.create(null), {
   });
   $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { press1(); start(+b.dataset.l); } });
   $("play").addEventListener("pointerdown", () => Snd.wake()); [["go1", "solo"], ["go2", "pals"], ["up", "home"]].forEach(([id, p]) => { $(id).onclick = () => { press1(); menu(p); }; });
-  $("home").onclick = () => { Snd.tap(); Snd.hush(); menu(); }; $("again").onclick = () => { Snd.tap(); start(level); }; $("oagain").onclick = () => { Snd.tap(); start(level); }; $("ohint").onclick = () => { Snd.tap(); start(level, true); }; $("omenu").onclick = () => { Snd.tap(); menu(); };
+  $("home").onclick = () => { Snd.tap(); Snd.hush(); menu(); }; $("again").onclick = () => { Snd.tap(); start(level); }; $("oagain").onclick = () => { Snd.tap(); start(level); }; $("ohint").onclick = () => { Snd.tap(); start(level, true); }; $("orep").onclick = () => { press1(); replay(best); }; $("omenu").onclick = () => { Snd.tap(); menu(); };
   $("left").onclick = () => shift(-1); $("right").onclick = () => shift(1);
   const mutes = document.querySelectorAll(".mute"); function mute() { Snd.on = !save.mute; mutes.forEach(b => { b.classList.toggle("off", save.mute); b.setAttribute("aria-label", tr(save.mute ? "Включить звук" : "Выключить звук")); }); }
   mutes.forEach(b => b.onclick = () => { save.mute = !save.mute; keep(); mute(); press1(); });
@@ -1809,25 +1937,56 @@ const KK = Object.assign(Object.create(null), {
   }
   function draw(now) {
     let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
-    if (slow > 0) { slow -= dt; dt *= .32; } clock += dt;
+    if (slow > 0) { slow -= dt; dt *= .32; } if (rep && state === "fly") dt *= pace(); clock += dt;
     if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
-    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
+    const busy = !["aim", "done", "net", "hold", "held"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || (M.L.hard || M.L.wind && !calm) && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
-    if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
+    if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "show") showing(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
     if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);
     const up = state === "foe" ? !!(ai && ai.a.lob) : lob;
     let hand = null, aim = null; const away = M.T.movers.length && M.near ? 1 : 0; aside += (away - aside) * Math.min(1, dt * 7); for (const m of M.T.movers) if (aside < .01 || !m.to) m.to = m.x < 0 ? -1 : 1;
-    if (saka && (state === "aim" || state === "foe" || state === "net")) {
+    if (rep && state === "fly" && saka) rep.path.push([saka.x, saka.y, saka.z]);
+    if (saka && (state === "aim" || state === "foe" || state === "net" || state === "show")) {
       let a = ang, p = pow;
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }
       if (locked && !cur && !drag && !calm && !taught()) { const c = (clock * .55) % 1, q = Math.sin(c * Math.PI * 2), o = px(sx, saka.y); hand = { x: (o[0] + q * 62) * D, y: Math.min(H - 34, o[1] + 52) * D, k: D }; }
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
       aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : (M.L.goal === "one" ? 1.7 : 1) * (24 + 34 * p)) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { ram: m.ram, w: m.w, ph: m.ph, x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.wind && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
+
+    /* ---------- the best throw once more, slowly ----------
+     Not a film: the asyks as they stood and the four numbers of the throw. The rules play it again, so a link to a friend is short and nothing is stored anywhere */
+  let best = null, pre = null, rep = null;
+  const where = () => net ? { a: net.view.arena, h: net.view.hard ? 1 : 0, x: net.view.mix ? 1 : 0 } : bot ? { a: bot.arena, h: bot.hard ? 1 : 0, x: bot.mix ? 1 : 0 } : day ? { d: day.day } : trek ? { t: [trek.seed, trek.k, trek.n] } : { l: level };
+  const ground0 = r => r.a ? (r.x ? Asyk.mixed(r.a, r.h) : r.h ? Asyk.hard(r.a) : Asyk.ARENAS[r.a]) : r.d ? Asyk.daily(r.d) : r.t ? Asyk.trek(...r.t) : LEVELS[r.l];
+  function noteBest(r) { const v = r.n + r.got.filter(b => b.khan).length; if (r.n && pre && (!best || v > best.v)) best = { v, n: r.n, r: pre.r, m: pre.m, s: M.T.last, c: save.dye }; }
+  const repBtn = () => { if (!best) return null; const b = document.createElement("button"); b.className = "soft wide"; b.textContent = tr("Повтор лучшего броска"); b.onclick = () => { press1(); replay(best); }; return b; };
+  function replay(b, friend) {
+    const from = !$("over").hidden ? "over" : !$("net").hidden ? "net" : "", was = { M, state, sx, level, rim, mode, near: M && M.near }; rep = { b, friend, from, was };
+    mode = "game"; level = -1; if (from) show(from, false); show("menu", false); show("hud", false); goalCard(false); Snd.hush(); again1();
+  }
+  function again1() {                                    // from the beginning
+    const b = rep.b; M = new Match(ground0(b.r)); M.log = []; M.load(b.m); ghosts = []; dust = []; floats = []; bird = null; prey = null; mist = 0; slow = jolt = flash = 0; rep.path = []; rep.done = false; rep.hot = 0; rim = M.T.R; dress(); for (const q of M.T.bones) { q.roll = 9; q.z = 0; }
+    sx = b.s.x; ang = pow = cur = 0; lob = !!b.s.lob; twist = locked = false; guide = null; drag = null; outs = gain = 0; saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: b.c || "red" }; M.T.clk = Math.max(0, b.s.clk - 1); state = "show"; t0 = clock; knob(); show("left", false); show("right", false); show("lock", false); $("say").classList.remove("on");
+    $("rept").textContent = tr(rep.friend ? "Бросок друга" : "Лучший бросок"); $("reps").textContent = rep.friend && b.w ? b.w : ""; $("ragain").hidden = true; $("rsend").hidden = !!rep.friend || !Online; $("rclose").textContent = tr(rep.friend ? "Играть" : "Закрыть"); show("rep", true); measure();
+  }
+  function showing() {
+    const s = rep.b.s, p = Math.min(1, (clock - t0) / 1), e = p * p * (3 - 2 * p); ang = s.ang * e; pow = s.pow * e; cur = (s.cur || 0) * e; if (p < 1) return;
+    const roll = saka.roll, dye = saka.dye; M.T.clk = s.clk; M.T.launch(s.x, M.near, s.ang, s.pow, s.cur, s.lob); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1; state = "fly"; t0 = clock; acc = 0; Snd.throw(s.pow); pow = 0;
+  }
+  const pace = () => { if (!M.T.saka) return 1; if (M.T.saka.touched && !rep.hot) rep.hot = clock; return !rep.hot ? .55 : clock - rep.hot < .55 ? .2 : .42; };      // slowest right after the hit
+  function shown1() { const n = M.T.bones.filter(b => b.out && !b.white).length; state = "held"; rep.done = true; $("reps").textContent = (rep.friend && rep.b.w ? rep.b.w + ". " : "") + tr("Выбито одним броском: {0}", n); $("ragain").hidden = false; dirty = true; if (n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (n > 2 ? "Керемет!" : "Жақсы!") + " ×" + n, c: "#ffd76a" }); }
+  function repStop() { rep = null; show("rep", false); }
+  function repClose() {                                  // back to where the button was pressed
+    const { from, was, friend, b } = rep; repStop(); Snd.hush(); if (!was.M) { menu(friend ? "solo" : pane); return friend ? b : null; }
+    M = was.M; level = was.level; sx = was.sx; rim = was.rim; state = "done"; saka = null; ghosts = []; dust = []; floats = []; bird = null; dress(); hud(); show("hud", true); measure(); if (from) show(from, true); return null;
+  }
+  $("ragain").onclick = () => { Snd.tap(); again1(); }; $("rclose").onclick = () => { Snd.tap(); const f = rep && rep.friend, b = repClose(); if (f && Online) Online.tryIt(b); }; $("rsend").onclick = () => { Snd.tap(); Online.sendThrow(rep.b); };
+
 
   /* ---------- playing with friends (only in the site's build; this file sits inside game.js) ----------
      The server (server/asyk.js) plays every throw itself by the same rules, so its word is final. A phone shows its own
@@ -1840,6 +1999,7 @@ const KK = Object.assign(Object.create(null), {
     if (!/^[a-f0-9]{32}$/.test(id.key || "")) { id.key = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join(""); keepId(); }
     addEventListener("storage", e => { if (e.key !== KEY2 || !e.newValue) return; try { const n = JSON.parse(e.newValue); if (!/^[a-f0-9]{32}$/.test(n.key)) return; for (const k in id) if (!(k in n)) delete id[k]; Object.assign(id, n); } catch (x) {} });      // another tab of the same player
     skew = +id.skew || 0;
+    if (id.trek && !(Number.isInteger(id.trek.seed) && Array.isArray(id.trek.q))) delete id.trek;
     let arena = ARENA[id.arena] ? id.arena : "felt", timer = 0, ws = null, beat = 0, asking = false, my = null, when = "today", tab = 0;
 
     async function call(a, o) {
@@ -1885,10 +2045,10 @@ const KK = Object.assign(Object.create(null), {
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), stakes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
     function agree(c, r) { const own = $("nt").textContent === tr("Дуэль"); card(r.hard ? "Сложная дуэль" : "Асыки на кону", [r.stake && el("div", { cls: "big2", text: asyks(r.stake) }), r.stake && el("p", { text: tr("Друг зовёт сыграть на асыки: каждый ставит {0}, победитель забирает всё. В вашем мешочке {1}.", asyks(r.stake), save.purse.bag) + " " + LOSE(r.hard) }), r.hard && el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), r.hard && el("p", { text: OPEN }), act(big(r.stake ? "Поставить и играть" : "Играть"), () => join(c, r)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
@@ -1901,7 +2061,7 @@ const KK = Object.assign(Object.create(null), {
     function botEnd(gift) {
       const win = M.over === "win", b = bot; b.wins[win ? 0 : 1]++; if (win) { save.stat.bots++; keep(); saved(); Snd.win(true); } else Snd.lose();
       card(win ? "Жеңіс! Победа" : tr("Победил {0}", foeName()), [el("div", { cls: "big2", text: `${M.score[0]}:${M.score[1]}` }), el("p", { cls: "mid", text: (M.miss[0] > 2 ? tr("Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", ...b.wins) }), gift && el("p", { cls: "mid", text: gift }), modes("", true), el("label", { text: "Арена для новой партии" }), arenas(),
-        big("Ещё партию", () => { Snd.tap(); fight(b.k); }), el("div", { cls: "two" }, soft("Закончить", () => { Snd.tap(); leave(); }))], leave);
+        big("Ещё партию", () => { Snd.tap(); fight(b.k); }), repBtn(), el("div", { cls: "two" }, soft("Закончить", () => { Snd.tap(); leave(); }))], leave);
     }
 
     /* ----- the season: points of hard duels, a new table every month ----- */
@@ -1957,7 +2117,7 @@ const KK = Object.assign(Object.create(null), {
     }
     const rules = v => v.mix ? Asyk.mixed(v.arena, v.hard) : v.hard ? Asyk.hard(v.arena) : ARENA[v.arena];
     function deal(v) {                                   // a new round, or coming back into a running one
-      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), v.pot ? tr("На кону: {0}", asyks(v.pot * 2)) : tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair) M.load(v.m); M.mine = v.shots.some(s => s.w === net.me && !s.late); hud();
+      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), v.pot ? tr("На кону: {0}", asyks(v.pot * 2)) : tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair || M.L.wind) M.load(v.m); M.mine = v.shots.some(s => s.w === net.me && !s.late); hud();
       if (M.over) { state = "wait"; t0 = clock; } else { turn(); if (!v.shots.length) say((M.turn === net.me ? tr("Вы бросаете первым.") : tr("Первым бросает {0}.", net.foe)) + " " + (v.hard ? tr("Звание соперника: {0}.", tr(RANKS[rank(v.p[1 - v.me].pts)][1])) + " " : "") + (v.pot ? LOSE(v.hard) : v.stake ? tr(v.many ? "Сегодня вы уже 10 раз играли на асыки с этим другом, эта партия без ставки." : "Ставить нечего, эта партия без ставки.") : tr(M.L.tip)), v.pot ? 7000 : 5500); }
     }
     function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++]; if (v.m.kinds && s.w !== net.me && M.kinds[s.w] !== v.m.kinds[s.w]) { M.kinds[s.w] = v.m.kinds[s.w]; M.air(); hud(); }
@@ -1981,7 +2141,7 @@ const KK = Object.assign(Object.create(null), {
     function duelEnd(gift) {
       const v = net.view, w = v.wins, win = (M.over === "win" ? 0 : 1) === net.me; if (v.round !== net.round && v.phase === "play") return deal(v); win ? Snd.win() : Snd.lose(); setTimeout(fresh, 700, true); if (v.cup) return cupEnd(v, win, gift);
       card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: (M.miss.some(x => x > 2) ? tr(win ? "Соперник три раза подряд не успел бросить." : "Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", w[net.me], w[1 - net.me]) }), v.pot > 0 && pot(win, v.pot), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), el("label", { text: "Арена для новой партии" }), arenas(),
-        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1 }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && el("p", { cls: "mid gap", id: "want", role: "status" }), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
+        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1 }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && el("p", { cls: "mid gap", id: "want", role: "status" }), repBtn(), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
       wanted(v); arena = v.arena; $("nb").querySelectorAll(".ar button").forEach(b => b.setAttribute("aria-pressed", String(b.className === arena)));
     }
 
@@ -1992,22 +2152,22 @@ const KK = Object.assign(Object.create(null), {
     async function daily(side) { by = side; card(side === "pals" ? "Таблица друзей" : "Уровень дня", [el("p", { text: "Загружаю…" })]); const on = now(); await flush(); const r = await call("me", id.name ? { name: id.name } : {}); if (!on()) return; if (!r.ok) return oops(r.error); my = r.me; board(); }
     async function flush() { const p = id.wait; if (!p) return null; const r = await call("done", p); if (r.lost) return r; id.wait = null; keepId(); return r; }
     function rows() {
-      const t = my.tables[Math.min(tab, my.tables.length - 1)], list = when === "today" ? t.today : t.before;
-      return el("ul", {}, ...list.map((p, i) => el("li", { cls: p.me ? "me" : "" }, el("i", { text: p.best == null ? "" : String(1 + list.filter(q => q.best > p.best).length) }), el("span", { text: p.name + (p.me ? ` (${tr("вы")})` : "") }), p.best == null ? el("em", { text: when === "today" ? "ещё без результата" : "без результата" }) : el("b", { text: String(p.best) }))));
+      const t = my.tables[Math.min(tab, my.tables.length - 1)], far1 = when === "trek", list = far1 ? t.trek || [] : when === "today" ? t.today : t.before;
+      return el("ul", {}, ...list.map((p, i) => el("li", { cls: p.me ? "me" : "" }, el("i", { text: p.best == null ? "" : String(1 + list.filter(q => q.best > p.best || far1 && q.best === p.best && q.pts > p.pts).length) }), el("span", { text: p.name + (p.me ? ` (${tr("вы")})` : "") }), p.best == null ? el("em", { text: far1 ? "ещё не ходит" : when === "today" ? "ещё без результата" : "без результата" }) : el("b", { text: far1 ? FAR(p.best) : String(p.best) }))));
     }
     function board(res) {
       const left = my.max - my.tries, pals = by === "pals", play = left > 0 ? act(big(my.tries ? "Ещё попытка" : pals ? "Играть уровень дня" : "Играть"), begin) : null, kids = [];
       if (res) kids.push(el("div", { cls: "big2", text: String(res.points) }), el("p", { cls: "mid", text: tr("Выбито {0} из {1}.", res.out, Asyk.daily(res.day).set.length) + " " + tr("Ваш лучший результат сегодня: {0}", my.best || 0) }), res.gift && el("p", { cls: "mid", text: res.gift }));
-      else if (pals) kids.push(el("p", { text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }));
+      else if (pals) kids.push(el("p", { text: when === "trek" ? "Здесь видно, кто дальше всех ушёл в бесконечном походе." : "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }));
       else kids.push(el("p", { text: `${date(my.day)}. ${tr("У всех один и тот же уровень: 5 бросков, чем больше асыков, тем больше очков.")}${my.best != null ? " " + tr("Ваш лучший результат сегодня: {0}", my.best) : ""}` }));
-      if (!pals) kids.push(play, el("p", { cls: "mid gap", text: tries(left) }), soft("Таблица друзей", () => { Snd.tap(); by = "pals"; board(); deeper(() => { by = "solo"; board(res); }); }));
+      if (res) kids.push(repBtn()); if (!pals) kids.push(play, el("p", { cls: "mid gap", text: tries(left) }), soft("Таблица друзей", () => { Snd.tap(); by = "pals"; board(); deeper(() => { by = "solo"; board(res); }); }));
       else if (my.tables.length) {
         const t = my.tables[tab = Math.min(tab, my.tables.length - 1)], seg = (items, cur, on) => el("div", { cls: "seg" }, ...items.map((x, i) => el("button", { text: x, "aria-pressed": String(i === cur), on: () => { const f = up; Snd.tap(); on(i); board(res); if (f) deeper(f); } })));
         if (my.tables.length > 1) kids.push(seg(my.tables.map((x, i) => tr("Таблица {0}", i + 1)), tab, i => { tab = i; }));
-        kids.push(seg(["Сегодня", "Вчера"], when === "today" ? 0 : 1, i => { when = i ? "before" : "today"; }), rows(), el("p", { cls: "mid gap", text: tr("Код таблицы: {0}. Кто откроет ссылку, попадёт в неё.", t.code) }), ...invite(link("t", t.code), "Заходи в нашу таблицу по асыкам, сравним, кто больше выбьет"));
+        kids.push(seg(["Сегодня", "Вчера", "Поход"], ["today", "before", "trek"].indexOf(when), i => { when = ["today", "before", "trek"][i]; }), rows(), when === "trek" && el("p", { cls: "ask", text: "Сколько полей прошёл каждый за один поход, лучший результат." }), el("p", { cls: "mid gap", text: tr("Код таблицы: {0}. Кто откроет ссылку, попадёт в неё.", t.code) }), ...invite(link("t", t.code), "Заходи в нашу таблицу по асыкам, сравним, кто больше выбьет"));
       } else kids.push(el("p", { cls: "or", text: "Соревнуйтесь с друзьями: создайте таблицу и отправьте им ссылку." }));
       if (pals && !my.tables.length) kids.push(...nameBox(), el("div", { cls: "two" }, act(soft("Создать таблицу"), async () => { if (!named()) return; const r = await call("table", { name: id.name }); if (!r.ok) return oops(r.error); my = r.me; tab = my.tables.length - 1; board(res); })), el("p", { cls: "or", text: "Есть код от друга?" }), codeBox());
-      if (pals) kids.push(el("p", { cls: "gap" }), play, el("p", { cls: "mid gap", text: tries(left) }));
+      if (pals && when === "trek" && my.tables.length) kids.push(el("p", { cls: "gap" }), big("В поход", () => { Snd.tap(); trekHome(); })); else if (pals) kids.push(el("p", { cls: "gap" }), play, el("p", { cls: "mid gap", text: tries(left) }));
       card(res ? "Результат" : pals ? "Таблица друзей" : "Уровень дня", kids, () => { show("net", false); if (mode !== "menu") menu(); });
     }
     function codeBox() { const i = el("input", { id: "tcode", maxlength: "5", placeholder: "Код таблицы", autocomplete: "off", "aria-label": "Код таблицы" }); return el("div", { cls: "in" }, i, act(soft("Войти"), async () => { if (named()) await intoTable(i.value); })); }
@@ -2033,7 +2193,7 @@ const KK = Object.assign(Object.create(null), {
     function stats() {
       const s = save.stat, m = cab ? cab.more : { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, throws = s.throws + m.throws, out = s.out + m.out, top = Math.max(s.top, m.top), al = s.alshy + m.alshy, bots = s.bots + (m.bots || 0), run = streak(), won = save.stars.filter(x => x).length;
       const list = [tile(tr("{0} из {1}", total(), LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", won, LEVELS.length), "уровней")];
-      if (cab) list.push(tile(cab.duels ? tr("{0} из {1}", cab.wins, cab.duels) : "0", cab.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(cab.top, "побед подряд"), tile(cab.cups || 0, "турниров выиграно"), tile(RANKS[rank(cab.points)][1], tr("{0} сезона", points(cab.points || 0))), tile(bots, tr("{0} над ботами", plural(bots, "победа", "победы", "побед"))), tile(cab.dayTop, "рекорд уровня дня"), tile(cab.days, tr("{0} с уровнем дня", plural(cab.days, "день", "дня", "дней"))));
+      if (cab) list.push(tile(cab.duels ? tr("{0} из {1}", cab.wins, cab.duels) : "0", cab.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(cab.top, "побед подряд"), tile(cab.cups || 0, "турниров выиграно"), tile(RANKS[rank(cab.points)][1], tr("{0} сезона", points(cab.points || 0))), tile(bots, tr("{0} над ботами", plural(bots, "победа", "победы", "побед"))), tile(cab.dayTop, "рекорд уровня дня"), tile(Math.max(cab.trek || 0, (id.trek || {}).best || 0), "полей в походе, рекорд"), tile(cab.days, tr("{0} с уровнем дня", plural(cab.days, "день", "дня", "дней"))));
       list.push(tile(run, tr("{0} подряд в игре", plural(run, "день", "дня", "дней"))), tile(save.run.top, "лучшая серия дней"), tile(throws, plural(throws, "бросок", "броска", "бросков")), tile(out, tr("{0} выбито", plural(out, "асык", "асыка", "асыков"))), tile(top, "лучший бросок"), tile(al, tr("{0} сақа лёг алшы", plural(al, "раз", "раза", "раз"))));
       return el("div", { cls: "st" }, ...list);
     }
@@ -2066,7 +2226,7 @@ const KK = Object.assign(Object.create(null), {
     const TASK = { day: "Сыграйте уровень дня", duel: "Сыграйте дуэль: с другом, ботом или чемпионом уровней", out: "Выбейте 20 асыков", win: "Победите 3 раза", stars: "Возьмите три звезды на двух уровнях", pair: "Выбейте два асыка одним броском, два раза", khan: "Выбейте хана: он есть на уровне 6 и в сложной дуэли", chain: "Сделайте три метких броска подряд" };
     let looked = 0, busy = false, toastT = 0; const ready = () => save.purse.day === dayOf() ? save.purse.list.filter(q => q.got >= q.n).length : 0;
     function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3600); }
-    function chips() { $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
+    function chips() { trekChip(); $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
     function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "От 3 до 8 друзей, проигравший выбывает"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); }
     function got(p, quiet) {
       if (p.now) { const d = p.now - Date.now(); skew = Math.abs(d) > 9e4 ? d : 0; if (Math.abs(skew - (id.skew || 0)) > 9e4) { id.skew = skew; keepId(); } delete p.now; }
@@ -2099,12 +2259,12 @@ const KK = Object.assign(Object.create(null), {
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1 }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, lv: 1 }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, lv: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
@@ -2139,20 +2299,83 @@ const KK = Object.assign(Object.create(null), {
     const toCup = (kind, v) => kind("К турниру", () => { Snd.tap(); menu(); openCup(v.cup); });
     function meet(v) { const foe = v.p[1 - v.me].name; card("Ждём соперника", [el("p", { cls: "mid", text: tr("{0} ещё не в игре. В сложном турнире часы идут, поэтому играют вместе. Матч начнётся сам, как только соперник зайдёт.", foe) }), toCup(soft, v)], leave); }
     function cupEnd(v, win, gift) {
-      const last = cup && cup.size && cup.m.findIndex(m => m.room === v.code) === cup.size - 2; if (win) Snd.bonus(); card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: last ? win ? "Это был финал, турнир ваш!" : "Это был финал, у вас второе место." : win ? "Вы проходите дальше." : "На этом турнир для вас закончен, но можно посмотреть, кто победит." }), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), toCup(big, v)], leave);
+      const last = cup && cup.size && cup.m.findIndex(m => m.room === v.code) === cup.size - 2; if (win) Snd.bonus(); card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: last ? win ? "Это был финал, турнир ваш!" : "Это был финал, у вас второе место." : win ? "Вы проходите дальше." : "На этом турнир для вас закончен, но можно посмотреть, кто победит." }), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), toCup(big, v), repBtn()], leave);
     }
 
+
+    /* ----- the endless march: field after field from one seed, three lost fields end it -----
+       The phone plays by itself and remembers every throw, so it goes on without the network and after the page was closed.
+       Finished fields wait in q until the server has repeated them; only its count gets into the friends' table */
+    const FAR = n => `${n} ${plural(n, "поле", "поля", "полей")}`, hearts = n => `<i class="lf" role="img" aria-label="${tr("Жизней: {0}", n)}">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= n ? "on" : ""}"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0112 6.700a4.600 4.600 0 018.500 2.600c0 6.200-8.500 11.200-8.500 11.200z"/></svg>`).join("")}</i>`;
+    const HASF = { rocks: "камни", slope: "склон", pools: "лужи", patch: "лёд и песок", weed: "перекати-поле", eagle: "беркут", wind: "ветер", ram: "баран", fog: "туман", shrink: "круг сужается" };
+    let ahead1 = null, sending = false; const field = (k, n) => { const c = `${id.trek.seed}/${k}/${n}`; if (!ahead1 || ahead1.c !== c) ahead1 = { c, L: Asyk.trek(id.trek.seed, k, n) }; return ahead1.L; };
+    function marchTip(L) { const N = L.set.length, A = L.goal === "white" ? tr("Выбейте {0}, а белый пусть останется в круге.", L.need) : L.goal === "order" ? tr("Выбейте по номерам, нужно {0}.", L.need) : L.khan ? tr("Выбейте {0} из {1}, хан обязательно.", L.need, N) : tr("Выбейте {0} из {1}.", L.need, N); return A + (L.has.length ? " " + tr("На поле: {0}.", L.has.map(w => tr(HASF[w])).join(", ")) : ""); }
+    async function trekHome() {
+      const t = id.trek, on = t && t.life > 0, top = t ? Math.max(t.best || 0, t.n) : 0; card("Бесконечный поход", [el("p", { text: "Поле за полем, каждое новое и чуть труднее. Проиграли три поля, и поход окончен. Друзья видят, как далеко вы дошли." }),
+        on ? el("div", { cls: "big2", text: tr("Поле {0}", t.n + 1) }) : top ? el("div", { cls: "big2", text: FAR(top) }) : null, on ? (p => { p.innerHTML = hearts(t.life) + `<span>${top ? tr("Ваш рекорд: {0}", FAR(top)) : tr("Первый поход")}</span>`; return p; })(el("p", { cls: "mid lives" })) : top ? el("p", { cls: "mid", text: "Ваш рекорд" }) : null,
+        on ? big("Продолжить", () => { press1(); march(); }) : act(big("В поход"), trekNew), el("p", { cls: "gap" }), el("div", { cls: "two" }, on && act(soft("Начать заново"), async () => { card("Начать заново?", [el("p", { text: tr("Этот поход закончится на поле {0}. Рекорд останется.", t.n + 1) }), act(big("Начать заново"), trekNew), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); trekHome(); }))]); deeper(trekHome); }), act(soft("Рекорды друзей"), () => far()))]);
+      const now1 = now(); await deliver(); const r = await call("trekme"); if (r.ok) heard(r.trek); if (now1() && r.ok && !t && id.trek) trekHome();
+    }
+    async function far() { when = "trek"; const f = up; await daily("pals"); if (!f) deeper(trekHome); }
+    async function trekNew() {
+      await deliver(); const on = now(), r = await call("trekgo"); if (!on()) return; if (!r.ok) return oops(r.lost ? "Для нового похода нужна связь. Дальше можно играть и без неё." : r.error);
+      const q = r.trek; id.trek = { seed: q.seed, k: 0, n: 0, life: 3, pts: 0, was: Math.max(q.best, (id.trek || {}).best || 0), best: Math.max(q.best, (id.trek || {}).best || 0), q: [], log: [] }; keepId(); march();
+    }
+    /* what the server knows about the run. It may have gone on on another phone of the same cabinet */
+    function heard(q) {
+      const t = id.trek; if (!q) return; if (!t || t.seed !== q.seed && !(t.q || []).length && !trek) { id.trek = { seed: q.seed, k: q.k, n: q.n, life: q.life, pts: q.pts, best: q.best, was: q.best, q: [], log: [] }; return keepId(); }
+      t.best = Math.max(t.best || 0, q.best); if (t.seed !== q.seed) { if (!trek) Object.assign(t, q, { was: q.best, q: [], log: [] }); } else { t.q = t.q.filter(f => f.k >= q.k); if (!trek && (q.k > t.k || q.k < t.k && !t.q.length)) Object.assign(t, { k: q.k, n: q.n, life: q.life, pts: q.pts, q: [], log: [] }); } keepId();
+    }
+    async function deliver() {                           // false: nobody has answered
+      const t = id.trek; if (sending || !t || !t.q || !t.q.length) return true; sending = true;
+      try { for (let i = 0; i < 20 && id.trek === t && t.q.length; i++) { const had = t.q.length, r = await call("trek", { seed: t.seed, list: t.q.slice(0, 3) }); if (r.lost) return false; if (!r.ok) { t.q = []; keepId(); return true; } if (r.purse) got(r.purse); if (!r.trek || r.trek.seed !== t.seed) t.q = []; heard(r.trek); if (t.q.length >= had) t.q = []; keepId(); } } finally { sending = false; } return true;
+    }
+    function march() {
+      const t = id.trek; show("net", false); net = day = bot = null; pane = "solo"; const L = field(t.k, t.n), log = t.log || []; open(L, "", t); $("name").innerHTML = `<span>${tr("Поле {0}", t.n + 1)}</span>${hearts(t.life)}`;
+      if (log.length) { if (KIND[t.kind]) { M.kinds = [t.kind, "usual"]; M.air(); } M.mine = true; for (const s of log) if (!M.over) { M.log.push(s); M.play(s); } dress(); rim = M.T.R; $("say").classList.remove("on"); if (M.over) { hud(); state = "wait"; t0 = clock; return; } }
+      hud(); turn(); if (!log.length) goalCard(true); else say(marchTip(L), 4200);
+    }
+    function marched() { const t = id.trek; t.log = M.log.map(thin); t.kind = M.kinds[0]; keepId(); }
+    function trekEnd(gift) {
+      const t = id.trek, win = M.over === "win", top = t.was || 0; t.q.push({ k: t.k, shots: t.log, kind: t.kind }); t.log = []; t.k++; if (win) { t.n++; t.pts += M.points; } else t.life--; const over = t.life < 1, fresh1 = t.n > top; if (over) t.best = Math.max(t.best || 0, t.n); keepId();
+      win ? Snd.win() : Snd.lose(); const p = el("p", { cls: "mid lives" }); p.innerHTML = hearts(t.life) + `<span>${tr("Очки: {0}", t.pts)}</span>`; const wait = el("p", { cls: "mid", role: "status" });
+      const why = M.fault ? tr("Белый за кругом.") : M.L.khan && !M.khan && M.score[0] >= M.need ? tr("Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need), kids = over
+        ? [el("div", { cls: "big2", text: FAR(t.n) }), el("p", { cls: "mid", text: why + " " + (fresh1 && t.n ? tr("Это ваш новый рекорд!") : tr("Ваш рекорд: {0}", FAR(t.best)) + ".") }), gift && el("p", { cls: "mid", text: gift }), wait, act(big("Новый поход"), trekNew), repBtn(), el("div", { cls: "two" }, act(soft("Рекорды друзей"), () => far()), soft("Закончить", () => { Snd.tap(); leave(); }))]
+        : [p, el("p", { cls: "mid", text: win ? t.n === 1 ? "Дальше поля будут труднее." : fresh1 && top && t.n === top + 1 ? tr("Вы прошли дальше, чем когда-либо: {0}.", FAR(t.n)) : tr("Пройдено: {0}.", FAR(t.n)) : why + " " + tr("Следующее поле будет другим.") }), gift && el("p", { cls: "mid", text: gift }), big("Дальше", () => { Snd.tap(); march(); }), repBtn(), el("div", { cls: "two" }, soft("Отдохнуть", () => { Snd.tap(); leave(); }))];
+      if (over && fresh1 && t.n) Snd.bonus(); card(over ? "Поход окончен" : win ? "Поле пройдено" : "Поле не пройдено", kids, leave); if (!over) setTimeout(() => { if (id.trek === t && t.life > 0) field(t.k, t.n); }, 350);
+      deliver().then(ok => { if (over && !ok) wait.textContent = tr("Рекорд попадёт в таблицу друзей, когда будет связь."); });
+    }
+    function trekChip() { const t = id.trek; $("btrek").textContent = tr("Бесконечный поход"); if (t && t.life > 0 && (t.k || t.log.length)) { const s = document.createElement("small"); s.textContent = tr("Вы на поле {0}", t.n + 1); $("btrek").append(s); } else if (t && t.best) { const s = document.createElement("small"); s.textContent = tr("Рекорд: {0}", FAR(t.best)); $("btrek").append(s); } }
+
+    /* ----- a throw in a link: where, how the asyks stood, the throw itself and the name of the sender. Everything is behind the #, so no server ever sees it ----- */
+    const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), un64 = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+    const throwLink = b => { const m = b.m, d = { b: m.alive, s: m.score, u: m.turn, e: m.near ? 1 : 0, k: m.khans, i: m.seed, c: m.count, l: m.leg }; if (m.throws) d.t = m.throws; if (m.ev) d.v = m.ev; if (m.drawn != null) d.w = m.drawn; if (Object.keys(m.moved).length) d.o = m.moved; if (m.fair) d.f = 1; if (m.last) d.a = 1; if (m.kinds) d.y = m.kinds; if (m.rim) d.r = m.rim; if (m.side) d.p = m.side; return location.origin + location.pathname + "#r=" + b64({ v: Asyk.VER, r: b.r, m: d, s: [b.s.x, b.s.ang, b.s.pow, b.s.clk, b.s.cur || 0, b.s.lob ? 1 : 0], c: b.c, w: id.name || "" }); };
+    async function sendThrow(b) {
+      const url = throwLink(b), text = tr(b.n > 1 ? "Смотри, {0} одним броском! Сможешь так же?" : "Смотри, какой бросок! Сможешь так же?", asyks(b.n));
+      if (navigator.share) try { return await navigator.share({ title: "Асық ату", text, url }); } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast(tr("Ссылка скопирована")); } catch (e) { toast(tr("Не получилось скопировать ссылку")); }
+    }
+    /* anybody can write a link, so every number is looked at before the game believes it */
+    function readThrow(t) {
+      const q = un64(t), I = (v, a, b) => { if (!Number.isInteger(v) || v < a || v > b) throw 0; return v; }, F = (v, a, b) => { if (typeof v !== "number" || !(v >= a && v <= b)) throw 0; return v; }, r = q.r, d = q.m; if (q.v !== Asyk.VER) return null;
+      const at = r.a != null ? { a: ARENA[I(Object.keys(ARENA).indexOf(r.a), 0, 99) >= 0 ? r.a : ""] ? r.a : null, h: r.h ? 1 : 0, x: r.x ? 1 : 0 } : r.d != null ? { d: /^20\d\d-[01]\d-[0-3]\d$/.test(r.d) && isFinite(Date.parse(r.d)) ? r.d : I(-1, 0, 0) } : r.t ? { t: [I(r.t[0], 0, 2e9), I(r.t[1], 0, 999), I(r.t[2], 0, 999)] } : { l: I(r.l, 0, LEVELS.length - 1) };
+      const L = ground0(at), N = L.set.length, moved = {}; for (const k in d.o || {}) moved[I(+k, 0, N - 1)] = [F(d.o[k][0], -45, 45), F(d.o[k][1], -45, 45)];
+      const m = { alive: [...new Set(d.b.map(x => I(x, 0, N - 1)))], score: [I(d.s[0], 0, 99), I(d.s[1], 0, 99)], turn: I(d.u, 0, 1), near: !!d.e, khans: I(d.k, 0, 9), throws: I(d.t || 0, 0, 99), points: 0, best: 0, over: null, seed: F(d.i, 0, 3e9), count: I(d.c, 0, 400), leg: I(d.l, 0, 400), miss: [0, 0], ev: Asyk.EVENTS.includes(d.v) ? d.v : "", drawn: d.w == null ? undefined : I(d.w, 0, 400), moved, last: d.a ? 1 : 0, fair: d.f ? 1 : 0 };
+      if (d.y) m.kinds = [0, 1].map(i => KIND[d.y[i]] ? d.y[i] : "usual"); if (d.r) m.rim = F(d.r, 10, 60); if (d.p) m.side = [I(d.p[0], -1, 9), I(d.p[1], -1, 9)]; if (!m.alive.length) throw 0;
+      const s = { x: I(q.s[0], -24, 24), ang: F(q.s[1], -1.4, 1.4), pow: F(q.s[2], .02, 1), clk: F(q.s[3], 0, 1e7), cur: F(q.s[4], -1, 1), lob: q.s[5] ? 1 : 0 }; return { r: at, m, s, c: DYE.some(x => x[0] === q.c) ? q.c : "red", w: String(q.w || "").replace(/[<>&"'`\u0000-\u001f\u200b-\u202e]/g, "").trim().slice(0, 14) };
+    }
+    function watchThrow(t) { let b = null; try { b = readThrow(t); } catch (e) {} if (!b) return card("Бросок друга", [el("p", { text: "Повтор не открылся: ссылка неполная или сделана в другой версии игры." }), big("Играть", () => { press1(); show("net", false); })]); replay(b, true); }
+    function tryIt(b) { const r = b && b.r; if (!r) return; if (r.a) { arena = r.a; id.hard = !!r.h; if (!r.h) id.mix = !!r.x; keepId(); rival("batyr"); } else if (r.d) daily("solo"); else if (r.t) trekHome(); else { const i = save.stars.indexOf(0); if (i < 0 || r.l <= i) start(r.l); } }
 
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
-      const st = /^#s=([0-3]{24,48})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
-      if (st || d || t || q) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
-      if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
+      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,48})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
+      if (st || d || t || q || th) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
+      if (th) return watchThrow(th[1]); if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);
     }
-    for (const [b, f] of [["bduel", duel], ["bday", () => daily("solo")], ["btab", () => daily("pals")], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney]]) $(b).onclick = () => { press1(); f(); };
+    for (const [b, f] of [["bduel", duel], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { kinds: () => !!(net && net.view && net.view.kn && !net.view.cup), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
+    return { marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, kinds: () => !!(net && net.view && net.view.kn && !net.view.cup), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
   })();
 
 
