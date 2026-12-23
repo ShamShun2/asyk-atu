@@ -1,4 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Асық ату: проверка вдвоём</title>
 <style>body{margin:0;display:flex;gap:8px;background:#222}iframe{width:390px;height:740px;border:0}</style>
 <!-- Two players side by side in one window, to check a duel against the real server. -->
-<iframe id="a" title="Игрок A" src="../?me=a"></iframe><iframe id="b" title="Игрок B" src="../?me=b"></iframe></html>
+<iframe id="a" title="Игрок A"></iframe><iframe id="b" title="Игрок B"></iframe>
+<script>for (const k of "ab") document.getElementById(k).src = "../?me=" + k + "&t=" + Date.now();  // never an old copy</script></html>
