@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Асық ату</title>
+<meta name="claude:search" content="Асық ату, браузерная игра по мотивам казахской игры в асыки. Игрок тянет окрашенный сақа, бросает и выбивает асыки из круга на 24 уровнях, шесть из них дуэли с соперником. Объёмные косточки на войлоке с орнаментом, в степи, на льду, на жайлау, в песках и у ночного костра. Knucklebone shooting arcade with physics, like marbles or billiards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06282c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f8ecd0;--dim:#b9dcd2;--deep:#06282c;--red:#e5432d;--gold:#ffc845}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#041d22}
+body{color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{position:relative;width:100%;height:100%;overflow:hidden;background:var(--deep)}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,p{margin:0}
+h1{font:800 38px/1 Unbounded,"Golos Text",sans-serif;text-shadow:0 3px 0 #03191c,0 10px 24px #0009}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.big{display:block;width:100%;min-height:60px;padding:8px 20px 10px;border-radius:18px;background:linear-gradient(#f3614a,#d93a25);box-shadow:inset 0 2px 0 #ff9d8a,0 5px 0 #8c1f12,0 14px 26px #0008;color:#fff;font:600 20px/1.2 Unbounded,"Golos Text",sans-serif;text-shadow:0 1px 2px #7a1509}
+.big small{display:block;font:500 14px/1.3 "Golos Text",sans-serif;color:#ffe9dd;margin-top:2px}
+.big:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #ff9d8a,0 1px 0 #8c1f12,0 6px 14px #0008}
+.soft{min-height:48px;padding:8px 18px;border-radius:14px;background:linear-gradient(#1b6a6b,#0f4b50);box-shadow:inset 0 1px 0 #5fb8ac,0 4px 0 #052a2e,0 10px 18px #0006;font-weight:700}
+.soft:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #5fb8ac,0 1px 0 #052a2e}
+.ic{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border-radius:14px;background:linear-gradient(#154f53e6,#0a3539e6);box-shadow:inset 0 1px 0 #5fb8ac88,0 3px 0 #031b1e,0 8px 16px #0006}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mute .x{display:none}.mute.off .x{display:block}.mute.off .w{display:none}
+
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:16px 16px 18px;max-width:460px;margin:0 auto;overflow-y:auto;pointer-events:none}
+#menu>*{pointer-events:auto}
+#menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#menu header p{color:var(--dim);margin-top:8px;font-size:16px;text-shadow:0 1px 6px #000a}
+#m1{position:absolute;right:16px;top:16px}
+#hero{pointer-events:none;flex:1 1 0;min-height:110px}
+#levels{padding:12px 12px 13px;border-radius:22px;background:linear-gradient(#0a3a3fee,#062a2eee);box-shadow:inset 0 1px 0 #3f938b88,0 16px 34px #0009}
+#levels section+section{margin-top:8px}
+#levels section{display:flex;gap:8px;align-items:center}
+#levels h2{flex:0 0 60px;font:500 14px/1.1 "Golos Text",sans-serif;color:var(--dim)}
+#levels button{flex:1 1 0;height:52px;padding:5px 2px 4px;border-radius:13px;background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 0 #fff5,0 3px 0 #02171a,0 7px 12px #0006}
+#levels b{display:block;height:24px;font:600 17px/24px Unbounded,"Golos Text",sans-serif;text-shadow:0 1px 3px #0009}
+#levels b i{display:block;width:44px;height:27px;margin:-1px auto 0;background:var(--b) 0 50%/27px no-repeat,var(--s) 100% 50%/27px no-repeat}
+#levels span{display:flex;justify-content:center;gap:1px;margin-top:2px}
+#levels span svg{width:14px;height:14px}
+#levels button:disabled{cursor:default;background:#0b3236;box-shadow:inset 0 1px 0 #ffffff14;color:#6f9a97}
+#levels button:disabled b{text-shadow:none}#levels button:disabled b i{opacity:.38}#levels button:disabled span{opacity:.5}
+#levels .now{outline:2.5px solid var(--gold);outline-offset:2px}
+.felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}
+svg path{fill:#0005}svg path.on{fill:var(--gold)}
+.ic svg path{fill:none}
+#friends{display:flex;gap:10px}#friends button{flex:1 1 0;padding:6px 8px;background:linear-gradient(#e0a13a,#a9661c);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208;white-space:nowrap}
+.short #friends button{min-height:42px;font-size:15px}.wide #friends{width:400px}
+#net .card{max-width:440px;text-align:left}#net header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#net h2{font-size:22px}
+#nb p{margin:0 0 12px;color:#dff3ea}#nb label{display:block;font-size:15px;color:var(--dim);margin:0 0 5px}#nb .err{color:#ffb9a8;font-weight:700;margin:10px 0 0;min-height:22px}
+#nb input{width:100%;height:48px;padding:0 14px;border:0;border-radius:13px;background:#04181c;box-shadow:inset 0 0 0 1.5px #3f938b;color:var(--ink);font:700 17px "Golos Text",sans-serif;-webkit-user-select:text;user-select:text}#nb input:focus{outline:3px solid var(--gold);outline-offset:1px}#nb input::placeholder{color:#7fa8a2;font-weight:400}
+#nb .in{display:flex;gap:10px}#nb .in input{flex:1 1 0;text-transform:uppercase}#nb .in input::placeholder{text-transform:none}#nb .in button{flex:none}
+#nb .ar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#nb .ar button{flex:1 1 28%;min-height:46px;padding:4px 6px;border-radius:13px;background:linear-gradient(var(--c1),var(--c2));font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 #fff5,0 3px 0 #02171a;text-shadow:0 1px 3px #0009}#nb .ar [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+#nb .gap{margin-top:14px}#nb .or{margin:18px 0 6px;padding-top:14px;border-top:1px solid #ffffff1f}
+#nb .code{font:800 40px/1.1 Unbounded,"Golos Text",sans-serif;letter-spacing:.08em;text-align:center;margin:4px 0 14px;color:var(--gold);-webkit-user-select:text;user-select:text}
+#nb .big2{font:800 34px/1.1 Unbounded,"Golos Text",sans-serif;color:var(--gold);text-align:center;margin:2px 0 4px}#nb .mid{text-align:center}
+#nb ul{list-style:none;margin:0;padding:0;border-radius:15px;background:#0003;overflow:hidden}#nb li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border-top:1px solid #ffffff12}#nb li:first-child{border:0}#nb li i{flex:0 0 22px;font-style:normal;color:var(--dim);font-weight:700}#nb li span{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nb li b{font-weight:700}#nb li.me{background:#e0a13a2e}#nb li em{font-style:normal;color:var(--dim);font-size:14px}
+#nb .seg{display:flex;gap:6px;margin:16px 0 8px}#nb .seg button{flex:1 1 0;min-height:38px;padding:3px 6px;border-radius:12px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}#nb .seg [aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink)}
+#nb .two .soft{padding:8px 10px}#nb button:disabled{opacity:.5;cursor:default}
+#row{display:flex;gap:10px;align-items:center}
+#row .big{flex:1}
+#tot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:var(--dim)}
+#tot>span{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}#tot svg{width:18px;height:18px}
+#tot div{display:flex;gap:8px}
+#tot .soft{min-height:44px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.wide #menu{max-width:1080px;justify-content:center;align-items:flex-end;padding:26px 32px}.wide #lv,.wide #row{width:400px}
+.wide #menu header{position:absolute;left:32px;right:32px;top:26px}.wide #hero{position:absolute;left:32px;right:470px;top:120px;bottom:36px}.wide #lv{margin-top:70px}
+.wide #levels button{height:56px}.wide h1{font-size:50px}
+.wide #m1{right:0;top:0}
+.short #tabs{margin-bottom:5px}.short #tabs button{min-height:36px}.short #tot{margin-top:7px!important}.short #hero{min-height:84px}.short #menu{gap:8px;padding-block:12px 14px}.short h1{font-size:31px}.short #levels button{height:47px}.short #levels{padding-block:9px 11px}
+#tabs{display:flex;gap:6px;margin-bottom:7px}#tabs button{flex:1 1 0;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
+#tabs button[aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink);box-shadow:inset 0 1px 0 #7fd6c8,0 3px 0 #052a2e}
+#lv #tot{margin-top:10px}
+.tiny #hero{min-height:64px}.tiny #menu header p{display:none}
+.wide.short #lv{margin-top:0}.wide.short #levels button{height:42px}.wide.short #m1{right:416px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
+
+#hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0410148c,#04101400 128px)}
+#bar{display:flex;align-items:center;gap:8px;padding:12px 12px 0;max-width:720px;margin:0 auto}
+#bar button{pointer-events:auto}
+#name{flex:1;text-align:center;font:600 15px/1.2 Unbounded,"Golos Text",sans-serif;text-shadow:0 2px 6px #000c}
+#goal{display:flex;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 12px}.side{padding:4px 10px 3px;border-radius:13px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f}
+.side b{font-weight:700;font-size:15px;text-shadow:0 1px 4px #000c}.side p{display:flex;height:24px;margin:1px 0 0 -3px}
+.side i{width:23px;height:24px;flex:0 1 23px;background:center/27px no-repeat;opacity:.34;filter:grayscale(.7)}
+.side i.b{background-image:var(--b)}.side i.s{background-image:var(--s)}.side i.khan{background-image:var(--k)}
+.side i.on{opacity:1;filter:none}
+.foe{text-align:right}.foe p{justify-content:flex-end;margin:1px -3px 0 0}
+.side.act b{color:var(--gold)}
+#say{position:absolute;left:16px;right:16px;top:126px;text-align:center;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none}
+#say span{display:inline-block;max-width:420px;padding:9px 16px;border-radius:14px;background:#04181ce6;box-shadow:inset 0 1px 0 #ffffff22,0 8px 20px #0007}
+#say.on{opacity:1;transform:none}
+.wide.short #bar,.wide.short #goal{max-width:none}.wide.short #name{flex:0 1 150px;margin-right:auto;text-align:left}.wide.short #bar span{display:none}.wide.short #hud{background:none}
+.wide.short #say{right:auto;width:190px;left:12px;text-align:left}
+.arr{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;opacity:.9}
+
+.veil{position:absolute;inset:0;display:flex;padding:16px;background:#020e11a8;overflow-y:auto}
+.card{width:100%;max-width:400px;margin:auto;padding:24px 20px 24px;border-radius:26px;background:linear-gradient(#17595c,#0a3539 60%);box-shadow:inset 0 1px 0 #6cc9bb,0 24px 60px #000b;text-align:center;animation:up .3s cubic-bezier(.2,1.3,.4,1)}
+.card h2{font:800 25px/1.15 Unbounded,"Golos Text",sans-serif}
+#os{display:flex;justify-content:center;gap:6px;margin:14px 0 2px}#os svg{width:62px;height:62px;filter:drop-shadow(0 4px 3px #0007)}#os svg:nth-child(2){width:76px;height:76px;margin-top:-10px}
+#op{margin:12px 0 20px;color:#dff3ea}
+.two{display:flex;gap:10px;margin-top:16px}.two button{flex:1 1 0}
+#sheet .card{max-width:480px;text-align:left}
+#sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold);font-weight:700}
+#help>p{margin-top:14px;color:#cfe9e0;font-size:15px}
+#poses,#dyes{display:flex;gap:6px;margin-top:8px;text-align:center}#poses div{flex:1 1 0}
+#poses canvas,#dyes canvas{width:100%;max-width:92px;display:block;margin:0 auto -4px;filter:drop-shadow(3px 6px 4px #0007)}
+#poses b,#dyes b{display:block;font-size:15px}#poses span,#dyes span{display:block;font-size:13px;line-height:1.25;color:var(--dim)}
+#dyes b{font-size:14px}#dyes{flex-wrap:wrap;justify-content:center;gap:10px}
+#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
+@keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}#say{transition:none}}
+</style></head><body>
+<div id="app">
+  <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
+  <div id="menu" hidden>
+    <header><div><h1>Асық ату</h1><p>Выбейте асыки из круга</p></div><div><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></header>
+    <div id="hero"></div>
+    <div id="lv"><div id="tabs"><button data-p="0" id="tab0">Уровни 1–12</button><button data-p="1" id="tab1">Уровни 13–24</button></div><div id="levels"></div><div id="tot"><span><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><div><button class="soft" id="bdye">Мой сақа</button><button class="soft" id="bhelp">Правила</button></div></div></div>
+    <div id="friends" hidden><button class="soft" id="bduel">Дуэль с другом</button><button class="soft" id="bday">Уровень дня</button></div><div id="row"><button class="big" id="play">Играть</button></div>
+  </div>
+  <div id="hud" hidden>
+    <div id="bar"><button class="ic" id="home" aria-label="К уровням"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+    <div id="goal"></div>
+  </div>
+  <button class="ic arr" id="left" aria-label="Сдвинуть сақа влево" hidden><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+  <button class="ic arr" id="right" aria-label="Сдвинуть сақа вправо" hidden><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+  <div id="say" role="status"><span id="sayt"></span></div>
+  <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
+  <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12 и 24.</p></div>
+    <div id="dyes"></div></div></div>
+  <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
+  <div id="load">Раскладываем асыки…</div>
+</div>
+<script>/*ASSETS*/</script>
+<script>/*engine.js*/</script>
+<script>/*art.js*/</script>
+<script>/*sound.js*/</script>
+<script>/*game.js*/</script>
+</body></html>
