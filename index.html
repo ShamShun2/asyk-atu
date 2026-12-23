@@ -113,6 +113,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #say.on{opacity:1;transform:none}#sayf{display:none}#say.ata{display:flex;align-items:center;justify-content:center;gap:9px}#say.ata #sayf{display:block;flex:none;width:52px;height:80px;margin:-18px 0;filter:drop-shadow(0 3px 5px #000a)}#say.ata span{max-width:360px;padding:9px 15px 10px;border-radius:16px 16px 16px 5px;text-align:left;font-size:15px;line-height:1.3;color:#d5ebe3}#say.ata b{display:block;color:#ffe2a0;font-size:16px;line-height:1.3}#oa{display:flex;align-items:center;gap:11px;margin:-6px 0 18px;text-align:left}#oaf{flex:none;width:52px;height:80px;filter:drop-shadow(0 3px 5px #0008)}#oat{padding:10px 14px;border-radius:15px 15px 15px 5px;background:#0003;color:#ffe2a0;font-weight:700;font-size:16px;line-height:1.3}#blearn,#binst{display:block;width:100%;margin-bottom:14px}
 #emob path,#emob circle{fill:none;stroke-width:2.1}.cool{opacity:.45}
 .emo{position:absolute;z-index:8;top:8px;left:max(116px,calc(50% - 244px));display:flex;align-items:center;gap:8px;max-width:min(236px,calc(100% - 128px));padding:7px 13px 7px 9px;border-radius:16px;background:#f8ecd0;color:#2b1c05;font-weight:700;font-size:14px;line-height:1.15;box-shadow:0 8px 20px #0008;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.9);transform-origin:0 100%;transition:opacity .18s,transform .18s,visibility .18s}.emo.on{opacity:1;visibility:visible;transform:none}.emo i{font:normal 27px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.emo::after{content:"";position:absolute;bottom:-7px;left:18px;border:8px solid transparent;border-top-color:#f8ecd0;border-bottom:0}.emo.foe1{left:auto;right:max(12px,calc(50% - 348px));transform-origin:100% 100%;background:#ffd76a}.emo.foe1::after{left:auto;right:22px;border-top-color:#ffd76a}.wide.short .emo{left:116px}.wide.short .emo.foe1{left:auto;right:12px}
+#kinds h3{margin:14px 0 8px;font:600 16px/1.3 Unbounded,"Golos Text",sans-serif}#kinds .looks{display:flex;flex-wrap:wrap;gap:8px}#kinds .looks button{width:calc(20% - 7px);min-width:52px;margin:0;padding:4px;justify-content:center;border-radius:13px}#kinds .looks canvas{width:100%;max-width:56px;display:block;filter:drop-shadow(2px 4px 3px #0007)}
 #emos{position:absolute;z-index:7;top:64px;left:max(12px,calc(50% - 348px));width:min(376px,calc(100% - 24px));max-height:calc(100% - 76px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:20px;background:#04181cf2;box-shadow:inset 0 1px 0 #ffffff2a,0 14px 34px #000a}#emos .soft{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 10px;text-align:left;white-space:normal;font-size:14px;line-height:1.15}#emos .soft i,.erow button{font:normal 24px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}#emos .sw{grid-column:1/-1;margin:0}.wide.short #emos{left:12px;width:min(720px,calc(100% - 24px));grid-template-columns:repeat(4,1fr)}
 .erow{display:flex;gap:8px;margin:12px 0}.erow button{flex:1;min-height:46px;padding:0}.pair .look{align-items:center;padding:7px 8px 8px 12px}.look .soft{min-height:38px;padding:4px 16px;font-size:15px}
 .wide.short #bar,.wide.short #goal{max-width:none}.wide.short #name{flex:0 1 150px;margin-right:auto;text-align:left}.wide.short #bar span{display:none}.wide.short #hud{background:none}
@@ -2015,7 +2016,7 @@ const KK = Object.assign(Object.create(null), {
   "Почти не отскакивает: где ударила, там и осталась": "Серпілмейді дерлік: тиген жерінде қалады",
   "Сақа: {0}. Выбрать другую": "Сақа: {0}. Басқасын таңдау",
   "Какой сақа бросать": "Қай сақаны лақтырасыз",
-  "Выбор действует до конца партии. Соперник тоже может взять любую.": "Таңдау партия соңына дейін. Қарсылас та кез келгенін ала алады.",
+  "Менять можно перед каждым своим броском. Соперник тоже может.": "Әр лақтырысыңыздың алдында ауыстыруға болады. Қарсылас та ауыстыра алады.",
   "Менять можно до первого броска. Звёзды и очки за любую одинаковые.": "Бірінші лақтыруға дейін ауыстыруға болады. Жұлдыз бен ұпай бәріне бірдей.",
   "Кто три раза не успеет бросить, отдаёт ставку.": "Үш рет лақтырып үлгермеген бәсін береді.",
   "Кто пропадёт на своём ходу больше чем на 5 минут, отдаёт ставку.": "Өз кезегінде 5 минуттан артық жоғалған бәсін береді.",
@@ -2323,7 +2324,8 @@ const KK = Object.assign(Object.create(null), {
   "Последний ход, бросает {0}. Для победы нужно очков: {1}": "Соңғы жүріс, лақтыратын: {0}. Жеңіске керек ұпай: {1}",
   "{0} выбывает, дальше проходит {1}.": "{0} ойыннан шығады, әрі қарай {1} өтеді.",
   "Сейчас никто не бросает. Игра продолжится, когда соперники зайдут": "Қазір ешкім лақтырып жатқан жоқ. Қарсыластар кіргенде ойын жалғасады",
-  "Сейчас бросает {0}": "Қазір {0} лақтырады"
+  "Сейчас бросает {0}": "Қазір {0} лақтырады",
+  "Как она выглядит": "Сақаның түрі", "{0} берёт другую сақа: {1}": "{0} басқа сақа алды: {1}"
 });
 </script>
 <script>
@@ -2485,7 +2487,7 @@ const KK = Object.assign(Object.create(null), {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = Math.max(0, me()), b = 1 - a, eye = net && net.watch;
     const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
-    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye ? esc(net.names[0]) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
+    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye && M.kinds[0] !== "usual" ? `<i class="kd">${kindPic(M.kinds[0])}</i>` : ""}${eye ? esc(net.names[0]) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
     else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else if (L.boss) $("goal").innerHTML = `<div class="side"><b>${tr("Великан: {0} из {1}", M.score[0], M.need)}</b><p>${pip(M.score[0], M.need, "b khan")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
@@ -2529,19 +2531,20 @@ const KK = Object.assign(Object.create(null), {
 
   /* ---------- the turn ---------- */
   /* the сақа is chosen until the first throw of a game. The level of the day and tournaments are the same for everybody: the usual one */
-  const canKind = () => !!M && mode === "game" && !M.L.bag && !M.mine && !day && M.turn === me() && (net ? Online.kinds() : bot || trek || level > 1);
-  function take() { if (M.mine || M.turn !== me()) return; M.kinds[me()] = canKind() && !(help && M.L.sol) ? save.kind : "usual"; M.air(); }
-  function kindBtn() { const on = state === "aim" && canKind(), b = $("kind"), k = M ? M.kinds[me()] : "usual"; show("kind", on); if (on) { show("air", true); app.classList.add("hard"); b.className = "soft" + (M.L.wind || !$("mood").hidden || !$("tipb").hidden ? " slim" : "") + (save.tips.kind || level >= 0 && level < 4 || trek ? "" : " hint"); b.innerHTML = kindPic(k) + `<span>${tr(KIND[k][0])}</span>`; b.setAttribute("aria-label", tr("Сақа: {0}. Выбрать другую", tr(KIND[k][0]))); } }
+  const swap = () => !!bot || !!net && Online.kinds();      // in a duel another сақа may be taken before every throw of one's own
+  const canKind = () => !!M && mode === "game" && !M.L.bag && (!M.mine || swap()) && !day && M.turn === me() && (net ? Online.kinds() : bot || trek || level > 1);
+  function take() { if (M.mine && !swap() || M.turn !== me()) return; M.kinds[me()] = canKind() && !(help && M.L.sol) ? save.kind : "usual"; M.air(); }
+  function kindBtn() { const on = state === "aim" && canKind(), b = $("kind"), k = M ? M.kinds[me()] : "usual"; show("kind", on); if (on) { show("air", true); app.classList.add("hard"); b.className = "soft" + (M.L.wind || !$("mood").hidden || !$("tipb").hidden || M.mine ? " slim" : "") + (save.tips.kind || level >= 0 && level < 4 || trek ? "" : " hint"); b.innerHTML = kindPic(k) + `<span>${tr(KIND[k][0])}</span>`; b.setAttribute("aria-label", tr("Сақа: {0}. Выбрать другую", tr(KIND[k][0]))); } }
   function kindSheet() {
     $("st").textContent = tr("Какой сақа бросать"); for (const e of ["help", "today", "dyes"]) $(e).hidden = true; const B = $("kinds"); B.hidden = false; B.textContent = "";
     for (const k in KIND) { const b = document.createElement("button"); b.setAttribute("aria-pressed", M.kinds[me()] === k); b.innerHTML = `${kindPic(k)}<span><b>${tr(KIND[k][0])}</b><small>${tr(KIND[k][1])}</small></span>`; b.onclick = () => { Snd.tap(); save.kind = k; keep(); show("sheet", false); if (M && canKind()) { help = help && !M.L.sol; guide = help ? { n: 0, best: null } : null; take(); kindBtn(); dirty = true; } }; B.append(b); }
-    B.insertAdjacentHTML("beforeend", `<p>${tr(net ? "Выбор действует до конца партии. Соперник тоже может взять любую." : "Менять можно до первого броска. Звёзды и очки за любую одинаковые.")}</p>`); show("sheet", true); save.tips.kind = 1; keep(); kindBtn(); $("close").focus({ preventScroll: true });
+    B.insertAdjacentHTML("beforeend", `<p>${tr(swap() ? "Менять можно перед каждым своим броском. Соперник тоже может." : "Менять можно до первого броска. Звёзды и очки за любую одинаковые.")}</p>`); const h = document.createElement("h3"), w = document.createElement("div"); h.textContent = tr("Как она выглядит"); w.className = "looks"; for (const d of DYE.filter(has)) { const b = document.createElement("button"); b.setAttribute("aria-pressed", save.dye === d[0]); b.setAttribute("aria-label", tr(d[2])); b.append(pic("buk", d[0], 120)); b.onclick = () => { Snd.tap(); save.dye = d[0]; keep(); if (saka && state === "aim") saka.dye = d[0]; for (const x of w.children) x.setAttribute("aria-pressed", x === b); dirty = true; }; w.append(b); } B.append(h, w); show("sheet", true); save.tips.kind = 1; keep(); kindBtn(); $("close").focus({ preventScroll: true });
   }
   $("kind").onclick = () => { Snd.tap(); if (state === "aim" && canKind()) { drag = null; pow = 0; kindSheet(); } };
   function turn() {
     take();
     ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; lob = wish3 && !M.near; guide = help && M.turn === me() ? { n: 0, best: null } : null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
-    saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: (net && net.watch ? M.turn : M.turn !== me()) ? foeDye() : save.dye };
+    saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: net && M.turn !== me() ? Online.dyeOf(M.turn) : M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (teach && M.log.length) { lesson = true; taughtAt = ""; teacher(M.near ? "hit" : "miss"); } else if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
@@ -2554,7 +2557,7 @@ const KK = Object.assign(Object.create(null), {
     if (M.turn === me()) M.mine = true; goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked || teach) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
     const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
-    t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
+    t0 = clock; acc = 0; Snd.throw(p); M.log.push(Object.assign(M.T.last, { k: M.kinds[M.turn] })); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
   }
   /* the twist: press the button, aim as usual and let go, then draw a finger to the side. The arrows and the button «Бросить» do the same without a gesture */
@@ -2878,10 +2881,10 @@ const KK = Object.assign(Object.create(null), {
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), stakes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
     function agree(c, r) { const own = $("nt").textContent === tr("Дуэль"); card(r.hard ? "Сложная дуэль" : "Асыки на кону", [r.stake && el("div", { cls: "big2", text: asyks(r.stake) }), r.stake && el("p", { text: tr("Друг зовёт сыграть на асыки: каждый ставит {0}, победитель забирает всё. В вашем мешочке {1}.", asyks(r.stake), save.purse.bag) + " " + LOSE(r.hard) }), r.hard && el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), r.hard && el("p", { text: OPEN }), act(big(r.stake ? "Поставить и играть" : "Играть"), () => join(c, r)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
@@ -2954,10 +2957,11 @@ const KK = Object.assign(Object.create(null), {
       show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), v.pot ? tr("На кону: {0}", asyks(v.pot * 2)) : tr(net.watch ? "Вы смотрите" : v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair || M.L.wind) M.load(v.m); M.mine = v.shots.some(s => s.w === net.me && !s.late); hud();
       if (M.over) { state = "wait"; t0 = clock; } else { turn(); if (net.watch) say(!v.hard && !v.p.some(p => p.on) ? tr("Сейчас никто не бросает. Игра продолжится, когда соперники зайдут") : tr(v.shots.length ? "Сейчас бросает {0}" : "Первым бросает {0}.", foeName()), 4500); else if (!v.shots.length) say((M.turn === net.me ? tr("Вы бросаете первым.") : tr("Первым бросает {0}.", net.foe)) + " " + (v.hard ? tr("Звание соперника: {0}.", tr(RANKS[rank(v.p[1 - v.me].pts)][1])) + " " : "") + (v.pot ? LOSE(v.hard) : v.stake ? tr(v.many ? "Сегодня вы уже 10 раз играли на асыки с этим другом, эта партия без ставки." : "Ставить нечего, эта партия без ставки.") : tr(M.L.tip)), v.pot ? 7000 : 5500); }
     }
-    function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++]; if (v.m.kinds && s.w !== net.me && M.kinds[s.w] !== v.m.kinds[s.w]) { M.kinds[s.w] = v.m.kinds[s.w]; M.air(); hud(); }
-      if (s.late) { M.pass(); hud(); next(); if (!M.over) say(s.w === net.me ? tr("Время вышло, ход переходит") : tr("{0} не успевает бросить", net.watch ? net.names[s.w] : net.foe), 2600); return; } ai = { a: s, x0: sx }; M.T.clk = Math.max(0, s.clk - .85); $("say").classList.remove("on"); state = "foe"; t0 = clock; dirty = true; }
+    const dyeOf = k => { const d = net.view && net.view.p[k] && net.view.p[k].dye; return DYE.some(x => x[0] === d) ? d : k || !net.watch ? foeDye() : "red"; };      // the friend's own сақа, as it looks on their phone
+    function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++], k = s.k || (v.m.kinds || {})[s.w] || "usual"; let took = ""; if (!s.late && s.w !== net.me) { if (M.kinds[s.w] !== k) { M.kinds[s.w] = k; M.air(); hud(); took = tr("{0} берёт другую сақа: {1}", net.watch ? net.names[s.w] : net.foe, tr(KIND[k][0]).toLowerCase()); } if (saka) saka.dye = dyeOf(s.w); }
+      if (s.late) { M.pass(); hud(); next(); if (!M.over) say(s.w === net.me ? tr("Время вышло, ход переходит") : tr("{0} не успевает бросить", net.watch ? net.names[s.w] : net.foe), 2600); return; } ai = { a: s, x0: sx }; M.T.clk = Math.max(0, s.clk - .85); $("say").classList.remove("on"); if (took) say(took, 1700); state = "foe"; t0 = clock; dirty = true; }
     async function sent(s) {
-      const n = net, k = n.done++; n.sending = true; const shot = thin(s), r = await sure("shot", { code: n.code, round: n.round, n: k, shot, kind: M.kinds[n.me], fair: 1 }, () => net === n); if (net !== n) return;
+      const n = net, k = n.done++; n.sending = true; const shot = thin(s), r = await sure("shot", { code: n.code, round: n.round, n: k, shot, kind: M.kinds[n.me], dye: save.dye, fair: 1 }, () => net === n); if (net !== n) return;
       n.sending = false; if (r.ok) sync(r.view); else { n.round = 0; ask(); } if (state === "hold") next();
     }
     async function late() {                              // the 15 seconds are over: ask the server to pass the turn
@@ -3076,7 +3080,7 @@ const KK = Object.assign(Object.create(null), {
       } finally { busy = false; }
     }
     function tell() {
-      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; if (M.L.goal === "hat") g.seed = M.seed; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
+      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : bot && s.k ? Object.assign(thin(s), { k: s.k }) : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; if (M.L.goal === "hat") g.seed = M.seed; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
@@ -3093,12 +3097,12 @@ const KK = Object.assign(Object.create(null), {
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, lv: 1 }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, lv: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
@@ -3272,7 +3276,7 @@ const KK = Object.assign(Object.create(null), {
     }
     for (const [b, f] of [["bduel", duel], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, kinds: () => !!(net && net.view && net.view.kn && !net.view.cup), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
+    return { unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
   })();
 
 

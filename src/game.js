@@ -156,7 +156,7 @@
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = Math.max(0, me()), b = 1 - a, eye = net && net.watch;
     const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
-    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye ? esc(net.names[0]) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
+    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye && M.kinds[0] !== "usual" ? `<i class="kd">${kindPic(M.kinds[0])}</i>` : ""}${eye ? esc(net.names[0]) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
     else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else if (L.boss) $("goal").innerHTML = `<div class="side"><b>${tr("Великан: {0} из {1}", M.score[0], M.need)}</b><p>${pip(M.score[0], M.need, "b khan")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
@@ -200,19 +200,20 @@
 
   /* ---------- the turn ---------- */
   /* the сақа is chosen until the first throw of a game. The level of the day and tournaments are the same for everybody: the usual one */
-  const canKind = () => !!M && mode === "game" && !M.L.bag && !M.mine && !day && M.turn === me() && (net ? Online.kinds() : bot || trek || level > 1);
-  function take() { if (M.mine || M.turn !== me()) return; M.kinds[me()] = canKind() && !(help && M.L.sol) ? save.kind : "usual"; M.air(); }
-  function kindBtn() { const on = state === "aim" && canKind(), b = $("kind"), k = M ? M.kinds[me()] : "usual"; show("kind", on); if (on) { show("air", true); app.classList.add("hard"); b.className = "soft" + (M.L.wind || !$("mood").hidden || !$("tipb").hidden ? " slim" : "") + (save.tips.kind || level >= 0 && level < 4 || trek ? "" : " hint"); b.innerHTML = kindPic(k) + `<span>${tr(KIND[k][0])}</span>`; b.setAttribute("aria-label", tr("Сақа: {0}. Выбрать другую", tr(KIND[k][0]))); } }
+  const swap = () => !!bot || !!net && Online.kinds();      // in a duel another сақа may be taken before every throw of one's own
+  const canKind = () => !!M && mode === "game" && !M.L.bag && (!M.mine || swap()) && !day && M.turn === me() && (net ? Online.kinds() : bot || trek || level > 1);
+  function take() { if (M.mine && !swap() || M.turn !== me()) return; M.kinds[me()] = canKind() && !(help && M.L.sol) ? save.kind : "usual"; M.air(); }
+  function kindBtn() { const on = state === "aim" && canKind(), b = $("kind"), k = M ? M.kinds[me()] : "usual"; show("kind", on); if (on) { show("air", true); app.classList.add("hard"); b.className = "soft" + (M.L.wind || !$("mood").hidden || !$("tipb").hidden || M.mine ? " slim" : "") + (save.tips.kind || level >= 0 && level < 4 || trek ? "" : " hint"); b.innerHTML = kindPic(k) + `<span>${tr(KIND[k][0])}</span>`; b.setAttribute("aria-label", tr("Сақа: {0}. Выбрать другую", tr(KIND[k][0]))); } }
   function kindSheet() {
     $("st").textContent = tr("Какой сақа бросать"); for (const e of ["help", "today", "dyes"]) $(e).hidden = true; const B = $("kinds"); B.hidden = false; B.textContent = "";
     for (const k in KIND) { const b = document.createElement("button"); b.setAttribute("aria-pressed", M.kinds[me()] === k); b.innerHTML = `${kindPic(k)}<span><b>${tr(KIND[k][0])}</b><small>${tr(KIND[k][1])}</small></span>`; b.onclick = () => { Snd.tap(); save.kind = k; keep(); show("sheet", false); if (M && canKind()) { help = help && !M.L.sol; guide = help ? { n: 0, best: null } : null; take(); kindBtn(); dirty = true; } }; B.append(b); }
-    B.insertAdjacentHTML("beforeend", `<p>${tr(net ? "Выбор действует до конца партии. Соперник тоже может взять любую." : "Менять можно до первого броска. Звёзды и очки за любую одинаковые.")}</p>`); show("sheet", true); save.tips.kind = 1; keep(); kindBtn(); $("close").focus({ preventScroll: true });
+    B.insertAdjacentHTML("beforeend", `<p>${tr(swap() ? "Менять можно перед каждым своим броском. Соперник тоже может." : "Менять можно до первого броска. Звёзды и очки за любую одинаковые.")}</p>`); const h = document.createElement("h3"), w = document.createElement("div"); h.textContent = tr("Как она выглядит"); w.className = "looks"; for (const d of DYE.filter(has)) { const b = document.createElement("button"); b.setAttribute("aria-pressed", save.dye === d[0]); b.setAttribute("aria-label", tr(d[2])); b.append(pic("buk", d[0], 120)); b.onclick = () => { Snd.tap(); save.dye = d[0]; keep(); if (saka && state === "aim") saka.dye = d[0]; for (const x of w.children) x.setAttribute("aria-pressed", x === b); dirty = true; }; w.append(b); } B.append(h, w); show("sheet", true); save.tips.kind = 1; keep(); kindBtn(); $("close").focus({ preventScroll: true });
   }
   $("kind").onclick = () => { Snd.tap(); if (state === "aim" && canKind()) { drag = null; pow = 0; kindSheet(); } };
   function turn() {
     take();
     ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; lob = wish3 && !M.near; guide = help && M.turn === me() ? { n: 0, best: null } : null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
-    saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: (net && net.watch ? M.turn : M.turn !== me()) ? foeDye() : save.dye };
+    saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: net && M.turn !== me() ? Online.dyeOf(M.turn) : M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (teach && M.log.length) { lesson = true; taughtAt = ""; teacher(M.near ? "hit" : "miss"); } else if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
@@ -225,7 +226,7 @@
     if (M.turn === me()) M.mine = true; goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked || teach) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
     const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
-    t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
+    t0 = clock; acc = 0; Snd.throw(p); M.log.push(Object.assign(M.T.last, { k: M.kinds[M.turn] })); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
   }
   /* the twist: press the button, aim as usual and let go, then draw a finger to the side. The arrows and the button «Бросить» do the same without a gesture */

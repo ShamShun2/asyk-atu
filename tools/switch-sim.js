@@ -1,0 +1,13 @@
+// what it gives to change the сақа before every throw. A choosing hand tries out all four in mind and takes the best one. usage: node switch-sim.js seconds seed ; prints JSON, node switch-sim.js show file
+const { Asyk: A } = require("../src/engine.js"), fs = require("fs"), K = Object.keys(A.KINDS); let s = 11 + (+process.argv[3] || 0) * 7717; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, F = Object.keys(A.ARENAS), R = {}, U = {};
+if (process.argv[2] === "show") { const T = {}; for (const l of fs.readFileSync(process.argv[3], "utf8").trim().split("\n")) { const o = JSON.parse(l); for (const k in o) { const t = T[k] || (T[k] = o[k].map(() => 0)); o[k].forEach((x, i) => { t[i] += x; }); } } for (const k in T) { const [n, a, f] = T[k]; console.log(k.padEnd(34), "duels", String(n).padStart(6), "side A wins", (a / n * 100).toFixed(1) + "%", "the first one wins", (f / n * 100).toFixed(1) + "%", "±" + (100 * Math.sqrt(.25 / n) * 2).toFixed(1)); } process.exit(); }
+const noise = (M, sd, a) => (A.gauss(rnd) * sd * (M.near ? .7 : 1) * Math.PI / 180) + A.gauss(rnd) * A.spread(a.pow) * .8 * M.sharp;
+function aim(M, how, sd) { const w = M.turn; let b = null; for (const k of how === "any" ? K : [how, how, how, how]) {      // the one who doesn't choose thinks just as long
+    M.kinds[w] = k; M.air(); const a = A.think(M.T, M.near, 0, rnd, 3); let v = 0; for (let i = 0; i < 4; i++) v += Math.max(0, M.judge(M.T.simulate(a.x, M.near, a.ang + noise(M, sd, a), a.pow, a.cur || 0, a.lob))); if (!b || v > b.v) b = { a, k, v }; } M.kinds[w] = b.k; M.air(); if (how === "any") U[b.k] = [(U[b.k] || [0])[0] + 1, 0, 0]; return b.a; }
+const T = +process.argv[2] * 1000, t0 = Date.now(), PAIR = [["any", "usual"], ["any", "any"]];
+for (let i = 0; Date.now() - t0 < T; i++) {
+  const [a, b] = PAIR[i % 2], j = Math.floor(i / 2), f = F[j % F.length], hard = Math.floor(j / F.length) & 1, sd = [1.2, 2.4][Math.floor(j / F.length / 2) % 2], M = new A.Match(A.mixed(f, !!hard)); M.seed = Math.floor(rnd() * 2e9); M.fair = true; const first = M.turn = rnd() < .5 ? 0 : 1; M.air(); let n = 0;
+  while (!M.over && n++ < 200) { const t = aim(M, [a, b][M.turn], sd); M.play({ x: t.x, ang: t.ang + noise(M, sd, t), pow: t.pow, cur: t.cur || 0, lob: t.lob, clk: 0 }); }
+  const w = M.over === "win" ? 0 : 1; for (const g of [`${a} - ${b}`, `${a} - ${b} hand ${sd}`, `${a} - ${b} ${hard ? "hard" : "plain"}`]) { const q = R[g] || (R[g] = [0, 0, 0]); q[0]++; q[1] += !w; q[2] += w === first; }
+}
+console.log(JSON.stringify(Object.assign(R, Object.fromEntries(Object.entries(U).map(([k, v]) => ["chosen " + k, v])))));
