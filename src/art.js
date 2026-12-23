@@ -318,18 +318,23 @@
       const m = Math.sign(p.cur), q = 15.5 * s, a0 = p.ang - Math.PI / 2 - m * .25, a1 = a0 + m * (.35 + 1.15 * Math.abs(p.cur)), ex = Math.cos(a1) * q, ey = Math.sin(a1) * q, dx = -Math.sin(a1) * m, dy = Math.cos(a1) * m; g.lineCap = g.lineJoin = "round";
       for (const [col, lw] of [["rgba(0,20,26,.55)", 3], ["#8ff5e2", 1.7]]) { g.strokeStyle = col; g.lineWidth = lw * s; g.beginPath(); g.arc(0, 0, q, a0, a1, m < 0); g.moveTo(ex - dx * 3.2 * s - dy * 2.4 * s, ey - dy * 3.2 * s + dx * 2.4 * s); g.lineTo(ex + dx * s, ey + dy * s); g.lineTo(ex - dx * 3.2 * s + dy * 2.4 * s, ey - dy * 3.2 * s - dx * 2.4 * s); g.stroke(); }
     }
-    if (!p.blind) { g.save(); g.rotate(p.ang); const w = Math.tan(p.spread * 1.6) * reach, w0 = 2.4 * s, q = g.createLinearGradient(0, 0, 0, -reach);
+    if (!p.blind && !p.lob) { g.save(); g.rotate(p.ang); const w = Math.tan(p.spread * 1.6) * reach, w0 = 2.4 * s, q = g.createLinearGradient(0, 0, 0, -reach);
     q.addColorStop(0, "rgba(255,244,214,.34)"); q.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = q; g.beginPath();
     if (p.arc) { for (let i = 0; i <= 10; i++) g.lineTo(p.arc(reach / s * i / 10) * s - w0 - w * i / 10, -reach * i / 10); for (let i = 10; i >= 0; i--) g.lineTo(p.arc(reach / s * i / 10) * s + w0 + w * i / 10, -reach * i / 10); }
     else { g.moveTo(-w0, 0); g.lineTo(-w0 - w, -reach); g.lineTo(w0 + w, -reach); g.lineTo(w0, 0); } g.fill();
     const bend = d => { const t = d / s / (205 * (.22 + .78 * p.pow) * .9); return .5 * (p.slope || 0) * t * t * s; };
     for (let d = 11 * s, i = 0; d < reach; d += 6.2 * s, i++) { g.globalAlpha = 1 - d / reach * .85; g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(bend(d) * Math.cos(p.ang) + (p.arc ? p.arc(d / s) * s : 0), -d + bend(d) * Math.sin(p.ang), Math.max(.5, 1.15 - i * .07) * s, 0, TAU); g.fill(); }
     g.restore(); } g.globalAlpha = 1;                 // in a hard duel only the arc of power is left
-    if (p.hop && p.pow > 0) {                          // Baikonur: the place where the сақа comes down
+    if (p.lob && p.pow > 0 && !p.blind) {              // навес: its shadow waits at the landing place, the way there is an arc in the air
+      g.save(); g.rotate(p.ang); g.translate(0, -p.hop * s); g.globalAlpha = .55; g.drawImage(shadow, -7 * s, -5.5 * s, 14 * s, 11 * s); g.restore(); g.save(); g.scale(1, 1 / K); g.fillStyle = "#8ff5e2";
+      for (let i = 1; i < 11; i++) { const t = i / 11, d = p.hop * t * s, z = 4 * t * (1 - t) * p.hop * .3 * s; g.globalAlpha = .95; g.beginPath(); g.arc(Math.sin(p.ang) * d, -Math.cos(p.ang) * d * K - z, 1.05 * s, 0, TAU); g.fill(); } g.restore(); g.globalAlpha = 1;
+    }
+    if (p.hop && p.pow > 0 && !(p.lob && p.blind)) {   // the place where the сақа comes down
       g.save(); g.rotate(p.ang); g.translate(0, -p.hop * s); g.globalAlpha = .95; g.strokeStyle = "#fff"; g.lineWidth = .9 * s; g.setLineDash([2.2 * s, 1.6 * s]); g.beginPath(); g.arc(0, 0, 5 * s, 0, TAU); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(-1.8 * s, 0); g.lineTo(1.8 * s, 0); g.moveTo(0, -1.8 * s); g.lineTo(0, 1.8 * s); g.stroke(); g.restore();
     }
     const r = 11.5 * s, a0 = Math.PI * .5; g.lineCap = "round"; g.lineWidth = 2.1 * s; g.strokeStyle = "rgba(0,0,0,.42)"; g.beginPath(); g.arc(0, 0, r, a0 - 2.2, a0 + 2.2); g.stroke();
     if (p.pow > 0) { g.lineWidth = 1.5 * s; g.strokeStyle = p.pow < .45 ? "#ffe08a" : p.pow < .78 ? "#ff9b3d" : "#ff4a30"; g.beginPath(); g.arc(0, 0, r, a0 + 2.2 - 4.4 * p.pow, a0 + 2.2); g.stroke(); }
+    if (p.want) { const q = a0 + 2.2 - 4.4 * p.want; g.lineWidth = 1.7 * s; g.strokeStyle = "#fff6b0"; g.beginPath(); g.moveTo(Math.cos(q) * (r - 2.6 * s), Math.sin(q) * (r - 2.6 * s)); g.lineTo(Math.cos(q) * (r + 3.4 * s), Math.sin(q) * (r + 3.4 * s)); g.stroke(); }
     g.restore();
   }
 
@@ -391,6 +396,10 @@
       g.lineWidth = 3.4 * V.s; g.strokeStyle = "rgba(255,200,69,.28)"; g.beginPath(); g.arc(0, 0, D.rim * V.s, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = "#ffd76a"; g.stroke(); g.restore();
     }
     if (D.mark) { g.save(); g.translate(X(D.mark), Y(D.mark)); g.scale(1, K); g.rotate(D.bird && D.bird.t ? D.time * .8 : 0); const q = 9.6 * D.mark.k * V.s; g.lineCap = "butt"; for (const [c, lw] of [["rgba(20,10,0,.5)", 2.2], ["#ffd23f", 1.3]]) { g.strokeStyle = c; g.lineWidth = lw * V.s; g.setLineDash([q * .75, q * .2972]); g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); } g.setLineDash([]); g.restore(); }
+    if (D.guide) {                                     // the throw that is shown: where to stand and which way it goes
+      const P = (x, y) => [V.cx + x * V.s, V.cy + y * V.s * K], [x0, y0] = P(D.guide.x, D.guide.y); g.fillStyle = g.strokeStyle = "#ffd23f"; g.lineWidth = 1.1 * V.s; g.beginPath(); g.ellipse(x0, y0, 9.5 * V.s, 9.5 * V.s * K, 0, 0, TAU); g.globalAlpha = .3; g.fill(); g.globalAlpha = 1; g.stroke();
+      let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
+    }
     if (D.aim) aim(g, V, D.aim);
     const under = D.mist >= 1, L = D.bones.filter(b => !under || !b.home).sort((a, b) => a.y - b.y);
     for (const b of L) { g.globalAlpha = 1; if ((b.fade || 0) < .99) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }

@@ -17,7 +17,7 @@
     burkit: { mu: 110, sakaMu: 86,  e: .50 },
     nauryz: { mu: 98,  sakaMu: 80,  e: .52 },
   };
-  const VMAX = 205, WIND = 11, CURL = 200, SEE = 3;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes
+  const VMAX = 205, WIND = 11, CURL = 200, SEE = 3, SOFT = .72;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes; SOFT: what is left of the speed when a lobbed сақа comes down
 
   /* Two phones and the server must get the very same throw from the same numbers. Browsers differ in the last digit of
      Math.sin and Math.hypot, and knocks blow that up, so the rules use only + - * / and sqrt, which are exact everywhere. */
@@ -117,31 +117,31 @@
     { name: "Жұлдыз", place: "baikonur", R: 41, line: 88, duel: 8, sd: 1.95, m: 1.4, drag: 1.7, small: .68, set: row(15, 5.25), rocks: [[-13, 48, 4.6], [13, 48, 4.6]], hop: 46,
       tip: "Чемпионка Байконура. Большая партия: 15 асыков, до 8" },
 
-    { name: "Дуга", place: "altai", curl: true, R: 28, line: 82, need: 3, throws: 8, drag: .5, set: [[-10, -4], [0, -10], [10, -4], [-5, 6], [5, 6]], rocks: [[-11, 53, 4.4], [-5.5, 54, 4.4], [0, 54.5, 4.4], [5.5, 54, 4.4], [11, 53, 4.4]],
-      tip: "Прямо не пройти. Нажмите «Закрутка», и сақа обойдёт камни по дуге" },
+    { name: "Дуга", place: "altai", curl: true, R: 28, line: 82, need: 3, throws: 7, drag: .95, set: [[-10, -4], [0, -10], [10, -4], [-5, 6], [5, 6]], rocks: [[-5.5, 53, 4.4], [0, 54, 4.4], [5.5, 53, 4.4]],
+      tip: "Камни посередине. Отойдите вбок стрелками, закрутите сақа или бросьте навесом" },
     { name: "Туман", place: "altai", curl: true, fog: true, R: 34, line: 78, need: 5, throws: 6, drag: .95, set: [[-14, -3], [-5, -9], [5, -9], [14, -3], [-6, 6], [6, 6]], wave: [[0, 0], [9, 3], [-8, -3], [0, -8], [-10, 4], [8, -5]],
       tip: "Асыки видно три секунды, потом их закроет туман. Запомните, где они стоят" },
-    { name: "Перевал", place: "altai", curl: true, fog: true, R: 34, line: 80, need: 3, khan: true, throws: 7, drag: .8, set: [[0, -6, 1], [-11, 1], [11, 1], [-9, -13], [9, -13]], rocks: [[-5, 27, 5], [5, 27, 5]], wave: [[0, 0], [-7, 0], [7, 4], [0, -5]],
-      tip: "Туман и камни. Запомните место хана и закрутите сақа к нему" },
-    { name: "Алтынай", place: "altai", curl: true, fog: true, R: 37, line: 82, duel: 6, sd: 2.3, drag: 1.3, set: row(11, 6), small: .78, rocks: [[0, 63, 4.6]],
+    { name: "Перевал", place: "altai", curl: true, fog: true, R: 34, line: 80, need: 3, khan: true, throws: 7, drag: .72, set: [[0, -6, 1], [-11, 1], [11, 1], [-9, -13], [9, -13]], rocks: [[0, 28, 4.6]], wave: [[0, 0], [-7, 0], [7, 4], [0, -5]],
+      tip: "Туман и камень. Запомните место хана и зайдите к нему сбоку" },
+    { name: "Алтынай", place: "altai", curl: true, fog: true, R: 37, line: 82, duel: 6, sd: 2.7, drag: 1.3, set: row(11, 6), small: .78, rocks: [[0, 63, 4.6]],
       tip: "Чемпионка Алтая. Дуэль до 6 асыков в тумане" },
 
     { name: "Беркут", place: "burkit", curl: true, eagle: true, R: 34, line: 78, need: 6, throws: 5, drag: .95, set: [[-21, 0], [-14, -9], [-7, 0], [0, -11], [7, 0], [14, -9], [21, 0]],
       tip: "Беркут унесёт асык, над которым кружит. Выбейте его раньше, и получите ещё бросок" },
-    { name: "Сила алшы", place: "burkit", curl: true, side: true, R: 34, line: 78, need: 5, throws: 6, drag: 1, set: [[-12, 4], [0, 8], [12, 4], [-14, -8], [0, -6], [14, -8], [0, -17]],
+    { name: "Сила алшы", place: "burkit", curl: true, side: true, R: 34, line: 78, need: 5, throws: 6, drag: .85, set: [[-12, 4], [0, 8], [12, 4], [-14, -8], [0, -6], [14, -8], [0, -17]],
       tip: "Как лёг сақа, таков следующий бросок: алшы бьёт сильнее, бүк точнее" },
     { name: "Охота", place: "burkit", curl: true, eagle: "khan", side: true, R: 34, line: 80, need: 5, khan: true, throws: 6, drag: .9, set: [[0, -4, 1], [-10, -10], [10, -10], [-20, 0], [20, 0], [-8, 4]], rocks: [[-18, 26, 4.2], [18, 26, 4.2]],
       tip: "Беркут охотится за ханом и каждый раз уносит его на новое место" },
-    { name: "Бүркітші", place: "burkit", curl: true, eagle: true, R: 38, line: 82, duel: 7, sd: 2.1, drag: 1.3, set: row(11, 6), small: .78,
+    { name: "Бүркітші", place: "burkit", curl: true, eagle: true, R: 38, line: 82, duel: 6, sd: 3, drag: 1.1, set: row(11, 6), small: .78,
       tip: "Охотник с беркутом. За асык, который отметил беркут, даётся лишнее очко" },
 
-    { name: "Тесный круг", place: "nauryz", curl: true, shrink: 4, R: 40, line: 84, need: 5, throws: 7, drag: 1.5, set: [[0, 3], [-10, -3], [10, -3], [-6, 13], [6, 13], [0, -12]],
+    { name: "Тесный круг", place: "nauryz", curl: true, shrink: 4, R: 40, line: 84, need: 5, throws: 8, drag: 1.3, set: [[0, 3], [-10, -3], [10, -3], [-6, 13], [6, 13], [0, -12]],
       tip: "После каждого промаха круг сужается: выбить легче, но бросков меньше" },
-    { name: "Кочевье", place: "nauryz", curl: true, shrink: 4, eagle: true, R: 34, line: 86, need: 6, throws: 7, drag: .85, set: [[-22, 0], [-15, -9], [-7, 0], [0, -11], [7, 0], [15, -9], [22, 0]], rocks: [[-11, 58, 4.4], [-5.5, 59, 4.4], [0, 59.5, 4.4], [5.5, 59, 4.4], [11, 58, 4.4]],
-      tip: "Круг сужается, а беркут переставляет асыки. Обойдите камни дугой" },
-    { name: "Наурыз-көже", place: "nauryz", curl: true, fog: true, eagle: true, side: true, shrink: 3, R: 37, line: 82, need: 7, khan: true, throws: 6, drag: 1, set: [[0, -11, 1], [-24, -2], [-16, -10], [-8, -1], [8, -1], [16, -10], [24, -2]], rocks: [[-15, 28, 4.2], [15, 28, 4.2]],
+    { name: "Кочевье", place: "nauryz", curl: true, shrink: 4, eagle: true, R: 34, line: 86, need: 6, throws: 7, drag: .85, set: [[-22, 0], [-15, -9], [-7, 0], [0, -11], [7, 0], [15, -9], [22, 0]], rocks: [[-5.5, 58, 4.4], [0, 59, 4.4], [5.5, 58, 4.4]],
+      tip: "Круг сужается, а беркут переставляет асыки. Камни можно обойти сбоку" },
+    { name: "Наурыз-көже", place: "nauryz", curl: true, fog: true, eagle: true, side: true, shrink: 3, R: 37, line: 82, need: 7, khan: true, throws: 7, drag: .9, set: [[0, -11, 1], [-24, -2], [-16, -10], [-8, -1], [8, -1], [16, -10], [24, -2]], rocks: [[-15, 28, 4.2], [15, 28, 4.2]],
       tip: "Семь асыков, как семь частей наурыз-көже, и нужны все. Здесь туман, беркут, круг и сила стороны" },
-    { name: "Наурызбек", place: "nauryz", curl: true, mix: true, R: 41, line: 88, duel: 8, sd: 1.85, m: 1.4, drag: 1.6, small: .68, set: row(15, 5.25),
+    { name: "Наурызбек", place: "nauryz", curl: true, mix: true, R: 41, line: 88, duel: 8, sd: 2.4, m: 1.2, drag: 1.35, small: .68, set: row(15, 5.25),
       tip: "Последняя партия: 15 асыков, до 8. Каждый круг что-то случается, но одинаково для обоих" },
   ];
 
@@ -170,29 +170,34 @@
     drift(dt) { this.clk += dt; for (const m of this.movers) m.x = sin(this.clk * m.w + m.ph) * m.amp; }
     wet(b) { for (const p of this.pools) { const dx = b.x - p[0], dy = b.y - p[1]; if (dx * dx + dy * dy < p[2] * p[2]) return 2.6; } return 1; }
     lineY(near) { return near ? this.R + 9 : this.L.line; }
-    launch(x, near, ang, pow, cur) {                 // ang 0 = straight up the field; cur -1..1 = the twist, to the left or to the right
-      ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); cur = this.L.hop ? 0 : fix(cur || 0, 100); this.last = { x, ang, pow, clk: this.clk, cur }; this.n = 0; this.close = near;
+    launch(x, near, ang, pow, cur, lob) {            // ang 0 = straight up the field; cur -1..1 = the twist, to the left or to the right
+      ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); lob = lob && this.high ? 1 : 0; cur = this.L.hop || lob ? 0 : fix(cur || 0, 100); this.last = { x, ang, pow, clk: this.clk, cur, lob }; this.n = 0; this.close = near;
       const v = this.speed(pow);
       this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3, k: 1.22, saka: true });
       this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = cur ? 26 * cur : 9 * (x >= 0 ? 1 : -1); this.saka.curl = cur; this.saka.rol = this.lie || 0; this.saka.c = cos(this.saka.a) * ARM * 1.22; this.saka.s = sin(this.saka.a) * ARM * 1.22;
       if (this.L.hop) this.saka.fly = this.hop(near, pow);          // it lands only after this much way
+      if (lob) { this.saka.fly = this.reach(near, pow); this.saka.lob = 1; }
       this.events.length = 0; this.t = 0;
     }
     speed(pow) { return VMAX * (.22 + .78 * pow) * this.boost; }
     /* how far to the side a twisted throw has gone after d of its way; the aim on the screen and the opponent use it */
     bend(d, pow, cur) { const v = this.speed(pow), q = v * v - 2 * this.S.sakaMu * d, t = (v - Math.sqrt(q > 0 ? q : 0)) / this.S.sakaMu; return .5 * CURL * cur * t * t; }
+    /* навес: over the stones by air. It comes down in front of the asyks at the farthest, hits softer and is less exact.
+       Not between the cliffs of Charyn, where the way leads by way of the walls, and not on Baikonur, where everything flies anyway */
+    get high() { return !this.L.hop && !this.L.walls; }
+    reach(near, pow) { return near ? 12 + 22 * pow : 24 + 38 * pow; }
     hop(near, pow) { return this.L.hop ? (near ? .5 : 1) * this.L.hop * (.35 + .65 * pow) : 0; }
     all() { return this.saka ? this.bones.concat(this.saka) : this.bones; }
     step(dt) {
       const A = this.all(), S = this.S; this.t += dt; this.drift(dt);
       for (const b of A) {
-        const v = len(b.vx, b.vy); if (b.fly > 0) { b.fly -= v * dt; if (b.fly <= 0) { b.fly = 0; this.events.push({ t: "land", x: b.x, y: b.y }); } }
+        const v = len(b.vx, b.vy); if (b.fly > 0) { b.fly -= v * dt; if (b.fly <= 0) { b.fly = 0; if (b.lob) { b.vx *= SOFT; b.vy *= SOFT; } this.events.push({ t: "land", x: b.x, y: b.y }); } }
         if (v || b.w) {
           const push = b.saka ? this.gx + this.wind : this.gx;      // the wind carries only the сақа, asyks lie low
           if (push && v > 14) b.vx += push * dt;
           if (b.curl && v > 14 && !(b.fly > 0)) { const c = b.curl * CURL * dt / v, ox = b.vx; b.vx -= b.vy * c; b.vy += ox * c; }      // always across its own way
           if (b.saka) { if (b.fly > 0) b.rol -= v * dt * .5; else if (v > 26) b.rol -= (b.vy * b.c - b.vx * b.s) / (ARM * b.k) * dt / (4.4 * b.k) / .5236; }      // how it turns over: decides the side it comes to rest on
-          const d = (b.fly > 0 ? 12 : b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b) * dt, f = v > d ? 1 - d / v : 0;
+          const d = (b.fly > 0 ? 12 : (b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b)) * dt, f = v > d ? 1 - d / v : 0;
           b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
           const wd = (6 + Math.abs(b.w) * 1.2) * dt; b.w = Math.abs(b.w) > wd ? b.w - Math.sign(b.w) * wd : 0;
           if (!f) b.w *= .9;
@@ -253,8 +258,8 @@
     }
     /* the side the сақа lies on: 9 алшы, 0 бүк, 3 and 6 the other two */
     pose() { return ((Math.round(this.saka.rol / 3) * 3) % 12 + 12) % 12; }
-    simulate(x, near, ang, pow, cur) {
-      const t = this.copy(); t.launch(x, near, ang, pow, cur);
+    simulate(x, near, ang, pow, cur, lob) {
+      const t = this.copy(); t.launch(x, near, ang, pow, cur, lob);
       for (let i = 0; i < 900 && t.moving(); i++) t.step(1 / 150);
       return t.bones.filter(b => b.out);
     }
@@ -268,12 +273,12 @@
   function tryAim(T, near, rnd) {
     const b = T.bones[Math.floor(rnd() * T.bones.length)], x = (Math.floor(rnd() * 7) - 3) * 8;
     let to = b.x; if (T.walls.length && rnd() < .4) { const w = T.walls[Math.floor(rnd() * T.walls.length)]; to = 2 * (w.x + w.dx / 2) - to; }      // by way of a rock face
-    const wide = (rnd() - .5) * 8, pow = .45 + rnd() * .5, cur = T.L.curl && rnd() < .45 ? fix((rnd() < .5 ? -1 : 1) * (.35 + rnd() * .65), 100) : 0, far = T.lineY(near) - b.y;
-    const ang = Math.atan2(to + wide - x - (cur ? T.bend(far, pow, cur) : 0), far), got = T.simulate(x, near, ang, pow, cur);
-    return { x, ang, pow, cur, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + (got.some(g => g.id === T.mark) ? .8 : 0) + rnd() * .3 };
+    const wide = (rnd() - .5) * 8, pow = .45 + rnd() * .5, lob = T.L.curl && T.high && rnd() < .2 ? 1 : 0, cur = !lob && T.L.curl && rnd() < .45 ? fix((rnd() < .5 ? -1 : 1) * (.35 + rnd() * .65), 100) : 0, far = T.lineY(near) - b.y;
+    const ang = Math.atan2(to + wide - x - (cur ? T.bend(far, pow, cur) : 0), far), got = T.simulate(x, near, ang, pow, cur, lob);
+    return { x, ang, pow, cur, lob, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + (got.some(g => g.id === T.mark) ? .8 : 0) + rnd() * .3 };
   }
   function shake(a, near, sd, rnd) {
-    return { x: a.x, cur: a.cur, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
+    return { x: a.x, cur: a.cur, lob: a.lob, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * (a.lob ? 1.4 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
   }
   function think(T, near, sd, rnd, tries = 26) {
     let best = null;
@@ -353,7 +358,7 @@
     dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }; }
     load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
-    play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur); while (this.T.tick()); return this.finish(); }
+    play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
     stars() {
       if (this.over !== "win") return 0;
       if (this.L.duel) { const d = this.score[0] - this.score[1]; return d >= Math.ceil(this.need * .6) ? 3 : d >= 2 ? 2 : 1; }

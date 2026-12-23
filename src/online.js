@@ -39,7 +39,7 @@
     }
 
     /* ----- duel ----- */
-    const HARDTIP = "Без линии прицела, 15 секунд на бросок, ветер, хан за 3 очка и случайные события.", EVTIP = "По ходу игры случается разное, у обоих одинаково: туман, беркут, узкий круг или сильный сақа.", mixing = () => !!id.hard || id.mix !== false, thin = s => ({ x: s.x, ang: s.ang, pow: s.pow, clk: s.clk, cur: s.cur || 0 }), OPEN = "Партия идёт в таблицу сезона, ваше имя увидят все игроки.";
+    const HARDTIP = "Без линии прицела, 15 секунд на бросок, ветер, хан за 3 очка и случайные события.", EVTIP = "По ходу игры случается разное, у обоих одинаково: туман, беркут, узкий круг или сильный сақа.", mixing = () => !!id.hard || id.mix !== false, thin = s => ({ x: s.x, ang: s.ang, pow: s.pow, clk: s.clk, cur: s.cur || 0, lob: s.lob ? 1 : 0 }), OPEN = "Партия идёт в таблицу сезона, ваше имя увидят все игроки.";
     function modes(tip, alone) {
       const box = el("div", {}), draw = () => box.replaceChildren(...[el("div", { cls: "seg" }, ...["Обычная", "Сложная"].map((t, i) => el("button", { text: t, "aria-pressed": String(!!id.hard === !!i), on: () => { id.hard = !!i; keepId(); press1(); draw(); } }))),
         el("p", { cls: "ask", text: id.hard ? tr(HARDTIP) + (alone ? "" : " " + tr(OPEN)) : "Видна линия прицела, думать можно сколько угодно." }),

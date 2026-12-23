@@ -5,7 +5,7 @@ const keys = Object.keys(A.ARENAS), ev = {}, pose = {}, R = { off: [0, 0, 0], on
 function play(L, on) {
   const m = new A.Match(L); m.seed = Math.floor(rnd() * 2e9); const first = m.turn = rnd() < .5 ? 0 : 1; m.air(); let n = 0;
   while (!m.over && n++ < 200) {
-    const e = m.ev || "calm", w = m.turn, mark = m.T.mark, t = A.think(m.T, m.near, 1.6 * (m.fog ? 1.35 : 1), rnd, 9); t.ang += A.gauss(rnd) * A.spread(t.pow) * .8 * m.sharp; m.T.clk = rnd() * 9; const b = m.score[w], r = m.play({ x: t.x, ang: t.ang, pow: t.pow, cur: t.cur, clk: m.T.clk });
+    const e = m.ev || "calm", w = m.turn, mark = m.T.mark, t = A.think(m.T, m.near, 1.6 * (m.fog ? 1.35 : 1), rnd, 9); t.ang += A.gauss(rnd) * A.spread(t.pow) * .8 * m.sharp; m.T.clk = rnd() * 9; const b = m.score[w], r = m.play({ x: t.x, ang: t.ang, pow: t.pow, cur: t.cur, lob: t.lob, clk: m.T.clk });
     if (on) { const q = ev[e] || (ev[e] = [0, 0, 0]); q[0]++; q[1] += m.score[w] - b; q[2] += r.n > 0; pose[m.side[w]] = (pose[m.side[w]] || 0) + 1; if (mark >= 0) { marks++; caught += r.prey; } }
   }
   return [(m.over === "win" ? 0 : 1) === first, n];

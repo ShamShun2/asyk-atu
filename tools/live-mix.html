@@ -5,7 +5,7 @@
 const API = "https://kzbiskmpmswegnovvpno.supabase.co/functions/v1/asyk", A = Asyk, out = t => { o.textContent += t + "\n"; }, keys = [], T0 = Date.now();
 const key = n => keys[n] || (keys[n] = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join("")), pid = async n => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("asyk:" + key(n))))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
 const call = async (n, a, b) => (await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: key(n), a }, b)) })).json(), ok = async (n, a, b) => { const r = await call(n, a, b); if (!r.ok) throw Error(a + ": " + r.error); return r; }, must = (c, t) => { if (!c) throw Error("wrong: " + t); };
-const best = (M, n) => { let b = null; for (let i = 0; i < n; i++) { const a = A.tryAim(M.T, M.near, Math.random); if (!b || a.v > b.v) b = a; } return { x: b.x, ang: b.ang, pow: b.pow, clk: 0, cur: b.cur || 0 }; };
+const best = (M, n) => { let b = null; for (let i = 0; i < n; i++) { const a = A.tryAim(M.T, M.near, Math.random); if (!b || a.v > b.v) b = a; } return { x: b.x, ang: b.ang, pow: b.pow, clk: 0, cur: b.cur || 0, lob: b.lob ? 1 : 0 }; };
 const solo = (L, n) => { const M = new A.Match(L), shots = []; while (!M.over) { const s = best(M, n); shots.push(s); M.play(s); } return { shots, M }; }, day = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
 (async () => {
   if (!/run/.test(location.search)) return out("add ?run"); const bad = [];
