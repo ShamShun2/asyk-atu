@@ -2,11 +2,12 @@
     const TASK = { day: "Сыграйте уровень дня", duel: "Сыграйте дуэль: с другом, ботом или чемпионом уровней", out: "Выбейте 20 асыков", win: "Победите 3 раза", stars: "Возьмите три звезды на двух уровнях", pair: "Выбейте два асыка одним броском, два раза", khan: "Выбейте хана: он есть на уровне 6 и в сложной дуэли", chain: "Сделайте три метких броска подряд" };
     let looked = 0, busy = false, toastT = 0; const ready = () => save.purse.day === dayOf() ? save.purse.list.filter(q => q.got >= q.n).length : 0;
     function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3600); }
-    function chips() { $("coins").textContent = save.purse.coins; $("qn").textContent = save.purse.day === dayOf() ? `${ready()}/3` : ""; $("bcup").classList.toggle("on", !!id.turn); if (Date.now() - looked > 12e4) fresh(); }
+    function chips() { $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
+    function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "От 3 до 8 друзей, проигравший выбывает"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); }
     function got(p, quiet) {
       const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins; save.purse = p;
       if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; keep(); if (!quiet && old.day && n && plus > 0) { toast(tr("Задание выполнено! Монет: +{0}", plus)); Snd.bonus(); }
-      if (mode === "menu") { chips(); dirty = true; } if ($("nb").dataset.k === "tasks" && !$("net").hidden) tasks(true); else if (!$("sheet").hidden && !$("dyes").hidden && !wish) sheet("dyes");
+      if (mode === "menu") { chips(); dirty = true; } if (!$("sheet").hidden && !$("dyes").hidden && !wish) sheet("dyes");
     }
     async function fresh() {                             // what waited for the network goes first, then the purse and the tournament
       if (busy) return; busy = true; looked = Date.now();
@@ -20,15 +21,15 @@
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
-    function tasks(again) {
-      const p = save.purse, on = p.day === dayOf(), kids = on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })];
-      card("Задания дня", [el("p", { text: "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые." }), ...kids, el("p", { cls: "mid gap", text: tr("У вас монет: {0}", p.coins) }), big("Коллекция", () => { Snd.tap(); show("net", false); $("bdye").click(); }), el("p", { cls: "ask gap", text: "Считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь." })]); $("nb").dataset.k = "tasks"; if (!again) fresh();
+    function today(box, sum) {                           // the three tasks at the top of the collection
+      const p = save.purse, on = p.day === dayOf(), h = el("h3", { text: "Задания дня" }); h.insertAdjacentHTML("beforeend", sum);
+      box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })]);
     }
 
     /* ----- tournament: 3 to 8 friends, one link, the loser is out ----- */
     let cup = null, cupT = 0; const CUPTIP = "Играют от 3 до 8 друзей, проигравший выбывает. Если вас не 4 и не 8, кто-то проходит первый круг без игры. На каждый матч есть сутки.";
     const mineNow = c => c && c.phase === "play" ? c.m.findIndex(m => m.room) : -1, nameOf = k => k == null ? "…" : k < 0 ? tr("нет соперника") : cup.p[k].name;
-    function heed(c) { cup = c; if (!c) id.cup = null; id.turn = mineNow(c) >= 0; keepId(); if (mode === "menu") $("bcup").classList.toggle("on", !!id.turn); }
+    function heed(c) { cup = c; if (!c) id.cup = null; id.turn = mineNow(c) >= 0; keepId(); if (mode === "menu") flag(); }
     async function tourney() { if (id.cup) return openCup(id.cup); newCup(); }
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
@@ -36,10 +37,10 @@
         act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
-    function inCup(c) { id.cup = c.code; heed(c); drawCup(); }
+    function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error);
-      card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]);
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
     async function openCup(c, note) {
@@ -48,7 +49,7 @@
     }
     function watch() { clearTimeout(cupT); const v = cup.v; cupT = setTimeout(async () => { if ($("net").hidden || $("nb").dataset.k !== "cup" || !id.cup) return; if (document.hidden) return watch(); const r = await call("cup", { code: id.cup }); if ($("net").hidden || $("nb").dataset.k !== "cup") return; if (r.ok) { heed(r.cup); if (r.cup.v !== v) return drawCup(); } watch(); }, 4000); }
     const quit = async o => { const r = await call("cupout", Object.assign({ code: cup.code }, o)); if (!r.ok) return oops(r.error); if (o) { heed(r.cup); return drawCup(); } heed(null); menu(); show("net", false); };
-    function sure2(title, text, yes, f) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); drawCup(); }))]); }
+    function sure2(title, text, yes, f) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); drawCup(); }))]); deeper(drawCup); }
     function drawCup() {
       const c = cup, me = c.p[c.me], kids = [], kind = `${tr(c.hard ? "Сложная" : "Обычная")}, ${tr("арена: {0}", tr(ARENA[c.arena].name))}`;
       if (c.phase === "wait") {

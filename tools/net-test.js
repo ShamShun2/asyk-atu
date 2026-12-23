@@ -2,7 +2,7 @@
 const boot = require("./harness.js"), S = require("../server/asyk.js"), A = require("../src/engine.js").Asyk, assert = require("assert"), store = require("../server/memory.js")();
 const [, , page, arena, dir] = process.argv, SITE = "https://example.test/asyk-atu/"; let lose = 0, calls = 0;
 const fetch = async (u, o) => { calls++; if (lose > 0) { lose--; throw Error("offline"); } const r = await S.handle(JSON.parse(o.body), store); await new Promise(y => setTimeout(y, 3 + Math.random() * 12)); return { json: async () => JSON.parse(JSON.stringify(r.json)) }; };
-const click = (p, t) => { const b = [...p.doc.querySelectorAll("#net button, #menu button, #over button")].filter(x => !x.closest("[hidden]")).find(x => x.textContent.trim().startsWith(t)); if (!b) throw Error("no button " + t + " in: " + p.$("net").textContent); b.click(); };
+const click = (p, t) => { const b = [...p.doc.querySelectorAll("#net button, #menu button, #over button")].filter(x => !x.closest("[hidden]") || x.closest("#menu") && !x.closest("#menu").hidden).find(x => x.textContent.trim().startsWith(t)); if (!b) throw Error("no button " + t + " in: " + p.$("net").textContent); b.click(); };
 const fast = win => { const st = win.setTimeout; win.setTimeout = (f, ms) => st(f, ms > 1000 && ms < 11000 ? ms / 60 : ms); };
 (async () => {
   const [a, b] = await Promise.all([boot(page, 375, 700, SITE, { fetch, setup: fast }), boot(page, 1280, 720, SITE, { fetch, setup: fast })]), both = [a, b]; const snap = (p, n) => dir && p.snap(`${dir}/${n}.html`);

@@ -1,7 +1,7 @@
     /* ----- my cabinet: statistics, and an e-mail for those who want the same progress on any phone ----- */
     let cab = null, later = 0;
     const pack = () => ({ save: { stars: save.stars, best: save.best, dye: save.dye, set: save.set, run: save.run }, solo: save.stat });
-    function took(c) { cab = c; if (c.purse) got(Object.assign({}, save.purse, c.purse), true); id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden; menu(); show("net", on); } }
+    function took(c) { cab = c; if (c.purse) got(Object.assign({}, save.purse, c.purse), true); id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden, two = !$("sheet").hidden, f = up; menu(); show("net", on); show("sheet", two); up = on ? f : null; } }
     async function pull() { if (!id.acc) return; const r = await call("cab", pack()); if (r.ok) took(r.cab); }
     function saved() { if (id.acc) { clearTimeout(later); later = setTimeout(pull, 1200); } }
     const tile = (v, t) => el("div", {}, el("b", { text: String(v) }), el("span", { text: t }));
@@ -31,9 +31,9 @@
       const i = el("input", { id: "npin", inputmode: "numeric", maxlength: "7", placeholder: "6 цифр из письма", autocomplete: "one-time-code", "aria-label": "Код из письма" });
       const go = act(big("Войти"), async () => { if (i.value.replace(/\D/g, "").length !== 6) { oops("В коде 6 цифр"); return i.focus(); } await flush(); const r = await call("code", Object.assign({ code: i.value }, pack())); if (!r.ok) return oops(r.error); delete id.mail; took(r.cab); room("Готово, почта привязана."); });
       i.onkeydown = e => { if (e.key === "Enter") go.click(); };
-      card("Код из письма", [el("p", { text: tr("Мы отправили код на {0}. Он действует 10 минут. Если письма нет, загляните в спам.", m) }), i, el("p", { cls: "gap" }), go, el("div", { cls: "two" }, act(soft("Ещё письмо"), async () => { const r = await call("mail", { email: m, lang: save.lang }); oops(r.ok ? "Отправили новый код, прежний больше не действует" : r.error); }), soft("Другая почта", () => { Snd.tap(); room(); }))]); i.focus();
+      card("Код из письма", [el("p", { text: tr("Мы отправили код на {0}. Он действует 10 минут. Если письма нет, загляните в спам.", m) }), i, el("p", { cls: "gap" }), go, el("div", { cls: "two" }, act(soft("Ещё письмо"), async () => { const r = await call("mail", { email: m, lang: save.lang }); oops(r.ok ? "Отправили новый код, прежний больше не действует" : r.error); }), soft("Другая почта", () => { Snd.tap(); room(); }))]); deeper(() => room()); i.focus();
     }
     function wipe() {
-      card("Удалить кабинет?", [el("p", { text: "Почта, дуэли, уровень дня, монеты, коллекция и места в таблицах друзей удалятся насовсем. Звёзды на этом телефоне останутся." }), act(big("Удалить насовсем"), async () => { const r = await call("wipe"); if (!r.ok) return oops(r.error); id.acc = false; took(r.cab); room("Кабинет удалён."); }), el("div", { cls: "two" }, soft("Оставить", () => { Snd.tap(); room(); }))]);
+      card("Удалить кабинет?", [el("p", { text: "Почта, дуэли, уровень дня, монеты, коллекция и места в таблицах друзей удалятся насовсем. Звёзды на этом телефоне останутся." }), act(big("Удалить насовсем"), async () => { const r = await call("wipe"); if (!r.ok) return oops(r.error); id.acc = false; took(r.cab); room("Кабинет удалён."); }), el("div", { cls: "two" }, soft("Оставить", () => { Snd.tap(); room(); }))]); deeper(() => room());
     }
     show("bme", true); $("bme").onclick = $("tstar").onclick = () => { Snd.wake(); Snd.tap(); cabinet(); };

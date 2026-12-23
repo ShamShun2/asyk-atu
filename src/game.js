@@ -41,7 +41,7 @@
   function paint() {
     if (mode === "menu") {
       const b = $("hero").getBoundingClientRect(), a = app.getBoundingClientRect(), box = { x: (b.left - a.left) * D, y: (b.top - a.top) * D, w: b.width * D, h: b.height * D };
-      const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 };
+      const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = Art.ground("felt", V, 34, [], 0); V.box = box;
     } else {
       const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
@@ -57,16 +57,37 @@
   }
 
   /* ---------- screens ---------- */
-  const show = (id, on) => { $(id).hidden = !on; };
+  /* The main screen has three ways: alone, with friends, the collection. Each step down is one entry in the browser's history,
+     so the phone's own "back" goes up one step and leaves the page only from the main screen */
+  const PANES = { solo: "Играть одному", pals: "С друзьями" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
+  const show = (id, on) => { $(id).hidden = !on; settle(); };
+  function depth() {
+    const d = pane === "home" ? 0 : 1; if (mode === "game") return d + 1; if (!$("net").hidden) return d + (up ? 2 : 1); return $("sheet").hidden ? d : d + 1;
+  }
+  function settle() {
+    if (!Online || due || going) return; due = setTimeout(() => {
+      due = 0; if (going) return; const d = depth();
+      try { if (d < at) { going = setTimeout(() => { going = 0; }, 700); history.go(d - at); } else while (at < d) history.pushState({ asyk: ++at }, ""); } catch (e) {}
+    });
+  }
+  function rise() {                                    // one step up; false: the player has to ask twice
+    if (!$("sheet").hidden) return show("sheet", false);
+    if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
+    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500) { asked = Date.now(); say(tr("Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
+    if (pane !== "home") menu("home");
+  }
+  const deeper = f => { up = f; settle(); };
+  addEventListener("popstate", e => { if (!Online) return; const own = going; clearTimeout(going); going = 0; at = e.state && e.state.asyk || 0; if (!own) for (let i = 0; depth() > at && i < 9; i++) if (rise() === false) break; settle(); });
   const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? "on" : ""}" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>`;
-  function menu() {
-    mode = "menu"; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
+  function menu(to) {
+    if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
     const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур" };
     if (page < 0) page = Math.floor(n / 12); document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
     $("play").innerHTML = `${tr("Играть")}<small>${n + 1}. ${tr(LEVELS[n].name)}</small>`; $("play").onclick = () => start(n);
-    $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); if (Online) Online.chips();
+    $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
+    $("sm1").textContent = tr(save.stars[n] ? "36 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
     $("levels").innerHTML = [["felt", "steppe", "ice"], ["jailau", "sand", "night"], ["charyn", "caspi", "baikonur"]][page].map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
       `<button data-l="${i}" ${i > n ? "disabled" : ""} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${i > n ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
     measure();
@@ -77,7 +98,7 @@
     show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("air", !!M.L.hard); app.classList.toggle("hard", !!M.L.hard); shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
   }
   function start(i) {
-    net = day = bot = null; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
+    net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
   function hud() {
@@ -206,16 +227,16 @@
   cv.addEventListener("contextmenu", e => e.preventDefault());
   function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8, pow); }
   addEventListener("keydown", e => {
-    if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape" && !$("sheet").hidden) show("sheet", false); return; }
+    if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
     const k = e.key.toLowerCase(), big = e.shiftKey ? 3 : 1; Snd.wake();
-    if (k === "escape") return menu(); if ((k === "r" || k === "к") && level >= 0) return start(level);
+    if (k === "escape") return rise(); if ((k === "r" || k === "к") && level >= 0) return start(level);
     if (state !== "aim") return;
     if (k === "a" || k === "ф") return shift(-1); if (k === "d" || k === "в") return shift(1);
     if (k.startsWith("arrow")) { if (!pow) pow = .6; if (k === "arrowleft") ang = Math.max(-lim, ang - .012 * big); if (k === "arrowright") ang = Math.min(lim, ang + .012 * big); if (k === "arrowup") pow = Math.min(1, pow + .03 * big); if (k === "arrowdown") pow = Math.max(.08, pow - .03 * big); ctrlKeys = true; dirty = true; e.preventDefault(); }
     if ((k === " " || k === "enter") && pow > 0 && ctrlKeys && !(document.activeElement && document.activeElement.closest("#hud"))) { e.preventDefault(); fire(); }
   });
   $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { Snd.wake(); Snd.tap(); start(+b.dataset.l); } });
-  $("play").addEventListener("pointerdown", () => Snd.wake());
+  $("play").addEventListener("pointerdown", () => Snd.wake()); [["go1", "solo"], ["go2", "pals"], ["up", "home"]].forEach(([id, p]) => { $(id).onclick = () => { Snd.wake(); Snd.tap(); menu(p); }; });
   $("home").onclick = () => { Snd.tap(); Snd.hush(); menu(); }; $("again").onclick = () => { Snd.tap(); start(level); }; $("oagain").onclick = () => { Snd.tap(); start(level); }; $("omenu").onclick = () => { Snd.tap(); menu(); };
   $("left").onclick = () => shift(-1); $("right").onclick = () => shift(1);
   const mutes = document.querySelectorAll(".mute"); function mute() { Snd.on = !save.mute; mutes.forEach(b => { b.classList.toggle("off", save.mute); b.setAttribute("aria-label", tr(save.mute ? "Включить звук" : "Выключить звук")); }); }
@@ -234,17 +255,17 @@
   const note = t => { $("dnote").textContent = t; };
   function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
-    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = kind === "help"; show("sheet", true);
+    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = $("today").hidden = kind === "help"; show("sheet", true);
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
     if (kind !== "help") {
       const D = $("dyes"), head = (t, x) => { const h = document.createElement("h3"); h.textContent = t; if (x) h.insertAdjacentHTML("beforeend", x); D.append(h); }, open = l => l.filter(d => Online || !price(d[0])); D.textContent = "";
-      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); head(tr("Сақа"), Online ? `<em>${coin}${save.purse.coins}</em>` : ""); open(DYE).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
-      const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); $("sheet").scrollTop = top;
+      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.today($("today"), `<em>${coin}${save.purse.coins}</em>`); head(tr("Сақа")); open(DYE).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
+      const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); if (Online) { const q = document.createElement("p"); q.textContent = tr("В задания дня считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь."); D.append(q); } $("sheet").scrollTop = top;
       if (Online) note(tr(save.purse.day ? "Монеты дают за задания дня, купить их нельзя." : "Монеты появятся, когда будет связь."));
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
-  $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { Snd.wake(); Snd.tap(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
+  $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { Snd.wake(); Snd.tap(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { Snd.wake(); Snd.tap(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
   /* ---------- the loop ---------- */
@@ -252,7 +273,7 @@
   function frame(now) {
     requestAnimationFrame(frame); let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
     if (slow > 0) { slow -= dt; dt *= .32; } clock += dt;
-    if (mode === "menu") { if (dirty) { Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); dirty = false; } return; }
+    if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
     const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
@@ -279,7 +300,7 @@
     Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS);
     const icon = (dye, r, y) => { const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"); Art.bone(q, 32, 38, 4.6, y, r, 1, dye, 0); return `url(${c.toDataURL()})`; };
     app.style.setProperty("--b", icon("bone", 9, 1.2)); app.style.setProperty("--k", icon("gold", 9, 1.2)); app.style.setProperty("--s", icon("red", 0, .5));
-    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
+    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (Online) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save, level: mode === "game" ? level : -1 }));
     if (hot && hot.ready) hot.ready(go); else go(hot && hot.data);
     if (document.fonts && document.fonts.load) document.fonts.load("800 20px Unbounded", "Жақсы").then(() => { dirty = true; }).catch(() => {});
