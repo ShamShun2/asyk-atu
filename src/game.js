@@ -30,6 +30,7 @@
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let word = "";                                       // what to say when the next throw begins
   let drop = false;                                    // the asyks come down anew for the last turn of a duel
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
@@ -90,7 +91,7 @@
   function menu(to) {
     Art.trim();
     if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
-    show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
+    show("menu", true); show("hud", false); goalCard(false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
     const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз" };
     if (page < 0) page = Math.floor(n / 12); document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
@@ -104,17 +105,24 @@
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title) {                             // i: a level's number, or a whole level made for friends
     Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side || M.L.goal); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (!M.L.goal) say(tr(M.L.tip), 5200);
+  }
+  /* what the level asks for: in big letters before the first throw, then as a chip under the score */
+  const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку" };
+  function goalCard(on) { const k = on && M && M.L.goal; show("goalc", !!k); if (k) { $("goalt").textContent = tr(GOAL[k]); $("goalp").textContent = tr(M.L.tip); } }
+  function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
+    const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
   function start(i, show1) {
     help = !!show1; net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
-  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
+  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : b.white ? "white" : save.set; } }
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = me(), b = 1 - a;
     const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
     if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${row2(b)}</p></div>`;
+    else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
@@ -122,6 +130,8 @@
   /* what is special about this throw: its name stays at the top, a longer line says it once when it begins */
   const MOOD = { fog: ["Туман", "Туман: асыки видно три секунды, запомните места"], eagle: ["Беркут: +1 очко", "Беркут: выбейте асык под ним, и получите лишнее очко"], ring: ["Круг уже", "Круг стал уже: асыки ближе к краю"], alshy: ["Алшы: сильнее", "Алшы: сақа бьёт сильнее"], buk: ["Бүк: точнее", ""] };
   function chip() {
+    const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
+    if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""); e.hidden = !k; if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
   function air() {                                     // the wind of this throw
@@ -147,13 +157,13 @@
     saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
-    if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
+    if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
     if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
     else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
-    guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
+    goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); knob();
     const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     state = "fly"; t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
@@ -170,10 +180,10 @@
   function setLob(on) { lob = wish3 = on; if (on) { twist = wish2 = false; cur = 0; say(tr(M.L.hard ? "Навес: сақа летит выше преград, но бьёт слабее" : "Навес: сақа сядет там, где кольцо. Удар слабее обычного"), 3200); } $("lob").classList.remove("hint"); knob(); dirty = true; }
   /* after three lost tries the game shows a throw that works from here, even a little off. It is looked for a few milliseconds a frame */
   function lead() {
-    const T = M.T, y = T.lineY(M.near), g = guide, kings = M.L.khan && !M.khan;
+    const T = M.T, y = T.lineY(M.near), g = guide, S = M.L.sol, want = M.L.goal === "order" && T.bones.find(b => b.num === M.score[0] + 1); if (S && !M.near) { g.n = 60; g.best = { x: S[0], ang: S[1], pow: S[2], lob: false, v: 9 }; }
     for (const t = performance.now(); g.n < 60 && performance.now() - t < 5; g.n++) {
-      const b = T.bones[Math.floor(Math.random() * T.bones.length)], up = canLob() && g.n % 3 === 2, x = M.near ? [0, 8, -8][g.n % 3] : [0, 8, -8, 16, -16, 24, -24][g.n % 7], p = .72 + Math.random() * .28, a = Math.atan2(b.x + (Math.random() - .5) * 5 - x, y - b.y) - T.gx * .0025; let v = (up ? 0 : .5) - Math.abs(x) * .015;
-      for (const d of [-.03, 0, .03]) { const got = T.simulate(x, M.near, a + d, p, 0, up); v += Math.min(2, got.length) + (kings && got.some(q => q.khan) ? 1.5 : 0) + (got.some(q => q.id === T.mark) ? .4 : 0); } if (!g.best || v > g.best.v) g.best = { x, ang: a, pow: p, lob: up, v };
+      const b = want && Math.random() < .6 ? want : T.bones[Math.floor(Math.random() * T.bones.length)], up = canLob() && g.n % 3 === 2, x = M.near ? [0, 8, -8][g.n % 3] : [0, 8, -8, 16, -16, 24, -24][g.n % 7], p = .72 + Math.random() * .28, a = Math.atan2(b.x + (Math.random() - .5) * 5 - x, y - b.y) - T.gx * .0025; let v = (up ? 0 : .5) - Math.abs(x) * .015;
+      for (const d of [-.03, 0, .03]) { const got = T.simulate(x, M.near, a + d, p, 0, up); v += Math.min(3.5, M.judge(got)); } if (!g.best || v > g.best.v) g.best = { x, ang: a, pow: p, lob: up, v };
     }
     if (g.n < 60) return; const c = T.copy(), q = g.best; c.launch(q.x, M.near, q.ang, q.pow, 0, q.lob); g.path = []; for (let i = 0; i < 700 && c.moving() && !c.saka.touched; i++) { c.step(1 / 150); if (i % 5 === 0) g.path.push([c.saka.x, c.saka.y, c.saka.fly > 0 ? 1 : 0]); }
     g.done = true; if (q.lob !== lob) $("lob").classList.toggle("hint", q.lob); say(tr(q.lob ? "Нажмите «Навес», встаньте на золотую метку и тяните по золотой линии" : "Встаньте на золотую метку и тяните, пока ваша линия не ляжет на золотую"), 6000); dirty = true;
@@ -205,7 +215,9 @@
     while (acc > 1 / 240) {
       acc -= 1 / 240; if (!T.tick()) { acc = 0; break; }                                     // exactly the same steps as on the server
       for (const e of T.events) {
-        if (e.t === "out") {
+        const early = e.t === "out" && M.L.goal === "order" && e.b.num !== M.score[0] + gain + 1;
+        if (e.t === "out" && (e.b.white || early)) { Snd.rock(60); flash = .5; floats.push({ x: e.b.x, y: e.b.y, l: 1.3, text: tr(e.b.white ? "Белый!" : "Рано!"), c: "#ff8a70" }); puff(e.b.x, e.b.y, 8, 26); }
+        else if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
           if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
@@ -221,6 +233,7 @@
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
     const r = M.finish(); drop = r.set; if (drop) { dress(); for (const b of T.bones) { b.fx = b.hx; b.fy = b.hy; b.fa = b.ha; b.fr = 9; } } ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
+    if (r.wrong && !M.over) word = tr(r.n ? "Ещё бросок. Дальше номер {0}" : "Сейчас очередь номера {0}, остальные вернулись", M.score[0] + 1);
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
       const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
@@ -236,20 +249,22 @@
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
   function end() {
+    if (M.L.goal === "one" && M.over === "lose" && !net && !bot && !day) { fails[level] = (fails[level] || 0) + 1; word = tr(fails[level] === 3 ? "Нужна подсказка? Кнопка справа вверху" : "Выбито {0} из {1}. Попробуйте ещё раз", M.score[0], M.need); return retry(); }
     state = "done"; if (Online && !net && !day) Online.tell(); const gift = played(); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
     const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(has).length, before = dyes();
-    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3;
+    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3 || L.goal === "one";
     const last = level === LEVELS.length - 1;
-    $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.name)) : tr("Броски кончились");
+    $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.name)) : M.fault ? tr("Белый за кругом") : tr("Броски кончились");
     $("os").innerHTML = [1, 2, 3].map(k => star(n >= k)).join(""); $("os").hidden = !win;
-    const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : "Три звезды: останьтесь с двумя бросками.");
-    $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
+    const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.goal === "one" ? "Три звезды: решите с трёх попыток." : "Три звезды: останьтесь с двумя бросками.");
+    $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr("Выбито {0} из {1}, но белый должен остаться в круге.", M.score[0], M.need) : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
     const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? menu() : start(level + 1)) : start(level, help); };
     again.hidden = !win; show("over", true); main.focus({ preventScroll: true });
   }
 
   /* ---------- the opponent ---------- */
+  $("tipb").onclick = () => { Snd.tap(); help = true; $("tipb").hidden = true; if (state === "aim") guide = { n: 0, best: null }; dirty = true; };
   function think() {                                  // a few milliseconds a frame, so that a slow phone doesn't stumble
     if (!ai) ai = { n: 0, best: null }; ai.t = 0;
     for (const t = performance.now(); ai.n < (M.L.tries || 27) && (!ai.t || performance.now() - t < 5); ai.n++, ai.t = 1) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
@@ -306,7 +321,7 @@
     b.append(t, n); return b;
   }
   const note = t => { $("dnote").textContent = t; };
-  function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
+  function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
     const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = $("today").hidden = kind === "help"; show("sheet", true);
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
@@ -347,7 +362,7 @@
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
-    if (M) sky(dt); if (guide && !guide.done && state === "aim") lead();
+    if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);
     const up = state === "foe" ? !!(ai && ai.a.lob) : lob;
     let hand = null, aim = null; const away = M.T.movers.length && M.near ? 1 : 0; aside += (away - aside) * Math.min(1, dt * 7); for (const m of M.T.movers) if (aside < .01 || !m.to) m.to = m.x < 0 ? -1 : 1;
     if (saka && (state === "aim" || state === "foe" || state === "net")) {
@@ -355,9 +370,9 @@
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }
       if (locked && !cur && !drag && !calm && !taught()) { const c = (clock * .55) % 1, q = Math.sin(c * Math.PI * 2), o = px(sx, saka.y); hand = { x: (o[0] + q * 62) * D, y: Math.min(H - 34, o[1] + 52) * D, k: D }; }
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
-      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : 24 + 34 * p) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
+      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : (M.L.goal === "one" ? 1.7 : 1) * (24 + 34 * p)) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, x: guide.best.x, y: M.T.lineY(M.near) } : null, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
 
   /*online.js*/

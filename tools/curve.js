@@ -1,0 +1,9 @@
+// One yardstick for all levels: a beginner and an average hand (novice.js), straight throws only. Win share, tries until the first win, throws a game.
+// usage: node curve.js games part parts out.jsonl [levels] ; ENGINE=path takes another engine ; then: node curve.js show out.jsonl
+const fs = require("fs"), GOAL = i => { const p = i >> 2, k = i % 4, top = [97, 91, 87, 84, 81, 78, 75, 72, 69, 66, 63, 60][p]; return Math.round(top - [0, 6, 12, p ? 29 : 22][k]); };
+module.exports = { GOAL };
+if (require.main !== module) return;
+if (process.argv[2] === "show") { const { A } = require("./novice.js"), r = {}; for (const l of fs.readFileSync(process.argv[3], "utf8").trim().split("\n")) { const q = JSON.parse(l), z = r[q.i] || (r[q.i] = [0, 0, 0, 0, 0]); [q.n, q.w, q.w2, q.t, q.t2].forEach((x, k) => { z[k] += x; }); }
+  for (let i = 0; i < A.LEVELS.length; i++) { const z = r[i]; if (!z) continue; const p = z[1] / z[0] * 100, a = z[2] / z[0] * 100, g = GOAL(i); console.log(String(i + 1).padStart(2), A.LEVELS[i].name.padEnd(15), "novice", p.toFixed(0).padStart(3), "tries", (100 / Math.max(p, .5)).toFixed(1).padStart(5), "| average", a.toFixed(0).padStart(3), "tries", (100 / Math.max(a, .5)).toFixed(1).padStart(5), "| throws", (z[3] / z[0]).toFixed(1).padStart(4), "| goal", g, Math.abs(p - g) > 9 ? (p > g ? "too easy " : "too hard ") + Math.round(p - g) : ""); } return; }
+const { game, A } = require("./novice.js"), [, , N, part, parts, out, only] = process.argv, L = only ? only.split(",").map(x => x - 1) : A.LEVELS.map((_, i) => i).sort((a, b) => !!A.LEVELS[b].duel - !!A.LEVELS[a].duel);
+L.forEach((i, k) => { if (k % parts != part) return; const q = { i, n: +N, w: 0, w2: 0, t: 0, t2: 0 }; for (let g = 0; g < N; g++) { const a = game(A.LEVELS[i], 3.2, "straight"), b = game(A.LEVELS[i], 1.7, "straight"); q.w += a.w; q.w2 += b.w; q.t += a.t; q.t2 += b.t; } fs.appendFileSync(out, JSON.stringify(q) + "\n"); });

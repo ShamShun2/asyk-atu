@@ -7,7 +7,7 @@
     silver: ["#e6f1ff", "#7d97bd", "#2c4470"], dawn: ["#ffd24a", "#f0452f", "#6a2bb0"], aurora: ["#7dffc8", "#17a7c9", "#7a35e0"],
     /* from the collection: [body, ornament, which one]: 0 ирек, a zigzag; 1 қошқар мүйіз, the ram's horn; 2 жұлдызша, a star */
     irek: { c: "#dc3122", o: "#ffd35a", m: 0 }, muiiz: { c: "#14948c", o: "#fff0cf", m: 1 }, jailaus: { c: "#4f9f3a", o: "#fff3c4", m: 0 }, juldyz: { c: "#3a3f9e", o: "#e8efff", m: 2 }, qyran: { c: "#33302f", o: "#ffc845", m: 1 }, hansaqa: { c: "#ffc02c", o: "#a5121f", m: 1 },
-    sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 } };      // the last three are rare: light runs over them from top to bottom
+    white: "#ffffff", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 } };      // the last three are rare: light runs over them from top to bottom
   const IVORY = "#f8ecd0";
   let mk, img, meta, shadow, more;
 
@@ -26,6 +26,7 @@
     if (Array.isArray(color)) { const q = cell || h; for (let y = 0; y < h; y += q) { const l = g.createLinearGradient(0, y + q * .24, 0, y + q * .76); color.forEach((c, i) => l.addColorStop(i / 2, c)); g.fillStyle = l; g.fillRect(0, y, w, q); } }
     else { g.fillStyle = color; g.fillRect(0, 0, w, h); }
     g.globalCompositeOperation = "screen"; g.globalAlpha = Array.isArray(color) ? .3 : .16; g.drawImage(src, 0, 0); g.globalAlpha = 1;
+    if (color === "#ffffff") { g.globalCompositeOperation = "source-over"; g.globalAlpha = .42; g.fillStyle = "#f4f8ff"; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }      // the white asyk: colder and lighter than the others
     g.globalCompositeOperation = "destination-in"; g.drawImage(src, 0, 0); return c;
   }
   /* an ornament: the same bone in the ornament's colour, cut out by the painted mask and laid over the body. mask: just this ornament */
@@ -401,10 +402,18 @@
       let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
     }
     if (D.aim) aim(g, V, D.aim);
+    for (const b of D.bones) if (b.white && !b.fade) {   // the white one stands on a round mat of its own, so it is known by its shape and not only by its colour
+      g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 9.4 * V.s; g.fillStyle = "rgba(240,248,255,.3)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fill(); g.lineWidth = 2.6 * V.s; g.strokeStyle = "rgba(6,20,40,.6)"; g.stroke(); g.lineWidth = 1.3 * V.s; g.strokeStyle = "#ffffff"; g.stroke(); g.restore();
+    }
     const under = D.mist >= 1, L = D.bones.filter(b => !under || !b.home).sort((a, b) => a.y - b.y);
     for (const b of L) { g.globalAlpha = 1; if ((b.fade || 0) < .99) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     for (const b of L) { g.globalAlpha = 1 - (b.fade || 0); bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, b.z); }
     g.globalAlpha = 1;
+    for (const b of L) if ((b.num || b.white) && !(b.fade > .3)) {
+      const x = X(b), y = Y(b) - (b.z || 0) * V.s, q = 3.5 * V.s, on = b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
+      if (b.white) { g.moveTo(x, y - q * 1.05); g.quadraticCurveTo(x + q * .6, y - q * .75, x + q, y - q * .75); g.quadraticCurveTo(x + q * 1.05, y + q * .5, x, y + q * 1.15); g.quadraticCurveTo(x - q * 1.05, y + q * .5, x - q, y - q * .75); g.quadraticCurveTo(x - q * .6, y - q * .75, x, y - q * 1.05); g.fillStyle = "#1f5fc4"; g.fill(); g.strokeStyle = "#ffffff"; g.stroke(); continue; }
+      g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
+    }
     if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
     for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }

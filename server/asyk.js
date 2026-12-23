@@ -53,7 +53,7 @@
       const d = b.day, bad = () => err("Неверный результат", 400); if (d !== today && d !== day(now, 1)) return err("Этот день уже закончился");
       const L = b.arena ? field(b.arena) && rules(b.arena, !!b.hard, !!b.mix) : num(b.level, 0, A.LEVELS.length - 1) ? A.LEVELS[Math.floor(b.level)] : null;
       if (!L || !Array.isArray(b.shots) || !b.shots.length || b.shots.length > SHOTS) return bad();
-      const M = new A.Match(L), t = A.tally(); if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.fair = !!b.fair; M.air(); }
+      const M = new A.Match(L), t = A.tally(); if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.fair = !!b.fair; M.air(); } M.tries = whole(b.tries, 999) || 1;
       for (const s of b.shots) { const w = M.turn; if (M.over) return bad(); if (s && s.late) { if (!L.hard) return bad(); M.pass(); if (!w) t.run = 0; } else { if (!goodShot(s)) return bad(); const r = M.play(s); if (!w) A.count(t, r); } }
       if (!M.over) return bad(); t.win = M.over === "win" ? 1 : 0; t.stars = !b.arena && M.stars() === 3 ? 1 : 0; t.duel = L.duel ? 1 : 0;
       await earn(pid, d, "g" + (await store.hash(JSON.stringify(b.shots))).slice(0, 12), t); return ok({ purse: await purse() });

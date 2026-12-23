@@ -116,7 +116,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #wind{display:flex;align-items:center;gap:1px;padding:0 10px;font-weight:700;font-size:15px}#wind span{margin-right:4px}#wind svg{width:20px;height:20px;fill:none;stroke:#9ff0ea;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#wind path{fill:none}#wind.l svg{transform:scaleX(-1)}
 #tick{min-width:48px;text-align:center;font:800 19px/36px Unbounded,"Golos Text",sans-serif}#tick.low{background:#b52a18;color:#fff}#tick.off{visibility:hidden}
 .hard #say{top:172px}.wide.short.hard #say{top:126px}
-#mood{display:flex;align-items:center;gap:7px;height:36px;margin-right:auto;padding:0 12px 0 10px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f;font-weight:700;font-size:15px;white-space:nowrap}#wind:not([hidden])+#mood{margin-left:8px}#mood::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--m,#8fa7a5)}#mood[data-k=fog]{--m:#d5ebf2}#mood[data-k=eagle],#mood[data-k=ring]{--m:#ffc845}#mood[data-k=alshy]{--m:#ff6a4a}#mood[data-k=buk]{--m:#5fe0cf}#tick{margin-left:auto}
+#mood{display:flex;align-items:center;gap:7px;height:36px;margin-right:auto;padding:0 12px 0 10px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f;font-weight:700;font-size:15px;white-space:nowrap}#wind:not([hidden])+#mood{margin-left:8px}#mood::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--m,#8fa7a5)}#tipb{min-height:40px;padding:0 14px;font-size:15px;margin-left:8px;pointer-events:auto;background:linear-gradient(#ffd564,#e59a22);color:#3d2203}#goalc{position:absolute;left:16px;right:16px;top:50%;max-width:430px;margin:0 auto;padding:16px 18px 18px;border-radius:20px;background:#04181cee;box-shadow:inset 0 1px 0 #ffffff2a,0 14px 34px #000a;text-align:center;pointer-events:none}#goalc h2{margin:0 0 6px;font-size:26px;line-height:1.15;color:#ffd76a}#goalc p{margin:0;font-size:17px;line-height:1.35}#mood[data-k=one]{--m:#ff6a4a}#mood[data-k=white]{--m:#fff}#mood[data-k=order]{--m:#ffd23f}#mood[data-k=fog]{--m:#d5ebf2}#mood[data-k=eagle],#mood[data-k=ring]{--m:#ffc845}#mood[data-k=alshy]{--m:#ff6a4a}#mood[data-k=buk]{--m:#5fe0cf}#tick{margin-left:auto}
 #lob,#curl{position:absolute;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:var(--lh,46px);padding:0 15px 1px 12px;font-size:15px}#lob svg,#curl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#lob svg path,#curl svg path,.arr.spin svg path{fill:none}#lob[aria-pressed=true],#curl[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}#lob{right:auto;left:12px}#ohint{width:100%;margin-top:14px}#lob.hint,#curl.hint{animation:call 1.3s ease-in-out infinite}
 #lock{position:absolute;left:12px;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;justify-content:space-between;max-width:520px;margin:0 auto;pointer-events:none}#lock button{pointer-events:auto;min-height:var(--lh,46px);padding-block:0;font-size:15px}#cgo{background:linear-gradient(#f3614a,#d93a25);box-shadow:inset 0 1px 0 #ff9d8a,0 4px 0 #8c1f12,0 10px 18px #0006}.arr.spin{background:linear-gradient(#ffd564,#e59a22);color:#3d2203}
 @keyframes call{50%{transform:translateY(-3px);box-shadow:0 0 0 4px #ffc845cc,0 12px 22px #0008}}
@@ -156,17 +156,18 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="hud" hidden>
     <div id="bar"><button class="ic" id="home" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
     <div id="goal"></div>
-    <div id="air" hidden><div id="wind" role="img"></div><div id="mood" role="status" hidden></div><b id="tick" class="off"></b></div>
+    <div id="air" hidden><div id="wind" role="img"></div><div id="mood" role="status" hidden></div><b id="tick" class="off"></b><button class="soft" id="tipb" hidden>Подсказка</button></div>
   </div>
   <button class="ic arr" id="left" aria-label="Сдвинуть сақа влево" hidden><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
   <button class="ic arr" id="right" aria-label="Сдвинуть сақа вправо" hidden><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
   <button class="soft" id="curl" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 11 8 5 17 5M13 1l4.500 4-4.500 4"/></svg><span>Закрутка</span></button>
   <button class="soft" id="lob" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C5 5 17 3 20 15M15.500 12l4.500 4 2.500-5.500"/></svg><span>Навес</span></button>
   <div id="lock" hidden><button class="soft" id="cno">Отмена</button><button class="soft" id="cgo">Бросить</button></div>
+  <div id="goalc" role="status" hidden><h2 id="goalt"></h2><p id="goalp"></p></div>
   <div id="say" role="status"><span id="sayt"></span></div>
   <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
+    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
     <div id="today"></div>
     <div id="dyes"></div></div></div>
   <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
@@ -210,115 +211,118 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   const row = (n, dx, y = 0) => Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * dx, y]);
   const ring = (n, r, a0 = 0) => Array.from({ length: n }, (_, i) => [cos(a0 + i / n * 2 * PI) * r, sin(a0 + i / n * 2 * PI) * r]);
 
+  /* goal: what a level asks for besides "knock out so many".
+     one: a single throw has to do it, the hand does not shake, tries are free; sol is a throw that works, for the hint
+     white: everybody goes, only the white asyk (2 in its place of the set) has to stay in the circle
+     order: asyks with numbers (the fourth value) count only in turn, a wrong one comes back */
   const LEVELS = [
     { name: "Первый бросок", place: "felt", R: 28, line: 62, need: 2, throws: 5, set: [[-13, 10], [0, 6], [13, 10]],
       tip: "Выбейте 2 асыка за круг" },
-    { name: "Линия", place: "felt", flat: true, R: 32, line: 70, need: 4, throws: 5, set: row(5, 11.5),
+    { name: "Линия", place: "felt", flat: true, R: 32, line: 70, need: 4, throws: 4, drag: 1.2, set: row(5, 11.5),
       tip: "Так асыки ставят на соревнованиях: в ряд по центру круга" },
-    { name: "Клин", place: "felt", R: 32, line: 72, need: 5, throws: 5, set: [[0, 12], [-6.5, 2], [6.5, 2], [-13, -8], [0, -8], [13, -8]],
-      tip: "Бейте в край, а не в середину: клин рассыпается" },
-    { name: "Айдос", place: "felt", R: 34, line: 74, duel: 4, sd: 3.2, drag: 1.8, set: row(7, 8.6),
+    { name: "Один удар", place: "felt", goal: "one", R: 30, line: 72, need: 3, throws: 1, drag: .65, set: [[-10.5, 4], [0, 4], [10.5, 4], [-10.5, -10], [0, -10], [10.5, -10]], sol: [0, 0, 1],
+      tip: "Выбейте троих одним броском. Рука не дрожит, попыток сколько угодно" },
+    { name: "Айдос", place: "felt", R: 34, line: 74, duel: 4, sd: 5, tries: 2, drag: 1.8, set: row(7, 8.6),
       tip: "Дуэль. Кто первым выбьет 4 асыка, тот победил" },
 
     { name: "Камень", place: "steppe", R: 32, line: 74, need: 3, throws: 5, set: [[-15, -2], [-7.5, -11], [0, -4], [7.5, -11], [15, -2]],
       rocks: [[0, 21, 6]], tip: "Камень не сдвинуть. Отойдите вбок стрелками" },
-    { name: "Хан", place: "steppe", R: 34, line: 76, need: 3, khan: true, throws: 6,
+    { name: "Хан", place: "steppe", R: 34, line: 76, need: 3, khan: true, throws: 7, drag: .62,
       set: [[0, -4, 1], [-11, 6], [0, 11], [11, 6], [-13, -9], [13, -9]],
       tip: "Золотой асык, хан, тяжелее. Выбейте его и ещё двух" },
-    { name: "Кольцо", place: "steppe", R: 34, line: 76, need: 6, throws: 6, set: ring(8, 20, PI / 8),
-      tip: "Цельтесь так, чтобы один бросок задел двоих" },
-    { name: "Айжан", place: "steppe", R: 36, line: 78, duel: 5, sd: 3.0, drag: 1.5, set: row(9, 7.6),
+    { name: "Белый асык", place: "steppe", goal: "white", R: 34, line: 76, need: 4, throws: 7, drag: .9, set: [[0, -20, 2], [-20, 0], [-12, 10], [12, 10], [20, 0]],
+      tip: "Выбейте всех, а белый пусть останется в круге. Задеть его можно" },
+    { name: "Айжан", place: "steppe", R: 36, line: 78, duel: 5, sd: 1.3, tries: 2, drag: 1.5, set: row(9, 7.6),
       tip: "Дуэль до 5 асыков. Айжан бросает точнее" },
 
-    { name: "Гололёд", place: "ice", R: 34, line: 80, need: 8, throws: 4, set: [...ring(6, 15), [0, 0], [0, 25]],
+    { name: "Гололёд", place: "ice", R: 34, line: 80, need: 8, throws: 4, drag: .79, set: [...ring(6, 15), [0, 0], [0, 25]],
       tip: "На льду всё скользит дальше. Хватит и слабого броска" },
-    { name: "Ворота", place: "ice", R: 34, line: 82, need: 7, throws: 5, set: [[-17, -3], [-9, -10], [0, -4], [9, -10], [17, -3], [-6, 8], [6, 8]],
-      rocks: [[-15, 24, 5.4], [15, 24, 5.4]], tip: "Проход есть в середине и по краям" },
-    { name: "Хан и стража", place: "ice", R: 34, line: 82, need: 4, khan: true, throws: 6,
-      set: [[0, -9, 1], [-10, -3], [10, -3], [-18, 6], [18, 6], [0, 5]], rocks: [[-13.5, 21, 5], [13.5, 21, 5]],
-      tip: "Выбейте хана и ещё трёх" },
-    { name: "Мерген-ата", place: "ice", R: 41, line: 87, duel: 8, sd: 2.3, m: 1.6, drag: 1.8, small: .68, set: row(15, 5.25),
+    { name: "По порядку", place: "ice", goal: "order", R: 34, line: 80, need: 4, throws: 5, drag: 1.5, set: [[0, 8, 0, 1], [-16, -2, 0, 2], [16, -2, 0, 3], [0, -12, 0, 4]],
+      tip: "Выбивайте по номерам: 1, 2, 3, 4. Чужой номер вернётся на место" },
+    { name: "Лавина", place: "ice", goal: "one", R: 34, line: 82, need: 4, throws: 1, drag: .8, set: [[-15, -3.5], [-7.5, 2], [0, 7.5], [7.5, 2], [15, -3.5]], rocks: [[-15, 24, 5], [15, 24, 5]], sol: [-8, .11, 1],
+      tip: "Один бросок, и четверо за кругом. На льду они разлетаются далеко" },
+    { name: "Мерген-ата", place: "ice", R: 41, line: 87, duel: 8, sd: 5, tries: 4, m: 1.6, drag: 1.8, small: .68, set: row(15, 5.25),
       tip: "Полная партия: 15 асыков, побеждает тот, кто первым выбьет 8" },
 
     { name: "Склон", place: "jailau", R: 32, line: 72, need: 5, throws: 4, slope: 32, set: [[-14, 6], [-5, -4], [6, 4], [15, -5], [2, -14]],
       tip: "Поляна наклонена вправо: бросок уводит. Цельтесь левее" },
-    { name: "Два хана", place: "jailau", R: 34, line: 76, need: 4, khan: true, throws: 6, set: [[-13, -5, 1], [13, -5, 1], [0, 3], [-7, 11], [7, 11], [0, -13]],
-      tip: "Выбейте обоих ханов и ещё двух" },
-    { name: "Тропа", place: "jailau", R: 34, line: 76, need: 3, throws: 6, slope: -22, set: [[-14, -9], [-5, -13], [5, -13], [14, -9], [-9, 1], [9, 1], [0, -3]],
-      rocks: [[0, 21, 4.2]], tip: "Теперь уводит влево, а прямой путь закрыт камнем" },
-    { name: "Ерлан", place: "jailau", R: 36, line: 78, duel: 5, sd: 2.7, drag: 1.5, slope: 22, set: row(9, 7.6),
+    { name: "Ягнёнок", place: "jailau", goal: "white", R: 34, line: 76, need: 4, throws: 7, slope: 18, drag: .8, set: [[-16, -14, 2], [16, -4], [10, 8], [-2, 12], [4, -4]],
+      tip: "Белый стоит дальше всех, а поляна наклонена вправо. Бейте по ближним, но не слишком сильно" },
+    { name: "Излом", place: "jailau", goal: "one", R: 34, line: 76, need: 3, throws: 1, slope: -22, drag: .6, set: [[-22, 0], [-16, -15], [-1.5, -22], [13.5, -17]], rocks: [[0, 21, 4.2]], sol: [-24, .169, .9],
+      tip: "Один бросок на троих. Склон уводит влево, пусть он поможет" },
+    { name: "Ерлан", place: "jailau", R: 36, line: 78, duel: 5, sd: 4.79, tries: 4, drag: 1.5, slope: 22, set: row(9, 7.6),
       tip: "Дуэль до 5 асыков на склоне" },
 
-    { name: "Пески", place: "sand", R: 32, line: 72, need: 4, throws: 6, set: [[-16, 0], [-8, -7], [0, 0], [8, -7], [16, 0], [0, 12]],
-      tip: "В песке всё вязнет. Бросайте сильнее" },
-    { name: "Перекати-поле", place: "sand", R: 32, line: 76, need: 4, throws: 6, set: [[-13, 0], [-5, -9], [5, -9], [13, 0], [0, 2]],
+    { name: "Следы на песке", place: "sand", goal: "order", R: 32, line: 72, need: 4, throws: 4, drag: 1.15, set: [[13, 6, 0, 1], [-13, 6, 0, 2], [6, -9, 0, 3], [-6, -9, 0, 4]],
+      tip: "В песке всё вязнет, бросайте сильнее. И по номерам: 1, 2, 3, 4" },
+    { name: "Перекати-поле", place: "sand", R: 32, line: 76, need: 4, throws: 7, drag: .9, set: [[-13, 0], [-5, -9], [5, -9], [13, 0], [0, 2]],
       movers: [{ y: 23, r: 6, amp: 27, w: 1.35 }], tip: "Дождитесь, пока перекати-поле откатится" },
-    { name: "Караван", place: "sand", R: 34, line: 78, need: 3, khan: true, throws: 7, set: [[0, -18, 1], [-13, -8], [13, -8], [-15, 5], [15, 5], [0, 4]],
-      movers: [{ y: 24, r: 5, amp: 29, w: 1.2 }, { y: 47, r: 5, amp: 27, w: -1.5, ph: 1.2 }], tip: "Два перекати-поля. Поймайте просвет и выбейте хана и ещё двух" },
-    { name: "Дана", place: "sand", R: 36, line: 78, duel: 5, sd: 2.7, drag: 1.1, set: row(11, 6.3), small: .84,
+    { name: "Верблюжонок", place: "sand", goal: "white", R: 34, line: 78, need: 4, throws: 8, drag: .7, set: [[0, -20, 2], [-20, -2], [-11, 8], [11, 8], [20, -2]], movers: [{ y: 26, r: 5, amp: 28, w: 1.25 }],
+      tip: "Поймайте просвет за перекати-полем. Белый стоит позади всех" },
+    { name: "Дана", place: "sand", R: 36, line: 78, duel: 5, sd: 1.3, tries: 3, drag: 1.1, set: row(11, 6.3), small: .84,
       tip: "Дуэль до 5 асыков в глубоком песке" },
 
-    { name: "У костра", place: "night", R: 34, line: 78, need: 7, throws: 6, set: [...ring(5, 11, -PI / 2), ...ring(4, 23, PI / 4)],
-      tip: "Выбейте 7 асыков из 9" },
-    { name: "Лужи", place: "night", R: 34, line: 80, need: 5, throws: 6, set: [[-15, -6], [-5, -11], [5, -11], [15, -6], [-9, 4], [9, 4], [0, -1]],
+    { name: "Подкова", place: "night", goal: "one", R: 34, line: 78, need: 3, throws: 1, drag: .55, set: [[12, -6.5], [13.5, 3], [8.5, 11], [-.5, 13.5], [-9.5, 10], [-13.5, 1.5]], sol: [-24, .413, 1],
+      tip: "Найдите место, откуда один бросок рассыплет подкову: нужны трое" },
+    { name: "Лужи", place: "night", R: 34, line: 80, need: 5, throws: 6, drag: .74, set: [[-15, -6], [-5, -11], [5, -11], [15, -6], [-9, 4], [9, 4], [0, -1]],
       pools: [[0, 48, 11], [-17, 24, 7]], tip: "Лужа тормозит бросок. Сдвиньтесь или бейте сильнее" },
-    { name: "Крепость", place: "night", R: 36, line: 82, need: 4, khan: true, throws: 7, slope: 14, set: [[0, -17, 1], [-11, -9], [11, -9], [-17, 3], [17, 3], [-5, 1], [5, 1]],
-      rocks: [[-17, 20, 4.8], [17, 20, 4.8]], movers: [{ y: 47, r: 5.2, amp: 27, w: 1.3 }], tip: "Всё сразу: склон, камни и перекати-поле. Нужны хан и ещё трое" },
-    { name: "Батыр", place: "night", R: 41, line: 87, duel: 8, sd: 2.6, m: 1.5, drag: 1.7, small: .68, set: row(15, 5.25),
+    { name: "Созвездие", place: "night", goal: "order", R: 36, line: 82, need: 5, throws: 14, slope: 14, drag: .5, set: [[-18, 5, 0, 1], [18, 5, 0, 2], [0, 12, 0, 3], [-10, -12, 0, 4], [10, -12, 0, 5]], rocks: [[0, 32, 4.2]], movers: [{ y: 50, r: 4.6, amp: 27, w: 1.2 }],
+      tip: "Пять звёзд по номерам, а на пути склон, камень и перекати-поле" },
+    { name: "Батыр", place: "night", R: 41, line: 87, duel: 8, sd: 3.4, tries: 3, m: 1.5, drag: 1.15, small: .68, set: row(15, 5.25),
       tip: "Главная партия: 15 асыков, до 8. Батыр сильнее всех" },
 
-    { name: "Скала", place: "charyn", R: 32, line: 78, need: 3, throws: 6, set: [[-15, -3], [-7, 4], [0, -7], [7, 4], [15, -3]], rocks: [[0, 46, 9]], walls: [[-34, 62, -34, 18], [34, 62, 34, 18]],
+    { name: "Скала", place: "charyn", R: 32, line: 78, need: 3, throws: 6, drag: 1.17, set: [[-15, -3], [-7, 4], [0, -7], [7, 4], [15, -3]], rocks: [[0, 46, 9]], walls: [[-34, 62, -34, 18], [34, 62, 34, 18]],
       tip: "Прямой путь закрыт. Сақа отскакивает от скал, бейте в стену" },
-    { name: "Ущелье", place: "charyn", R: 32, line: 80, need: 3, throws: 6, set: [[-19, -2], [-11, 6], [-8, -6], [8, -6], [11, 6], [19, -2]], rocks: [[-6.5, 41, 5.4], [6.5, 41, 5.4]], walls: [[-36, 66, -30, 20], [36, 66, 30, 20]],
-      tip: "Стены сходятся к кругу. Можно с отскоком, можно по краю" },
-    { name: "Долина замков", place: "charyn", R: 32, line: 80, need: 4, khan: true, throws: 7, drag: .72, set: [[0, -12, 1], [-10, 4], [10, 4], [-16, -6], [16, -6], [0, 3]], rocks: [[-14, 24, 2.6], [14, 24, 2.6]], walls: [[-37, 60, -37, 16], [37, 60, 37, 16], [-14, 56, -14, 49], [14, 56, 14, 49]],
+    { name: "Эхо", place: "charyn", goal: "one", R: 32, line: 80, need: 3, throws: 1, drag: .75, set: [[-18, -7.5], [-12, -13], [18, -7.5], [12, -13], [0, -18.5]], rocks: [[-6.5, 41, 5.4], [6.5, 41, 5.4]], walls: [[-36, 66, -30, 20], [36, 66, 30, 20]], sol: [24, -.024, 1],
+      tip: "Один бросок между скалами, и трое за кругом" },
+    { name: "Долина замков", place: "charyn", R: 32, line: 80, need: 4, khan: true, throws: 7, drag: 1.01, set: [[0, -12, 1], [-10, 4], [10, 4], [-16, -6], [16, -6], [0, 3]], rocks: [[-14, 24, 2.6], [14, 24, 2.6]], walls: [[-37, 60, -37, 16], [37, 60, 37, 16], [-14, 56, -14, 49], [14, 56, 14, 49]],
       tip: "Три прохода между скалами. Нужны хан и ещё трое" },
-    { name: "Сұңқар", place: "charyn", R: 36, line: 80, duel: 6, sd: 2.7, drag: 1.5, set: row(11, 6.3), small: .84, walls: [[-39, 62, -39, 16], [39, 62, 39, 16]], rocks: [[0, 47, 5]],
+    { name: "Сұңқар", place: "charyn", R: 36, line: 80, duel: 6, sd: 1.5, tries: 12, drag: 1.5, set: row(11, 6.3), small: .84, walls: [[-39, 62, -39, 16], [39, 62, 39, 16]], rocks: [[0, 47, 5]],
       tip: "Чемпион Чарына. Дуэль до 6 асыков между скал" },
 
-    { name: "Прибой", place: "caspi", R: 34, line: 76, need: 4, throws: 7, drag: .85, set: [[-10, -6], [0, -6], [10, -6], [-5, 4], [5, 4], [0, 14]], wave: [[0, 0], [9, 0], [0, 0], [-9, 0]],
+    { name: "Прибой", place: "caspi", R: 34, line: 76, need: 4, throws: 7, drag: .58, set: [[-10, -6], [0, -6], [10, -6], [-5, 4], [5, 4], [0, 14]], wave: [[0, 0], [9, 0], [0, 0], [-9, 0]],
       tip: "После каждого броска волна сдвигает асыки вбок" },
-    { name: "Девятый вал", place: "caspi", R: 34, line: 78, need: 6, throws: 6, drag: .85, set: ring(8, 13, PI / 8), wave: [[-9, 6], [9, 6], [9, -7], [-9, -7]],
-      tip: "Волна носит всё кольцо по кругу. Запомните, куда оно придёт" },
-    { name: "Острова", place: "caspi", R: 32, line: 78, need: 3, khan: true, throws: 7, drag: .78, set: [[0, -4, 1], [-10, 3], [10, 3], [-13, -8], [13, -8]], rocks: [[-13, 27, 4], [13, 27, 4]], pools: [[0, 56, 7]], wave: [[-11, 0], [0, 4], [11, 0], [0, 4]],
-      tip: "Волна прячет хана за камни. Дождитесь, пока он выйдет" },
-    { name: "Маржан", place: "caspi", R: 38, line: 82, duel: 6, sd: 2.15, drag: 1.3, set: row(11, 5.8), small: .76, wave: [[0, 0], [5, 7], [0, 0], [-5, -7]],
+    { name: "Прилив", place: "caspi", goal: "order", R: 34, line: 78, need: 5, throws: 9, drag: .81, set: [[-12, 8, 0, 1], [12, 8, 0, 2], [0, -2, 0, 3], [-14, -10, 0, 4], [14, -10, 0, 5]], wave: [[0, 0], [7, 0], [0, 3], [-7, 0]],
+      tip: "Волна сдвигает асыки, а номера идут по порядку: от 1 до 5" },
+    { name: "Лебедь", place: "caspi", goal: "white", R: 34, line: 78, need: 4, throws: 8, set: [[15, -15, 2], [-18, -12], [-18, 1], [-9, 11], [3, 12]], wave: [[0, 0], [-7, -3], [0, 0], [7, -3]],
+      tip: "Белый качается на волнах вместе со всеми. Он должен остаться в круге" },
+    { name: "Маржан", place: "caspi", R: 38, line: 82, duel: 6, sd: 5, tries: 7, drag: 1.3, set: row(11, 5.8), small: .76, wave: [[0, 0], [5, 7], [0, 0], [-5, -7]],
       tip: "Чемпионка Каспия. Дуэль до 6 асыков на волнах" },
 
-    { name: "Старт", place: "baikonur", R: 32, line: 80, need: 5, throws: 3, set: [[-12, -3], [0, 5], [12, -3], [-6, -12], [6, -12]], rocks: [[-12, 34, 5], [-4, 36, 5], [4, 36, 5], [12, 34, 5]], hop: 58,
+    { name: "Старт", place: "baikonur", R: 32, line: 80, need: 5, throws: 3, drag: 1.39, set: [[-12, -3], [0, 5], [12, -3], [-6, -12], [6, -12]], rocks: [[-12, 34, 5], [-4, 36, 5], [4, 36, 5], [12, 34, 5]], hop: 58,
       tip: "Здесь сақа летит по воздуху. Чем сильнее бросок, тем дальше он сядет" },
-    { name: "Орбита", place: "baikonur", R: 34, line: 82, need: 6, throws: 5, set: ring(7, 17, -PI / 2), rocks: [[0, 0, 5], [-20, 32, 4.6], [0, 34, 4.6], [20, 32, 4.6]], hop: 62,
-      tip: "Посередине камень. Садитесь сразу за ним или сбоку" },
-    { name: "Стыковка", place: "baikonur", R: 34, line: 84, need: 5, khan: true, throws: 7, set: [[0, -12, 1], [-10, -10], [10, -10], [-14, 1], [14, 1], [0, 4]], rocks: [[-12.5, 20, 3.8], [12.5, 20, 3.8]], movers: [{ y: 52, r: 5, amp: 27, w: 1.3 }], hop: 66,
+    { name: "Спутник", place: "baikonur", goal: "white", R: 34, line: 82, need: 5, throws: 7, drag: 1.2, set: [[0, -2, 2], [-20, -6], [-15, 11], [15, 11], [20, -6], [0, -21]], rocks: [[-20, 34, 4.6], [0, 36, 4.6], [20, 34, 4.6]], hop: 62,
+      tip: "Сақа летит по воздуху. Садитесь по краям, белый спутник остаётся в центре" },
+    { name: "Стыковка", place: "baikonur", R: 34, line: 84, need: 5, khan: true, throws: 7, drag: 1.06, set: [[0, -12, 1], [-10, -10], [10, -10], [-14, 1], [14, 1], [0, 4]], rocks: [[-12.5, 20, 3.8], [12.5, 20, 3.8]], movers: [{ y: 52, r: 5, amp: 27, w: 1.3 }], hop: 66,
       tip: "Перелетайте преграды и выбейте хана и ещё четырёх" },
-    { name: "Жұлдыз", place: "baikonur", R: 41, line: 88, duel: 8, sd: 1.95, m: 1.4, drag: 1.7, small: .68, set: row(15, 5.25), rocks: [[-13, 48, 4.6], [13, 48, 4.6]], hop: 46,
+    { name: "Жұлдыз", place: "baikonur", R: 41, line: 88, duel: 8, sd: 3.5, tries: 6, m: 1.4, drag: 1.7, small: .68, set: row(15, 5.25), rocks: [[-13, 48, 4.6], [13, 48, 4.6]], hop: 46,
       tip: "Чемпионка Байконура. Большая партия: 15 асыков, до 8" },
 
-    { name: "Дуга", place: "altai", curl: true, R: 28, line: 82, need: 3, throws: 7, drag: .95, set: [[-10, -4], [0, -10], [10, -4], [-5, 6], [5, 6]], rocks: [[-5.5, 53, 4.4], [0, 54, 4.4], [5.5, 53, 4.4]],
+    { name: "Дуга", place: "altai", curl: true, R: 28, line: 82, need: 3, throws: 7, drag: 1.2, set: [[-10, -4], [0, -10], [10, -4], [-5, 6], [5, 6]], rocks: [[-5.5, 53, 4.4], [0, 54, 4.4], [5.5, 53, 4.4]],
       tip: "Камни посередине. Отойдите вбок стрелками, закрутите сақа или бросьте навесом" },
-    { name: "Туман", place: "altai", curl: true, fog: true, R: 34, line: 78, need: 5, throws: 6, drag: .95, set: [[-14, -3], [-5, -9], [5, -9], [14, -3], [-6, 6], [6, 6]], wave: [[0, 0], [9, 3], [-8, -3], [0, -8], [-10, 4], [8, -5]],
+    { name: "Туман", place: "altai", curl: true, fog: true, R: 34, line: 78, need: 5, throws: 6, drag: 1.16, set: [[-14, -3], [-5, -9], [5, -9], [14, -3], [-6, 6], [6, 6]], wave: [[0, 0], [9, 3], [-8, -3], [0, -8], [-10, 4], [8, -5]],
       tip: "Асыки видно три секунды, потом их закроет туман. Запомните, где они стоят" },
-    { name: "Перевал", place: "altai", curl: true, fog: true, R: 34, line: 80, need: 3, khan: true, throws: 7, drag: .72, set: [[0, -6, 1], [-11, 1], [11, 1], [-9, -13], [9, -13]], rocks: [[0, 28, 4.6]], wave: [[0, 0], [-7, 0], [7, 4], [0, -5]],
-      tip: "Туман и камень. Запомните место хана и зайдите к нему сбоку" },
-    { name: "Алтынай", place: "altai", curl: true, fog: true, R: 37, line: 82, duel: 6, sd: 2.7, drag: 1.3, set: row(11, 6), small: .78, rocks: [[0, 63, 4.6]],
+    { name: "Тропа архара", place: "altai", goal: "one", curl: true, R: 34, line: 80, need: 3, throws: 1, drag: .55, set: [[-5, -11], [4, -6.5], [13, -2.5]], rocks: [[-5.5, 50, 4.4], [0, 51, 4.4], [5.5, 50, 4.4]], sol: [24, -.186, 1],
+      tip: "Обойдите камни и одним броском выбейте всех троих. Можно прямо, можно закруткой" },
+    { name: "Алтынай", place: "altai", curl: true, fog: true, R: 37, line: 82, duel: 6, sd: 2.45, tries: 8, drag: 1.3, set: row(11, 6), small: .78, rocks: [[0, 63, 4.6]],
       tip: "Чемпионка Алтая. Дуэль до 6 асыков в тумане" },
 
-    { name: "Беркут", place: "burkit", curl: true, eagle: true, R: 34, line: 78, need: 6, throws: 5, drag: .95, set: [[-21, 0], [-14, -9], [-7, 0], [0, -11], [7, 0], [14, -9], [21, 0]],
+    { name: "Беркут", place: "burkit", curl: true, eagle: true, R: 34, line: 78, need: 6, throws: 5, drag: 1.11, set: [[-21, 0], [-14, -9], [-7, 0], [0, -11], [7, 0], [14, -9], [21, 0]],
       tip: "Беркут унесёт асык, над которым кружит. Выбейте его раньше, и получите ещё бросок" },
-    { name: "Сила алшы", place: "burkit", curl: true, side: true, R: 34, line: 78, need: 5, throws: 6, drag: .85, set: [[-12, 4], [0, 8], [12, 4], [-14, -8], [0, -6], [14, -8], [0, -17]],
+    { name: "Сила алшы", place: "burkit", curl: true, side: true, R: 34, line: 78, need: 5, throws: 5, drag: .81, set: [[-12, 4], [0, 8], [12, 4], [-14, -8], [0, -6], [14, -8], [0, -17]],
       tip: "Как лёг сақа, таков следующий бросок: алшы бьёт сильнее, бүк точнее" },
-    { name: "Охота", place: "burkit", curl: true, eagle: "khan", side: true, R: 34, line: 80, need: 5, khan: true, throws: 6, drag: .9, set: [[0, -4, 1], [-10, -10], [10, -10], [-20, 0], [20, 0], [-8, 4]], rocks: [[-18, 26, 4.2], [18, 26, 4.2]],
-      tip: "Беркут охотится за ханом и каждый раз уносит его на новое место" },
-    { name: "Бүркітші", place: "burkit", curl: true, eagle: true, R: 38, line: 82, duel: 6, sd: 3, drag: 1.1, set: row(11, 6), small: .78,
+    { name: "Добыча", place: "burkit", goal: "order", curl: true, eagle: true, R: 34, line: 80, need: 5, throws: 6, drag: 1.27, set: [[0, 10, 0, 1], [-17, 2, 0, 2], [17, 2, 0, 3], [-9, -13, 0, 4], [9, -13, 0, 5]],
+      tip: "По номерам от 1 до 5. Беркут переносит асык, над которым кружит" },
+    { name: "Бүркітші", place: "burkit", curl: true, eagle: true, R: 38, line: 82, duel: 6, sd: 5, tries: 9, drag: 1.1, set: row(11, 6), small: .78,
       tip: "Охотник с беркутом. За асык, который отметил беркут, даётся лишнее очко" },
 
-    { name: "Тесный круг", place: "nauryz", curl: true, shrink: 4, R: 40, line: 84, need: 5, throws: 8, drag: 1.3, set: [[0, 3], [-10, -3], [10, -3], [-6, 13], [6, 13], [0, -12]],
+    { name: "Тесный круг", place: "nauryz", curl: true, shrink: 4, R: 40, line: 84, need: 5, throws: 8, drag: 1.38, set: [[0, 3], [-10, -3], [10, -3], [-6, 13], [6, 13], [0, -12]],
       tip: "После каждого промаха круг сужается: выбить легче, но бросков меньше" },
-    { name: "Кочевье", place: "nauryz", curl: true, shrink: 4, eagle: true, R: 34, line: 86, need: 6, throws: 7, drag: .85, set: [[-22, 0], [-15, -9], [-7, 0], [0, -11], [7, 0], [15, -9], [22, 0]], rocks: [[-5.5, 58, 4.4], [0, 59, 4.4], [5.5, 58, 4.4]],
-      tip: "Круг сужается, а беркут переставляет асыки. Камни можно обойти сбоку" },
-    { name: "Наурыз-көже", place: "nauryz", curl: true, fog: true, eagle: true, side: true, shrink: 3, R: 37, line: 82, need: 7, khan: true, throws: 7, drag: .9, set: [[0, -11, 1], [-24, -2], [-16, -10], [-8, -1], [8, -1], [16, -10], [24, -2]], rocks: [[-15, 28, 4.2], [15, 28, 4.2]],
+    { name: "Белая юрта", place: "nauryz", goal: "white", curl: true, shrink: 3, R: 36, line: 84, need: 6, throws: 6, drag: .7, set: [[0, -20, 2], [-19, -6], [-16, 6], [-6, 13], [6, 13], [16, 6], [19, -6]],
+      tip: "После промаха круг сужается, и белому всё ближе до края. Берегите его" },
+    { name: "Наурыз-көже", place: "nauryz", curl: true, fog: true, eagle: true, side: true, shrink: 3, R: 37, line: 82, need: 7, khan: true, throws: 7, drag: 1.12, set: [[0, -11, 1], [-24, -2], [-16, -10], [-8, -1], [8, -1], [16, -10], [24, -2]], rocks: [[-15, 28, 4.2], [15, 28, 4.2]],
       tip: "Семь асыков, как семь частей наурыз-көже, и нужны все. Здесь туман, беркут, круг и сила стороны" },
-    { name: "Наурызбек", place: "nauryz", curl: true, mix: true, R: 41, line: 88, duel: 8, sd: 2.4, m: 1.2, drag: 1.35, small: .68, set: row(15, 5.25),
+    { name: "Наурызбек", place: "nauryz", curl: true, mix: true, R: 41, line: 88, duel: 8, sd: 4.23, tries: 10, m: 1.2, drag: 1.35, small: .68, set: row(15, 5.25),
       tip: "Последняя партия: 15 асыков, до 8. Каждый круг что-то случается, но одинаково для обоих" },
   ];
 
@@ -332,7 +336,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       this.walls = (L.walls || []).map(w => ({ x: w[0], y: w[1], dx: w[2] - w[0], dy: w[3] - w[1], n: (w[2] - w[0]) * (w[2] - w[0]) + (w[3] - w[1]) * (w[3] - w[1]) }));
       this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0; this.wind = 0;
       this.movers = (L.movers || []).map(m => Object.assign({ x: 0, ph: 0 }, m)); this.drift(0);
-      this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.flat ? PI / 2 : (i * 2.4) % 3.1, p[2] ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: L.m || 1 }));
+      this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.flat ? PI / 2 : (i * 2.4) % 3.1, p[2] === 1 ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: p[2] === 2 ? L.whiteM || 1.4 : L.m || 1, white: p[2] === 2, num: p[3] || 0 }));
       this.saka = null; this.events = []; this.t = 0; this.n = 0; this.boost = 1; this.mark = -1; this.bones.forEach((b, i) => { b.id = i; });
       for (let i = 0; i < 90; i++) this.step(1 / 240);          // let bones that touch move apart, then remember the places
       this.events.length = 0;
@@ -480,8 +484,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         const rnd = this.lot(this.leg), all = EVENTS.filter(e => e !== this.ev && (e !== "ring" || far < L.R - 3)); this.drawn = this.leg; this.ev = this.leg && rnd() < .8 ? all[Math.floor(rnd() * all.length)] : "";
       }
       const e = this.ev, p = L.side ? this.side[this.turn] : -1; this.fog = !!L.fog || e === "fog"; this.grip = p === 9 || e === "alshy" ? "alshy" : p === 0 ? "buk" : "";
-      T.boost = this.grip === "alshy" ? 1.2 : 1; this.sharp = this.grip === "buk" ? .3 : 1; T.lie = p > 0 ? p : 0; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
-      if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
+      T.boost = this.grip === "alshy" ? 1.2 : 1; this.sharp = L.goal === "one" ? 0 : this.grip === "buk" ? .3 : 1; T.lie = p > 0 ? p : 0; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
+      if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan && !b.white); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
     }
     /* беркут: whatever it had marked and nobody knocked out is carried to a free place in the circle */
     carry() {
@@ -505,7 +509,11 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     get worth() { return this.L.worth || 1; }
     value(got) { return got.length + got.filter(b => b.khan).length * (this.worth - 1); }
     get khan() { return this.khans >= this.kings; }
-    get kings() { return this.L.set.filter(p => p[2]).length; }
+    get kings() { return this.L.set.filter(p => p[2] === 1).length; }
+    /* which of the knocked-out asyks count: with numbers only the next ones in turn, the white one never */
+    count1(got) { if (this.L.goal !== "order") return got.filter(b => !b.white); let n = this.score[0]; return got.slice().sort((a, b) => a.num - b.num).filter(b => b.num === n + 1 && ++n); }
+    /* how good a throw is, for hints, tests and the levels' yardstick */
+    judge(got) { const n = this.count1(got).length, L = this.L; return got.some(b => b.white) ? -4 : L.goal === "one" ? (n >= L.need ? 9 : n / L.need) : n + (L.khan && !this.khan && got.some(b => b.khan) ? 1.5 : 0) + (got.some(b => b.id === this.T.mark) ? .4 : 0); }
     get need() { return this.L.duel || (this.L.attack ? this.L.set.length : this.L.need); }
     /* A duel between two people (fair). Whoever throws first and reaches the goal has to wait: eleven asyks are set up again and the other one answers
        with a last turn, bonus throw included. More points than the first one has win, a tie is not enough. leg is even while the one who began is throwing.
@@ -520,6 +528,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     /* call when everything has stopped; returns what happened */
     finish() {
       if (this.T.saka) this.side[this.turn] = this.T.pose();
+      let lost = false, wrong = 0; if (this.L.goal) { const out = this.T.bones.filter(b => b.out), good = this.count1(out); lost = out.some(b => b.white); for (const b of out) if (!b.white && !good.includes(b)) { b.out = false; wrong++; } }
       const got = this.T.settle(), n = got.length, wasNear = this.near, w = this.turn, prey = got.some(b => b.id === this.T.mark);
       this.score[w] += this.value(got) + (prey && this.L.duel ? 1 : 0); if (prey && !this.L.duel && !this.L.attack) { this.throws++; if (!w) this.points += 100; } this.khans += got.filter(b => b.khan).length;
       if (w === 0) { this.points += n * 100 + (n > 1 ? (n - 1) * 100 : 0) + (this.L.attack ? got.filter(b => b.khan).length * 100 : 0); this.best = Math.max(this.best, n); }
@@ -532,14 +541,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         if (n && !wasNear) this.near = true; else { this.near = false; this.turn = 1 - w; this.leg++; }
         if (!this.T.bones.length) this.over = this.score[0] > this.score[1] ? "win" : "lose";
       } else {
-        this.near = !!n && !wasNear;
-        const left = this.T.bones.length, short = this.need - this.score[0] > left;
+        this.near = !!n && !wasNear && this.L.goal !== "one";
+        const left = this.T.bones.filter(b => !b.white).length, short = this.need - this.score[0] > left;
         if (short && !this.L.attack || (!this.near && this.throws <= 0)) this.over = "lose";
       }
+      if (lost) { this.over = "lose"; this.near = false; this.fault = "white"; }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
       const taken = this.over || set ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
       if (this.L.shrink && !n) { let far = 0; for (const b of this.T.bones) far = Math.max(far, len(b.hx, b.hy)); this.rim = Math.min(this.rim, Math.max(far + 4.5, this.rim - this.L.shrink)); }
-      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken, set };
+      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken, set, wrong };
     }
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
     pass() { const w = this.turn; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
@@ -551,6 +561,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     stars() {
       if (this.over !== "win") return 0;
       if (this.L.duel) { const d = this.score[0] - this.score[1]; return d >= Math.ceil(this.need * .6) ? 3 : d >= 2 ? 2 : 1; }
+      if (this.L.goal === "one") return this.tries > 8 ? 1 : this.tries > 3 ? 2 : 3;
       return this.throws >= 2 ? 3 : this.throws >= 1 ? 2 : 1;
     }
   }
@@ -610,7 +621,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     silver: ["#e6f1ff", "#7d97bd", "#2c4470"], dawn: ["#ffd24a", "#f0452f", "#6a2bb0"], aurora: ["#7dffc8", "#17a7c9", "#7a35e0"],
     /* from the collection: [body, ornament, which one]: 0 ирек, a zigzag; 1 қошқар мүйіз, the ram's horn; 2 жұлдызша, a star */
     irek: { c: "#dc3122", o: "#ffd35a", m: 0 }, muiiz: { c: "#14948c", o: "#fff0cf", m: 1 }, jailaus: { c: "#4f9f3a", o: "#fff3c4", m: 0 }, juldyz: { c: "#3a3f9e", o: "#e8efff", m: 2 }, qyran: { c: "#33302f", o: "#ffc845", m: 1 }, hansaqa: { c: "#ffc02c", o: "#a5121f", m: 1 },
-    sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 } };      // the last three are rare: light runs over them from top to bottom
+    white: "#ffffff", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 } };      // the last three are rare: light runs over them from top to bottom
   const IVORY = "#f8ecd0";
   let mk, img, meta, shadow, more;
 
@@ -629,6 +640,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     if (Array.isArray(color)) { const q = cell || h; for (let y = 0; y < h; y += q) { const l = g.createLinearGradient(0, y + q * .24, 0, y + q * .76); color.forEach((c, i) => l.addColorStop(i / 2, c)); g.fillStyle = l; g.fillRect(0, y, w, q); } }
     else { g.fillStyle = color; g.fillRect(0, 0, w, h); }
     g.globalCompositeOperation = "screen"; g.globalAlpha = Array.isArray(color) ? .3 : .16; g.drawImage(src, 0, 0); g.globalAlpha = 1;
+    if (color === "#ffffff") { g.globalCompositeOperation = "source-over"; g.globalAlpha = .42; g.fillStyle = "#f4f8ff"; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }      // the white asyk: colder and lighter than the others
     g.globalCompositeOperation = "destination-in"; g.drawImage(src, 0, 0); return c;
   }
   /* an ornament: the same bone in the ornament's colour, cut out by the painted mask and laid over the body. mask: just this ornament */
@@ -1004,10 +1016,18 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
     }
     if (D.aim) aim(g, V, D.aim);
+    for (const b of D.bones) if (b.white && !b.fade) {   // the white one stands on a round mat of its own, so it is known by its shape and not only by its colour
+      g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 9.4 * V.s; g.fillStyle = "rgba(240,248,255,.3)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fill(); g.lineWidth = 2.6 * V.s; g.strokeStyle = "rgba(6,20,40,.6)"; g.stroke(); g.lineWidth = 1.3 * V.s; g.strokeStyle = "#ffffff"; g.stroke(); g.restore();
+    }
     const under = D.mist >= 1, L = D.bones.filter(b => !under || !b.home).sort((a, b) => a.y - b.y);
     for (const b of L) { g.globalAlpha = 1; if ((b.fade || 0) < .99) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     for (const b of L) { g.globalAlpha = 1 - (b.fade || 0); bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, b.z); }
     g.globalAlpha = 1;
+    for (const b of L) if ((b.num || b.white) && !(b.fade > .3)) {
+      const x = X(b), y = Y(b) - (b.z || 0) * V.s, q = 3.5 * V.s, on = b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
+      if (b.white) { g.moveTo(x, y - q * 1.05); g.quadraticCurveTo(x + q * .6, y - q * .75, x + q, y - q * .75); g.quadraticCurveTo(x + q * 1.05, y + q * .5, x, y + q * 1.15); g.quadraticCurveTo(x - q * 1.05, y + q * .5, x - q, y - q * .75); g.quadraticCurveTo(x - q * .6, y - q * .75, x, y - q * 1.05); g.fillStyle = "#1f5fc4"; g.fill(); g.strokeStyle = "#ffffff"; g.stroke(); continue; }
+      g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
+    }
     if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
     for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
@@ -1162,38 +1182,25 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 const KK = Object.assign(Object.create(null), {
   "Первый бросок": "Алғашқы лақтыру", "Выбейте 2 асыка за круг": "Шеңберден 2 асық шығарыңыз",
   "Линия": "Қатар", "Так асыки ставят на соревнованиях: в ряд по центру круга": "Жарыста асықты осылай тігеді: шеңбердің ортасына бір қатар",
-  "Клин": "Сына", "Бейте в край, а не в середину: клин рассыпается": "Ортасына емес, шетіне атыңыз: сына шашырап кетеді",
   "Айдос": "Айдос", "Дуэль. Кто первым выбьет 4 асыка, тот победил": "Жекпе-жек. 4 асықты бірінші шығарған жеңеді",
   "Камень": "Тас", "Камень не сдвинуть. Отойдите вбок стрелками": "Тас орнынан қозғалмайды. Бағыттамамен бүйірге жылжыңыз",
   "Хан": "Хан", "Золотой асык, хан, тяжелее. Выбейте его и ещё двух": "Алтын асық, яғни хан, ауырлау. Оны және тағы екі асықты шығарыңыз",
-  "Кольцо": "Сақина", "Цельтесь так, чтобы один бросок задел двоих": "Бір лақтырғанда екеуіне тиетіндей көздеңіз",
   "Айжан": "Айжан", "Дуэль до 5 асыков. Айжан бросает точнее": "5 асыққа дейінгі жекпе-жек. Айжан дәлірек атады",
   "Гололёд": "Көктайғақ", "На льду всё скользит дальше. Хватит и слабого броска": "Мұзда бәрі алысқа сырғиды. Ақырын лақтырсаңыз да жетеді",
-  "Ворота": "Қақпа", "Проход есть в середине и по краям": "Ортасында да, шеттерінде де өтетін жер бар",
-  "Хан и стража": "Хан мен күзет", "Выбейте хана и ещё трёх": "Ханды және тағы үш асықты шығарыңыз",
   "Мерген-ата": "Мерген ата", "Полная партия: 15 асыков, побеждает тот, кто первым выбьет 8": "Толық ойын: 15 асық, 8 асықты бірінші шығарған жеңеді",
   "Склон": "Беткей", "Поляна наклонена вправо: бросок уводит. Цельтесь левее": "Алаң оңға қарай еңіс, сақа ауып кетеді. Солырақ көздеңіз",
-  "Два хана": "Екі хан", "Выбейте обоих ханов и ещё двух": "Екі ханды да және тағы екі асықты шығарыңыз",
-  "Тропа": "Соқпақ", "Теперь уводит влево, а прямой путь закрыт камнем": "Енді солға ауады, ал тура жолды тас бөгеп тұр",
   "Ерлан": "Ерлан", "Дуэль до 5 асыков на склоне": "Беткейде 5 асыққа дейінгі жекпе-жек",
-  "Пески": "Құм", "В песке всё вязнет. Бросайте сильнее": "Құмда бәрі баяулайды. Күштірек лақтырыңыз",
+  "Пески": "Құм",
   "Перекати-поле": "Қаңбақ", "Дождитесь, пока перекати-поле откатится": "Қаңбақ домалап кеткенше күтіңіз",
-  "Караван": "Керуен", "Два перекати-поля. Поймайте просвет и выбейте хана и ещё двух": "Екі қаңбақ бар. Ара ашылған сәтті пайдаланып, ханды және тағы екі асықты шығарыңыз",
   "Дана": "Дана", "Дуэль до 5 асыков в глубоком песке": "Қалың құмда 5 асыққа дейінгі жекпе-жек",
-  "У костра": "От басында", "Выбейте 7 асыков из 9": "9 асықтың жетеуін шығарыңыз",
   "Лужи": "Шалшық", "Лужа тормозит бросок. Сдвиньтесь или бейте сильнее": "Шалшық сақаны баяулатады. Жылжыңыз немесе күштірек атыңыз",
-  "Крепость": "Қамал", "Всё сразу: склон, камни и перекати-поле. Нужны хан и ещё трое": "Бәрі бірге: еңіс, тас және қаңбақ. Ханды және тағы үш асықты шығару керек",
   "Батыр": "Батыр", "Главная партия: 15 асыков, до 8. Батыр сильнее всех": "Басты ойын: 15 асық, 8-ге дейін. Батыр бәрінен мықты",
   "Скала": "Жартас", "Прямой путь закрыт. Сақа отскакивает от скал, бейте в стену": "Тура жол жабық. Сақа жартастан кері серпіледі, қабырғаға атыңыз",
-  "Ущелье": "Шатқал", "Стены сходятся к кругу. Можно с отскоком, можно по краю": "Қабырғалар шеңберге қарай тарылады. Серпілтіп те, шетімен де атуға болады",
   "Долина замков": "Қамалдар аңғары", "Три прохода между скалами. Нужны хан и ещё трое": "Жартастар арасында үш өткел бар. Ханды және тағы үш асықты шығару керек",
   "Чемпион Чарына. Дуэль до 6 асыков между скал": "Шарын чемпионы. Жартастар арасында 6 асыққа дейінгі жекпе-жек",
   "Прибой": "Толқын", "После каждого броска волна сдвигает асыки вбок": "Әр лақтырғаннан кейін толқын асықтарды бүйірге жылжытады",
-  "Девятый вал": "Алып толқын", "Волна носит всё кольцо по кругу. Запомните, куда оно придёт": "Толқын асықтарды айналдыра жылжытады. Қайда баратынын есте сақтаңыз",
-  "Острова": "Аралдар", "Волна прячет хана за камни. Дождитесь, пока он выйдет": "Толқын ханды тастың артына жасырады. Шыққанша күтіңіз",
   "Маржан": "Маржан", "Чемпионка Каспия. Дуэль до 6 асыков на волнах": "Каспий чемпионы. Толқын үстінде 6 асыққа дейінгі жекпе-жек",
   "Старт": "Ұшыру", "Здесь сақа летит по воздуху. Чем сильнее бросок, тем дальше он сядет": "Мұнда сақа ауада ұшады. Неғұрлым күшті лақтырсаңыз, соғұрлым алысқа қонады",
-  "Орбита": "Орбита", "Посередине камень. Садитесь сразу за ним или сбоку": "Ортада тас тұр. Соның дәл артына немесе бүйіріне қондырыңыз",
   "Стыковка": "Түйісу", "Перелетайте преграды и выбейте хана и ещё четырёх": "Кедергілердің үстінен ұшырып, ханды және тағы төрт асықты шығарыңыз",
   "Чемпионка Байконура. Большая партия: 15 асыков, до 8": "Байқоңыр чемпионы. Үлкен ойын: 15 асық, 8-ге дейін",
   "Войлок": "Киіз",
@@ -1280,22 +1287,16 @@ const KK = Object.assign(Object.create(null), {
   "Камни посередине. Отойдите вбок стрелками, закрутите сақа или бросьте навесом": "Ортада тастар тұр. Бағыттамамен бүйірге жылжыңыз, сақаны айналдырыңыз немесе асыра лақтырыңыз",
   "Туман": "Тұман",
   "Асыки видно три секунды, потом их закроет туман. Запомните, где они стоят": "Асықтар үш секунд көрінеді, содан кейін оларды тұман жабады. Қай жерде тұрғанын есте сақтаңыз",
-  "Перевал": "Асу",
-  "Туман и камень. Запомните место хана и зайдите к нему сбоку": "Тұман мен тас. Ханның орнын есте сақтап, оған бүйірінен келіңіз",
   "Алтынай": "Алтынай",
   "Чемпионка Алтая. Дуэль до 6 асыков в тумане": "Алтай чемпионы. Тұмандағы 6 асыққа дейінгі жекпе-жек",
   "Беркут": "Бүркіт",
   "Беркут унесёт асык, над которым кружит. Выбейте его раньше, и получите ещё бросок": "Бүркіт үстінде айналып ұшқан асықты алып кетеді. Одан бұрын шығарсаңыз, тағы бір лақтыру беріледі",
   "Сила алшы": "Алшы күші",
   "Как лёг сақа, таков следующий бросок: алшы бьёт сильнее, бүк точнее": "Сақа қалай түссе, келесі лақтыру сондай: алшы күштірек соғады, бүк дәлірек",
-  "Охота": "Аң аулау",
-  "Беркут охотится за ханом и каждый раз уносит его на новое место": "Бүркіт ханды аулайды және оны әр жолы жаңа орынға апарады",
   "Бүркітші": "Бүркітші",
   "Охотник с беркутом. За асык, который отметил беркут, даётся лишнее очко": "Бүркіт ұстаған аңшы. Бүркіт белгілеген асық үшін қосымша ұпай беріледі",
   "Тесный круг": "Тар шеңбер",
   "После каждого промаха круг сужается: выбить легче, но бросков меньше": "Әр мүлт кеткен сайын шеңбер тарылады: шығару оңайырақ, бірақ лақтыру азаяды",
-  "Кочевье": "Көш",
-  "Круг сужается, а беркут переставляет асыки. Камни можно обойти сбоку": "Шеңбер тарылады, ал бүркіт асықтардың орнын ауыстырады. Тастарды бүйірден айналып өтуге болады",
   "Наурыз-көже": "Наурыз көже",
   "Семь асыков, как семь частей наурыз-көже, и нужны все. Здесь туман, беркут, круг и сила стороны": "Наурыз көженің жеті дәміндей жеті асық, бәрі керек. Мұнда тұман, бүркіт, шеңбер және сақаның жатысы бар",
   "Наурызбек": "Наурызбек",
@@ -1342,6 +1343,57 @@ const KK = Object.assign(Object.create(null), {
   "Последний ход: нужно {0}": "Соңғы жүріс: {0} керек",
   "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}": "Соңғы жүрісіңіз! Асықтар қайтадан шеңберде, жеңу үшін керек ұпай: {0}",
   "Последний ход соперника. Ему для победы нужно очков: {0}": "Қарсыластың соңғы жүрісі. Жеңу үшін оған керек ұпай: {0}",
+  "На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.": "Кейбір деңгейдің өз мақсаты бар. «Бір лақтыру»: бір соққымен орындау керек, әрекет саны шексіз. «Аққа тиме»: қалқаны бар ақ асық шеңберде қалуы керек, оған тиіп кетуге болады. «Ретімен»: тек келесі нөмір есептеледі, басқасы орнына қайтады.",
+  "Один бросок": "Бір лақтыру",
+  "Не тронь белого": "Аққа тиме",
+  "По порядку": "Ретімен",
+  "Одним броском: {0}": "Бір лақтырумен: {0}",
+  "Попытка {0}": "{0}-әрекет",
+  "По порядку: дальше {0}": "Ретімен: келесі {0}",
+  "Белый остаётся в круге": "Ақ асық шеңберде қалады",
+  "Белый!": "Ақ асық!",
+  "Рано!": "Ерте!",
+  "Ещё бросок. Дальше номер {0}": "Тағы бір лақтыру. Келесі нөмір {0}",
+  "Сейчас очередь номера {0}, остальные вернулись": "Қазір {0}-нөмірдің кезегі, қалғандары орнына қайтты",
+  "Нужна подсказка? Кнопка справа вверху": "Көмек керек пе? Түйме оң жақта, жоғарыда",
+  "Выбито {0} из {1}. Попробуйте ещё раз": "{1} асықтан {0} шықты. Тағы байқап көріңіз",
+  "Белый за кругом": "Ақ асық шеңберден шықты",
+  "Выбито {0} из {1}, но белый должен остаться в круге.": "{1} асықтан {0} шықты, бірақ ақ асық шеңберде қалуы керек.",
+  "Три звезды: решите с трёх попыток.": "Үш жұлдыз: үш әрекетте орындаңыз.",
+  "Подсказка": "Көмек",
+  "Один удар": "Бір соққы",
+  "Выбейте троих одним броском. Рука не дрожит, попыток сколько угодно": "Бір лақтырумен үшеуін шығарыңыз. Қол дірілдемейді, әрекет саны шексіз",
+  "Белый асык": "Ақ асық",
+  "Выбейте всех, а белый пусть останется в круге. Задеть его можно": "Барлығын шығарыңыз, ал ақ асық шеңберде қалсын. Оған тиіп кетуге болады",
+  "Выбивайте по номерам: 1, 2, 3, 4. Чужой номер вернётся на место": "Нөмір ретімен шығарыңыз: 1, 2, 3, 4. Кезегі келмегені орнына қайтады",
+  "Лавина": "Көшкін",
+  "Один бросок, и четверо за кругом. На льду они разлетаются далеко": "Бір лақтыру, төртеуі шеңберден тыс. Мұзда олар алысқа ұшады",
+  "Ягнёнок": "Қозы",
+  "Белый стоит дальше всех, а поляна наклонена вправо. Бейте по ближним, но не слишком сильно": "Ақ асық бәрінің артында, ал алаң оңға еңіс. Жақындағыларын тым қатты емес ұрыңыз",
+  "Излом": "Бұрылыс",
+  "Один бросок на троих. Склон уводит влево, пусть он поможет": "Бір лақтырумен үшеуі. Беткей солға бұрады, соны пайдаланыңыз",
+  "Следы на песке": "Құмдағы іздер",
+  "В песке всё вязнет, бросайте сильнее. И по номерам: 1, 2, 3, 4": "Құмда бәрі тежеледі, қаттырақ лақтырыңыз. Нөмір ретімен: 1, 2, 3, 4",
+  "Верблюжонок": "Бота",
+  "Поймайте просвет за перекати-полем. Белый стоит позади всех": "Қаңбақ өткен сәтті күтіңіз. Ақ асық бәрінің артында тұр",
+  "Подкова": "Таға",
+  "Найдите место, откуда один бросок рассыплет подкову: нужны трое": "Бір лақтырумен тағаны шашатын орынды табыңыз: үшеуі керек",
+  "Созвездие": "Шоқжұлдыз",
+  "Пять звёзд по номерам, а на пути склон, камень и перекати-поле": "Бес жұлдыз нөмір ретімен, ал жолда еңіс, тас және қаңбақ бар",
+  "Эхо": "Жаңғырық",
+  "Один бросок между скалами, и трое за кругом": "Жартастар арасынан бір лақтыру, үшеуі шеңберден шықсын",
+  "Прилив": "Толысу",
+  "Волна сдвигает асыки, а номера идут по порядку: от 1 до 5": "Толқын асықтарды жылжытады, ал нөмірлер ретімен: 1-ден 5-ке дейін",
+  "Лебедь": "Аққу",
+  "Белый качается на волнах вместе со всеми. Он должен остаться в круге": "Ақ асық бәрімен бірге толқында тербеледі. Ол шеңберде қалуы керек",
+  "Спутник": "Серік",
+  "Сақа летит по воздуху. Садитесь по краям, белый спутник остаётся в центре": "Сақа ауамен ұшады. Шеттеріне қоныңыз, ақ серік ортада қалады",
+  "Тропа архара": "Арқар соқпағы",
+  "Обойдите камни и одним броском выбейте всех троих. Можно прямо, можно закруткой": "Тастарды айналып өтіп, бір лақтырумен үшеуін де шығарыңыз. Тура да, айналдырып та болады",
+  "Добыча": "Олжа",
+  "По номерам от 1 до 5. Беркут переносит асык, над которым кружит": "Нөмір ретімен 1-ден 5-ке дейін. Бүркіт төбесінде айналған асығын басқа жерге апарады",
+  "Белая юрта": "Ақ отау",
+  "После промаха круг сужается, и белому всё ближе до края. Берегите его": "Мүлт кеткен сайын шеңбер тарылады, ақ асық шетке жақындай береді. Оны сақтаңыз",
 });
 </script>
 <script>
@@ -1377,6 +1429,7 @@ const KK = Object.assign(Object.create(null), {
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let word = "";                                       // what to say when the next throw begins
   let drop = false;                                    // the asyks come down anew for the last turn of a duel
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
@@ -1437,7 +1490,7 @@ const KK = Object.assign(Object.create(null), {
   function menu(to) {
     Art.trim();
     if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
-    show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
+    show("menu", true); show("hud", false); goalCard(false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
     const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз" };
     if (page < 0) page = Math.floor(n / 12); document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
@@ -1451,17 +1504,24 @@ const KK = Object.assign(Object.create(null), {
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title) {                             // i: a level's number, or a whole level made for friends
     Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side || M.L.goal); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (!M.L.goal) say(tr(M.L.tip), 5200);
+  }
+  /* what the level asks for: in big letters before the first throw, then as a chip under the score */
+  const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку" };
+  function goalCard(on) { const k = on && M && M.L.goal; show("goalc", !!k); if (k) { $("goalt").textContent = tr(GOAL[k]); $("goalp").textContent = tr(M.L.tip); } }
+  function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
+    const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
   function start(i, show1) {
     help = !!show1; net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
-  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
+  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : b.white ? "white" : save.set; } }
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = me(), b = 1 - a;
     const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
     if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${row2(b)}</p></div>`;
+    else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
@@ -1469,6 +1529,8 @@ const KK = Object.assign(Object.create(null), {
   /* what is special about this throw: its name stays at the top, a longer line says it once when it begins */
   const MOOD = { fog: ["Туман", "Туман: асыки видно три секунды, запомните места"], eagle: ["Беркут: +1 очко", "Беркут: выбейте асык под ним, и получите лишнее очко"], ring: ["Круг уже", "Круг стал уже: асыки ближе к краю"], alshy: ["Алшы: сильнее", "Алшы: сақа бьёт сильнее"], buk: ["Бүк: точнее", ""] };
   function chip() {
+    const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
+    if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""); e.hidden = !k; if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
   function air() {                                     // the wind of this throw
@@ -1494,13 +1556,13 @@ const KK = Object.assign(Object.create(null), {
     saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
-    if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
+    if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
     if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
     else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
-    guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
+    goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); knob();
     const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     state = "fly"; t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
@@ -1517,10 +1579,10 @@ const KK = Object.assign(Object.create(null), {
   function setLob(on) { lob = wish3 = on; if (on) { twist = wish2 = false; cur = 0; say(tr(M.L.hard ? "Навес: сақа летит выше преград, но бьёт слабее" : "Навес: сақа сядет там, где кольцо. Удар слабее обычного"), 3200); } $("lob").classList.remove("hint"); knob(); dirty = true; }
   /* after three lost tries the game shows a throw that works from here, even a little off. It is looked for a few milliseconds a frame */
   function lead() {
-    const T = M.T, y = T.lineY(M.near), g = guide, kings = M.L.khan && !M.khan;
+    const T = M.T, y = T.lineY(M.near), g = guide, S = M.L.sol, want = M.L.goal === "order" && T.bones.find(b => b.num === M.score[0] + 1); if (S && !M.near) { g.n = 60; g.best = { x: S[0], ang: S[1], pow: S[2], lob: false, v: 9 }; }
     for (const t = performance.now(); g.n < 60 && performance.now() - t < 5; g.n++) {
-      const b = T.bones[Math.floor(Math.random() * T.bones.length)], up = canLob() && g.n % 3 === 2, x = M.near ? [0, 8, -8][g.n % 3] : [0, 8, -8, 16, -16, 24, -24][g.n % 7], p = .72 + Math.random() * .28, a = Math.atan2(b.x + (Math.random() - .5) * 5 - x, y - b.y) - T.gx * .0025; let v = (up ? 0 : .5) - Math.abs(x) * .015;
-      for (const d of [-.03, 0, .03]) { const got = T.simulate(x, M.near, a + d, p, 0, up); v += Math.min(2, got.length) + (kings && got.some(q => q.khan) ? 1.5 : 0) + (got.some(q => q.id === T.mark) ? .4 : 0); } if (!g.best || v > g.best.v) g.best = { x, ang: a, pow: p, lob: up, v };
+      const b = want && Math.random() < .6 ? want : T.bones[Math.floor(Math.random() * T.bones.length)], up = canLob() && g.n % 3 === 2, x = M.near ? [0, 8, -8][g.n % 3] : [0, 8, -8, 16, -16, 24, -24][g.n % 7], p = .72 + Math.random() * .28, a = Math.atan2(b.x + (Math.random() - .5) * 5 - x, y - b.y) - T.gx * .0025; let v = (up ? 0 : .5) - Math.abs(x) * .015;
+      for (const d of [-.03, 0, .03]) { const got = T.simulate(x, M.near, a + d, p, 0, up); v += Math.min(3.5, M.judge(got)); } if (!g.best || v > g.best.v) g.best = { x, ang: a, pow: p, lob: up, v };
     }
     if (g.n < 60) return; const c = T.copy(), q = g.best; c.launch(q.x, M.near, q.ang, q.pow, 0, q.lob); g.path = []; for (let i = 0; i < 700 && c.moving() && !c.saka.touched; i++) { c.step(1 / 150); if (i % 5 === 0) g.path.push([c.saka.x, c.saka.y, c.saka.fly > 0 ? 1 : 0]); }
     g.done = true; if (q.lob !== lob) $("lob").classList.toggle("hint", q.lob); say(tr(q.lob ? "Нажмите «Навес», встаньте на золотую метку и тяните по золотой линии" : "Встаньте на золотую метку и тяните, пока ваша линия не ляжет на золотую"), 6000); dirty = true;
@@ -1552,7 +1614,9 @@ const KK = Object.assign(Object.create(null), {
     while (acc > 1 / 240) {
       acc -= 1 / 240; if (!T.tick()) { acc = 0; break; }                                     // exactly the same steps as on the server
       for (const e of T.events) {
-        if (e.t === "out") {
+        const early = e.t === "out" && M.L.goal === "order" && e.b.num !== M.score[0] + gain + 1;
+        if (e.t === "out" && (e.b.white || early)) { Snd.rock(60); flash = .5; floats.push({ x: e.b.x, y: e.b.y, l: 1.3, text: tr(e.b.white ? "Белый!" : "Рано!"), c: "#ff8a70" }); puff(e.b.x, e.b.y, 8, 26); }
+        else if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
           if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
@@ -1568,6 +1632,7 @@ const KK = Object.assign(Object.create(null), {
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
     const r = M.finish(); drop = r.set; if (drop) { dress(); for (const b of T.bones) { b.fx = b.hx; b.fy = b.hy; b.fa = b.ha; b.fr = 9; } } ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
+    if (r.wrong && !M.over) word = tr(r.n ? "Ещё бросок. Дальше номер {0}" : "Сейчас очередь номера {0}, остальные вернулись", M.score[0] + 1);
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
       const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
@@ -1583,20 +1648,22 @@ const KK = Object.assign(Object.create(null), {
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
   function end() {
+    if (M.L.goal === "one" && M.over === "lose" && !net && !bot && !day) { fails[level] = (fails[level] || 0) + 1; word = tr(fails[level] === 3 ? "Нужна подсказка? Кнопка справа вверху" : "Выбито {0} из {1}. Попробуйте ещё раз", M.score[0], M.need); return retry(); }
     state = "done"; if (Online && !net && !day) Online.tell(); const gift = played(); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
     const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(has).length, before = dyes();
-    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3;
+    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3 || L.goal === "one";
     const last = level === LEVELS.length - 1;
-    $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.name)) : tr("Броски кончились");
+    $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.name)) : M.fault ? tr("Белый за кругом") : tr("Броски кончились");
     $("os").innerHTML = [1, 2, 3].map(k => star(n >= k)).join(""); $("os").hidden = !win;
-    const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : "Три звезды: останьтесь с двумя бросками.");
-    $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
+    const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.goal === "one" ? "Три звезды: решите с трёх попыток." : "Три звезды: останьтесь с двумя бросками.");
+    $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr("Выбито {0} из {1}, но белый должен остаться в круге.", M.score[0], M.need) : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
     const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? menu() : start(level + 1)) : start(level, help); };
     again.hidden = !win; show("over", true); main.focus({ preventScroll: true });
   }
 
   /* ---------- the opponent ---------- */
+  $("tipb").onclick = () => { Snd.tap(); help = true; $("tipb").hidden = true; if (state === "aim") guide = { n: 0, best: null }; dirty = true; };
   function think() {                                  // a few milliseconds a frame, so that a slow phone doesn't stumble
     if (!ai) ai = { n: 0, best: null }; ai.t = 0;
     for (const t = performance.now(); ai.n < (M.L.tries || 27) && (!ai.t || performance.now() - t < 5); ai.n++, ai.t = 1) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
@@ -1653,7 +1720,7 @@ const KK = Object.assign(Object.create(null), {
     b.append(t, n); return b;
   }
   const note = t => { $("dnote").textContent = t; };
-  function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
+  function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
     const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = $("today").hidden = kind === "help"; show("sheet", true);
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
@@ -1694,7 +1761,7 @@ const KK = Object.assign(Object.create(null), {
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
-    if (M) sky(dt); if (guide && !guide.done && state === "aim") lead();
+    if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);
     const up = state === "foe" ? !!(ai && ai.a.lob) : lob;
     let hand = null, aim = null; const away = M.T.movers.length && M.near ? 1 : 0; aside += (away - aside) * Math.min(1, dt * 7); for (const m of M.T.movers) if (aside < .01 || !m.to) m.to = m.x < 0 ? -1 : 1;
     if (saka && (state === "aim" || state === "foe" || state === "net")) {
@@ -1702,9 +1769,9 @@ const KK = Object.assign(Object.create(null), {
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }
       if (locked && !cur && !drag && !calm && !taught()) { const c = (clock * .55) % 1, q = Math.sin(c * Math.PI * 2), o = px(sx, saka.y); hand = { x: (o[0] + q * 62) * D, y: Math.min(H - 34, o[1] + 52) * D, k: D }; }
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
-      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : 24 + 34 * p) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
+      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : (M.L.goal === "one" ? 1.7 : 1) * (24 + 34 * p)) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, x: guide.best.x, y: M.T.lineY(M.near) } : null, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
 
   /* ---------- playing with friends (only in the site's build; this file sits inside game.js) ----------
@@ -1950,7 +2017,7 @@ const KK = Object.assign(Object.create(null), {
       } finally { busy = false; }
     }
     function tell() {
-      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else g.level = level; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
+      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; } id.games = (id.games || []).concat(g).slice(-6); keepId(); }
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
