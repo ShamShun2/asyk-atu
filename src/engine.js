@@ -148,6 +148,11 @@
       tip: "Последняя партия: 15 асыков, до 8. Каждый круг что-то случается, но одинаково для обоих" },
   ];
 
+  /* Four сақа to choose from before a level or a duel. m: weight, v: how fast it flies, s: how far a throw may go astray, e and r: how much it bounces off asyks and off stones.
+     Nobody wins more with one of them in the long run (tools/kinds.js), each is only better at something */
+  const KINDS = { usual: { m: 1, v: 1, s: 1, e: 1, r: 1 }, heavy: { m: 1.22, v: .95, s: 2.2, e: 1, r: 1 }, light: { m: .92, v: 1.02, s: .35, e: 1, r: 1 }, lead: { m: 1.45, v: .95, s: 1.1, e: .62, r: .1 } };
+  const kindOf = k => Object.prototype.hasOwnProperty.call(KINDS, k) ? KINDS[k] : KINDS.usual;
+
   function bone(x, y, a, o) { return Object.assign({ x, y, a, vx: 0, vy: 0, w: 0, m: 1, k: 1, out: false }, o); }
 
   /* One table: the standing asyks, the rocks and the сақа. */
@@ -159,7 +164,7 @@
       this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0; this.wind = 0;
       this.movers = (L.movers || []).map(m => Object.assign({ x: 0, ph: 0 }, m)); this.drift(0);
       this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.flat ? PI / 2 : (i * 2.4) % 3.1, p[2] === 1 ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: p[2] === 2 ? L.whiteM || 1.4 : L.m || 1, white: p[2] === 2, num: p[3] || 0 }));
-      this.saka = null; this.events = []; this.t = 0; this.n = 0; this.boost = 1; this.mark = -1; this.bones.forEach((b, i) => { b.id = i; });
+      this.saka = null; this.events = []; this.t = 0; this.n = 0; this.boost = 1; this.kind = KINDS.usual; this.mark = -1; this.bones.forEach((b, i) => { b.id = i; });
       for (let i = 0; i < 90; i++) this.step(1 / 240);          // let bones that touch move apart, then remember the places
       this.events.length = 0;
       for (const b of this.bones) { b.vx = b.vy = b.w = 0; b.touched = false; b.hx = b.x; b.hy = b.y; b.ha = b.a; }
@@ -167,7 +172,7 @@
     copy() {
       const t = Object.create(Table.prototype);
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
-      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m));
+      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.kind = this.kind; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m));
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) m.x = sin(this.clk * m.w + m.ph) * m.amp; }
@@ -176,13 +181,13 @@
     launch(x, near, ang, pow, cur, lob) {            // ang 0 = straight up the field; cur -1..1 = the twist, to the left or to the right
       ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); lob = lob && this.high ? 1 : 0; cur = this.L.hop || lob ? 0 : fix(cur || 0, 100); this.last = { x, ang, pow, clk: this.clk, cur, lob }; this.n = 0; this.close = near;
       const v = this.speed(pow);
-      this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3, k: 1.22, saka: true });
+      this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3 * this.kind.m, k: 1.22, e: this.kind.e, r: this.kind.r, saka: true });
       this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = cur ? 26 * cur : 9 * (x >= 0 ? 1 : -1); this.saka.curl = cur; this.saka.rol = this.lie || 0; this.saka.c = cos(this.saka.a) * ARM * 1.22; this.saka.s = sin(this.saka.a) * ARM * 1.22;
       if (this.L.hop) this.saka.fly = this.hop(near, pow);          // it lands only after this much way
       if (lob) { this.saka.fly = this.reach(near, pow); this.saka.lob = 1; }
       this.events.length = 0; this.t = 0;
     }
-    speed(pow) { return VMAX * (.22 + .78 * pow) * this.boost; }
+    speed(pow) { return VMAX * (.22 + .78 * pow) * this.boost * this.kind.v; }
     /* how far to the side a twisted throw has gone after d of its way; the aim on the screen and the opponent use it */
     bend(d, pow, cur) { const v = this.speed(pow), q = v * v - 2 * this.S.sakaMu * d, t = (v - Math.sqrt(q > 0 ? q : 0)) / this.S.sakaMu; return .5 * CURL * cur * t * t; }
     /* навес: over the stones by air. It comes down in front of the asyks at the farthest, hits softer and is less exact.
@@ -240,7 +245,7 @@
       let ux = p.vx - p.w * ry, uy = p.vy + p.w * rx; if (q) { ux -= q.vx - q.w * sy; uy -= q.vy + q.w * sx; }
       const vn = ux * nx + uy * ny; if (vn >= 0) return;
       const rn = rx * ny - ry * nx, sn = sx * ny - sy * nx;
-      const e = -vn > 8 ? rock && rock.e || this.S.e : 0, J = -(1 + e) * vn / (im + jm + rn * rn * ii + sn * sn * jj);
+      const e = -vn > 8 ? (rock && rock.e || this.S.e) * (rock ? p.saka ? p.r : 1 : p.saka ? p.e : q.saka ? q.e : 1) : 0, J = -(1 + e) * vn / (im + jm + rn * rn * ii + sn * sn * jj);
       const tx = -ny, ty = nx, vt = ux * tx + uy * ty, rt = rx * ty - ry * tx, st = sx * ty - sy * tx;
       const F = Math.max(-J * .22, Math.min(J * .22, -vt / (im + jm + rt * rt * ii + st * st * jj)));
       const px = nx * J + tx * F, py = ny * J + ty * F;
@@ -294,7 +299,7 @@
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; this.kinds = ["usual", "usual"]; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
       this.air();
     }
     lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
@@ -306,7 +311,7 @@
         const rnd = this.lot(this.leg), all = EVENTS.filter(e => e !== this.ev && (e !== "ring" || far < L.R - 3)); this.drawn = this.leg; this.ev = this.leg && rnd() < .8 ? all[Math.floor(rnd() * all.length)] : "";
       }
       const e = this.ev, p = L.side ? this.side[this.turn] : -1; this.fog = !!L.fog || e === "fog"; this.grip = p === 9 || e === "alshy" ? "alshy" : p === 0 ? "buk" : "";
-      T.boost = this.grip === "alshy" ? 1.2 : 1; this.sharp = L.goal === "one" ? 0 : this.grip === "buk" ? .3 : 1; T.lie = p > 0 ? p : 0; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
+      T.boost = this.grip === "alshy" ? 1.2 : 1; T.kind = kindOf(this.kinds[this.turn]); this.sharp = L.goal === "one" ? 0 : (this.grip === "buk" ? .3 : 1) * T.kind.s; T.lie = p > 0 ? p : 0; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
       if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan && !b.white); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
     }
     /* беркут: whatever it had marked and nobody knocked out is carried to a free place in the circle */
@@ -376,8 +381,8 @@
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
     pass() { const w = this.turn; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
-    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
+    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, this.kinds.some(k => k !== "usual") ? { kinds: this.kinds.slice() } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
+    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.kinds = (d.kinds || ["usual", "usual"]).slice(); this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
     play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
     stars() {
@@ -430,5 +435,5 @@
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
 
-  root.Asyk = { quests, tally, count, SHOP, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { KINDS, kindOf, quests, tally, count, SHOP, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

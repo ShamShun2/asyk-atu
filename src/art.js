@@ -402,6 +402,7 @@
       let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
     }
     if (D.aim) aim(g, V, D.aim);
+    if (D.kind && D.kind !== "usual") { const b = D.bones.find(q => q.saka); if (b && !b.fade) { g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 10.5 * V.s; g.lineCap = "butt"; g.setLineDash(D.kind === "lead" ? [] : D.kind === "heavy" ? [q * .9, q * .147] : [q * .26, q * .2636]); g.lineWidth = 2.2 * V.s; g.strokeStyle = "rgba(10,14,18,.5)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = { heavy: "#ffb84d", light: "#a8f0ff", lead: "#c3ccd6" }[D.kind]; g.stroke(); g.setLineDash([]); g.restore(); } }
     for (const b of D.bones) if (b.white && !b.fade) {   // the white one stands on a round mat of its own, so it is known by its shape and not only by its colour
       g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 9.4 * V.s; g.fillStyle = "rgba(240,248,255,.3)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fill(); g.lineWidth = 2.6 * V.s; g.strokeStyle = "rgba(6,20,40,.6)"; g.stroke(); g.lineWidth = 1.3 * V.s; g.strokeStyle = "#ffffff"; g.stroke(); g.restore();
     }

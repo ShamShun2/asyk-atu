@@ -24,7 +24,7 @@ function pick(m, way) {
 }
 function game(L, sd, way) {
   if (L.goal === "one") { const t = puzzle(L, sd); return { w: t <= 8, t, o: t, h: 1 }; }
-  const m = new A.Match(L); let g = 0, t = 0, o = 0, h = 0;
+  const m = new A.Match(L); if (L.kinds) { m.kinds = L.kinds; m.air(); } let g = 0, t = 0, o = 0, h = 0;
   while (!m.over && g++ < 160) {
     let a; if (m.T.movers.length) m.T.drift(rnd() * 5);
     if (m.turn === 1) { a = A.think(m.T, m.near, m.L.sd * (m.fog ? 1.35 : 1), rnd, m.L.tries || 27); }
@@ -38,7 +38,7 @@ function game(L, sd, way) {
 function puzzle(L, sd, most = 40) {
   const st = Math.PI / 180, done = {}; let near = null, m, y;
   for (let k = 1; k <= most; k++) {
-    m = new A.Match(L); y = m.T.lineY(false); if (m.T.movers.length) m.T.drift(rnd() * 5); let x, ang, pow, id;
+    m = new A.Match(L); if (L.kinds) { m.kinds = L.kinds; m.air(); } y = m.T.lineY(false); if (m.T.movers.length) m.T.drift(rnd() * 5); let x, ang, pow, id;
     if (near && near.left--) { x = near.x; pow = near.pow; ang = near.ang + (rnd() < .5 ? -1 : 1) * (1 + rnd() * 2.5) * st; } else { near = null; for (let i = 0; i < 30; i++) { x = XS[Math.floor(rnd() * 7)]; const b = m.T.bones[Math.floor(rnd() * m.T.bones.length)]; id = x + "," + b.id; if (done[id] || i < 20 && room(m.T, x, y, b, m.T.hop(false, .9)) < 0) continue; done[id] = 1; ang = Math.atan2(b.x - x, y - b.y) - m.T.gx * .003 + A.gauss(rnd) * sd * .6 * st; break; } if (ang == null) { ang = 0; x = 0; } pow = .78 + rnd() * .22; }
     const got = m.count1(m.T.simulate(x, false, ang + A.gauss(rnd) * .5 * st, pow, 0, 0)).length; if (got >= L.need) return k; if (!near && got === L.need - 1 && got) near = { x, ang, pow, left: 3 };
   }

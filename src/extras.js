@@ -7,7 +7,7 @@
     function got(p, quiet) {
       if (p.now) { const d = p.now - Date.now(); skew = Math.abs(d) > 9e4 ? d : 0; if (Math.abs(skew - (id.skew || 0)) > 9e4) { id.skew = skew; keepId(); } delete p.now; }
       const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins; save.purse = p;
-      if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; keep(); if (!quiet && old.day && n && plus > 0) { toast(tr("Задание выполнено! Монет: +{0}", plus)); Snd.bonus(); }
+      if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; keep(); if (!quiet && old.day && n && plus > 0) { toast(tr("Задание выполнено! Монет: +{0}, асыков: +{1}", plus, plus / 10)); Snd.bonus(); }
       if (mode === "menu") { chips(); dirty = true; } if (!$("sheet").hidden && !$("dyes").hidden && !wish) sheet("dyes");
     }
     async function fresh() {                             // what waited for the network goes first, then the purse and the tournament
@@ -18,13 +18,13 @@
       } finally { busy = false; }
     }
     function tell() {
-      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; } id.games = (id.games || []).concat(g).slice(-6); keepId(); }
+      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
     function today(box, sum) {                           // the three tasks at the top of the collection
       const p = save.purse, on = p.day === dayOf(), h = el("h3", { text: "Задания дня" }); h.insertAdjacentHTML("beforeend", sum);
-      box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })]);
+      box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет и 2 асыка в мешочек, за все три ещё столько же. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })], el("div", { cls: "bag" }, el("i", {}), el("span", {}, el("b", { text: tr("В мешочке {0}", asyks(p.bag)) }), el("small", { text: tr("Их ставят в дуэли с другом, победитель забирает всё. Больше всего было: {0}. Если осталось меньше 5, на другой день снова будет 5.", p.top) }))));
     }
 
     /* ----- tournament: 3 to 8 friends, one link, the loser is out ----- */
