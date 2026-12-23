@@ -109,6 +109,7 @@
       `<button data-l="${i}" ${i > n ? "disabled" : ""} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${i > n ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
     measure(); { const t = $("tabs"), b = shownTab; if (b && t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; }
   }
+  $("tabs").addEventListener("wheel", e => { const t = $("tabs"); if (t.scrollWidth > t.clientWidth && !e.deltaX) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });      // a mouse has no other way to move the row
   let shownTab = null; $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title, run) {                             // i: a level's number, or a whole level made for friends
     Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); if (M.L.goal === "hat") { M.seed = Math.floor(Math.random() * 2e9); M.air(); } caps = null; M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
