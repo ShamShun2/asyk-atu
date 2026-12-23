@@ -41,7 +41,7 @@ async function main() {
   let sxMoves = 0;
   for (const lv of list.split(",").map(Number)) {
     for (let tryNo = 1; tryNo <= 6; tryNo++) {
-      win.localStorage.getItem("asyk-atu-1"); if (tryNo === 1) $("tab" + (lv > 12 ? 1 : 0)).click(); const btn = doc.querySelector(`[data-l="${lv - 1}"]`); if (tryNo === 1) { if (btn.disabled) throw new Error("locked " + lv); btn.click(); } else $("onext").click();
+      win.localStorage.getItem("asyk-atu-1"); if (tryNo === 1) $("tab" + Math.floor((lv - 1) / 12)).click(); const btn = doc.querySelector(`[data-l="${lv - 1}"]`); if (tryNo === 1) { if (btn.disabled) throw new Error("locked " + lv); btn.click(); } else $("onext").click();
       let shots = 0, sx = 0; const M = win.__M; step(4); if (tryNo === 1) { win.__shoot = "l" + lv + "-aim"; }
       while (!M.over) {
         until(() => M.over || (!M.turn && !M.T.saka)); if (M.over) break; step(70); if (M.T.saka || M.turn) continue;

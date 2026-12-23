@@ -15,7 +15,7 @@ const BOX = () => ({ user: (Deno.env.get("ASYK_MAIL_USER") || "").trim(), pass: 
 
 const store = {
   async who(raw: string) { return must(await db.from("asyk_devices").select("pid").eq("raw", raw).maybeSingle())?.pid ?? null; },
-  async stat(pid: string) { return must(await db.from("asyk_stats").select("duels,wins,top,days,day_top").eq("pid", pid).maybeSingle()); },
+  async stat(pid: string) { return must(await db.from("asyk_stats").select("duels,wins,top,days,day_top,cups").eq("pid", pid).maybeSingle()); },
   async account(pid: string) { return must(await db.from("asyk_accounts").select("mail,save,solo").eq("pid", pid).maybeSingle()); },
   async accountSet(pid: string, save: any, solo: any) { must(await db.from("asyk_accounts").update({ save, solo }).eq("pid", pid)); },
   async duel(win: string, lose: string) { const r = await db.rpc("asyk_duel", { w: win, l: lose }); if (r.error) console.error("asyk duel stat", r.error.code); },
@@ -24,6 +24,14 @@ const store = {
   async seasonTop(m: string, n: number) { return must(await db.from("asyk_season").select("pid,name,points,wins").eq("season", m).order("points", { ascending: false }).order("wins", { ascending: false }).order("name").limit(n)); },
   async place(m: string, points: number) { const r = await db.from("asyk_season").select("pid", { count: "exact", head: true }).eq("season", m).gt("points", points); if (r.error) throw r.error; return (r.count || 0) + 1; },
   async rate(s: string, d: string, w: string, l: string, wn: string, ln: string, tag: string, lim: number) { const r = await db.rpc("asyk_rate", { s, d, w, l, wn, ln, tag, lim }); if (r.error) console.error("asyk season", r.error.code); },
+  async wallet(pid: string) { return must(await db.from("asyk_wallet").select("coins,owned").eq("pid", pid).maybeSingle()); },
+  async quests(d: string, pid: string) { return must(await db.from("asyk_quests").select("got").eq("day", d).eq("pid", pid).maybeSingle())?.got ?? null; },
+  async quest(d: string, p: string, tag: string, add_: any, need: any, coin: number) { const r = await db.rpc("asyk_quest", { d, p, tag, add_, need, coin }); if (r.error) console.error("asyk quest", r.error.code); },
+  async buy(p: string, item: string, cost: number) { return must(await db.rpc("asyk_buy", { p, item, cost })); },
+  async cup(code: string) { return must(await db.from("asyk_cups").select("code,state,version").eq("code", code).maybeSingle()); },
+  async cupNew(code: string, state: any) { return !(await db.from("asyk_cups").insert({ code, state })).error; },
+  async cupSet(code: string, state: any, v: number) { return must(await db.from("asyk_cups").update({ state, version: v + 1, updated_at: new Date().toISOString() }).eq("code", code).eq("version", v).select("code")).length === 1; },
+  async cupWin(p: string) { const r = await db.rpc("asyk_cup_win", { p }); if (r.error) console.error("asyk cup", r.error.code); },
   mailOn() { const b = BOX(); return !!(b.user && b.pass); },
   async mailSlot(mail: string, ip: string, _now: number) { return must(await db.rpc("asyk_mail_slot", { m: mail, i: ip })); },
   digits() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0"); },
@@ -32,13 +40,13 @@ const store = {
   async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; return [r.who, r.old]; },
   async unlink(raw: string) { must(await db.from("asyk_devices").delete().eq("raw", raw)); },
   async wipe(pid: string) { must(await db.rpc("asyk_wipe", { p: pid })); },
-  async send(to: string, code: string) {
-    const b = BOX();
+  async send(to: string, code: string, lang: string) {
+    const b = BOX(), kk = lang === "kk";
     try {
       const { default: mailer } = await import("npm:nodemailer@6.9.16");
       await mailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: b, connectionTimeout: 9000, greetingTimeout: 9000, socketTimeout: 12000 }).sendMail({
-        from: { name: "Асық ату", address: b.user }, to, subject: `${code}: код для входа в «Асық ату»`,
-        text: `Ваш код: ${code}\n\nВведите его в игре «Асық ату». Код действует 10 минут.\n\nЕсли вы не просили код, просто удалите это письмо и никому не сообщайте цифры.\n` });
+        from: { name: "Асық ату", address: b.user }, to, subject: kk ? `${code}: «Асық ату» ойынына кіру коды` : `${code}: код для входа в «Асық ату»`,
+        text: kk ? `Сіздің кодыңыз: ${code}\n\nОны «Асық ату» ойынына енгізіңіз. Код 10 минут жарамды.\n\nЕгер кодты сұрамаған болсаңыз, бұл хатты өшіріп тастаңыз және сандарды ешкімге айтпаңыз.\n` : `Ваш код: ${code}\n\nВведите его в игре «Асық ату». Код действует 10 минут.\n\nЕсли вы не просили код, просто удалите это письмо и никому не сообщайте цифры.\n` });
       return true;
     } catch (e) { console.error("asyk mail not sent", (e as any)?.code, (e as any)?.responseCode); return false; }     // no address in the log
   },
@@ -47,6 +55,8 @@ const store = {
     await db.from("asyk_rooms").delete().lt("updated_at", new Date(now - 2 * 864e5).toISOString());
     await db.from("asyk_runs").delete().lt("day", new Date(now - 30 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_pairs").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
+    await db.from("asyk_quests").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
+    await db.from("asyk_cups").delete().lt("updated_at", new Date(now - 14 * 864e5).toISOString());
     await db.from("asyk_season").delete().lt("season", new Date(now - 100 * 864e5).toISOString().slice(0, 7));
   },
   async roomNew(code: string, state: any, seen: any) { return !(await db.from("asyk_rooms").insert({ code, state, seen })).error; },
@@ -85,7 +95,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return new Response("Asyk atu", { status: 405, headers: CORS });
   const text = await req.text(); let body;
-  try { if (text.length > 8000) throw 0; body = JSON.parse(text); } catch { return Response.json({ ok: false, error: "Неверный запрос" }, { status: 400, headers: CORS }); }
+  try { if (text.length > 16000) throw 0; body = JSON.parse(text); } catch { return Response.json({ ok: false, error: "Неверный запрос" }, { status: 400, headers: CORS }); }
   try { const r = await S.handle(body, store, Date.now(), (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()); return Response.json(r.json, { status: r.status, headers: CORS }); }
   catch (e) { console.error("asyk error", e); return Response.json({ ok: false, error: "Ошибка сервера, попробуйте ещё раз" }, { status: 500, headers: CORS }); }
 });

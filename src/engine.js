@@ -10,6 +10,9 @@
     jailau: { mu: 104, sakaMu: 86,  e: .50 },
     sand:   { mu: 122, sakaMu: 98,  e: .47 },
     night:  { mu: 98,  sakaMu: 82,  e: .52 },
+    charyn: { mu: 104, sakaMu: 80,  e: .54 },
+    caspi:  { mu: 112, sakaMu: 90,  e: .50 },
+    baikonur: { mu: 84, sakaMu: 66, e: .55 },
   };
   const VMAX = 205, WIND = 11;
 
@@ -29,7 +32,7 @@
   const LEVELS = [
     { name: "Первый бросок", place: "felt", R: 28, line: 62, need: 2, throws: 5, set: [[-13, 10], [0, 6], [13, 10]],
       tip: "Выбейте 2 асыка за круг" },
-    { name: "Линия", place: "felt", R: 32, line: 70, need: 4, throws: 5, set: row(5, 11.5),
+    { name: "Линия", place: "felt", flat: true, R: 32, line: 70, need: 4, throws: 5, set: row(5, 11.5),
       tip: "Так асыки ставят на соревнованиях: в ряд по центру круга" },
     { name: "Клин", place: "felt", R: 32, line: 72, need: 5, throws: 5, set: [[0, 12], [-6.5, 2], [6.5, 2], [-13, -8], [0, -8], [13, -8]],
       tip: "Бейте в край, а не в середину: клин рассыпается" },
@@ -82,6 +85,33 @@
       rocks: [[-17, 20, 4.8], [17, 20, 4.8]], movers: [{ y: 47, r: 5.2, amp: 27, w: 1.3 }], tip: "Всё сразу: склон, камни и перекати-поле. Нужны хан и ещё трое" },
     { name: "Батыр", place: "night", R: 41, line: 87, duel: 8, sd: 2.6, m: 1.5, drag: 1.7, small: .68, set: row(15, 5.25),
       tip: "Главная партия: 15 асыков, до 8. Батыр сильнее всех" },
+
+    { name: "Скала", place: "charyn", R: 32, line: 78, need: 3, throws: 6, set: [[-15, -3], [-7, 4], [0, -7], [7, 4], [15, -3]], rocks: [[0, 46, 9]], walls: [[-34, 62, -34, 18], [34, 62, 34, 18]],
+      tip: "Прямой путь закрыт. Сақа отскакивает от скал, бейте в стену" },
+    { name: "Ущелье", place: "charyn", R: 32, line: 80, need: 3, throws: 6, set: [[-19, -2], [-11, 6], [-8, -6], [8, -6], [11, 6], [19, -2]], rocks: [[-6.5, 41, 5.4], [6.5, 41, 5.4]], walls: [[-36, 66, -30, 20], [36, 66, 30, 20]],
+      tip: "Стены сходятся к кругу. Можно с отскоком, можно по краю" },
+    { name: "Долина замков", place: "charyn", R: 32, line: 80, need: 3, khan: true, throws: 7, drag: .72, set: [[0, -5, 1], [-10, 5], [10, 5], [-16, -5], [16, -5]], rocks: [[0, 31, 3.6]], walls: [[-36, 60, -36, 16], [36, 60, 36, 16], [-14, 58, -14, 47], [14, 58, 14, 47]],
+      tip: "Три прохода между скалами. Нужны хан и ещё двое" },
+    { name: "Сұңқар", place: "charyn", R: 36, line: 80, duel: 6, sd: 2.7, drag: 1.5, set: row(11, 6.3), small: .84, walls: [[-39, 62, -39, 16], [39, 62, 39, 16]], rocks: [[0, 47, 5]],
+      tip: "Чемпион Чарына. Дуэль до 6 асыков между скал" },
+
+    { name: "Прибой", place: "caspi", R: 34, line: 76, need: 4, throws: 7, set: [[-10, -6], [0, -6], [10, -6], [-5, 4], [5, 4], [0, 14]], wave: [[0, 0], [9, 0], [0, 0], [-9, 0]],
+      tip: "После каждого броска волна сдвигает асыки вбок" },
+    { name: "Девятый вал", place: "caspi", R: 34, line: 78, need: 6, throws: 6, set: ring(8, 13, PI / 8), wave: [[-9, 6], [9, 6], [9, -7], [-9, -7]],
+      tip: "Волна носит всё кольцо по кругу. Запомните, куда оно придёт" },
+    { name: "Острова", place: "caspi", R: 32, line: 78, need: 3, khan: true, throws: 7, drag: .78, set: [[0, -4, 1], [-10, 3], [10, 3], [-13, -8], [13, -8]], rocks: [[-13, 27, 4], [13, 27, 4]], pools: [[0, 56, 7]], wave: [[-11, 0], [0, 4], [11, 0], [0, 4]],
+      tip: "Волна прячет хана за камни. Дождитесь, пока он выйдет" },
+    { name: "Маржан", place: "caspi", R: 38, line: 82, duel: 6, sd: 2.15, drag: 1.3, set: row(11, 5.8), small: .76, wave: [[0, 0], [5, 7], [0, 0], [-5, -7]],
+      tip: "Чемпионка Каспия. Дуэль до 6 асыков на волнах" },
+
+    { name: "Старт", place: "baikonur", R: 32, line: 80, need: 5, throws: 3, set: [[-12, -3], [0, 5], [12, -3], [-6, -12], [6, -12]], rocks: [[-12, 34, 5], [-4, 36, 5], [4, 36, 5], [12, 34, 5]], hop: 58,
+      tip: "Здесь сақа летит по воздуху. Чем сильнее бросок, тем дальше он сядет" },
+    { name: "Орбита", place: "baikonur", R: 34, line: 82, need: 7, throws: 6, set: ring(7, 17, -PI / 2), rocks: [[0, 0, 5], [-20, 32, 4.6], [0, 34, 4.6], [20, 32, 4.6]], hop: 62,
+      tip: "Посередине камень. Садитесь сразу за ним или сбоку" },
+    { name: "Стыковка", place: "baikonur", R: 34, line: 84, need: 4, khan: true, throws: 7, set: [[0, -12, 1], [-10, -10], [10, -10], [-14, 1], [14, 1], [0, 4]], rocks: [[-8, 20, 4], [8, 20, 4]], movers: [{ y: 52, r: 5, amp: 27, w: 1.3 }], hop: 66,
+      tip: "Перелетайте преграды и выбейте хана и ещё трёх" },
+    { name: "Жұлдыз", place: "baikonur", R: 41, line: 88, duel: 8, sd: 1.95, m: 1.4, drag: 1.7, small: .68, set: row(15, 5.25), rocks: [[-13, 48, 4.6], [13, 48, 4.6]], hop: 46,
+      tip: "Чемпионка Байконура. Последняя партия: 15 асыков, до 8" },
   ];
 
   function bone(x, y, a, o) { return Object.assign({ x, y, a, vx: 0, vy: 0, w: 0, m: 1, k: 1, out: false }, o); }
@@ -91,9 +121,10 @@
     constructor(L) {
       this.L = L; this.S = SURF[L.place]; this.R = L.R;
       this.rocks = (L.rocks || []).map(r => ({ x: r[0], y: r[1], r: r[2] }));
+      this.walls = (L.walls || []).map(w => ({ x: w[0], y: w[1], dx: w[2] - w[0], dy: w[3] - w[1], n: (w[2] - w[0]) * (w[2] - w[0]) + (w[3] - w[1]) * (w[3] - w[1]) }));
       this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0; this.wind = 0;
       this.movers = (L.movers || []).map(m => Object.assign({ x: 0, ph: 0 }, m)); this.drift(0);
-      this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.name === "Линия" ? PI / 2 : (i * 2.4) % 3.1, p[2] ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: L.m || 1 }));
+      this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.flat ? PI / 2 : (i * 2.4) % 3.1, p[2] ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: L.m || 1 }));
       this.saka = null; this.events = []; this.t = 0; this.n = 0; this.bones.forEach((b, i) => { b.id = i; });
       for (let i = 0; i < 90; i++) this.step(1 / 240);          // let bones that touch move apart, then remember the places
       this.events.length = 0;
@@ -102,7 +133,7 @@
     copy() {
       const t = Object.create(Table.prototype);
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
-      t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.movers = this.movers.map(m => Object.assign({}, m));
+      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.movers = this.movers.map(m => Object.assign({}, m));
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) m.x = sin(this.clk * m.w + m.ph) * m.amp; }
@@ -113,17 +144,19 @@
       const v = VMAX * (.22 + .78 * pow);
       this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3, k: 1.22, saka: true });
       this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = 9 * (x >= 0 ? 1 : -1);
+      if (this.L.hop) this.saka.fly = this.hop(near, pow);          // it lands only after this much way
       this.events.length = 0; this.t = 0;
     }
+    hop(near, pow) { return this.L.hop ? (near ? .5 : 1) * this.L.hop * (.35 + .65 * pow) : 0; }
     all() { return this.saka ? this.bones.concat(this.saka) : this.bones; }
     step(dt) {
       const A = this.all(), S = this.S; this.t += dt; this.drift(dt);
       for (const b of A) {
-        const v = len(b.vx, b.vy);
+        const v = len(b.vx, b.vy); if (b.fly > 0) { b.fly -= v * dt; if (b.fly <= 0) { b.fly = 0; this.events.push({ t: "land", x: b.x, y: b.y }); } }
         if (v || b.w) {
           const push = b.saka ? this.gx + this.wind : this.gx;      // the wind carries only the сақа, asyks lie low
           if (push && v > 14) b.vx += push * dt;
-          const d = (b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b) * dt, f = v > d ? 1 - d / v : 0;
+          const d = (b.fly > 0 ? 12 : b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b) * dt, f = v > d ? 1 - d / v : 0;
           b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
           const wd = (6 + Math.abs(b.w) * 1.2) * dt; b.w = Math.abs(b.w) > wd ? b.w - Math.sign(b.w) * wd : 0;
           if (!f) b.w *= .9;
@@ -131,11 +164,14 @@
         b.c = cos(b.a) * ARM * b.k; b.s = sin(b.a) * ARM * b.k;
       }
       for (let i = 0; i < A.length; i++) {
-        const p = A[i];
+        const p = A[i]; if (p.fly > 0) continue;
+        for (const w of this.walls) for (let k = -1; k < 2; k += 2) {      // a rock face: the nearest point of it stands for a small round stone
+          const x = p.x + p.c * k - w.x, y = p.y + p.s * k - w.y, q = Math.max(0, Math.min(1, (x * w.dx + y * w.dy) / w.n)); this.hit(p, null, { x: w.x + q * w.dx, y: w.y + q * w.dy, r: 2.2, e: .9 });
+        }
         for (const r of this.rocks) this.hit(p, null, r);
         for (const r of this.movers) this.hit(p, null, r);
         for (let j = i + 1; j < A.length; j++) {
-          const q = A[j], dx = p.x - q.x, dy = p.y - q.y;
+          const q = A[j]; if (q.fly > 0) continue; const dx = p.x - q.x, dy = p.y - q.y;
           if (dx * dx + dy * dy < 320) this.hit(p, q, null);
         }
       }
@@ -160,7 +196,7 @@
       let ux = p.vx - p.w * ry, uy = p.vy + p.w * rx; if (q) { ux -= q.vx - q.w * sy; uy -= q.vy + q.w * sx; }
       const vn = ux * nx + uy * ny; if (vn >= 0) return;
       const rn = rx * ny - ry * nx, sn = sx * ny - sy * nx;
-      const e = -vn > 8 ? this.S.e : 0, J = -(1 + e) * vn / (im + jm + rn * rn * ii + sn * sn * jj);
+      const e = -vn > 8 ? rock && rock.e || this.S.e : 0, J = -(1 + e) * vn / (im + jm + rn * rn * ii + sn * sn * jj);
       const tx = -ny, ty = nx, vt = ux * tx + uy * ty, rt = rx * ty - ry * tx, st = sx * ty - sy * tx;
       const F = Math.max(-J * .22, Math.min(J * .22, -vt / (im + jm + rt * rt * ii + st * st * jj)));
       const px = nx * J + tx * F, py = ny * J + ty * F;
@@ -193,7 +229,8 @@
   /* Opponent: tries aims at the standing asyks, keeps the best, then its hand shakes by sd degrees. */
   function tryAim(T, near, rnd) {
     const b = T.bones[Math.floor(rnd() * T.bones.length)], x = (Math.floor(rnd() * 7) - 3) * 8;
-    const ang = Math.atan2(b.x + (rnd() - .5) * 8 - x, T.lineY(near) - b.y), pow = .45 + rnd() * .5;
+    let to = b.x; if (T.walls.length && rnd() < .4) { const w = T.walls[Math.floor(rnd() * T.walls.length)]; to = 2 * (w.x + w.dx / 2) - to; }      // by way of a rock face
+    const ang = Math.atan2(to + (rnd() - .5) * 8 - x, T.lineY(near) - b.y), pow = .45 + rnd() * .5;
     const got = T.simulate(x, near, ang, pow);
     return { x, ang, pow, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + rnd() * .3 };
   }
@@ -211,7 +248,7 @@
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.air();
+      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.air(); if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
     }
     /* a hard duel: the wind changes with every throw and grows from the seed, so both phones and the server feel the same one.
        -3..3, never twice in a row the same */
@@ -220,6 +257,8 @@
       for (let i = 0; i <= this.count; i++) w = (w + 1 + Math.floor(rnd() / 64) % 6) % 7;
       this.breeze = w - 3; this.T.wind = this.breeze * WIND;
     }
+    /* Caspian: after a throw the wave carries every standing asyk to its next place. The places come round again, so nothing gets lost */
+    surge() { const W = this.L.wave; if (!W) return; const a = W[(this.count - 1) % W.length], b = W[this.count % W.length]; for (const q of this.T.bones) { q.hx += b[0] - a[0]; q.hy += b[1] - a[1]; } }
     get worth() { return this.L.worth || 1; }
     value(got) { return got.length + got.filter(b => b.khan).length * (this.worth - 1); }
     get khan() { return this.khans >= this.kings; }
@@ -242,7 +281,7 @@
         if (short && !this.L.attack || (!this.near && this.throws <= 0)) this.over = "lose";
       }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
-      this.count++; this.miss[w] = 0; this.air();
+      this.count++; this.miss[w] = 0; this.air(); this.surge();
       return { n, got, who: w, bonus: this.near && !this.over };
     }
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
@@ -287,8 +326,17 @@
     if (place === "sand") L.movers = [{ y: R + 25, r: 5.4, amp: 28, w: fix(1.1 + rnd() * .4, 100) }];
     if (place === "night") L.pools = [[side * 7, R + 23, 9], [-side * 17, 24, 6.5]];
     if (place === "ice" && rnd() < .6) L.rocks = [[-15, 23, 5], [15, 23, 5]];
-    L.tip = "5 бросков. Выбейте как можно больше" + (L.khan ? ", за хана двойные очки" : ""); return L;
+    L.tip = L.khan ? "5 бросков. Выбейте как можно больше, за хана двойные очки" : "5 бросков. Выбейте как можно больше"; return L;
   }
 
-  root.Asyk = { hard, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  /* Three small tasks a day, the same for everybody: one about where to play, one about how much, one about skill.
+     The numbers come from throws that the server repeats itself, so coins can't be made up. */
+  const TASKS = [[["day", 1], ["duel", 1]], [["out", 20], ["win", 3], ["stars", 2]], [["pair", 2], ["khan", 1], ["chain", 1]]], COIN = 20;
+  function quests(day) { const n = Math.round(Date.parse(day + "T00:00:00Z") / 864e5); return TASKS.map((l, i) => { const t = l[Math.floor(n / [1, 1, 2][i] + i) % l.length]; return { id: t[0], n: t[1] }; }); }
+  const tally = () => ({ out: 0, pair: 0, khan: 0, chain: 0, run: 0 });
+  function count(t, r) { t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
+  /* what coins open: сақа and sets of asyks with ornaments */
+  const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
+
+  root.Asyk = { quests, tally, count, SHOP, COIN, hard, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);
