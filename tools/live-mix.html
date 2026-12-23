@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><title>live check</title><meta name="robots" content="noindex"><body style="font:15px monospace;white-space:pre-wrap;background:#fff;color:#111"><div id="o"></div>
+<script src="../src/engine.js"></script>
+<script>
+// levels 37-48 and one whole duel with events against the real server, with two throw-away players. Nothing here gets into the season table. Open with ?run
+const API = "https://kzbiskmpmswegnovvpno.supabase.co/functions/v1/asyk", A = Asyk, out = t => { o.textContent += t + "\n"; }, keys = [], T0 = Date.now();
+const key = n => keys[n] || (keys[n] = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join("")), pid = async n => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("asyk:" + key(n))))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
+const call = async (n, a, b) => (await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: key(n), a }, b)) })).json(), ok = async (n, a, b) => { const r = await call(n, a, b); if (!r.ok) throw Error(a + ": " + r.error); return r; }, must = (c, t) => { if (!c) throw Error("wrong: " + t); };
+const best = (M, n) => { let b = null; for (let i = 0; i < n; i++) { const a = A.tryAim(M.T, M.near, Math.random); if (!b || a.v > b.v) b = a; } return { x: b.x, ang: b.ang, pow: b.pow, clk: 0, cur: b.cur || 0 }; };
+const solo = (L, n) => { const M = new A.Match(L), shots = []; while (!M.over) { const s = best(M, n); shots.push(s); M.play(s); } return { shots, M }; }, day = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+(async () => {
+  if (!/run/.test(location.search)) return out("add ?run"); const bad = [];
+  for (let l = 36; l < 48; l++) { const g = solo(l, 9); if (g.shots.length > 80) continue; const r = await call(0, "game", { day: day(), level: l, shots: g.shots }); if (!r.ok) bad.push(l + 1 + ": " + r.error); } out("levels 37-48 repeated by the server, refused: " + (bad.join("; ") || "none")); must(!bad.length, "a level");
+  let v = (await ok(0, "create", { name: "Тест0", arena: "jailau", mix: true })).view; const code = v.code, old = await call(1, "join", { code, name: "Тест1" }); must(!old.ok, "an old page got in"); out("an old page is told: " + old.error); await ok(1, "join", { code, name: "Тест1", ev: 1 }); v = (await ok(0, "state", { code })).view; let n = 0, wrong = 0; const evs = [];
+  while (v.phase === "play") { const M = new A.Match(A.mixed(v.arena, v.hard)).load(v.m), w = M.turn, s = best(M, 9); evs.push(M.ev || "-"); M.play(s); const t = performance.now(); v = (await ok(w, "shot", { code, round: v.round, n: v.shots.length, shot: s })).view; if (JSON.stringify(M.dump().score) !== JSON.stringify(v.m.score) || JSON.stringify(M.dump().moved) !== JSON.stringify(v.m.moved) || M.ev !== v.m.ev || M.side.join() !== M.side.join()) wrong++; n++; }
+  out(`duel ${code}: ${n} throws, score ${v.m.score}, events ${evs.join(" ")}, different from the page: ${wrong}`); must(!wrong, "the server sees another game"); out("pids " + (await Promise.all(keys.map((_, i) => pid(i)))).join(",")); out("ALL OK " + Math.round((Date.now() - T0) / 1000) + " s");
+})().catch(async e => { out("FAIL " + e.message); out("pids " + (await Promise.all(keys.map((_, i) => pid(i)))).join(",")); });
+</script>
