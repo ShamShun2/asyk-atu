@@ -1585,7 +1585,8 @@ const KK = Object.assign(Object.create(null), {
   "Разные сақа, есть редкие. Собрано {0} из {1}": "Әртүрлі сақа, сирегі де бар. Жиналғаны: {0}/{1}",
   "Сандық открыт": "Сандық ашылды",
   "Сандық": "Сандық",
-  "Поход скоро откроется": "Жорық жақында ашылады"
+  "Поход скоро откроется": "Жорық жақында ашылады",
+  "Внутри одна сақа из {0}.": "Ішінде {0} сақаның бірі бар."
 });
 </script>
 <script>
@@ -2406,7 +2407,7 @@ const KK = Object.assign(Object.create(null), {
     const boxBtn = t => { const b = act(big(tr(t, Asyk.BOX.cost)), boxOpen); if (save.purse.coins < Asyk.BOX.cost) b.disabled = true; return b; };
     const poor = () => save.purse.coins < Asyk.BOX.cost && el("p", { cls: "mid gap", text: tr("Не хватает монет: {0}. Их дают за задания дня.", Asyk.BOX.cost - save.purse.coins) });
     function boxCard() {
-      const c = html("mid", coin + save.purse.coins); c.className = "mid purse"; card("Сандық", [html("ch", chest()), c, el("p", { cls: "mid", text: tr("Внутри одна сақа из {0}. У вас уже {1}.", Object.keys(Asyk.BOX.items).length, mine1()) }), odds(), boxBtn("Открыть за {0} монет"), poor(),
+      const c = html("mid", coin + save.purse.coins); c.className = "mid purse"; card("Сандық", [html("ch", chest()), c, el("p", { cls: "mid", text: tr(mine1() ? "Внутри одна сақа из {0}. У вас уже {1}." : "Внутри одна сақа из {0}.", Object.keys(Asyk.BOX.items).length, mine1()) }), odds(), boxBtn("Открыть за {0} монет"), poor(),
         el("p", { cls: "ask gap", text: tr("Выпала та, что уже есть, вернём {0} монет. На бросок вид не влияет: редкие сақа отличаются только раскраской и следом в полёте.", Asyk.BOX.back) })]);
     }
     async function boxOpen() {
