@@ -47,14 +47,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}
 svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .ic svg path{fill:none}
-#friends{display:flex;gap:10px}#friends button,#friends a{flex:1 1 0;padding:6px 8px;background:linear-gradient(#e0a13a,#a9661c);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208;white-space:nowrap}
+#friends{display:flex;gap:8px}#friends button,#friends a{flex:1 1 auto;padding:6px 8px;background:linear-gradient(#e0a13a,#a9661c);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208;white-space:nowrap}
 .short #friends button,.short #friends a{min-height:42px;font-size:15px}.wide #friends{width:400px}#friends a{display:flex;align-items:center;justify-content:center;text-decoration:none}
 #net .card{max-width:440px;text-align:left}#net header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#net h2{font-size:22px}
 #nb p{margin:0 0 12px;color:#dff3ea}#nb label{display:block;font-size:15px;color:var(--dim);margin:0 0 5px}#nb .err{color:#ffb9a8;font-weight:700;margin:10px 0 0;min-height:22px}
 #nb input{width:100%;height:48px;padding:0 14px;border:0;border-radius:13px;background:#04181c;box-shadow:inset 0 0 0 1.5px #3f938b;color:var(--ink);font:700 17px "Golos Text",sans-serif;-webkit-user-select:text;user-select:text}#nb input:focus{outline:3px solid var(--gold);outline-offset:1px}#nb input::placeholder{color:#7fa8a2;font-weight:400}
 #nb .in{display:flex;gap:10px}#nb .in input{flex:1 1 0;text-transform:uppercase}#nb .in input::placeholder{text-transform:none}#nb .in button{flex:none}
 #nb .ar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#nb .ar button{flex:1 1 28%;min-height:46px;padding:4px 6px;border-radius:13px;background:linear-gradient(var(--c1),var(--c2));font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 #fff5,0 3px 0 #02171a;text-shadow:0 1px 3px #0009}#nb .ar [aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
-#nb .gap{margin-top:14px}#nb .or{margin:18px 0 6px;padding-top:14px;border-top:1px solid #ffffff1f}
+#nb .gap{margin-top:14px}#nb .ask{font-size:15px;color:#cfe9e0}#nb .seg+.ask{margin-top:-2px}#nb .bots{margin:0 0 4px}#nb .or{margin:18px 0 6px;padding-top:14px;border-top:1px solid #ffffff1f}
 #nb .code{font:800 40px/1.1 Unbounded,"Golos Text",sans-serif;letter-spacing:.08em;text-align:center;margin:4px 0 14px;color:var(--gold);-webkit-user-select:text;user-select:text}
 #nb .big2{font:800 34px/1.1 Unbounded,"Golos Text",sans-serif;color:var(--gold);text-align:center;margin:2px 0 4px}#nb .mid{text-align:center}
 #nb ul{list-style:none;margin:0;padding:0;border-radius:15px;background:#0003;overflow:hidden}#nb li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border-top:1px solid #ffffff12}#nb li:first-child{border:0}#nb li i{flex:0 0 22px;font-style:normal;color:var(--dim);font-weight:700}#nb li span{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nb li b{font-weight:700}#nb li.me{background:#e0a13a2e}#nb li em{font-style:normal;color:var(--dim);font-size:14px}
@@ -95,6 +95,10 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #say.on{opacity:1;transform:none}
 .wide.short #bar,.wide.short #goal{max-width:none}.wide.short #name{flex:0 1 150px;margin-right:auto;text-align:left}.wide.short #bar span{display:none}.wide.short #hud{background:none}
 .wide.short #say{right:auto;width:190px;left:12px;text-align:left}
+#air{display:flex;justify-content:space-between;align-items:flex-start;max-width:520px;margin:6px auto 0;padding:0 12px}#wind,#tick{height:36px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f}
+#wind{display:flex;align-items:center;gap:1px;padding:0 10px;font-weight:700;font-size:15px}#wind span{margin-right:4px}#wind svg{width:20px;height:20px;fill:none;stroke:#9ff0ea;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#wind path{fill:none}#wind.l svg{transform:scaleX(-1)}
+#tick{min-width:48px;text-align:center;font:800 19px/36px Unbounded,"Golos Text",sans-serif}#tick.low{background:#b52a18;color:#fff}#tick.off{visibility:hidden}
+.hard #say{top:172px}.wide.short.hard #say{top:126px}
 .arr{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;opacity:.9}
 
 .veil{position:absolute;inset:0;display:flex;padding:16px;background:#020e11a8;overflow-y:auto}
@@ -110,8 +114,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 #poses,#dyes{display:flex;gap:6px;margin-top:8px;text-align:center}#poses div{flex:1 1 0}
 #poses canvas,#dyes canvas{width:100%;max-width:92px;display:block;margin:0 auto -4px;filter:drop-shadow(3px 6px 4px #0007)}
 #poses b,#dyes b{display:block;font-size:15px}#poses span,#dyes span{display:block;font-size:13px;line-height:1.25;color:var(--dim)}
-#dyes b{font-size:14px}#dyes{flex-wrap:wrap;justify-content:center;gap:10px}
-#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
+#dyes b{font-size:13px}#dyes{flex-wrap:wrap;justify-content:center;gap:10px}
+#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes p{flex:1 0 100%;margin-top:4px;text-align:left;color:#cfe9e0;font-size:15px}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
 @keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}#say{transition:none}}
@@ -119,14 +123,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 <div id="app">
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
   <div id="menu" hidden>
-    <header><div><h1>Асық ату</h1><p>Выбейте асыки из круга</p></div><div id="hb"><button class="ic" id="bme" aria-label="Моя статистика и кабинет" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.200 3.700-6.300 7.500-6.300s6.700 2.100 7.500 6.300"/></svg></button><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></header>
+    <header><div><h1>Асық ату</h1><p id="sub">Выбейте асыки из круга</p></div><div id="hb"><button class="ic" id="bme" aria-label="Моя статистика и кабинет" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.200 3.700-6.300 7.500-6.300s6.700 2.100 7.500 6.300"/></svg></button><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></header>
     <div id="hero"></div>
     <div id="lv"><div id="tabs"><button data-p="0" id="tab0">Уровни 1–12</button><button data-p="1" id="tab1">Уровни 13–24</button></div><div id="levels"></div><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><div><button class="soft" id="bdye">Мой сақа</button><button class="soft" id="bhelp">Правила</button></div></div></div>
-    <div id="friends" hidden><button class="soft" id="bduel">Дуэль с другом</button><button class="soft" id="bday">Уровень дня</button></div><div id="row"><button class="big" id="play">Играть</button></div>
+    <div id="friends" hidden><button class="soft" id="bduel">Дуэль</button><button class="soft" id="bday">Уровень дня</button><button class="soft" id="bsea">Сезон</button></div><div id="row"><button class="big" id="play">Играть</button></div>
   </div>
   <div id="hud" hidden>
     <div id="bar"><button class="ic" id="home" aria-label="К уровням"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
     <div id="goal"></div>
+    <div id="air" hidden><div id="wind" role="img"></div><b id="tick" class="off"></b></div>
   </div>
   <button class="ic arr" id="left" aria-label="Сдвинуть сақа влево" hidden><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
   <button class="ic arr" id="right" aria-label="Сдвинуть сақа вправо" hidden><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>

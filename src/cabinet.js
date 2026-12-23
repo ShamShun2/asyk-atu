@@ -1,15 +1,15 @@
     /* ----- my cabinet: statistics, and an e-mail for those who want the same progress on any phone ----- */
     let cab = null, later = 0;
-    const pack = () => ({ save: { stars: save.stars, best: save.best, dye: save.dye }, solo: save.stat });
+    const pack = () => ({ save: { stars: save.stars, best: save.best, dye: save.dye, run: save.run }, solo: save.stat });
     function took(c) { cab = c; id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden; menu(); show("net", on); } }
     async function pull() { if (!id.acc) return; const r = await call("cab", pack()); if (r.ok) took(r.cab); }
     function saved() { if (id.acc) { clearTimeout(later); later = setTimeout(pull, 1200); } }
     const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c, tile = (v, t) => el("div", {}, el("b", { text: String(v) }), el("span", { text: t }));
     function stats() {
-      const s = save.stat, m = cab ? cab.more : { throws: 0, out: 0, top: 0, alshy: 0 }, throws = s.throws + m.throws, out = s.out + m.out, top = Math.max(s.top, m.top), al = s.alshy + m.alshy, won = save.stars.filter(x => x).length;
+      const s = save.stat, m = cab ? cab.more : { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, throws = s.throws + m.throws, out = s.out + m.out, top = Math.max(s.top, m.top), al = s.alshy + m.alshy, bots = s.bots + (m.bots || 0), run = streak(), won = save.stars.filter(x => x).length;
       const list = [tile(`${total()} из ${LEVELS.length * 3}`, "звёзд"), tile(`${won} из ${LEVELS.length}`, "уровней")];
-      if (cab) list.push(tile(cab.duels ? `${cab.wins} из ${cab.duels}` : "0", cab.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(cab.top, "побед подряд"), tile(cab.dayTop, "рекорд уровня дня"), tile(cab.days, `${plural(cab.days, "день", "дня", "дней")} с уровнем дня`));
-      list.push(tile(throws, plural(throws, "бросок", "броска", "бросков")), tile(out, `${plural(out, "асык", "асыка", "асыков")} выбито`), tile(top, "лучший бросок"), tile(al, `${plural(al, "раз", "раза", "раз")} сақа лёг алшы`));
+      if (cab) list.push(tile(cab.duels ? `${cab.wins} из ${cab.duels}` : "0", cab.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(cab.top, "побед подряд"), tile(RANKS[rank(cab.points)][1], `${points(cab.points || 0)} сезона`), tile(bots, `${plural(bots, "победа", "победы", "побед")} над ботами`), tile(cab.dayTop, "рекорд уровня дня"), tile(cab.days, `${plural(cab.days, "день", "дня", "дней")} с уровнем дня`));
+      list.push(tile(run, `${plural(run, "день", "дня", "дней")} подряд в игре`), tile(save.run.top, "лучшая серия дней"), tile(throws, plural(throws, "бросок", "броска", "бросков")), tile(out, `${plural(out, "асык", "асыка", "асыков")} выбито`), tile(top, "лучший бросок"), tile(al, `${plural(al, "раз", "раза", "раз")} сақа лёг алшы`));
       return el("div", { cls: "st" }, ...list);
     }
     async function cabinet() {

@@ -20,6 +20,10 @@ const store = {
   async accountSet(pid: string, save: any, solo: any) { must(await db.from("asyk_accounts").update({ save, solo }).eq("pid", pid)); },
   async duel(win: string, lose: string) { const r = await db.rpc("asyk_duel", { w: win, l: lose }); if (r.error) console.error("asyk duel stat", r.error.code); },
   async dayStat(pid: string, d: string, pts: number) { const r = await db.rpc("asyk_day", { p: pid, d, pts }); if (r.error) console.error("asyk day stat", r.error.code); },
+  async season(m: string, pid: string) { return must(await db.from("asyk_season").select("points,wins,duels,last").eq("season", m).eq("pid", pid).maybeSingle()); },
+  async seasonTop(m: string, n: number) { return must(await db.from("asyk_season").select("pid,name,points,wins").eq("season", m).order("points", { ascending: false }).order("wins", { ascending: false }).order("name").limit(n)); },
+  async place(m: string, points: number) { const r = await db.from("asyk_season").select("pid", { count: "exact", head: true }).eq("season", m).gt("points", points); if (r.error) throw r.error; return (r.count || 0) + 1; },
+  async rate(s: string, d: string, w: string, l: string, wn: string, ln: string, tag: string, lim: number) { const r = await db.rpc("asyk_rate", { s, d, w, l, wn, ln, tag, lim }); if (r.error) console.error("asyk season", r.error.code); },
   mailOn() { const b = BOX(); return !!(b.user && b.pass); },
   async mailSlot(mail: string, ip: string, _now: number) { return must(await db.rpc("asyk_mail_slot", { m: mail, i: ip })); },
   digits() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0"); },
@@ -42,6 +46,8 @@ const store = {
   async cleanup(now: number) {
     await db.from("asyk_rooms").delete().lt("updated_at", new Date(now - 2 * 864e5).toISOString());
     await db.from("asyk_runs").delete().lt("day", new Date(now - 30 * 864e5).toISOString().slice(0, 10));
+    await db.from("asyk_pairs").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
+    await db.from("asyk_season").delete().lt("season", new Date(now - 100 * 864e5).toISOString().slice(0, 7));
   },
   async roomNew(code: string, state: any, seen: any) { return !(await db.from("asyk_rooms").insert({ code, state, seen })).error; },
   async room(code: string) { return must(await db.from("asyk_rooms").select("code,state,version,seen").eq("code", code).maybeSingle()); },

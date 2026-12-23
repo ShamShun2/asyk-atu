@@ -3,7 +3,8 @@
   "use strict";
   const K = .84, TAU = Math.PI * 2;                  // K: the field is seen from above at an angle
   const UNIT = .44;                                  // sprite units -> field units
-  const DYES = { bone: null, red: "#e23a26", blue: "#1fb5b0", violet: "#8d55d8", green: "#58b83e", gold: "#f2ac22" };
+  const DYES = { bone: null, red: "#e23a26", blue: "#1fb5b0", violet: "#8d55d8", green: "#58b83e", gold: "#f2ac22",
+    silver: ["#e6f1ff", "#7d97bd", "#2c4470"], dawn: ["#ffd24a", "#f0452f", "#6a2bb0"], aurora: ["#7dffc8", "#17a7c9", "#7a35e0"] };      // the last three are rare: light runs over them from top to bottom
   const IVORY = "#f8ecd0";
   let mk, img, atlas = {}, meta, shadow;
 
@@ -16,13 +17,15 @@
     r.addColorStop(0, "rgba(0,0,0,.85)"); r.addColorStop(.45, "rgba(0,0,0,.5)"); r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   }
-  function dyed(src, color) {
+  function dyed(src, color, cell) {
     const w = src.width, h = src.height, c = mk(w, h), g = c.getContext("2d");
-    g.drawImage(src, 0, 0); g.globalCompositeOperation = "multiply"; g.fillStyle = color; g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = "screen"; g.globalAlpha = .16; g.drawImage(src, 0, 0); g.globalAlpha = 1;
+    g.drawImage(src, 0, 0); g.globalCompositeOperation = "multiply";
+    if (Array.isArray(color)) { const q = cell || h; for (let y = 0; y < h; y += q) { const l = g.createLinearGradient(0, y + q * .24, 0, y + q * .76); color.forEach((c, i) => l.addColorStop(i / 2, c)); g.fillStyle = l; g.fillRect(0, y, w, q); } }
+    else { g.fillStyle = color; g.fillRect(0, 0, w, h); }
+    g.globalCompositeOperation = "screen"; g.globalAlpha = Array.isArray(color) ? .3 : .16; g.drawImage(src, 0, 0); g.globalAlpha = 1;
     g.globalCompositeOperation = "destination-in"; g.drawImage(src, 0, 0); return c;
   }
-  const sheet = dye => atlas[dye] || (atlas[dye] = dyed(img.atlas, DYES[dye]));
+  const sheet = dye => atlas[dye] || (atlas[dye] = dyed(img.atlas, DYES[dye], meta.cell));
   const bigs = {}; const big = (name, dye) => dye === "bone" ? img[name] : bigs[name + dye] || (bigs[name + dye] = dyed(img[name], DYES[dye]));
 
   /* One bone. x,y in screen px, s = px per field unit. */
@@ -215,12 +218,12 @@
   function aim(g, V, p) {
     const { s } = V, x = V.cx + p.x * s, y = V.cy + p.y * s * K, reach = p.reach * s;
     g.save(); g.translate(x, y); g.scale(1, K);
-    g.save(); g.rotate(p.ang); const w = Math.tan(p.spread * 1.6) * reach, w0 = 2.4 * s, q = g.createLinearGradient(0, 0, 0, -reach);
+    if (!p.blind) { g.save(); g.rotate(p.ang); const w = Math.tan(p.spread * 1.6) * reach, w0 = 2.4 * s, q = g.createLinearGradient(0, 0, 0, -reach);
     q.addColorStop(0, "rgba(255,244,214,.34)"); q.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = q;
     g.beginPath(); g.moveTo(-w0, 0); g.lineTo(-w0 - w, -reach); g.lineTo(w0 + w, -reach); g.lineTo(w0, 0); g.fill();
     const bend = d => { const t = d / s / (205 * (.22 + .78 * p.pow) * .9); return .5 * (p.slope || 0) * t * t * s; };
     for (let d = 11 * s, i = 0; d < reach; d += 6.2 * s, i++) { g.globalAlpha = 1 - d / reach * .85; g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(bend(d) * Math.cos(p.ang), -d + bend(d) * Math.sin(p.ang), Math.max(.5, 1.15 - i * .07) * s, 0, TAU); g.fill(); }
-    g.restore(); g.globalAlpha = 1;
+    g.restore(); } g.globalAlpha = 1;                 // in a hard duel only the arc of power is left
     const r = 11.5 * s, a0 = Math.PI * .5; g.lineCap = "round"; g.lineWidth = 2.1 * s; g.strokeStyle = "rgba(0,0,0,.42)"; g.beginPath(); g.arc(0, 0, r, a0 - 2.2, a0 + 2.2); g.stroke();
     if (p.pow > 0) { g.lineWidth = 1.5 * s; g.strokeStyle = p.pow < .45 ? "#ffe08a" : p.pow < .78 ? "#ff9b3d" : "#ff4a30"; g.beginPath(); g.arc(0, 0, r, a0 + 2.2 - 4.4 * p.pow, a0 + 2.2); g.stroke(); }
     g.restore();
@@ -252,6 +255,12 @@
     g.globalAlpha = 1;
     for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
+    if (D.wind) {                                     // light streaks run with the wind
+      g.lineCap = "round"; g.strokeStyle = "#fff"; const n = 4 + Math.abs(D.wind) * 3, sp = 16 + Math.abs(D.wind) * 15, W = V.w / V.s + 30;
+      for (let i = 0; i < n; i++) { const k = (i * .618) % 1, x = ((k * 7919 + D.time * sp * (.75 + k * .5)) % W) * Math.sign(D.wind), X0 = D.wind > 0 ? x - 15 : V.w / V.s + 15 + x, y = V.h * (.2 + .68 * ((i * .381 + .1) % 1)) + Math.sin(D.time * 1.3 + i) * V.s * 1.5, q = (7 + Math.abs(D.wind) * 3) * V.s * Math.sign(D.wind);
+        g.globalAlpha = .13 + .05 * Math.abs(D.wind); g.lineWidth = .5 * V.s; g.beginPath(); g.moveTo(X0 * V.s, y); g.quadraticCurveTo(X0 * V.s + q * .5, y - V.s * 1.2, X0 * V.s + q, y); g.stroke(); }
+      g.globalAlpha = 1;
+    }
     if (D.hand) hand(g, D.hand.x, D.hand.y, D.hand.k);
     g.textAlign = "center"; g.textBaseline = "middle";
     for (const f of D.floats || []) {

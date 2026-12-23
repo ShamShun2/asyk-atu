@@ -11,7 +11,7 @@
     sand:   { mu: 122, sakaMu: 98,  e: .47 },
     night:  { mu: 98,  sakaMu: 82,  e: .52 },
   };
-  const VMAX = 205;
+  const VMAX = 205, WIND = 11;
 
   /* Two phones and the server must get the very same throw from the same numbers. Browsers differ in the last digit of
      Math.sin and Math.hypot, and knocks blow that up, so the rules use only + - * / and sqrt, which are exact everywhere. */
@@ -91,9 +91,9 @@
     constructor(L) {
       this.L = L; this.S = SURF[L.place]; this.R = L.R;
       this.rocks = (L.rocks || []).map(r => ({ x: r[0], y: r[1], r: r[2] }));
-      this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0;
+      this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0; this.wind = 0;
       this.movers = (L.movers || []).map(m => Object.assign({ x: 0, ph: 0 }, m)); this.drift(0);
-      this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.name === "Линия" ? PI / 2 : (i * 2.4) % 3.1, p[2] ? { khan: true, m: 1.6, k: 1.15 } : { k: L.small || 1, m: L.m || 1 }));
+      this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.name === "Линия" ? PI / 2 : (i * 2.4) % 3.1, p[2] ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: L.m || 1 }));
       this.saka = null; this.events = []; this.t = 0; this.n = 0; this.bones.forEach((b, i) => { b.id = i; });
       for (let i = 0; i < 90; i++) this.step(1 / 240);          // let bones that touch move apart, then remember the places
       this.events.length = 0;
@@ -102,7 +102,7 @@
     copy() {
       const t = Object.create(Table.prototype);
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
-      t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.movers = this.movers.map(m => Object.assign({}, m));
+      t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.movers = this.movers.map(m => Object.assign({}, m));
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) m.x = sin(this.clk * m.w + m.ph) * m.amp; }
@@ -121,7 +121,8 @@
       for (const b of A) {
         const v = len(b.vx, b.vy);
         if (v || b.w) {
-          if (this.gx && v > 14) b.vx += this.gx * dt;
+          const push = b.saka ? this.gx + this.wind : this.gx;      // the wind carries only the сақа, asyks lie low
+          if (push && v > 14) b.vx += push * dt;
           const d = (b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b) * dt, f = v > d ? 1 - d / v : 0;
           b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
           const wd = (6 + Math.abs(b.w) * 1.2) * dt; b.w = Math.abs(b.w) > wd ? b.w - Math.sign(b.w) * wd : 0;
@@ -194,7 +195,7 @@
     const b = T.bones[Math.floor(rnd() * T.bones.length)], x = (Math.floor(rnd() * 7) - 3) * 8;
     const ang = Math.atan2(b.x + (rnd() - .5) * 8 - x, T.lineY(near) - b.y), pow = .45 + rnd() * .5;
     const got = T.simulate(x, near, ang, pow);
-    return { x, ang, pow, v: got.length + got.filter(g => g.khan).length * 3 + rnd() * .3 };
+    return { x, ang, pow, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + rnd() * .3 };
   }
   function shake(a, near, sd, rnd) {
     return { x: a.x, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
@@ -210,14 +211,24 @@
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
+      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.air();
     }
+    /* a hard duel: the wind changes with every throw and grows from the seed, so both phones and the server feel the same one.
+       -3..3, never twice in a row the same */
+    air() {
+      if (!this.L.wind) return; let h = this.seed % 2147483646 + 1, w = 3; const rnd = () => (h = (h * 16807) % 2147483647); rnd(); rnd();
+      for (let i = 0; i <= this.count; i++) w = (w + 1 + Math.floor(rnd() / 64) % 6) % 7;
+      this.breeze = w - 3; this.T.wind = this.breeze * WIND;
+    }
+    get worth() { return this.L.worth || 1; }
+    value(got) { return got.length + got.filter(b => b.khan).length * (this.worth - 1); }
     get khan() { return this.khans >= this.kings; }
     get kings() { return this.L.set.filter(p => p[2]).length; }
     get need() { return this.L.duel || (this.L.attack ? this.L.set.length : this.L.need); }
     /* call when everything has stopped; returns what happened */
     finish() {
       const got = this.T.settle(), n = got.length, wasNear = this.near, w = this.turn;
-      this.score[w] += n; this.khans += got.filter(b => b.khan).length;
+      this.score[w] += this.value(got); this.khans += got.filter(b => b.khan).length;
       if (w === 0) { this.points += n * 100 + (n > 1 ? (n - 1) * 100 : 0) + (this.L.attack ? got.filter(b => b.khan).length * 100 : 0); this.best = Math.max(this.best, n); }
       if (!wasNear && !this.L.duel) this.throws--;
       const done = this.score[w] >= this.need && (this.L.attack || !this.L.khan || this.khan);
@@ -231,11 +242,14 @@
         if (short && !this.L.attack || (!this.near && this.throws <= 0)) this.over = "lose";
       }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
+      this.count++; this.miss[w] = 0; this.air();
       return { n, got, who: w, bonus: this.near && !this.over };
     }
+    /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
+    pass() { const w = this.turn; this.near = false; this.turn = 1 - w; this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over }; }
-    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; return this; }
+    dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice() }; }
+    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
     play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow); while (this.T.tick()); return this.finish(); }
     stars() {
@@ -254,6 +268,9 @@
     sand:   full({ name: "Пески", place: "sand", drag: 1, movers: [{ y: 68, r: 5.2, amp: 30, w: 1.25 }], tip: "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков" }),
     night:  full({ name: "Ночь", place: "night", pools: [[0, 64, 10], [-21, 26, 7.5], [21, 26, 7.5]], tip: "Лужи тормозят бросок. Игра до 8 асыков" }),
   };
+  /* The hard duel: the same arenas with wind, 15 seconds for a throw and a heavy khan worth 3 in the middle of the row */
+  const LINE = [...Array.from({ length: 7 }, (_, i) => [-37.5 + i * 5.25, 0]), [0, 0, 1], ...Array.from({ length: 7 }, (_, i) => [6 + i * 5.25, 0])];
+  const hard = k => HARD[k] || (HARD[k] = Object.assign({}, ARENAS[k], { hard: true, wind: true, worth: 3, kingM: 1.8, kingK: .84, set: LINE, tip: "Хан в середине стоит 3 очка. Следите за ветром" })), HARD = {};
   /* The level of the day grows from the date, so everybody gets the same one. day = "2026-12-23" */
   function daily(day) {
     let h = 7; for (const c of day) h = (h * 131 + c.charCodeAt(0)) % 2147483647; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd();
@@ -273,5 +290,5 @@
     L.tip = "5 бросков. Выбейте как можно больше" + (L.khan ? ", за хана двойные очки" : ""); return L;
   }
 
-  root.Asyk = { ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { hard, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

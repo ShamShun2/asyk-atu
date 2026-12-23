@@ -2,17 +2,25 @@
 {
   const { LEVELS, Match, spread, tryAim, shake } = Asyk, K = Art.K, $ = id => document.getElementById(id);
   const app = $("app"), cv = $("c"), g = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DYE = [["red", 0, "Красный"], ["blue", 6, "Бирюзовый"], ["green", 12, "Зелёный"], ["violet", 20, "Фиолетовый"], ["gold", 28, "Золотой"]];
-  const WHO = new URLSearchParams(location.search).get("me"), KEY = "asyk-atu-1" + (WHO ? "-" + WHO : ""), save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", mute: false, stat: { throws: 0, out: 0, top: 0, alshy: 0 } };
-  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; save.mute = !!d.mute; for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); } };
+  const DYE = [["red", 0, "Красный"], ["blue", 6, "Бирюзовый"], ["green", 12, "Зелёный"], ["violet", 20, "Фиолетовый"], ["gold", 28, "Золотой"], ["silver", 0, "Серебряный", 3], ["dawn", 0, "Зарево", 7], ["aurora", 0, "Сияние", 30]];      // the last number: days in a row
+  const WHO = new URLSearchParams(location.search).get("me"), KEY = "asyk-atu-1" + (WHO ? "-" + WHO : ""), save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", mute: false, stat: { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, run: { day: "", n: 0, top: 0 } };
+  /* days in a row: any game played to its end counts, a day is Almaty's, like the level of the day */
+  const dayOf = back => new Date(Date.now() + 5 * 36e5 - (back || 0) * 864e5).toISOString().slice(0, 10), streak = () => save.run.day >= dayOf(1) ? save.run.n : 0;
+  const blend = q => { if (!q || !/^\d{4}-\d\d-\d\d$/.test(q.day)) return; const a = save.run, n = q.n | 0; a.top = Math.max(a.top, q.top | 0); if (q.day === a.day) a.n = Math.max(a.n, n); else if (q.day > a.day) { a.day = q.day; a.n = n; } };
+  const has = d => d[3] ? save.run.top >= d[3] : d[1] <= total(), days = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "день" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? "дня" : "дней"}`;
+  function played() {                                  // returns what to tell the player, if anything
+    const a = save.run, t = dayOf(); if (a.day >= t) return ""; const old = a.top; a.n = streak() + 1; a.day = t; a.top = Math.max(a.top, a.n); keep(); const got = DYE.find(d => d[3] && d[3] > old && d[3] <= a.top);
+    return got ? `${days(a.n)} подряд! Открыт редкий сақа: ${got[2].toLowerCase()}.` : "";
+  }
+  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; save.mute = !!d.mute; for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); blend(d.run); } };
   try { load(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
-  const total = () => save.stars.reduce((a, b) => a + b, 0), next = () => { const i = save.stars.indexOf(0); return i < 0 ? LEVELS.length - 1 : i; };
+  function total() { return save.stars.reduce((a, b) => a + b, 0); } const next = () => { const i = save.stars.indexOf(0); return i < 0 ? LEVELS.length - 1 : i; };
 
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
   let sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
-  let Online = null, net = null, day = null;           // online.js fills these in on the site: a duel with a friend, the level of the day
+  let Online = null, net = null, day = null, bot = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
   const me = () => net ? net.me : 0, foeName = () => net ? net.foe : M.L.name, esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   /* ---------- layout ---------- */
@@ -43,8 +51,9 @@
   const show = (id, on) => { $(id).hidden = !on; };
   const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? "on" : ""}" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>`;
   function menu() {
-    mode = "menu"; if (Online) Online.close(); net = day = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
+    mode = "menu"; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
+    const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? `Серия: ${days(run)} подряд${goal ? `, редкий сақа за ${goal[3]}` : ""}` : "Выбейте асыки из круга";
     const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь" };
     if (page < 0) page = n > 11 ? 1 : 0; document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
     $("play").innerHTML = `Играть<small>${n + 1}. ${LEVELS[n].name}</small>`; $("play").onclick = () => start(n);
@@ -56,10 +65,10 @@
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; Snd.wake(); Snd.tap(); menu(); } };
   function open(i, title) {                             // i: a level's number, or a whole level made for friends
     Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = 0;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); $("name").textContent = title; dress(); measure(); say(M.L.tip, 5200);
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("air", !!M.L.hard); app.classList.toggle("hard", !!M.L.hard); shown = -1; $("name").textContent = title; dress(); measure(); say(M.L.tip, 5200);
   }
   function start(i) {
-    net = day = null; page = i > 11 ? 1 : 0; open(i, `${i + 1}. ${LEVELS[i].duel ? "Дуэль: " + LEVELS[i].name : LEVELS[i].name}`); hud(); turn();
+    net = day = bot = null; page = i > 11 ? 1 : 0; open(i, `${i + 1}. ${LEVELS[i].duel ? "Дуэль: " + LEVELS[i].name : LEVELS[i].name}`); hud(); turn();
   }
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : "bone"; } }
   function hud() {
@@ -69,11 +78,27 @@
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>Очки: ${M.points}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>Броски: ${M.throws}</b><p>${pip(M.throws, L.throws, "s")}</p></div>`;
     else $("goal").innerHTML = `<div class="side"><b>Выбить ${Math.min(M.score[0], M.need)} из ${M.need}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>Броски: ${M.throws}</b><p>${pip(M.throws, L.throws, "s")}</p></div>`;
   }
+  const wing = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg>';
+  function air() {                                     // the wind of this throw
+    if (!M.L.hard) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = w ? "<span>Ветер</span>" + wing.repeat(Math.abs(w)) : "<span>Штиль</span>";
+    e.setAttribute("aria-label", w ? `Ветер ${w < 0 ? "влево" : "вправо"}, сила ${Math.abs(w)} из 3` : "Ветра нет");
+  }
+  /* seconds left for the throw. In a duel with a friend the server keeps the time, against a bot the game does */
+  const left = () => !M || !M.L.hard ? null : net ? net.until && (state === "aim" || state === "net") ? (net.until - Date.now()) / 1000 : null : state === "aim" ? 15 - (clock - t0) : null;
+  function tick() {
+    const v = left(); if (v === null) { if (shown >= 0 && M && M.L.hard) { shown = -1; $("tick").className = "off"; } return; }
+    const n = Math.max(0, Math.min(15, Math.ceil(v))); if (n !== shown) { shown = n; $("tick").textContent = n; $("tick").className = n < 6 ? "low" : ""; if (n && n < 6 && state === "aim") Snd.tap(); }
+    if (v > 0) return;
+    if (state === "net") { if (v < -2.2) Online.late(); return; }
+    if (pow > 0 && (drag || ctrlKeys)) { drag = null; return fire(); }          // already pulled back: the сақа flies as it is
+    drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say("Время вышло, ход переходит"); return Online.late(); }
+    M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say("Время вышло, ход переходит"); }
+  }
   let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
 
   /* ---------- the turn ---------- */
   function turn() {
-    ang = 0; pow = 0; drag = null; outs = 0; if (M.near) sx = 0;
+    ang = 0; pow = 0; drag = null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
     saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true;
@@ -105,8 +130,8 @@
       acc -= 1 / 240; if (!T.tick()) { acc = 0; break; }                                     // exactly the same steps as on the server
       for (const e of T.events) {
         if (e.t === "out") {
-          Snd.out(outs++); flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? "Хан!" : net || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
-          if (M.score[M.turn] + outs >= M.need && !calm) slow = .5;
+          Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? `Хан! +${M.worth}` : "Хан!") : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
+          if (M.score[M.turn] + gain >= M.need && !calm) slow = .5;
         } else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); }
       }
       T.events.length = 0;
@@ -133,15 +158,15 @@
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
   function end() {
-    state = "done"; if (net) return Online.duelEnd(); if (day) return Online.dayEnd();
-    const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(d => d[1] <= total()).length, before = dyes();
+    state = "done"; const gift = played(); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
+    const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(has).length, before = dyes();
     if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose();
     const last = level === LEVELS.length - 1;
     $("ot").textContent = win ? (last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? `${L.name} впереди` : "Броски кончились";
     $("os").innerHTML = [1, 2, 3].map(k => star(n >= k)).join(""); $("os").hidden = !win;
     const ask = n === 3 ? "" : L.duel ? " Три звезды даются за большой отрыв." : " Три звезды: останьтесь с двумя бросками.";
     $("op").textContent = win ? `${L.duel ? `Счёт ${M.score[0]}:${M.score[1]}. ` : ""}Очки: ${M.points}.${ask}` : L.duel ? `Счёт ${M.score[0]}:${M.score[1]}. Не хватило: ${miss}.` : L.khan && !M.khan ? (M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : `Выбито ${M.score[0]} из ${M.need}.`;
-    if (win && dyes() > before) $("op").textContent += " Открыт новый цвет сақа.";
+    if (win && dyes() > before) $("op").textContent += " Открыт новый цвет сақа."; if (gift) $("op").textContent += " " + gift;
     const main = $("onext"), again = $("oagain"); main.textContent = win ? (last ? "К уровням" : "Дальше") : "Ещё раз"; main.onclick = () => { Snd.tap(); win ? (last ? menu() : start(level + 1)) : start(level); };
     again.hidden = !win; show("over", true); main.focus({ preventScroll: true });
   }
@@ -149,8 +174,8 @@
   /* ---------- the opponent ---------- */
   function think() {
     if (!ai) ai = { n: 0, best: null };
-    for (let i = 0; i < 3 && ai.n < 27; i++, ai.n++) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
-    if (ai.n >= 27 && clock - t0 > .7) { ai.a = shake(ai.best, M.near, M.L.sd, Math.random); state = "foe"; t0 = clock; ai.x0 = sx; }
+    for (let i = 0; i < 3 && ai.n < (M.L.tries || 27); i++, ai.n++) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
+    if (ai.n >= (M.L.tries || 27) && clock - t0 > .7) { ai.a = shake(ai.best, M.near, M.L.sd, Math.random); state = "foe"; t0 = clock; ai.x0 = sx; }
   }
   function foe() {
     const p = Math.min(1, (clock - t0) / .85), e = p * p * (3 - 2 * p); sx = saka.x = ai.x0 + (ai.a.x - ai.x0) * Math.min(1, e * 1.6); ang = ai.a.ang * e; pow = ai.a.pow * e;
@@ -190,7 +215,7 @@
   function sheet(kind) {
     $("st").textContent = kind === "help" ? "Как играть" : "Ваш сақа"; $("help").hidden = kind !== "help"; $("dyes").hidden = kind === "help"; show("sheet", true);
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${p[2]}</span>`); $("poses").append(d); });
-    if (kind !== "help") { $("dyes").textContent = ""; const n = total(); DYE.forEach(([id, need, name]) => { const b = document.createElement("button"), ok = n >= need; b.disabled = !ok; b.className = save.dye === id ? "sel" : ""; b.setAttribute("aria-pressed", save.dye === id); b.append(pic("buk", id, 184)); b.insertAdjacentHTML("beforeend", `<b>${name}</b><span>${ok ? (save.dye === id ? "Выбран" : "Выбрать") : `Нужно звёзд: ${need}`}</span>`); b.onclick = () => { save.dye = id; keep(); $("poses").textContent = ""; Snd.tap(); sheet("dyes"); dirty = true; }; $("dyes").append(b); }); }
+    if (kind !== "help") { $("dyes").textContent = ""; DYE.forEach(d => { const [id, need, name, run] = d; const b = document.createElement("button"), ok = has(d); b.disabled = !ok; b.className = save.dye === id ? "sel" : ""; b.setAttribute("aria-pressed", save.dye === id); b.append(pic("buk", id, 184)); b.insertAdjacentHTML("beforeend", `<b>${name}</b><span>${ok ? (save.dye === id ? "Выбран" : "Выбрать") : run ? `Дней подряд: ${run}` : `Нужно звёзд: ${need}`}</span>`); b.onclick = () => { save.dye = id; keep(); $("poses").textContent = ""; Snd.tap(); sheet("dyes"); dirty = true; }; $("dyes").append(b); }); $("dyes").insertAdjacentHTML("beforeend", `<p>Сейчас ${streak() ? days(streak()) + " подряд" : "серии нет"}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытый сақа остаётся навсегда.</p>`); }
     $("close").focus({ preventScroll: true });
   }
   $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => sheet("dyes"); $("close").onclick = () => show("sheet", false);
@@ -202,8 +227,8 @@
     requestAnimationFrame(frame); let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
     if (slow > 0) { slow -= dt; dt *= .32; } clock += dt;
     if (mode === "menu") { if (dirty) { Art.hero(g, bg, V.box, save.dye); dirty = false; } return; }
-    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
-    if (state !== "fly") M.T.drift(dt);
+    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
+    if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
@@ -212,9 +237,9 @@
       let a = ang, p = pow;
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
-      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? 24 + 34 * p : 0.01, spread: spread(p), slope: M.L.slope };
+      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? 24 + 34 * p : 0.01, spread: spread(p), slope: M.L.slope, blind: !!M.L.hard };
     }
-    Art.scene(g, V, bg, { R: M.L.R, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: M.T.movers, dust, floats, flash: flash * .8, hand, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    Art.scene(g, V, bg, { R: M.L.R, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: M.T.movers, dust, floats, flash: flash * .8, hand, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
 
   /*online.js*/

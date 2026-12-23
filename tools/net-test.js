@@ -6,9 +6,9 @@ const click = (p, t) => { const b = [...p.doc.querySelectorAll("#net button, #me
 const fast = win => { const st = win.setTimeout; win.setTimeout = (f, ms) => st(f, ms > 1000 && ms < 11000 ? ms / 60 : ms); };
 (async () => {
   const [a, b] = await Promise.all([boot(page, 375, 700, SITE, { fetch, setup: fast }), boot(page, 1280, 720, SITE, { fetch, setup: fast })]), both = [a, b]; const snap = (p, n) => dir && p.snap(`${dir}/${n}.html`);
-  if (dir) snap(a, "menu"); click(a, "Дуэль с другом"); click(a, "Создать игру"); assert(a.$("nerr").textContent.includes("имя")); await a.wait(5); a.$("nname").value = "Алия"; a.doc.querySelector(".ar ." + arena).click(); snap(a, "duel"); click(a, "Создать игру");
+  if (dir) snap(a, "menu"); click(a, "Дуэль"); click(a, "Позвать друга"); assert(a.$("nerr").textContent.includes("имя")); await a.wait(5); a.$("nname").value = "Алия"; a.doc.querySelector(".ar ." + arena).click(); snap(a, "duel"); click(a, "Позвать друга");
   await a.until(() => a.doc.querySelector(".code"), "lobby"); const code = a.doc.querySelector(".code").textContent; snap(a, "lobby");
-  click(b, "Дуэль с другом"); b.$("nname").value = "<b>Шамс"; b.$("ncode").value = "zzzzz"; click(b, "Войти"); await b.until(() => b.$("nerr").textContent, "bad code message"); await b.wait(5); console.log("wrong code:", b.$("nerr").textContent); b.$("ncode").value = code.toLowerCase(); click(b, "Войти");
+  click(b, "Дуэль"); b.$("nname").value = "<b>Шамс"; b.$("ncode").value = "zzzzz"; click(b, "Войти"); await b.until(() => b.$("nerr").textContent, "bad code message"); await b.wait(5); console.log("wrong code:", b.$("nerr").textContent); b.$("ncode").value = code.toLowerCase(); click(b, "Войти");
   for (const p of both) await p.until(() => p.$("net").hidden && !p.$("hud").hidden, "start"); let rounds = 0, lost = 0, reloads = 0;
   const M = p => p.win.__M, sides = () => both.map(p => p.$("goal").textContent.replace(/\s+/g, " ").trim());
   while (rounds < 2) {
