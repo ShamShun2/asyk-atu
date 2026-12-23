@@ -6,7 +6,7 @@ usage: atlas.py OUTDIR big        four large pictures and their masks
 import sys, json, glob, numpy as np
 from march import *
 import asyk as A
-B=A.B; YAW,ROLL,COLS=24,12,21; CELL,MC,SC,OUTC=192,96,84,168; SPAN=33.4; OY=4.7
+B=A.B; YAW,ROLL,COLS=24,12,21; CELL,MC,SC,OUTC=192,192,84,168; WC=112; SPAN=33.4; OY=4.7
 def bez(a,b,c,d,n=14):
     t=np.linspace(0,1,n)[:,None]; a,b,c,d=map(np.array,(a,b,c,d)); return (1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d
 def curl(m): return np.concatenate([bez((0,1.9),(m*.3,-2.6),(m*4.6,-3.6),(m*4.5,-.7)),bez((m*4.5,-.7),(m*4.4,1.4),(m*2.1,1.5),(m*2.1,-.4))])
@@ -37,7 +37,7 @@ if __name__=="__main__":
     if job=="big":
         import multiprocessing as mp
         def f(n,r,yaw):
-            a=pose(yaw,r,460,40.,0); img(a[...,:4]).save(f"{OUT}/{n}.webp",quality=84,method=6); k=6 if n in("buk","alshy") else 1; m=Image.new("L",(230,230*k)); [m.paste(L(a[...,4+i]).resize((230,230),Image.LANCZOS),(0,230*i)) for i in range(k)]; alpha(m,50,f"{OUT}/m_{n}.webp",60)
+            a=pose(yaw,r,460,40.,0); img(a[...,:4]).save(f"{OUT}/{n}.webp",quality=84,method=6); k=6 if n in("buk","alshy") else 1; m=Image.new("L",(230,230*k)); [m.paste(L(np.clip((a[...,4]-.775)/.15,0,1) if i==0 else a[...,4+i]).resize((230,230),Image.LANCZOS),(0,230*i)) for i in range(k)]; alpha(m,50,f"{OUT}/m_{n}.webp",60)
         P=[mp.Process(target=f,args=j) for j in (("buk",0,-.45),("taike",np.pi/2,-.45),("shik",np.pi,-.45),("alshy",-np.pi/2,-.45))]; [p.start() for p in P]; [p.join() for p in P]
     if job=="part":
         i,n=map(int,sys.argv[3].split("/")); import os
@@ -56,5 +56,5 @@ if __name__=="__main__":
             a=np.load(f"{OUT}/cells/{k}.npz")["a"]; x,y=k%COLS,k//COLS; big.paste(Image.fromarray(np.concatenate([np.clip(a[...,:3].astype(F)*np.array([1.09,1.075,1.03],F),0,255).astype(np.uint8),a[...,3:4]],-1),"RGBA"),(x*CELL,y*CELL)); [M[i].paste(Image.fromarray(a[...,4+i],"L").resize((MC,MC),Image.BOX),(x*MC,y*MC)) for i in range(6)]
         def bone(z,q,f):                                       # bone colour under the clear parts too: the edges stay clean and the file is a third lighter
             b=big.resize((COLS*z,rows*z),Image.LANCZOS); o=Image.new("RGB",b.size,(150,130,95)); o.paste(b,(0,0),b); o=o.convert("RGBA"); o.putalpha(b.split()[3]); o.save(f"{OUT}/{f}.webp",quality=q,alpha_quality=20,method=6,exact=True)
-        bone(OUTC,64,"atlas"); bone(SC,56,"atlas_s"); small=lambda m:m.resize((COLS*SC,rows*SC),Image.LANCZOS); alpha(small(M[0]),1,f"{OUT}/w_atlas.webp",10); o=Image.new("L",(COLS*SC,rows*SC*5)); [o.paste(small(M[i+1]),(0,rows*SC*i)) for i in range(5)]; alpha(o,1,f"{OUT}/m_atlas.webp",10)
+        bone(OUTC,64,"atlas"); bone(SC,56,"atlas_s"); small=lambda m:m.resize((COLS*SC,rows*SC),Image.LANCZOS); rub=lambda m:m.point(lambda v:int(255*min(1,max(0,(v/255-.775)/.15)))); alpha(rub(M[0]).resize((COLS*WC,rows*WC),Image.LANCZOS),1,f"{OUT}/w_atlas.webp",10); o=Image.new("L",(COLS*SC,rows*SC*5)); [o.paste(small(M[i+1]),(0,rows*SC*i)) for i in range(5)]; alpha(o,1,f"{OUT}/m_atlas.webp",10)
         json.dump(dict(yaw=YAW,roll=ROLL,cols=COLS,rows=rows,span=SPAN,oy=OY),open(f"{OUT}/atlas.json","w"))

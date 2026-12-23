@@ -4,7 +4,7 @@
   const { LANDS, brush } = (typeof module !== "undefined" ? require("./lands.js") : root).Lands;
   const K = .84, TAU = Math.PI * 2;                  // K: the field is seen from above at an angle
   const UNIT = .44;                                  // sprite units -> field units
-  const DYES = { bone: null, red: "#e23a26", blue: "#2bbfdc", violet: "#8d55d8", green: "#58b83e", gold: "#f2ac22",
+  const DYES = { bone: null, red: "#bf2415", blue: "#2bbfdc", violet: "#8d55d8", green: "#58b83e", gold: "#f2ac22",
     silver: ["#e6f1ff", "#7d97bd", "#2c4470"], dawn: ["#ffd24a", "#f0452f", "#6a2bb0"], aurora: ["#7dffc8", "#17a7c9", "#7a35e0"],
     /* from the collection: [body, ornament, which one]: 0 ирек, a zigzag; 1 қошқар мүйіз, the ram's horn; 2 жұлдызша, a star */
     irek: { c: "#dc3122", o: "#ffd35a", m: 0 }, muiiz: { c: "#14948c", o: "#fff0cf", m: 1 }, jailaus: { c: "#4f9f3a", o: "#fff3c4", m: 0 }, juldyz: { c: "#3a3f9e", o: "#e8efff", m: 2 }, qyran: { c: "#33302f", o: "#ffc845", m: 1 }, hansaqa: { c: "#ffc02c", o: "#a5121f", m: 1 },
@@ -40,7 +40,7 @@
     const w = src.width, h = src.height, c = mk(w, h), g = c.getContext("2d"), many = Array.isArray(color);
     g.drawImage(src, 0, 0); g.globalCompositeOperation = "saturation"; g.globalAlpha = .82; g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = "multiply";
     if (many) { const l = g.createLinearGradient(0, h * .2, 0, h * .8); color.forEach((q, i) => l.addColorStop(i / 2, q)); g.fillStyle = l; } else g.fillStyle = color;
-    g.fillRect(0, 0, w, h); g.globalCompositeOperation = "color-dodge"; g.fillStyle = "#383838"; g.fillRect(0, 0, w, h);
+    g.fillRect(0, 0, w, h); g.globalCompositeOperation = "color-dodge"; g.fillStyle = "#1c1c1c"; g.fillRect(0, 0, w, h);
     if (color === "#ffffff") { g.globalCompositeOperation = "source-over"; g.globalAlpha = .34; g.fillStyle = "#f4f8ff"; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }      // the white asyk: colder and lighter than the others
     g.globalCompositeOperation = "destination-in"; g.drawImage(src, 0, 0); return c;
   }
