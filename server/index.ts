@@ -81,9 +81,9 @@ const store = {
     return d.length === 1;
   },
   async seen(code: string, pid: string, now: number) { later((async () => { await db.rpc("asyk_seen", { c: code, p: pid, t: now }); })()); },
-  async notify(code: string, v: number) {              // the phones also ask by themselves, so nobody waits for this
+  async notify(code: string, v: number, e?: any) {              // the phones also ask by themselves, so nobody waits for this
     later(fetch(`${URL_}/realtime/v1/api/broadcast`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: [{ topic: `asyk-${code}`, event: "v", payload: { v } }] }) }).then((r) => r.body?.cancel()));
+      body: JSON.stringify({ messages: [{ topic: `asyk-${code}`, event: "v", payload: e ? { v, e } : { v } }] }) }).then((r) => r.body?.cancel()));
   },
   async name(pid: string, name: string) { must(await db.from("asyk_players").upsert({ pid, name, updated_at: new Date().toISOString() })); },
   async tables(pid: string) {

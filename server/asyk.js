@@ -26,7 +26,7 @@
   const POOR = "В вашем мешочке меньше асыков, чем ставка", OLD = "Игра обновилась. Обновите страницу и зайдите ещё раз";
   function view(row, own, now) {
     const s = row.state, me = s.p.findIndex(p => own(p.pid));
-    return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? AWAY - gone(row, me, now) : null, cup: s.cup || null,
+    return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, emo: [0, 1].map(k => { const x = (row.seen || {})["e" + k] || 0; return now - Math.floor(x / 100) < 12000 ? x : 0; }), want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? AWAY - gone(row, me, now) : null, cup: s.cup || null,
       p: s.p.map(p => ({ name: p.name, pts: p.pts, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
   }
   /* a game for asyks: how long everybody has been waiting for the friend who must throw and is not here. After five minutes the stake is lost.
@@ -39,7 +39,7 @@
 
   async function handle(b, store, now = Date.now(), ip = "") {
     if (!b || typeof b !== "object" || typeof b.key !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(b.key)) return err("Нет ключа игрока", 400);
-    const at = ["state", "shot", "late"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
+    const at = ["state", "shot", "late", "emo"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
     const raw = (await store.hash("asyk:" + b.key)).slice(0, 16), pid = await store.who(raw) || raw, own = p => p === pid || p === raw, a = b.a;
 
     const today = day(now), seat = async () => { const r = await store.season(month(today), pid); return { pid, name: clean(b.name), pts: r ? r.points : 0 }; };
@@ -80,13 +80,13 @@
     const other = async (m, k, s) => ({ pid: s.p[m[k]].pid, name: s.p[m[k]].name, pts: ((await store.season(month(today), s.p[m[k]].pid)) || {}).points || 0 });
     async function settle(c, now) {
       for (let n = 0; n < 6; n++) {
-        const row = await store.cup(c); if (!row) return null; const s = row.state; if (s.phase !== "play") return row; let any = false, more = true;
+        const row = await store.cup(c); if (!row) return null; const s = row.state, live = row.live = {}; if (s.phase !== "play") return row; let any = false, more = true;
         const done = (i, w, why, sc) => { const m = s.m[i]; m.w = w; m.why = why; if (sc) m.sc = sc; any = more = true; const to = s.size / 2 + (i >> 1); if (i === s.size - 2) { s.phase = "over"; s.champ = w; } else s.m[to][i & 1 ? "b" : "a"] = w; };
         while (more) {
           more = false;
           for (let i = 0; i < s.m.length; i++) {
             const m = s.m[i]; if (m.w != null || m.a == null || m.b == null) continue;
-            const live = k => k >= 0 && !s.p[k].out, A1 = live(m.a), B1 = live(m.b);
+            const here = k => k >= 0 && !s.p[k].out, A1 = here(m.a), B1 = here(m.b);
             if (!A1 || !B1) { if (m.room) { const r = await store.room(m.room); if (r && r.state.phase !== "over" && r.state.phase !== "left") { r.state.phase = "left"; r.state.left = A1 ? 1 : 0; r.state.until = null; if (await store.roomSet(m.room, r.state, r.version, r.seen)) await store.notify(m.room, r.version + 1); } } done(i, A1 ? m.a : B1 ? m.b : -1, m.room ? "out" : "free"); continue; }
             if (!m.room) {
               const q = { arena: s.arena, hard: s.hard, mix: !!s.mix, fair: !!s.fair, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await other(m, "a", s), await other(m, "b", s)], cup: c, here: [0, 0] }; if (!s.hard) deal(q, now);      // without a clock the two may throw whenever they like
@@ -95,6 +95,7 @@
             const r = await store.room(m.room), q = r && r.state;
             if (q && q.phase === "over") { done(i, q.m.over === "win" ? m.a : m.b, "", q.m.score); continue; }
             if (q && q.phase === "left") { done(i, q.left === 0 ? m.b : m.a, "out"); continue; }
+            if (q) live[i] = { sc: q.m ? q.m.score : null, n: q.shots.length, on: q.p.map(p => now - ((r.seen || {})[p.pid] || 0) < 45000) };      // for those who only look at the table
             if (now <= m.until) continue;
             const came = k => q && !!(r.seen || {})[q.p[k].pid], w = !q || !came(0) && !came(1) ? -1 : !came(0) ? 1 : !came(1) ? 0 : q.phase === "play" ? 1 - q.m.turn : Math.random() < .5 ? 0 : 1;      // the time is over: whoever did not come, or whose throw everybody waits for
             if (q) { q.phase = "left"; q.left = w < 0 ? 0 : 1 - w; q.until = null; if (!await store.roomSet(m.room, q, r.version, r.seen)) { more = true; continue; } await store.notify(m.room, r.version + 1); }
@@ -102,11 +103,11 @@
           }
         }
         if (!any) return row;
-        if (await store.cupSet(c, s, row.version)) { if (s.phase === "over" && s.champ >= 0) await store.cupWin(await store.who(s.p[s.champ].pid) || s.p[s.champ].pid); await store.notify(c, row.version + 1); return { code: c, state: s, version: row.version + 1 }; }
+        if (await store.cupSet(c, s, row.version)) { if (s.phase === "over" && s.champ >= 0) await store.cupWin(await store.who(s.p[s.champ].pid) || s.p[s.champ].pid); await store.notify(c, row.version + 1); return { code: c, state: s, version: row.version + 1, live }; }
       }
       return await store.cup(c);
     }
-    const cupView = row => { const s = row.state, me = s.p.findIndex(p => own(p.pid)); return { code: row.code, v: row.version, me, boss: me === 0, arena: s.arena, hard: !!s.hard, mix: !!s.mix, phase: s.phase, size: s.size, champ: s.champ == null ? null : s.champ, p: s.p.map(p => ({ name: p.name, out: !!p.out })), m: s.m.map(m => { const mine = me >= 0 && (m.a === me || m.b === me); return { a: m.a, b: m.b, w: m.w == null ? null : m.w, why: m.why || "", sc: m.sc || null, wait: m.w == null && m.until ? m.until - now : null, mine, room: mine && m.w == null ? m.room || null : null }; }) }; };
+    const cupView = row => { const s = row.state, me = s.p.findIndex(p => own(p.pid)); return { code: row.code, v: row.version, me, boss: me === 0, arena: s.arena, hard: !!s.hard, mix: !!s.mix, phase: s.phase, size: s.size, champ: s.champ == null ? null : s.champ, p: s.p.map(p => ({ name: p.name, out: !!p.out })), m: s.m.map((m, i) => { const mine = me >= 0 && (m.a === me || m.b === me); return { look: me >= 0 && !mine && m.w == null && !!m.room, live: m.w == null && row.live && row.live[i] || null, a: m.a, b: m.b, w: m.w == null ? null : m.w, why: m.why || "", sc: m.sc || null, wait: m.w == null && m.until ? m.until - now : null, mine, room: mine && m.w == null ? m.room || null : null }; }) }; };
     function begin(s) {
       const n = s.p.length, size = s.size = n > 4 ? 8 : 4, o = s.p.map((_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
       s.m = Array.from({ length: size - 1 }, (_, i) => i < size / 2 ? { a: o[i], b: size / 2 + i < n ? o[size / 2 + i] : -1, w: null } : { a: null, b: null, w: null }); s.phase = "play";
@@ -114,6 +115,12 @@
     if (a === "cupnew") {
       if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const s = { arena: b.arena, hard: !!b.hard, mix: !!b.mix, fair: !!b.fair, phase: "wait", size: 0, p: [{ pid, name: clean(b.name) }], m: [] };
       for (let i = 0; i < 6; i++) { const c = code(); if (await store.cupNew(c, s)) return ok({ cup: cupView({ code: c, state: s, version: 0 }) }); } return err("Не получилось создать турнир, попробуйте ещё раз", 500);
+    }
+    /* a match of the tournament seen by somebody who doesn't play it: only to look, nothing they send can touch the game */
+    if (a === "watch") {
+      const c = String(b.code || "").toUpperCase(), row = isCode(c) && await store.cup(c); if (!row) return err("Турнир с таким кодом не найден", 404); const s = row.state, me = s.p.findIndex(p => own(p.pid)); if (me < 0) return err("Вы не в этом турнире");
+      const m = Number.isInteger(b.i) && s.m[b.i], mine = q => q.a === me || q.b === me; if (!m || !m.room) return err("Этот матч ещё не начался"); if (mine(m)) return err("Это ваш матч"); const r = await store.room(m.room); if (!r) return err("Этот матч уже закончился", 404);
+      return ok({ view: view(r, () => false, now), turn: !s.p[me].out && s.m.some(q => q.w == null && q.room && mine(q)) });
     }
     if (["cup", "cupin", "cupgo", "cupout"].includes(a)) {
       const c = String(b.code || "").toUpperCase(); if (!isCode(c)) return err("Код состоит из 5 букв и цифр");
@@ -139,6 +146,12 @@
         if (await store.roomNew(c, s, { [pid]: now })) return ok({ view: view({ code: c, state: s, version: 0, seen: { [pid]: now } }, own, now) });
       }
       return err("Не получилось создать игру, попробуйте ещё раз", 500);
+    }
+    /* an emotion is a number from a ready list, so nobody can write words here. It isn't part of the game: the version stays, a throw is never disturbed */
+    if (a === "emo") {
+      const c = String(b.code || "").toUpperCase(), row = isCode(c) && await (at || store.room(c)); if (!row) return err("Игра с таким кодом не найдена", 404); const s = row.state, me = s.p.findIndex(p => own(p.pid));
+      if (me < 0) return err("Вы не в этой игре"); if (!Number.isInteger(b.e) || b.e < 0 || b.e > 49 || s.phase !== "play" && s.phase !== "over") return err("Сейчас нельзя", 400);
+      if (now - Math.floor(((row.seen || {})["e" + me] || 0) / 100) < 2000) return ok({ x: 0 }); const x = now * 100 + b.e; await store.seen(c, "e" + me, x); await store.notify(c, row.version, { w: me, x }); return ok({ x });
     }
     if (["join", "state", "shot", "late", "again", "leave"].includes(a)) {
       const c = String(b.code || "").toUpperCase(); if (!isCode(c)) return err("Код состоит из 5 букв и цифр");
