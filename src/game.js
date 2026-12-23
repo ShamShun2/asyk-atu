@@ -367,7 +367,7 @@
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m, -dy * m || 1e-6))); if (pow > .15) warn(); dirty = true;
   }
-  cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!teach && $("say").classList.contains("ata")) $("say").classList.remove("on"); if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
   cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); dirty = true; });
   cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
