@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #levels h2{flex:0 0 70px;font:500 14px/1.1 "Golos Text",sans-serif;color:var(--dim)}
 #levels button{flex:1 1 0;height:52px;padding:5px 2px 4px;border-radius:13px;background:linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 1px 0 #fff5,0 3px 0 #02171a,0 7px 12px #0006}
 #levels b{display:block;height:24px;font:600 17px/24px Unbounded,"Golos Text",sans-serif;text-shadow:0 1px 3px #0009}
-#levels b i{display:block;width:44px;height:27px;margin:-1px auto 0;background:var(--b) 0 50%/27px no-repeat,var(--s) 100% 50%/27px no-repeat}
+#levels b i{display:block;width:44px;max-width:100%;height:27px;margin:-1px auto 0;background:var(--b) 0 50%/27px no-repeat,var(--s) 100% 50%/27px no-repeat}
 #levels span{display:flex;justify-content:center;gap:1px;margin-top:2px}
 #levels span svg{width:14px;height:14px}
 #levels button:disabled{cursor:default;background:#0b3236;box-shadow:inset 0 1px 0 #ffffff14;color:#6f9a97}
@@ -89,12 +89,12 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .wide #menu{max-width:1080px;justify-content:safe center;align-items:flex-end;padding:26px 32px}.wide #lv,.wide #row{width:400px}
 .wide #menu header{position:absolute;left:32px;right:32px;top:26px}.wide #hero{position:absolute;left:32px;right:470px;top:120px;bottom:36px}
 .wide #levels button{height:56px}.wide h1{font-size:50px}
-.wide #hb{right:0;top:0}
+.wide #hb{right:0;top:0;width:auto;flex-wrap:nowrap}.wide #menu header{pointer-events:none}.wide #hb{pointer-events:auto}.wide:not(.short) #menu{padding-top:84px}
 .short #tabs{margin-bottom:5px}.short #tabs button{min-height:36px}.short #hero{min-height:84px}.short #menu{gap:8px;padding-block:12px 14px}.short h1{font-size:31px}.short #levels button{height:47px}.short #levels{padding-block:9px 11px}
 #tabs{display:flex;gap:6px;margin:0 -16px 7px;padding:0 16px 3px;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{flex:1 0 76px;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
 #tabs button[aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink);box-shadow:inset 0 1px 0 #7fd6c8,0 3px 0 #052a2e}
 .tiny #hero{min-height:64px}.tiny #menu header p{display:none}
-.wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
+.wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px;width:96px;flex-wrap:wrap}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}@media(max-width:779px){.wide.short #menu header>div:first-child{visibility:hidden}.wide.short #menu{padding-inline:20px}.wide.short #menu header{left:20px;right:20px}.wide.short #hb{right:auto;left:0}}@media(max-width:370px){#dyes b{font-size:11.5px}#dyes span{font-size:12px}}
 
 #hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0410148c,#04101400 128px)}
 #bar{display:flex;align-items:center;gap:8px;padding:12px 12px 0;max-width:720px;margin:0 auto}
@@ -129,7 +129,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #op{margin:12px 0 20px;color:#dff3ea;white-space:pre-line}
 .two{display:flex;gap:10px;margin-top:16px}.two button{flex:1 1 0}
 #sheet .card{max-width:480px;text-align:left}
-#btale{margin-left:auto;min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}
+#ph h2{flex:1 1 0;min-width:0}#btale{flex:none;max-width:124px;min-height:46px;padding:4px 12px;font-size:14px;line-height:1.15;text-align:center}
 #tale .card{padding:0 0 18px;overflow:hidden;text-align:left}#tpic{display:block;width:100%;aspect-ratio:36/19;background:#0a3539}#tale .card>:not(canvas){margin-left:20px;margin-right:20px}#tale h2{margin-top:15px;font-size:21px}#tx{margin-top:9px;color:#e9f6ee;font-size:16.5px;line-height:1.45;white-space:pre-line}#tv{margin-top:13px;margin-bottom:0;padding:1px 0 1px 13px;border-left:3px solid var(--gold);white-space:pre-line;font-size:16px;line-height:1.35}#tv p:first-child{color:#ffe2a0;font-weight:700}#tv .m{color:var(--dim);font-size:15px;margin-top:3px}#tv cite{display:block;font-style:normal;color:var(--dim);font-size:13.5px;margin-top:4px}#tgo{display:block;width:calc(100% - 40px);margin-top:17px}#tno{display:block;margin-top:10px;width:calc(100% - 40px);background:none;box-shadow:none;color:var(--dim);min-height:44px;font-size:15px}
 #tales{display:flex;flex-direction:column;gap:8px}#tales p{color:#cfe9e0;font-size:15px}#tales button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:15px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c;font-weight:600;min-height:48px}#tales button b{flex:0 0 34px;color:var(--gold);font-size:15px}#tales button.sw{justify-content:space-between}#tales .sw i{font-style:normal;color:var(--gold)}
 .wide.short #tale .card{max-width:640px;display:grid;grid-template-columns:250px 1fr;align-content:start}.wide.short #tpic{grid-row:1/9;height:100%;aspect-ratio:auto;object-fit:cover}
@@ -1884,7 +1884,6 @@ const KK = Object.assign(Object.create(null), {
   "После каждого промаха круг сужается: выбить легче, но бросков меньше": "Әр мүлт кеткен сайын шеңбер тарылады: шығару оңайырақ, бірақ лақтыру азаяды",
   "Наурыз-көже": "Наурыз көже",
   "Семь асыков, как семь частей наурыз-көже, и нужны все. Здесь туман, беркут, круг и сила стороны": "Наурыз көженің жеті дәміндей жеті асық, бәрі керек. Мұнда тұман, бүркіт, шеңбер және сақаның жатысы бар",
-  "Наурызбек": "Наурызбек",
   
   "Проводите пальцем посередине экрана, а не с края": "Саусақты экранның шетінен емес, ортасынан жүргізіңіз",
   "Алтай": "Алтай",
