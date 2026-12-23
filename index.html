@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Асық ату</title>
-<meta name="claude:search" content="Асық ату, браузерная игра по мотивам казахской игры в асыки. Игрок тянет окрашенный сақа, бросает и выбивает асыки из круга на 36 уровнях, девять из них дуэли с соперником. Объёмные косточки на войлоке с орнаментом, в степи, на льду, на жайлау, в песках, у ночного костра, в Чарыне, на Каспии и на Байконуре. Knucklebone shooting arcade with physics, like marbles or billiards.">
-<meta name="description" content="Асық ату: выбивайте асыки из круга. 36 уровней, дуэль с другом по сети и уровень дня."><meta property="og:title" content="Асық ату"><meta property="og:description" content="Дуэль с другом, уровень дня и 36 уровней. Открывается сразу, ставить ничего не нужно.">
+<meta name="claude:search" content="Асық ату, браузерная игра по мотивам казахской игры в асыки. Игрок тянет окрашенный сақа, бросает и выбивает асыки из круга на 48 уровнях, двенадцать из них дуэли с соперником. Объёмные косточки на войлоке с орнаментом, в степи, на льду, на жайлау, в песках, у ночного костра, в Чарыне, на Каспии, на Байконуре и в тумане Алтая. Knucklebone shooting arcade with physics, like marbles or billiards.">
+<meta name="description" content="Асық ату: выбивайте асыки из круга. 48 уровней, дуэль с другом по сети и уровень дня."><meta property="og:title" content="Асық ату"><meta property="og:description" content="Дуэль с другом, уровень дня и 48 уровней. Открывается сразу, ставить ничего не нужно.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06282c">
 <link rel="icon" href="data:,">
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #levels button:disabled{cursor:default;background:#0b3236;box-shadow:inset 0 1px 0 #ffffff14;color:#6f9a97}
 #levels button:disabled b{text-shadow:none}#levels button:disabled b i{opacity:.38}#levels button:disabled span{opacity:.5}
 #levels .now{outline:2.5px solid var(--gold);outline-offset:2px}
-.felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}.charyn{--c1:#d9784a;--c2:#8a3a22}.caspi{--c1:#3fb8b4;--c2:#1b5c86}.baikonur{--c1:#7e8db0;--c2:#38445f}
+.felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}.charyn{--c1:#d9784a;--c2:#8a3a22}.caspi{--c1:#3fb8b4;--c2:#1b5c86}.baikonur{--c1:#7e8db0;--c2:#38445f}.altai{--c1:#5fa596;--c2:#23545c}.burkit{--c1:#cfa345;--c2:#7a5a1f}.nauryz{--c1:#c04c8e;--c2:#692060}
 svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .ic svg path{fill:none}
 #hm,#friends{display:flex;flex-direction:column;gap:13px}#ph{display:flex;align-items:center;gap:12px}#ph h2{font:800 23px/1.15 Unbounded,"Golos Text",sans-serif;text-shadow:0 2px 0 #03191c}
@@ -116,6 +116,10 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #wind{display:flex;align-items:center;gap:1px;padding:0 10px;font-weight:700;font-size:15px}#wind span{margin-right:4px}#wind svg{width:20px;height:20px;fill:none;stroke:#9ff0ea;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#wind path{fill:none}#wind.l svg{transform:scaleX(-1)}
 #tick{min-width:48px;text-align:center;font:800 19px/36px Unbounded,"Golos Text",sans-serif}#tick.low{background:#b52a18;color:#fff}#tick.off{visibility:hidden}
 .hard #say{top:172px}.wide.short.hard #say{top:126px}
+#mood{display:flex;align-items:center;gap:7px;height:36px;margin-right:auto;padding:0 12px 0 10px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f;font-weight:700;font-size:15px;white-space:nowrap}#wind:not([hidden])+#mood{margin-left:8px}#mood::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--m,#8fa7a5)}#mood[data-k=fog]{--m:#d5ebf2}#mood[data-k=eagle],#mood[data-k=ring]{--m:#ffc845}#mood[data-k=alshy]{--m:#ff6a4a}#mood[data-k=buk]{--m:#5fe0cf}#tick{margin-left:auto}
+#curl{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 15px 7px 12px;font-size:15px}#curl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#curl svg path,.arr.spin svg path{fill:none}#curl[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}#curl.hint{animation:call 1.3s ease-in-out infinite}
+#lock{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;max-width:520px;margin:0 auto;pointer-events:none}#lock button{pointer-events:auto;min-height:46px;font-size:15px}#cgo{background:linear-gradient(#f3614a,#d93a25);box-shadow:inset 0 1px 0 #ff9d8a,0 4px 0 #8c1f12,0 10px 18px #0006}.arr.spin{background:linear-gradient(#ffd564,#e59a22);color:#3d2203}
+@keyframes call{50%{transform:translateY(-3px);box-shadow:0 0 0 4px #ffc845cc,0 12px 22px #0008}}
 .arr{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;opacity:.9}
 
 .veil{position:absolute;inset:0;display:flex;padding:16px;background:#020e11a8;overflow-y:auto}
@@ -135,7 +139,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 #today p{margin:0 0 9px;color:#cfe9e0;font-size:15px}#today{margin-bottom:14px}#today em{font-style:normal;color:var(--gold)}#today h3{margin:0 0 6px}#dyes h3,#today h3{flex:1 0 100%;display:flex;justify-content:space-between;font:600 16px/1.3 Unbounded,"Golos Text",sans-serif;text-align:left}#dyes em{font-style:normal;color:var(--gold)}#dyes .cost{color:var(--gold);font-weight:700}#dyes #dnote{margin:-4px 0 0}#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes p{flex:1 0 100%;margin-top:4px;text-align:left;color:#cfe9e0;font-size:15px}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
 @keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}.card{animation:none}#say{transition:none}}
+@media(prefers-reduced-motion:reduce){#curl.hint{animation:none;box-shadow:0 0 0 4px #ffc845cc}#toast{transition:none}.card{animation:none}#say{transition:none}}
 </style></head><body>
 <div id="app">
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
@@ -143,7 +147,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     <header><div><h1>Асық ату</h1><p id="sub">Выбейте асыки из круга</p></div><div id="hb"><button class="ic" id="bme" aria-label="Моя статистика и кабинет" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.200 3.700-6.300 7.500-6.300s6.700 2.100 7.500 6.300"/></svg></button><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="lang" aria-label="Тіл, язык"><span>ҚАЗ</span><span>РУС</span></button></div></header>
     <div id="ph"><button class="ic" id="up" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pt"></h2></div>
     <div id="hero"></div>
-    <div id="lv"><div id="tabs"><button data-p="0" id="tab0" aria-label="Уровни 1–12">1–12</button><button data-p="1" id="tab1" aria-label="Уровни 13–24">13–24</button><button data-p="2" id="tab2" aria-label="Уровни 25–36">25–36</button></div><div id="levels"></div></div>
+    <div id="lv"><div id="tabs"><button data-p="0" id="tab0" aria-label="Уровни 1–12">1–12</button><button data-p="1" id="tab1" aria-label="Уровни 13–24">13–24</button><button data-p="2" id="tab2" aria-label="Уровни 25–36">25–36</button><button data-p="3" id="tab3" aria-label="Уровни 37–48">37–48</button></div><div id="levels"></div></div>
     <div id="row"><button class="big" id="play">Играть</button></div>
     <div id="solo" hidden><button class="soft" id="bday">Уровень дня</button><label>Сильные соперники</label><div><button class="soft" id="bbat">Батыр</button><button class="soft" id="bmer">Мерген-ата</button></div></div>
     <div id="friends"><button class="way gold" id="bduel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/></svg><span><b>Дуэль</b><small>Один на один, по ссылке или коду</small></span></button><button class="way gold" id="bcup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M12 14v5M8 20h8"/></svg><span><b>Турнир</b><small id="scup">От 3 до 8 друзей, проигравший выбывает</small></span></button><button class="way teal" id="btab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span><b>Таблица друзей</b><small>Кто больше выбил на уровне дня</small></span></button><button class="way teal" id="bsea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12z"/></svg><span><b>Сезон</b><small>Звания и лучшие игроки месяца</small></span></button></div>
@@ -152,14 +156,16 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="hud" hidden>
     <div id="bar"><button class="ic" id="home" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
     <div id="goal"></div>
-    <div id="air" hidden><div id="wind" role="img"></div><b id="tick" class="off"></b></div>
+    <div id="air" hidden><div id="wind" role="img"></div><div id="mood" role="status" hidden></div><b id="tick" class="off"></b></div>
   </div>
   <button class="ic arr" id="left" aria-label="Сдвинуть сақа влево" hidden><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
   <button class="ic arr" id="right" aria-label="Сдвинуть сақа вправо" hidden><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+  <button class="soft" id="curl" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 11 8 5 17 5M13 1l4.500 4-4.500 4"/></svg><span>Закрутка</span></button>
+  <div id="lock" hidden><button class="soft" id="cno">Отмена</button><button class="soft" id="cgo">Бросить</button></div>
   <div id="say" role="status"><span id="sayt"></span></div>
   <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24 и 36.</p></div>
+    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
     <div id="today"></div>
     <div id="dyes"></div></div></div>
   <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
@@ -183,8 +189,11 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     charyn: { mu: 104, sakaMu: 80,  e: .54 },
     caspi:  { mu: 112, sakaMu: 90,  e: .50 },
     baikonur: { mu: 84, sakaMu: 66, e: .55 },
+    altai:  { mu: 104, sakaMu: 82,  e: .52 },
+    burkit: { mu: 110, sakaMu: 86,  e: .50 },
+    nauryz: { mu: 98,  sakaMu: 80,  e: .52 },
   };
-  const VMAX = 205, WIND = 11;
+  const VMAX = 205, WIND = 11, CURL = 200, SEE = 3;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes
 
   /* Two phones and the server must get the very same throw from the same numbers. Browsers differ in the last digit of
      Math.sin and Math.hypot, and knocks blow that up, so the rules use only + - * / and sqrt, which are exact everywhere. */
@@ -281,7 +290,34 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     { name: "Стыковка", place: "baikonur", R: 34, line: 84, need: 5, khan: true, throws: 7, set: [[0, -12, 1], [-10, -10], [10, -10], [-14, 1], [14, 1], [0, 4]], rocks: [[-12.5, 20, 3.8], [12.5, 20, 3.8]], movers: [{ y: 52, r: 5, amp: 27, w: 1.3 }], hop: 66,
       tip: "Перелетайте преграды и выбейте хана и ещё четырёх" },
     { name: "Жұлдыз", place: "baikonur", R: 41, line: 88, duel: 8, sd: 1.95, m: 1.4, drag: 1.7, small: .68, set: row(15, 5.25), rocks: [[-13, 48, 4.6], [13, 48, 4.6]], hop: 46,
-      tip: "Чемпионка Байконура. Последняя партия: 15 асыков, до 8" },
+      tip: "Чемпионка Байконура. Большая партия: 15 асыков, до 8" },
+
+    { name: "Дуга", place: "altai", curl: true, R: 28, line: 82, need: 3, throws: 8, drag: .5, set: [[-10, -4], [0, -10], [10, -4], [-5, 6], [5, 6]], rocks: [[-11, 53, 4.4], [-5.5, 54, 4.4], [0, 54.5, 4.4], [5.5, 54, 4.4], [11, 53, 4.4]],
+      tip: "Прямо не пройти. Нажмите «Закрутка», и сақа обойдёт камни по дуге" },
+    { name: "Туман", place: "altai", curl: true, fog: true, R: 34, line: 78, need: 5, throws: 6, drag: .95, set: [[-14, -3], [-5, -9], [5, -9], [14, -3], [-6, 6], [6, 6]], wave: [[0, 0], [9, 3], [-8, -3], [0, -8], [-10, 4], [8, -5]],
+      tip: "Асыки видно три секунды, потом их закроет туман. Запомните, где они стоят" },
+    { name: "Перевал", place: "altai", curl: true, fog: true, R: 34, line: 80, need: 3, khan: true, throws: 7, drag: .8, set: [[0, -6, 1], [-11, 1], [11, 1], [-9, -13], [9, -13]], rocks: [[-5, 27, 5], [5, 27, 5]], wave: [[0, 0], [-7, 0], [7, 4], [0, -5]],
+      tip: "Туман и камни. Запомните место хана и закрутите сақа к нему" },
+    { name: "Алтынай", place: "altai", curl: true, fog: true, R: 37, line: 82, duel: 6, sd: 2.3, drag: 1.3, set: row(11, 6), small: .78, rocks: [[0, 63, 4.6]],
+      tip: "Чемпионка Алтая. Дуэль до 6 асыков в тумане" },
+
+    { name: "Беркут", place: "burkit", curl: true, eagle: true, R: 34, line: 78, need: 6, throws: 5, drag: .95, set: [[-21, 0], [-14, -9], [-7, 0], [0, -11], [7, 0], [14, -9], [21, 0]],
+      tip: "Беркут унесёт асык, над которым кружит. Выбейте его раньше, и получите ещё бросок" },
+    { name: "Сила алшы", place: "burkit", curl: true, side: true, R: 34, line: 78, need: 5, throws: 6, drag: 1, set: [[-12, 4], [0, 8], [12, 4], [-14, -8], [0, -6], [14, -8], [0, -17]],
+      tip: "Как лёг сақа, таков следующий бросок: алшы бьёт сильнее, бүк точнее" },
+    { name: "Охота", place: "burkit", curl: true, eagle: "khan", side: true, R: 34, line: 80, need: 5, khan: true, throws: 6, drag: .9, set: [[0, -4, 1], [-10, -10], [10, -10], [-20, 0], [20, 0], [-8, 4]], rocks: [[-18, 26, 4.2], [18, 26, 4.2]],
+      tip: "Беркут охотится за ханом и каждый раз уносит его на новое место" },
+    { name: "Бүркітші", place: "burkit", curl: true, eagle: true, R: 38, line: 82, duel: 7, sd: 2.1, drag: 1.3, set: row(11, 6), small: .78,
+      tip: "Охотник с беркутом. За асык, который отметил беркут, даётся лишнее очко" },
+
+    { name: "Тесный круг", place: "nauryz", curl: true, shrink: 4, R: 40, line: 84, need: 5, throws: 7, drag: 1.5, set: [[0, 3], [-10, -3], [10, -3], [-6, 13], [6, 13], [0, -12]],
+      tip: "После каждого промаха круг сужается: выбить легче, но бросков меньше" },
+    { name: "Кочевье", place: "nauryz", curl: true, shrink: 4, eagle: true, R: 34, line: 86, need: 6, throws: 7, drag: .85, set: [[-22, 0], [-15, -9], [-7, 0], [0, -11], [7, 0], [15, -9], [22, 0]], rocks: [[-11, 58, 4.4], [-5.5, 59, 4.4], [0, 59.5, 4.4], [5.5, 59, 4.4], [11, 58, 4.4]],
+      tip: "Круг сужается, а беркут переставляет асыки. Обойдите камни дугой" },
+    { name: "Наурыз-көже", place: "nauryz", curl: true, fog: true, eagle: true, side: true, shrink: 3, R: 37, line: 82, need: 7, khan: true, throws: 6, drag: 1, set: [[0, -11, 1], [-24, -2], [-16, -10], [-8, -1], [8, -1], [16, -10], [24, -2]], rocks: [[-15, 28, 4.2], [15, 28, 4.2]],
+      tip: "Семь асыков, как семь частей наурыз-көже, и нужны все. Здесь туман, беркут, круг и сила стороны" },
+    { name: "Наурызбек", place: "nauryz", curl: true, mix: true, R: 41, line: 88, duel: 8, sd: 1.85, m: 1.4, drag: 1.6, small: .68, set: row(15, 5.25),
+      tip: "Последняя партия: 15 асыков, до 8. Каждый круг что-то случается, но одинаково для обоих" },
   ];
 
   function bone(x, y, a, o) { return Object.assign({ x, y, a, vx: 0, vy: 0, w: 0, m: 1, k: 1, out: false }, o); }
@@ -295,7 +331,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0; this.wind = 0;
       this.movers = (L.movers || []).map(m => Object.assign({ x: 0, ph: 0 }, m)); this.drift(0);
       this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.flat ? PI / 2 : (i * 2.4) % 3.1, p[2] ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: L.m || 1 }));
-      this.saka = null; this.events = []; this.t = 0; this.n = 0; this.bones.forEach((b, i) => { b.id = i; });
+      this.saka = null; this.events = []; this.t = 0; this.n = 0; this.boost = 1; this.mark = -1; this.bones.forEach((b, i) => { b.id = i; });
       for (let i = 0; i < 90; i++) this.step(1 / 240);          // let bones that touch move apart, then remember the places
       this.events.length = 0;
       for (const b of this.bones) { b.vx = b.vy = b.w = 0; b.touched = false; b.hx = b.x; b.hy = b.y; b.ha = b.a; }
@@ -303,20 +339,23 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     copy() {
       const t = Object.create(Table.prototype);
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
-      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.movers = this.movers.map(m => Object.assign({}, m));
+      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m));
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) m.x = sin(this.clk * m.w + m.ph) * m.amp; }
     wet(b) { for (const p of this.pools) { const dx = b.x - p[0], dy = b.y - p[1]; if (dx * dx + dy * dy < p[2] * p[2]) return 2.6; } return 1; }
     lineY(near) { return near ? this.R + 9 : this.L.line; }
-    launch(x, near, ang, pow) {                      // ang 0 = straight up the field
-      ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); this.last = { x, ang, pow, clk: this.clk }; this.n = 0; this.close = near;
-      const v = VMAX * (.22 + .78 * pow);
+    launch(x, near, ang, pow, cur) {                 // ang 0 = straight up the field; cur -1..1 = the twist, to the left or to the right
+      ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); cur = this.L.hop ? 0 : fix(cur || 0, 100); this.last = { x, ang, pow, clk: this.clk, cur }; this.n = 0; this.close = near;
+      const v = this.speed(pow);
       this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3, k: 1.22, saka: true });
-      this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = 9 * (x >= 0 ? 1 : -1);
+      this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = cur ? 26 * cur : 9 * (x >= 0 ? 1 : -1); this.saka.curl = cur; this.saka.rol = this.lie || 0; this.saka.c = cos(this.saka.a) * ARM * 1.22; this.saka.s = sin(this.saka.a) * ARM * 1.22;
       if (this.L.hop) this.saka.fly = this.hop(near, pow);          // it lands only after this much way
       this.events.length = 0; this.t = 0;
     }
+    speed(pow) { return VMAX * (.22 + .78 * pow) * this.boost; }
+    /* how far to the side a twisted throw has gone after d of its way; the aim on the screen and the opponent use it */
+    bend(d, pow, cur) { const v = this.speed(pow), q = v * v - 2 * this.S.sakaMu * d, t = (v - Math.sqrt(q > 0 ? q : 0)) / this.S.sakaMu; return .5 * CURL * cur * t * t; }
     hop(near, pow) { return this.L.hop ? (near ? .5 : 1) * this.L.hop * (.35 + .65 * pow) : 0; }
     all() { return this.saka ? this.bones.concat(this.saka) : this.bones; }
     step(dt) {
@@ -326,6 +365,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         if (v || b.w) {
           const push = b.saka ? this.gx + this.wind : this.gx;      // the wind carries only the сақа, asyks lie low
           if (push && v > 14) b.vx += push * dt;
+          if (b.curl && v > 14 && !(b.fly > 0)) { const c = b.curl * CURL * dt / v, ox = b.vx; b.vx -= b.vy * c; b.vy += ox * c; }      // always across its own way
+          if (b.saka) { if (b.fly > 0) b.rol -= v * dt * .5; else if (v > 26) b.rol -= (b.vy * b.c - b.vx * b.s) / (ARM * b.k) * dt / (4.4 * b.k) / .5236; }      // how it turns over: decides the side it comes to rest on
           const d = (b.fly > 0 ? 12 : b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b) * dt, f = v > d ? 1 - d / v : 0;
           b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
           const wd = (6 + Math.abs(b.w) * 1.2) * dt; b.w = Math.abs(b.w) > wd ? b.w - Math.sign(b.w) * wd : 0;
@@ -372,7 +413,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       const px = nx * J + tx * F, py = ny * J + ty * F;
       p.vx += px * im; p.vy += py * im; p.w += (rx * py - ry * px) * ii;
       if (q) { q.vx -= px * jm; q.vy -= py * jm; q.w -= (sx * py - sy * px) * jj; q.touched = true; }
-      p.touched = true;
+      p.touched = true; if (p.curl) p.curl *= .55; if (q && q.curl) q.curl *= .55;      // every knock takes some of the twist
       if (-vn > 6) this.events.push({ t: rock ? "rock" : "clack", v: -vn, x: bx, y: by });
     }
     /* one step of a throw; false when everything has stopped */
@@ -385,8 +426,10 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       for (const b of this.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.vx = b.vy = b.w = 0; b.touched = false; }
       return got;
     }
-    simulate(x, near, ang, pow) {
-      const t = this.copy(); t.launch(x, near, ang, pow);
+    /* the side the сақа lies on: 9 алшы, 0 бүк, 3 and 6 the other two */
+    pose() { return ((Math.round(this.saka.rol / 3) * 3) % 12 + 12) % 12; }
+    simulate(x, near, ang, pow, cur) {
+      const t = this.copy(); t.launch(x, near, ang, pow, cur);
       for (let i = 0; i < 900 && t.moving(); i++) t.step(1 / 150);
       return t.bones.filter(b => b.out);
     }
@@ -400,12 +443,12 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   function tryAim(T, near, rnd) {
     const b = T.bones[Math.floor(rnd() * T.bones.length)], x = (Math.floor(rnd() * 7) - 3) * 8;
     let to = b.x; if (T.walls.length && rnd() < .4) { const w = T.walls[Math.floor(rnd() * T.walls.length)]; to = 2 * (w.x + w.dx / 2) - to; }      // by way of a rock face
-    const ang = Math.atan2(to + (rnd() - .5) * 8 - x, T.lineY(near) - b.y), pow = .45 + rnd() * .5;
-    const got = T.simulate(x, near, ang, pow);
-    return { x, ang, pow, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + rnd() * .3 };
+    const wide = (rnd() - .5) * 8, pow = .45 + rnd() * .5, cur = T.L.curl && rnd() < .45 ? fix((rnd() < .5 ? -1 : 1) * (.35 + rnd() * .65), 100) : 0, far = T.lineY(near) - b.y;
+    const ang = Math.atan2(to + wide - x - (cur ? T.bend(far, pow, cur) : 0), far), got = T.simulate(x, near, ang, pow, cur);
+    return { x, ang, pow, cur, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + (got.some(g => g.id === T.mark) ? .8 : 0) + rnd() * .3 };
   }
   function shake(a, near, sd, rnd) {
-    return { x: a.x, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
+    return { x: a.x, cur: a.cur, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
   }
   function think(T, near, sd, rnd, tries = 26) {
     let best = null;
@@ -413,17 +456,42 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     return shake(best, near, sd, rnd);
   }
 
+  const EVENTS = ["fog", "eagle", "ring", "alshy"];
+
   /* The match around the table: whose turn, how many throws are left, who won. */
   class Match {
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.air(); if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.seed = 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.air();
+    }
+    lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
+    /* What is special about this throw. A level names it itself; in a duel with events (mix) one event is drawn for a pair of turns,
+       so both players throw under the same one. The very first turn is calm, and the pair starts with the other player: who throws first has the better odds anyway */
+    mood() {
+      const L = this.L, T = this.T; let far = 0; for (const b of T.bones) far = Math.max(far, len(b.hx, b.hy)); far += 4.5;
+      if (L.mix && (this.leg & 1 || !this.leg) && this.leg !== this.drawn) {
+        const rnd = this.lot(this.leg), all = EVENTS.filter(e => e !== this.ev && (e !== "ring" || far < L.R - 3)); this.drawn = this.leg; this.ev = this.leg && rnd() < .8 ? all[Math.floor(rnd() * all.length)] : "";
+      }
+      const e = this.ev, p = L.side ? this.side[this.turn] : -1; this.fog = !!L.fog || e === "fog"; this.grip = p === 9 || e === "alshy" ? "alshy" : p === 0 ? "buk" : "";
+      T.boost = this.grip === "alshy" ? 1.2 : 1; this.sharp = this.grip === "buk" ? .3 : 1; T.lie = p > 0 ? p : 0; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
+      if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
+    }
+    /* беркут: whatever it had marked and nobody knocked out is carried to a free place in the circle */
+    carry() {
+      const T = this.T, b = T.bones.find(q => q.id === T.mark); if (!b) return null; const rnd = this.lot(this.count * 2), k = b.k * (LOBE + ARM), from = [b.hx, b.hy];
+      for (let i = 0; i < 60; i++) {
+        const a = rnd() * PI2, q = Math.sqrt(rnd()) * (T.R - 8), x = fix(cos(a) * q, 100), y = fix(sin(a) * q, 100);
+        if (len(x - b.hx, y - b.hy) < 12 || T.bones.some(o => o !== b && len(o.hx - x, o.hy - y) < k + o.k * (LOBE + ARM) + .6) || T.rocks.some(r => len(r.x - x, r.y - y) < r.r + k + 1)) continue;
+        b.x = b.hx = x; b.y = b.hy = y; this.moved[b.id] = [x, y]; return { b, from };
+      }
+      return null;
     }
     /* a hard duel: the wind changes with every throw and grows from the seed, so both phones and the server feel the same one.
        -3..3, never twice in a row the same */
     air() {
-      if (!this.L.wind) return; let h = this.seed % 2147483646 + 1, w = 3; const rnd = () => (h = (h * 16807) % 2147483647); rnd(); rnd();
+      this.mood(); if (!this.L.wind) return; let h = this.seed % 2147483646 + 1, w = 3; const rnd = () => (h = (h * 16807) % 2147483647); rnd(); rnd();
       for (let i = 0; i <= this.count; i++) w = (w + 1 + Math.floor(rnd() / 64) % 6) % 7;
       this.breeze = w - 3; this.T.wind = this.breeze * WIND;
     }
@@ -436,14 +504,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     get need() { return this.L.duel || (this.L.attack ? this.L.set.length : this.L.need); }
     /* call when everything has stopped; returns what happened */
     finish() {
-      const got = this.T.settle(), n = got.length, wasNear = this.near, w = this.turn;
-      this.score[w] += this.value(got); this.khans += got.filter(b => b.khan).length;
+      if (this.T.saka) this.side[this.turn] = this.T.pose();
+      const got = this.T.settle(), n = got.length, wasNear = this.near, w = this.turn, prey = got.some(b => b.id === this.T.mark);
+      this.score[w] += this.value(got) + (prey && this.L.duel ? 1 : 0); if (prey && !this.L.duel && !this.L.attack) { this.throws++; if (!w) this.points += 100; } this.khans += got.filter(b => b.khan).length;
       if (w === 0) { this.points += n * 100 + (n > 1 ? (n - 1) * 100 : 0) + (this.L.attack ? got.filter(b => b.khan).length * 100 : 0); this.best = Math.max(this.best, n); }
       if (!wasNear && !this.L.duel) this.throws--;
       const done = this.score[w] >= this.need && (this.L.attack || !this.L.khan || this.khan);
       if (done) this.over = w === 0 ? "win" : "lose";
       else if (this.L.duel) {
-        if (n && !wasNear) this.near = true; else { this.near = false; this.turn = 1 - w; }
+        if (n && !wasNear) this.near = true; else { this.near = false; this.turn = 1 - w; this.leg++; }
         if (!this.T.bones.length) this.over = this.score[0] > this.score[1] ? "win" : "lose";
       } else {
         this.near = !!n && !wasNear;
@@ -451,16 +520,17 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         if (short && !this.L.attack || (!this.near && this.throws <= 0)) this.over = "lose";
       }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
-      this.count++; this.miss[w] = 0; this.air(); this.surge();
-      return { n, got, who: w, bonus: this.near && !this.over };
+      const taken = this.over ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
+      if (this.L.shrink && !n) { let far = 0; for (const b of this.T.bones) far = Math.max(far, len(b.hx, b.hy)); this.rim = Math.min(this.rim, Math.max(far + 4.5, this.rim - this.L.shrink)); }
+      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken };
     }
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
-    pass() { const w = this.turn; this.near = false; this.turn = 1 - w; this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
+    pass() { const w = this.turn; this.near = false; this.turn = 1 - w; this.leg++; this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice() }; }
-    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.air(); return this; }
+    dump() { return { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }; }
+    load(d) { this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
-    play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow); while (this.T.tick()); return this.finish(); }
+    play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur); while (this.T.tick()); return this.finish(); }
     stars() {
       if (this.over !== "win") return 0;
       if (this.L.duel) { const d = this.score[0] - this.score[1]; return d >= Math.ceil(this.need * .6) ? 3 : d >= 2 ? 2 : 1; }
@@ -480,6 +550,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   /* The hard duel: the same arenas with wind, 15 seconds for a throw and a heavy khan worth 3 in the middle of the row */
   const LINE = [...Array.from({ length: 7 }, (_, i) => [-37.5 + i * 5.25, 0]), [0, 0, 1], ...Array.from({ length: 7 }, (_, i) => [6 + i * 5.25, 0])];
   const hard = k => HARD[k] || (HARD[k] = Object.assign({}, ARENAS[k], { hard: true, wind: true, worth: 3, kingM: 1.8, kingK: .84, set: LINE, tip: "Хан в середине стоит 3 очка. Следите за ветром" })), HARD = {};
+  /* a duel with events: the same arena, but from the second round on something happens every now and then. A twist is allowed everywhere */
+  const mixed = (k, h) => MIXED[h ? "h" + k : k] || (MIXED[h ? "h" + k : k] = Object.assign({}, h ? hard(k) : ARENAS[k], { mix: true, curl: true })), MIXED = {};
   /* The level of the day grows from the date, so everybody gets the same one. day = "2026-12-23" */
   function daily(day) {
     let h = 7; for (const c of day) h = (h * 131 + c.charCodeAt(0)) % 2147483647; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd();
@@ -508,7 +580,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
 
-  root.Asyk = { quests, tally, count, SHOP, COIN, hard, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { quests, tally, count, SHOP, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);
 </script>
 <script>
@@ -599,12 +671,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     charyn: { a: "#d98d55", b: "#a4512f", c: "#2b0f12", grain: "#ffd2a0" },
     caspi:  { a: "#dcc592", b: "#a78d62", c: "#1b4a5c", grain: "#fff3d0" },
     baikonur: { a: "#77849a", b: "#3d475d", c: "#090c1a", grain: "#dfe8ff" },
+    altai:  { a: "#6fa093", b: "#2f5d63", c: "#0a1f2b", grain: "#d9f2ff" },
+    burkit: { a: "#d9b765", b: "#8f7333", c: "#2a1e0e", grain: "#fff0c0" },
+    nauryz: { a: "#a03c7a", b: "#5c1d56", c: "#1d0820", grain: "#ffd9ee" },
   };
 
   /* view: {w,h,s,cx,cy} in px (already multiplied by the pixel ratio) */
   function ground(place, view, R, rocks, lineY, extra) {
     const X = extra || {};
-    const { w, h, s, cx, cy } = view, c = mk(w, h), g = c.getContext("2d"), P = SKY[place], rnd = rng(77);
+    const cloth = place === "felt" || place === "nauryz", { w, h, s, cx, cy } = view, c = mk(w, h), g = c.getContext("2d"), P = SKY[place], rnd = rng(77);
     const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
     let q = g.createRadialGradient(cx, cy + 8 * s, 5 * s, cx, cy + 8 * s, far * 1.02);
     q.addColorStop(0, P.a); q.addColorStop(.42, P.b); q.addColorStop(1, P.c); g.fillStyle = q; g.fillRect(0, 0, w, h);
@@ -614,16 +689,34 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 
     at(() => {                                       // surface texture
       g.lineCap = "round";
-      if (place === "felt") {
+      if (cloth) {
         for (let i = 0; i < area * .55; i++) {
           const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), a = rnd() * TAU, l = .8 + rnd() * 2.4;
-          g.strokeStyle = rnd() < .5 ? P.grain : "#00191c"; g.globalAlpha = .035 + rnd() * .06; g.lineWidth = .16 + rnd() * .2;
+          g.strokeStyle = rnd() < .5 ? P.grain : place === "felt" ? "#00191c" : "#1a0418"; g.globalAlpha = .035 + rnd() * .06; g.lineWidth = .16 + rnd() * .2;
           g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .6 + rnd() - .5, y + Math.sin(a) * l * .6 + rnd() - .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
         }
       } else if (place === "jailau") {
         for (let i = 0; i < area * .8; i++) {          // short grass, combed a little by the wind
           const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), l = 1 + rnd() * 2.2; g.strokeStyle = ["#d9f59a", "#17451f", "#a9d668", "#0f3a1b"][i % 4]; g.globalAlpha = .1 + rnd() * .16; g.lineWidth = .2 + rnd() * .2;
           g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + .2, y - l * .6, x + .5 + rnd() * .7, y - l); g.stroke();
+        }
+      } else if (place === "altai") {
+        for (let i = 0; i < area * .5; i++) {          // moss and short grass between flat stones
+          const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), l = .7 + rnd() * 1.5; g.strokeStyle = ["#bfe3cf", "#123a3c", "#8cc0a4", "#0f2f38"][i % 4]; g.globalAlpha = .1 + rnd() * .14; g.lineWidth = .2 + rnd() * .25; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - .1, y - l * .6, x + (rnd() - .5), y - l); g.stroke();
+        }
+        for (let i = 0; i < area * .035; i++) { const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), q = .4 + rnd() * rnd() * 2; g.globalAlpha = .3; g.fillStyle = "#07202a"; g.beginPath(); g.ellipse(x + q * .3, y + q * .35, q, q * .7, 0, 0, TAU); g.fill(); g.globalAlpha = .42; g.fillStyle = rnd() < .5 ? "#a9c2bd" : "#5f7f80"; g.beginPath(); g.ellipse(x, y, q, q * .7, rnd() * 3, 0, TAU); g.fill(); }
+        const base = -R - 17;                          // the range beyond the field: a far ridge, a near one with snow, larches at the foot
+        for (const [low, high, col, dark, snow, step] of [[9, 25, "#6b9aa6", "#547f8d", "#f2fbff", 21], [2, 14, "#2b5c66", "#1c4650", "#dceff5", 17]]) {
+          const top = []; for (let x = X0 - 10; x < X1 + step; x += step * (.7 + rnd() * .5)) top.push([x, base - low - (high - low) * (.55 + rnd() * .45), step * (.62 + rnd() * .25)]);
+          for (const [x, y, q] of top) {                // a lit side, a shaded side, a ragged cap of snow
+            const e = base + 2, a = (e - y) * .34; g.globalAlpha = 1; g.fillStyle = col; g.beginPath(); g.moveTo(x, y); g.lineTo(x - q, e); g.lineTo(x + q, e); g.fill(); g.fillStyle = dark; g.beginPath(); g.moveTo(x, y); g.lineTo(x + q, e); g.lineTo(x + q * .12, e); g.lineTo(x - q * .1, y + (e - y) * .5); g.fill();
+            const u = q * .34; g.fillStyle = snow; g.beginPath(); g.moveTo(x, y); g.lineTo(x - u, y + a); g.lineTo(x - u * .5, y + a * .72); g.lineTo(x - u * .1, y + a * 1.2); g.lineTo(x + u * .35, y + a * .7); g.lineTo(x + u, y + a); g.fill(); g.globalAlpha = .28; g.fillStyle = dark; g.beginPath(); g.moveTo(x, y); g.lineTo(x + u, y + a); g.lineTo(x + u * .35, y + a * .7); g.lineTo(x + u * .1, y + a); g.fill();
+          }
+        }
+        const haze = g.createLinearGradient(0, base - 12, 0, base + 7); haze.addColorStop(0, "rgba(215,240,245,0)"); haze.addColorStop(.7, "rgba(215,240,245,.42)"); haze.addColorStop(1, "rgba(215,240,245,0)"); g.globalAlpha = 1; g.fillStyle = haze; g.fillRect(X0, base - 12, X1 - X0, 19);
+      } else if (place === "burkit") {
+        for (let i = 0; i < area * .75; i++) {         // feather grass, all of it leaning with the wind
+          const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), l = 1.4 + rnd() * 2.8; g.strokeStyle = ["#fff0c0", "#5b4217", "#e9cd84", "#3d2b10"][i % 4]; g.globalAlpha = .1 + rnd() * .16; g.lineWidth = .18 + rnd() * .24; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + .3, y - l * .7, x + l * .75, y - l); g.stroke();
         }
       } else if (place === "sand") {
         for (let i = 0; i < 40; i++) {                 // soft dunes
@@ -684,36 +777,36 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 
     at(() => {                                       // the playing circle and its ornament
       const band = R + 8.6, n = Math.round(TAU * band / 15);
-      if (place === "felt") {
-        const disc = (r, col, dy, al) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.arc(0, dy, r, 0, TAU); g.fill(); g.globalAlpha = 1; };
-        for (let i = 4; i > 0; i--) disc(R + 15.5 + i * .7, "#001416", 1.4, .13);
-        disc(R + 15.2, "#0f5557", 0, 1); disc(R + 14.6, "#c8402b", 0, 1); disc(R + 13.7, "#0b4246", 0, 1);
+      if (cloth) {
+        const hue = place === "felt" ? ["#001416", "#0f5557", "#c8402b", "#0b4246"] : ["#14040f", "#7c2c61", "#ffc23d", "#541744"], disc = (r, col, dy, al) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.arc(0, dy, r, 0, TAU); g.fill(); g.globalAlpha = 1; };
+        for (let i = 4; i > 0; i--) disc(R + 15.5 + i * .7, hue[0], 1.4, .13);
+        disc(R + 15.2, hue[1], 0, 1); disc(R + 14.6, hue[2], 0, 1); disc(R + 13.7, hue[3], 0, 1);
       }
       g.lineCap = g.lineJoin = "round";
-      const horns = place === "felt" ? [["#02191b", .5, .55, 2.1], ["#35a99b", 1, 0, 1.75], ["#7fe0cc", .55, -.28, .5]]
+      const horns = place === "felt" ? [["#02191b", .5, .55, 2.1], ["#35a99b", 1, 0, 1.75], ["#7fe0cc", .55, -.28, .5]] : place === "nauryz" ? [["#25081e", .5, .55, 2.1], ["#ffb83d", 1, 0, 1.75], ["#fff0b8", .6, -.28, .5]] : place === "altai" ? [["#08222b", .5, .4, 1.7], ["#e6fbf6", .6, 0, 1.2]] : place === "burkit" ? [["#3a2609", .5, .4, 1.8], ["#fff3cd", .7, 0, 1.2]]
         : place === "steppe" ? [["#1a0a08", .42, .3, 1.5], ["#e0a06a", .2, -.35, .9]] : place === "jailau" ? [["#0c2f16", .45, .4, 1.8], ["#f3ffd0", .5, 0, 1.3]] : place === "sand" ? [["#5d3415", .5, 0, 1.6], ["#fff2cc", .5, .6, .7]] : place === "night" ? [["#05061a", .5, .4, 1.7], ["#ffb067", .5, 0, 1.2]] : place === "charyn" ? [["#2f0e0d", .5, .4, 1.7], ["#ffcf97", .5, 0, 1.2]] : place === "caspi" ? [["#5a4425", .45, .4, 1.7], ["#fdfaf0", .65, 0, 1.2]] : place === "baikonur" ? [["#080b16", .5, .4, 1.7], ["#ffc845", .75, 0, 1.15]] : [["#e9fbff", .26, 0, 1.3], ["#ffffff", .35, -.3, .35]];
       for (let i = 0; i < n; i++) {
         g.save(); g.rotate(i / n * TAU); g.translate(0, -band);
         for (const [col, al, d, lw] of horns) { g.save(); g.rotate(-i / n * TAU); g.translate(d, d); g.rotate(i / n * TAU); g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = lw; g.scale(.92, .92); horn(g); g.restore(); }
         g.restore();
-        if (place === "felt") { g.save(); g.rotate((i + .5) / n * TAU); g.translate(0, -band - .4); g.fillStyle = "#e2543b"; g.globalAlpha = 1; lozenge(g, 1.05); g.restore(); }
+        if (cloth) { g.save(); g.rotate((i + .5) / n * TAU); g.translate(0, -band - .4); g.fillStyle = place === "felt" ? "#e2543b" : "#3fd0bd"; g.globalAlpha = 1; lozenge(g, 1.05); g.restore(); }
       }
       g.globalAlpha = 1;
       const inner = g.createRadialGradient(-R * .2, -R * .3, R * .1, 0, 0, R);
-      const I = { felt: ["#2a8a83", "#12595a"], steppe: ["#c08050", "#84492d"], ice: ["#86cfe6", "#3480ab"], jailau: ["#a6d36c", "#4f9145"], sand: ["#ffdc9c", "#cf9a57"], night: ["#8e6f9c", "#37346f"], charyn: ["#f0b078", "#a9542f"], caspi: ["#fbe7b8", "#c4a56c"], baikonur: ["#93a3bd", "#465270"] }[place];
-      inner.addColorStop(0, I[0]); inner.addColorStop(1, I[1]); g.fillStyle = inner; g.globalAlpha = place === "felt" ? .92 : .5; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
-      if (place === "felt") for (let i = 0; i < R * R * 2.4; i++) {
-        const r = Math.sqrt(rnd()) * R, t = rnd() * TAU, x = Math.cos(t) * r, y = Math.sin(t) * r, a = rnd() * TAU, l = .8 + rnd() * 2; g.strokeStyle = rnd() < .5 ? "#c9fff0" : "#00282a"; g.globalAlpha = .04 + rnd() * .06; g.lineWidth = .2;
+      const I = { felt: ["#2a8a83", "#12595a"], steppe: ["#c08050", "#84492d"], ice: ["#86cfe6", "#3480ab"], jailau: ["#a6d36c", "#4f9145"], sand: ["#ffdc9c", "#cf9a57"], night: ["#8e6f9c", "#37346f"], charyn: ["#f0b078", "#a9542f"], caspi: ["#fbe7b8", "#c4a56c"], baikonur: ["#93a3bd", "#465270"], altai: ["#a3cfc0", "#3f7a7c"], burkit: ["#f5dc96", "#b8923f"], nauryz: ["#bd4f8d", "#722564"] }[place];
+      inner.addColorStop(0, I[0]); inner.addColorStop(1, I[1]); g.fillStyle = inner; g.globalAlpha = cloth ? .92 : .5; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+      if (cloth) for (let i = 0; i < R * R * 2.4; i++) {
+        const r = Math.sqrt(rnd()) * R, t = rnd() * TAU, x = Math.cos(t) * r, y = Math.sin(t) * r, a = rnd() * TAU, l = .8 + rnd() * 2; g.strokeStyle = rnd() < .5 ? P.grain : P.c; g.globalAlpha = .04 + rnd() * .06; g.lineWidth = .2;
         g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
       }
       g.globalAlpha = 1;
-      if (place === "steppe" || place === "sand" || place === "charyn" || place === "caspi") {     // a line scratched in the earth
+      if (place === "steppe" || place === "sand" || place === "charyn" || place === "caspi" || place === "burkit") {     // a line scratched in the earth
         g.lineWidth = 1.7; g.strokeStyle = "rgba(28,10,6,.75)"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
         g.lineWidth = .7; g.strokeStyle = "rgba(255,214,164,.75)"; g.beginPath(); g.arc(.35, .75, R + .4, 0, TAU); g.stroke();
       } else {
         g.lineWidth = 1.5; g.strokeStyle = "rgba(0,18,22,.5)"; g.beginPath(); g.arc(.3, .6, R, 0, TAU); g.stroke();
         g.lineWidth = 1.15; g.strokeStyle = place === "ice" ? "#ff5b45" : place === "night" ? "#ffc58a" : place === "baikonur" ? "#ffc845" : IVORY; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
-        if (place === "felt") { g.lineWidth = .3; g.strokeStyle = "rgba(120,80,40,.7)"; g.setLineDash([.9, .9]); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.setLineDash([]); }
+        if (cloth) { g.lineWidth = .3; g.strokeStyle = "rgba(120,80,40,.7)"; g.setLineDash([.9, .9]); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.setLineDash([]); }
       }
       if (place === "baikonur") {                      // the launch pad: stripes round the circle
         g.lineWidth = 1.6; g.setLineDash([3.2, 3.2]); g.strokeStyle = "rgba(255,200,69,.9)"; g.beginPath(); g.arc(0, 0, R + 2.6, 0, TAU); g.stroke(); g.lineDashOffset = 3.2; g.strokeStyle = "rgba(10,13,24,.85)"; g.beginPath(); g.arc(0, 0, R + 2.6, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
@@ -743,7 +836,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     });
 
     if (place !== "felt" && place !== "baikonur") at(() => {                 // edges: grass or snow, kept out of the lane
-      const spots = Math.round(area * { steppe: .013, ice: .0062, jailau: .02, sand: .0045, night: .009, charyn: .004, caspi: 0, baikonur: .0035 }[place]);
+      const spots = Math.round(area * { steppe: .013, ice: .0062, jailau: .02, sand: .0045, night: .009, charyn: .004, caspi: 0, altai: .006, burkit: .012, nauryz: .007 }[place]);
       const list = []; for (let i = 0; i < spots; i++) { const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0); if (Math.abs(x) > R + (place === "ice" ? 34 : 18) || y < -R - 15 || y > (lineY || R) + 30) list.push([x, y]); }
       list.sort((a, b) => a[1] - b[1]);
       if (place === "ice") {                         // drifts: shadow, body, lit tops, each in one pass so the heaps melt together
@@ -754,7 +847,12 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         for (const [x, y, r] of puffs) { const e = g.createRadialGradient(x - r * .2, y - r * .35, 0, x - r * .1, y - r * .2, r); e.addColorStop(0, "rgba(250,254,255,.95)"); e.addColorStop(.5, "rgba(226,243,252,.75)"); e.addColorStop(1, "rgba(190,222,240,0)"); g.fillStyle = e; g.beginPath(); g.ellipse(x - r * .1, y - r * .2, r, r * .6, 0, 0, TAU); g.fill(); }
       }
       for (const [x, y] of list) {
-        if (place === "jailau" && rnd() < .42) {       // wild tulips
+        if (place === "altai") {                       // larches
+          if (y < -R - 15) continue; const hh = 9 + rnd() * 6, ww = hh * .3; g.globalAlpha = .9; g.drawImage(shadow, x - ww * 1.1, y - 1.6, ww * 3.2, 4.4); g.globalAlpha = 1; g.fillStyle = "#4a3325"; g.fillRect(x - .4, y - 1.6, .8, 2);
+          for (let j = 0; j < 4; j++) { const t = y - 1 - j * hh * .22, q = ww * (1 - j * .2), e = g.createLinearGradient(x - q, 0, x + q, 0); e.addColorStop(0, "#5d9c84"); e.addColorStop(.5, "#2d6a60"); e.addColorStop(1, "#123b3f"); g.fillStyle = e; g.beginPath(); g.moveTo(x - q, t); g.quadraticCurveTo(x, t + 1.1, x + q, t); g.lineTo(x, t - hh * .4); g.fill(); }
+        } else if (place === "burkit") {               // tufts with white plumes
+          g.drawImage(shadow, x - 5, y - 2.5, 13, 6); for (let j = 0; j < 11; j++) { const t = (j - 5) * .6 + rnd() - .5, hh = 5 + rnd() * 5; g.strokeStyle = ["#b08a3a", "#6d531f", "#dcbd6c", "#4c3914"][j % 4]; g.lineWidth = .4; g.beginPath(); g.moveTo(x + t * .3, y); g.quadraticCurveTo(x + t * .6 + 1, y - hh * .6, x + t * 1.3 + 3, y - hh); g.stroke(); if (j % 3 === 0) { g.strokeStyle = "rgba(255,250,226,.85)"; g.lineWidth = .75; g.beginPath(); g.moveTo(x + t * 1.3 + 3, y - hh); g.quadraticCurveTo(x + t * 1.3 + 5, y - hh - 1.4, x + t * 1.3 + 7, y - hh - .6); g.stroke(); } }
+        } else if (place === "nauryz" || place === "jailau" && rnd() < .42) {       // wild tulips
           g.drawImage(shadow, x - 2.2, y - 1.2, 5.5, 3); for (let j = 0; j < 3; j++) { const u = x + (j - 1) * 2.6 + rnd(), v = y + rnd() * 1.6, hh = 3.6 + rnd() * 2; g.strokeStyle = "#2f7a35"; g.lineWidth = .5; g.beginPath(); g.moveTo(u, v); g.lineTo(u + .3, v - hh); g.stroke(); g.fillStyle = ["#e8402c", "#ffcb3d", "#e8402c"][j]; g.beginPath(); g.moveTo(u - .8, v - hh - 1.7); g.quadraticCurveTo(u - 1.2, v - hh + .7, u + .3, v - hh + .7); g.quadraticCurveTo(u + 1.8, v - hh + .7, u + 1.4, v - hh - 1.7); g.lineTo(u + .8, v - hh - .9); g.lineTo(u + .3, v - hh - 1.9); g.lineTo(u - .2, v - hh - .9); g.fill(); }
         } else if (place !== "ice") {
           g.drawImage(shadow, x - 5, y - 2.5, 12, 6);
@@ -802,11 +900,16 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   function aim(g, V, p) {
     const { s } = V, x = V.cx + p.x * s, y = V.cy + p.y * s * K, reach = p.reach * s;
     g.save(); g.translate(x, y); g.scale(1, K);
+    if (p.cur) {                                       // the twist: an arrow round the сақа, longer for a stronger one
+      const m = Math.sign(p.cur), q = 15.5 * s, a0 = p.ang - Math.PI / 2 - m * .25, a1 = a0 + m * (.35 + 1.15 * Math.abs(p.cur)), ex = Math.cos(a1) * q, ey = Math.sin(a1) * q, dx = -Math.sin(a1) * m, dy = Math.cos(a1) * m; g.lineCap = g.lineJoin = "round";
+      for (const [col, lw] of [["rgba(0,20,26,.55)", 3], ["#8ff5e2", 1.7]]) { g.strokeStyle = col; g.lineWidth = lw * s; g.beginPath(); g.arc(0, 0, q, a0, a1, m < 0); g.moveTo(ex - dx * 3.2 * s - dy * 2.4 * s, ey - dy * 3.2 * s + dx * 2.4 * s); g.lineTo(ex + dx * s, ey + dy * s); g.lineTo(ex - dx * 3.2 * s + dy * 2.4 * s, ey - dy * 3.2 * s - dx * 2.4 * s); g.stroke(); }
+    }
     if (!p.blind) { g.save(); g.rotate(p.ang); const w = Math.tan(p.spread * 1.6) * reach, w0 = 2.4 * s, q = g.createLinearGradient(0, 0, 0, -reach);
-    q.addColorStop(0, "rgba(255,244,214,.34)"); q.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = q;
-    g.beginPath(); g.moveTo(-w0, 0); g.lineTo(-w0 - w, -reach); g.lineTo(w0 + w, -reach); g.lineTo(w0, 0); g.fill();
+    q.addColorStop(0, "rgba(255,244,214,.34)"); q.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = q; g.beginPath();
+    if (p.arc) { for (let i = 0; i <= 10; i++) g.lineTo(p.arc(reach / s * i / 10) * s - w0 - w * i / 10, -reach * i / 10); for (let i = 10; i >= 0; i--) g.lineTo(p.arc(reach / s * i / 10) * s + w0 + w * i / 10, -reach * i / 10); }
+    else { g.moveTo(-w0, 0); g.lineTo(-w0 - w, -reach); g.lineTo(w0 + w, -reach); g.lineTo(w0, 0); } g.fill();
     const bend = d => { const t = d / s / (205 * (.22 + .78 * p.pow) * .9); return .5 * (p.slope || 0) * t * t * s; };
-    for (let d = 11 * s, i = 0; d < reach; d += 6.2 * s, i++) { g.globalAlpha = 1 - d / reach * .85; g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(bend(d) * Math.cos(p.ang), -d + bend(d) * Math.sin(p.ang), Math.max(.5, 1.15 - i * .07) * s, 0, TAU); g.fill(); }
+    for (let d = 11 * s, i = 0; d < reach; d += 6.2 * s, i++) { g.globalAlpha = 1 - d / reach * .85; g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(bend(d) * Math.cos(p.ang) + (p.arc ? p.arc(d / s) * s : 0), -d + bend(d) * Math.sin(p.ang), Math.max(.5, 1.15 - i * .07) * s, 0, TAU); g.fill(); }
     g.restore(); } g.globalAlpha = 1;                 // in a hard duel only the arc of power is left
     if (p.hop && p.pow > 0) {                          // Baikonur: the place where the сақа comes down
       g.save(); g.rotate(p.ang); g.translate(0, -p.hop * s); g.globalAlpha = .95; g.strokeStyle = "#fff"; g.lineWidth = .9 * s; g.setLineDash([2.2 * s, 1.6 * s]); g.beginPath(); g.arc(0, 0, 5 * s, 0, TAU); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(-1.8 * s, 0); g.lineTo(1.8 * s, 0); g.moveTo(0, -1.8 * s); g.lineTo(0, 1.8 * s); g.stroke(); g.restore();
@@ -826,6 +929,40 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     const e = g.createRadialGradient(x - r * .4, y - r * .95 - hop, 0, x, y - r * .45 - hop, r * 1.1); e.addColorStop(0, "rgba(255,236,190,.34)"); e.addColorStop(.6, "rgba(40,20,8,0)"); e.addColorStop(1, "rgba(30,14,6,.42)"); g.fillStyle = e; g.beginPath(); g.arc(x, y - r * .45 - hop, r * 1.02, 0, TAU); g.fill();
   }
 
+  /* Altai: a lid of fog over the circle, painted once. While it closes, a round hole in it gets smaller */
+  let lid, lidKey, veil; function fog(g, V, R, k) {
+    const s = V.s, r = (R + 9) * s, w = Math.ceil(r * 2), h = Math.ceil(r * 2 * K), key = w + "." + h;
+    if (lidKey !== key) {
+      lidKey = key; lid = mk(w, h); veil = mk(w, h); const q = lid.getContext("2d"), rn = rng(41); q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, 0, 0, 0, r); e.addColorStop(0, "rgba(203,224,229,1)"); e.addColorStop(.8, "rgba(196,219,226,1)"); e.addColorStop(.9, "rgba(196,219,226,.72)"); e.addColorStop(1, "rgba(200,222,228,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill();
+      for (let i = 0; i < 120; i++) { const a = rn() * TAU, d = Math.sqrt(rn()) * r * .84, x = Math.cos(a) * d, y = Math.sin(a) * d, z = r * (.12 + rn() * .2), c = rn() < .55 ? "250,254,255" : "150,184,196", e = q.createRadialGradient(x, y - z * .3, 0, x, y, z); e.addColorStop(0, `rgba(${c},.3)`); e.addColorStop(1, `rgba(${c},0)`); q.fillStyle = e; q.beginPath(); q.ellipse(x, y, z, z * .8, 0, 0, TAU); q.fill(); }
+    }
+    let i = lid; if (k < 1) { const q = veil.getContext("2d"), o = (1 - k) * r * 1.25; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "copy"; q.drawImage(lid, 0, 0); q.globalCompositeOperation = "destination-out"; q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, Math.max(0, o - r * .35), 0, 0, o + .01); e.addColorStop(0, "#000"); e.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r * 1.3, 0, TAU); q.fill(); i = veil; }
+    g.globalAlpha = Math.min(1, k * 4); g.drawImage(i, V.cx - w / 2, V.cy - h / 2); g.globalAlpha = 1;
+  }
+
+  /* беркут, seen from above: painted once, the wings are only pressed together a little when it beats them */
+  let eagle; function wings() {
+    eagle = mk(360, 240); const g = eagle.getContext("2d"); g.translate(180, 112); g.lineJoin = g.lineCap = "round";
+    const feather = (x, y, a, l, w, c1, c2) => { g.save(); g.translate(x, y); g.rotate(a); const e = g.createLinearGradient(0, 0, 0, l); e.addColorStop(0, c1); e.addColorStop(1, c2); g.fillStyle = e; g.strokeStyle = "rgba(20,10,5,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-w * .5, 0); g.quadraticCurveTo(-w * .75, l * .7, 0, l); g.quadraticCurveTo(w * .75, l * .7, w * .5, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); };
+    for (let i = -3; i <= 3; i++) feather(i * 3, 42, -i * .13, 50 - Math.abs(i) * 3, 12, "#e9dcc0", "#2c1a10");
+    for (const m of [-1, 1]) {
+      g.save(); g.scale(m, 1);
+      for (let i = 0; i < 9; i++) feather(24 + i * 11, 0 - i * 1.6, -.06 - i * .035, 50 - i * 1.2, 15, "#6b4527", "#23130b");      // the hind edge
+      for (let i = 0; i < 7; i++) feather(116 + i * 3.2, -18 + i * .4, -.42 - i * .24, 62 - i * 2.6, 11.5, "#4c2f1b", "#160b07");      // the "fingers" at the end
+      const e = g.createLinearGradient(0, -34, 0, 22); e.addColorStop(0, "#c98d43"); e.addColorStop(.45, "#8a5a2c"); e.addColorStop(1, "#4d2f1a"); g.fillStyle = e; g.beginPath(); g.moveTo(8, -20); g.bezierCurveTo(40, -40, 74, -40, 112, -30); g.quadraticCurveTo(142, -24, 132, -10); g.bezierCurveTo(100, 4, 60, 22, 10, 26); g.closePath(); g.fill();
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 11 - r; i++) { const x = 18 + i * 11 + r * 4, y = -17 + r * 11 - i * .5; g.fillStyle = ["rgba(236,186,104,.5)", "rgba(120,78,38,.8)", "rgba(92,58,30,.8)"][r]; g.beginPath(); g.ellipse(x, y, 7, 5.6, -.1, 0, TAU); g.fill(); g.strokeStyle = "rgba(40,22,10,.5)"; g.lineWidth = 1; g.beginPath(); g.arc(x, y - 1, 6, .4, 2.7); g.stroke(); }
+      g.restore();
+    }
+    const b = g.createLinearGradient(-20, 0, 20, 0); b.addColorStop(0, "#b57c3a"); b.addColorStop(.5, "#80522a"); b.addColorStop(1, "#472a17"); g.fillStyle = b; g.beginPath(); g.moveTo(0, -46); g.bezierCurveTo(24, -36, 24, 14, 9, 54); g.quadraticCurveTo(0, 62, -9, 54); g.bezierCurveTo(-24, 14, -24, -36, 0, -46); g.fill();
+    for (let r = 0; r < 6; r++) for (let i = -1; i <= 1; i++) { g.strokeStyle = "rgba(38,20,9,.45)"; g.lineWidth = 1.3; g.beginPath(); g.arc(i * 8 + (r % 2 ? 4 : 0), -22 + r * 11, 5, .3, 2.8); g.stroke(); }
+    const h = g.createRadialGradient(-4, -60, 2, 0, -54, 20); h.addColorStop(0, "#ffd98a"); h.addColorStop(1, "#b4742c"); g.fillStyle = h; g.beginPath(); g.ellipse(0, -53, 12.5, 16, 0, 0, TAU); g.fill(); g.fillStyle = "#ffcf3a"; g.beginPath(); g.moveTo(-6, -66); g.quadraticCurveTo(0, -84, 3, -82); g.quadraticCurveTo(6, -74, 6, -66); g.fill(); g.fillStyle = "#3a332c"; g.beginPath(); g.moveTo(-1, -78); g.lineTo(3, -82); g.lineTo(4, -75); g.fill(); g.fillStyle = "#1a0d06"; for (const m of [-1, 1]) { g.beginPath(); g.arc(m * 7, -61, 2.2, 0, TAU); g.fill(); }
+  }
+  function soar(g, V, B) {
+    if (!eagle) wings(); const s = V.s, x = V.cx + B.x * s, y = V.cy + B.y * s * K, w = 27 * s, h = w * 240 / 360, f = B.beat ? .84 + .16 * Math.cos((B.t || 0) * 13) : 1 - .03 * Math.sin((B.t || 0) * 2);
+    const put = (px, py) => { g.save(); g.translate(px, py); g.scale(1, .92); g.rotate(B.a); g.scale(f, 1); g.drawImage(eagle, -w / 2, -h * 112 / 240, w, h); g.restore(); };
+    g.save(); g.translate(x + B.z * .5 * s, y + B.z * .25 * s); g.scale(1, K); g.rotate(B.a); g.globalAlpha = .5; g.drawImage(shadow, -w * .46 * f, -w * .13, w * .92 * f, w * .2); g.drawImage(shadow, -w * .11, -w * .25, w * .22, w * .52); g.restore(); g.globalAlpha = 1; put(x, y - B.z * .7 * s);
+  }
+
   function hand(g, x, y, k) {                          // a fingertip for the first lesson
     g.save(); g.translate(x, y); g.scale(k, k); g.globalAlpha *= .95; g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.stroke();
     g.fillStyle = "rgba(255,255,255,.32)"; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fill(); g.restore();
@@ -834,12 +971,18 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   function scene(g, V, bg, D) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, D.shake || 0, 0);
     const X = b => V.cx + b.x * V.s + (D.shake || 0), Y = b => V.cy + b.y * V.s * K;
-    if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; g.beginPath(); g.arc(0, 0, D.R * V.s, 0, TAU); g.stroke(); g.restore(); g.globalAlpha = 1; }
+    if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; g.beginPath(); g.arc(0, 0, (D.rim || D.R) * V.s, 0, TAU); g.stroke(); g.restore(); g.globalAlpha = 1; }
+    if (D.rim && D.rim < D.R - .1) {                   // the circle has become narrower: the outer part is dark now
+      g.save(); g.translate(V.cx + (D.shake || 0), V.cy); g.scale(1, K); g.fillStyle = "rgba(12,4,18,.5)"; g.beginPath(); g.arc(0, 0, D.R * V.s, 0, TAU); g.arc(0, 0, D.rim * V.s, 0, TAU, true); g.fill();
+      g.lineWidth = 3.4 * V.s; g.strokeStyle = "rgba(255,200,69,.28)"; g.beginPath(); g.arc(0, 0, D.rim * V.s, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = "#ffd76a"; g.stroke(); g.restore();
+    }
+    if (D.mark) { g.save(); g.translate(X(D.mark), Y(D.mark)); g.scale(1, K); g.rotate(D.bird && D.bird.t ? D.time * .8 : 0); const q = 9.6 * D.mark.k * V.s; g.lineCap = "butt"; for (const [c, lw] of [["rgba(20,10,0,.5)", 2.2], ["#ffd23f", 1.3]]) { g.strokeStyle = c; g.lineWidth = lw * V.s; g.setLineDash([q * .75, q * .2972]); g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); } g.setLineDash([]); g.restore(); }
     if (D.aim) aim(g, V, D.aim);
-    const L = D.bones.slice().sort((a, b) => a.y - b.y);
+    const under = D.mist >= 1, L = D.bones.filter(b => !under || !b.home).sort((a, b) => a.y - b.y);
     for (const b of L) { g.globalAlpha = 1; if ((b.fade || 0) < .99) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     for (const b of L) { g.globalAlpha = 1 - (b.fade || 0); bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, b.z); }
     g.globalAlpha = 1;
+    if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
     for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
     if (D.wave > 0 && D.wave < 1) {                    // the Caspian runs over the field and draws back
@@ -852,6 +995,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
         g.globalAlpha = .13 + .05 * Math.abs(D.wind); g.lineWidth = .5 * V.s; g.beginPath(); g.moveTo(X0 * V.s, y); g.quadraticCurveTo(X0 * V.s + q * .5, y - V.s * 1.2, X0 * V.s + q, y); g.stroke(); }
       g.globalAlpha = 1;
     }
+    if (D.bird) soar(g, V, D.bird);
     if (D.hand) hand(g, D.hand.x, D.hand.y, D.hand.k);
     g.textAlign = "center"; g.textBaseline = "middle";
     for (const f of D.floats || []) {
@@ -1023,14 +1167,14 @@ const KK = Object.assign(Object.create(null), {
   "Старт": "Ұшыру", "Здесь сақа летит по воздуху. Чем сильнее бросок, тем дальше он сядет": "Мұнда сақа ауада ұшады. Неғұрлым күшті лақтырсаңыз, соғұрлым алысқа қонады",
   "Орбита": "Орбита", "Посередине камень. Садитесь сразу за ним или сбоку": "Ортада тас тұр. Соның дәл артына немесе бүйіріне қондырыңыз",
   "Стыковка": "Түйісу", "Перелетайте преграды и выбейте хана и ещё четырёх": "Кедергілердің үстінен ұшырып, ханды және тағы төрт асықты шығарыңыз",
-  "Чемпионка Байконура. Последняя партия: 15 асыков, до 8": "Байқоңыр чемпионы. Соңғы ойын: 15 асық, 8-ге дейін",
+  "Чемпионка Байконура. Большая партия: 15 асыков, до 8": "Байқоңыр чемпионы. Үлкен ойын: 15 асық, 8-ге дейін",
   "Войлок": "Киіз", "Ровный войлок. Первый, кто выбьет 8 асыков, победил": "Тегіс киіз. 8 асықты бірінші шығарған жеңеді",
   "Лёд": "Мұз", "Лёд: всё скользит дальше. Игра до 8 асыков": "Мұз: бәрі алысқа сырғиды. Ойын 8 асыққа дейін",
   "Склон уводит бросок вправо. Игра до 8 асыков": "Еңіс сақаны оңға ауытқытады. Ойын 8 асыққа дейін",
   "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков": "Қаңбақ домалап кеткенше күтіңіз. Ойын 8 асыққа дейін",
   "Ночь": "Түн", "Лужи тормозят бросок. Игра до 8 асыков": "Шалшық сақаны баяулатады. Ойын 8 асыққа дейін",
   "Хан в середине стоит 3 очка. Следите за ветром": "Ортадағы хан 3 ұпай береді. Желге назар аударыңыз",
-  "Играть одному": "Жеке ойнау", "С друзьями": "Достармен", "Дуэль, турнир, таблица и сезон": "Жекпе-жек, турнир, кесте және маусым", "Дальше: {0}": "Келесі: {0}", "36 уровней, соперники, уровень дня": "36 деңгей, қарсыластар, күн деңгейі", "Сильные соперники": "Мықты қарсыластар", "Соперник: {0}": "Қарсылас: {0}", "Один на один, по ссылке или коду": "Екеуара, сілтеме немесе код арқылы", "От 3 до 8 друзей, проигравший выбывает": "3–8 дос, жеңілген шығады", "Таблица друзей": "Достар кестесі", "Кто больше выбил на уровне дня": "Күн деңгейінде кім көп шығарды", "Звания и лучшие игроки месяца": "Атақтар және айдың үздіктері", "Вас ждёт матч": "Матч сізді күтіп тұр", "Вас ждёт матч турнира": "Турнир матчы сізді күтіп тұр", "Задания дня: {0} из {1}": "Күн тапсырмалары: {0} / {1}", "Сақа, асыки и задания дня": "Сақа, асықтар және күн тапсырмалары", "Сақа разных цветов": "Түрлі түсті сақалар", "На сайте игры": "Ойын сайтында", "Играть уровень дня": "Күн деңгейін ойнау", "Закончить": "Аяқтау", "Нажмите «назад» ещё раз, чтобы выйти": "Шығу үшін «артқа» түймесін тағы басыңыз",
+  "Играть одному": "Жеке ойнау", "С друзьями": "Достармен", "Дуэль, турнир, таблица и сезон": "Жекпе-жек, турнир, кесте және маусым", "Дальше: {0}": "Келесі: {0}", "48 уровней, соперники, уровень дня": "48 деңгей, қарсыластар, күн деңгейі", "Сильные соперники": "Мықты қарсыластар", "Соперник: {0}": "Қарсылас: {0}", "Один на один, по ссылке или коду": "Екеуара, сілтеме немесе код арқылы", "От 3 до 8 друзей, проигравший выбывает": "3–8 дос, жеңілген шығады", "Таблица друзей": "Достар кестесі", "Кто больше выбил на уровне дня": "Күн деңгейінде кім көп шығарды", "Звания и лучшие игроки месяца": "Атақтар және айдың үздіктері", "Вас ждёт матч": "Матч сізді күтіп тұр", "Вас ждёт матч турнира": "Турнир матчы сізді күтіп тұр", "Задания дня: {0} из {1}": "Күн тапсырмалары: {0} / {1}", "Сақа, асыки и задания дня": "Сақа, асықтар және күн тапсырмалары", "Сақа разных цветов": "Түрлі түсті сақалар", "На сайте игры": "Ойын сайтында", "Играть уровень дня": "Күн деңгейін ойнау", "Закончить": "Аяқтау", "Нажмите «назад» ещё раз, чтобы выйти": "Шығу үшін «артқа» түймесін тағы басыңыз",
   "Уровень дня": "Күн деңгейі", "5 бросков. Выбейте как можно больше": "5 рет лақтырасыз. Мүмкіндігінше көп шығарыңыз", "5 бросков. Выбейте как можно больше, за хана двойные очки": "5 рет лақтырасыз. Мүмкіндігінше көп шығарыңыз, ханға екі есе ұпай беріледі",
 
   "Красный": "Қызыл", "Бирюзовый": "Көгілдір", "Зелёный": "Жасыл", "Фиолетовый": "Күлгін", "Золотой": "Алтын", "Серебряный": "Күміс", "Зарево": "Шапақ", "Сияние": "Шұғыла", "Обычные": "Кәдімгі", "Ирек": "Ирек", "Жайлау": "Жайлау", "Хан сақасы": "Хан сақасы",
@@ -1052,7 +1196,7 @@ const KK = Object.assign(Object.create(null), {
   "Не удалось загрузить игру. Обновите страницу.": "Ойын жүктелмеді. Бетті жаңартыңыз.", "Нет связи. Проверьте интернет и попробуйте ещё раз": "Байланыс жоқ. Интернетті тексеріп, қайта көріңіз", "Нет связи, пробую ещё раз": "Байланыс жоқ, қайта көріп жатырмын", "Сервер занят. Попробуйте ещё раз через минуту": "Сервер бос емес. Бір минуттан кейін қайта көріңіз", "Сервер занят, пробую ещё раз": "Сервер бос емес, қайта көріп жатырмын",
 
   "Имя или прозвище": "Атыңыз немесе лақап атыңыз", "Как вас зовут в игре": "Ойындағы атыңыз", "Напишите имя, чтобы друг вас узнал": "Досыңыз танысын, атыңызды жазыңыз", "Скопировать ссылку": "Сілтемені көшіру", "Ссылка скопирована": "Сілтеме көшірілді", "Отправить": "Жіберу", "Асық ату": "Асық ату",
-  "Без линии прицела, 15 секунд на бросок, ветер и хан за 3 очка.": "Көздеу сызығы жоқ, бір лақтыруға 15 секунд, жел бар, хан 3 ұпай береді.", "Партия идёт в таблицу сезона, ваше имя увидят все игроки.": "Ойын маусым кестесіне түседі, атыңызды барлық ойыншы көреді.",
+  "Без линии прицела, 15 секунд на бросок, ветер, хан за 3 очка и случайные события.": "Көздеу сызығы жоқ, бір лақтыруға 15 секунд, жел бар, хан 3 ұпай береді, кездейсоқ оқиғалар болады.", "Партия идёт в таблицу сезона, ваше имя увидят все игроки.": "Ойын маусым кестесіне түседі, атыңызды барлық ойыншы көреді.",
   "Обычная": "Кәдімгі", "Сложная": "Күрделі", "Видна линия прицела, думать можно сколько угодно.": "Көздеу сызығы көрінеді, ойлануға уақыт шектеусіз.",
   "Код": "Код", "Код игры": "Ойын коды", "Дуэль": "Жекпе-жек", "Арена": "Алаң", "Позвать друга": "Досты шақыру", "Друг уже прислал код?": "Досыңыз код жіберді ме?", "Войти": "Кіру",
   "Сложная дуэль": "Күрделі жекпе-жек", "Кто первым наберёт 8 очков, тот победил.": "8 ұпайды бірінші жинаған жеңеді.", "Не сейчас": "Қазір емес", "Сложная дуэль: {0}": "Күрделі: {0}", "Первым бросает {0}.": "Бірінші лақтыратын: {0}.", "Вы бросаете первым.": "Бірінші сіз лақтырасыз.",
@@ -1102,8 +1246,60 @@ const KK = Object.assign(Object.create(null), {
   "Вход по почте ещё не включён": "Поштамен кіру әлі қосылмаған", "Почта уже привязана": "Пошта бұрын байланған", "Письмо уже отправлено. Новое можно попросить через минуту": "Хат жіберілген. Жаңасын бір минуттан кейін сұрауға болады", "Слишком много писем. Попробуйте позже": "Хат тым көп. Кейінірек көріңіз", "Письмо не отправилось. Попробуйте позже": "Хат жіберілмеді. Кейінірек көріңіз", "Код больше не действует. Попросите новый": "Код енді жарамсыз. Жаңасын сұраңыз", "Код не подошёл. Проверьте цифры": "Код сәйкес келмеді. Сандарды тексеріңіз", "Неизвестное действие": "Белгісіз әрекет", "Ошибка сервера, попробуйте ещё раз": "Сервер қатесі, қайта көріңіз", "Неверный запрос": "Сұрау қате",
 
   "Уровни": "Деңгейлер", "Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.": "Артқа тартып, жіберіңіз. Неғұрлым алысқа тартсаңыз, соғұрлым күшті ұшады, бірақ дәлдігі азаяды.", "Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.": "Асық шеңберден шықса, ол сіздікі. Ішінде қалса, орнына қайтады.", "За выбитый асык даётся ещё один бросок, с края круга.": "Асық шығарсаңыз, шеңбердің шетінен тағы бір рет лақтырасыз.", "Стрелки по бокам сдвигают сақа вдоль линии.": "Бүйірдегі бағыттамалар сақаны сызық бойымен жылжытады.", "Как лёг сақа после броска:": "Лақтырғаннан кейін сақа қалай түсті:",
-  "За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24 и 36.": "Негізге «Асық ату» федерациясының ережесі алынды: асықтар шеңбердің ортасына қатар тігіледі, 15 асықтың сегізін бірінші шығарған жеңеді. 12, 24 және 36-деңгейлер осылай өтеді.",
+  "За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.": "Негізге «Асық ату» федерациясының ережесі алынды: асықтар шеңбердің ортасына қатар тігіледі, 15 асықтың сегізін бірінші шығарған жеңеді. 12, 24, 36 және 48-деңгейлер осылай өтеді.",
   "Раскладываем асыки…": "Асық тігіп жатырмыз…", "Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа": "Ойын алаңы. Бағыттамалар бағыт пен күшті өзгертеді, бос орын пернесі лақтырады, A және D сақаны жылжытады", "Моя статистика и кабинет": "Статистика және кабинет", "Уровни 1–12": "1–12-деңгейлер", "Уровни 13–24": "13–24-деңгейлер", "Уровни 25–36": "25–36-деңгейлер", "Начать уровень заново": "Деңгейді қайта бастау", "Сдвинуть сақа влево": "Сақаны солға жылжыту", "Сдвинуть сақа вправо": "Сақаны оңға жылжыту", "Закрыть": "Жабу",
+  "Дуга": "Доға",
+  "Прямо не пройти. Нажмите «Закрутка», и сақа обойдёт камни по дуге": "Тура жол жоқ. «Айналдыру» түймесін басыңыз, сақа тастарды доғамен айналып өтеді",
+  "Туман": "Тұман",
+  "Асыки видно три секунды, потом их закроет туман. Запомните, где они стоят": "Асықтар үш секунд көрінеді, содан кейін оларды тұман жабады. Қай жерде тұрғанын есте сақтаңыз",
+  "Перевал": "Асу",
+  "Туман и камни. Запомните место хана и закрутите сақа к нему": "Тұман мен тастар. Ханның орнын есте сақтап, сақаны соған қарай айналдырыңыз",
+  "Алтынай": "Алтынай",
+  "Чемпионка Алтая. Дуэль до 6 асыков в тумане": "Алтай чемпионы. Тұмандағы 6 асыққа дейінгі жекпе-жек",
+  "Беркут": "Бүркіт",
+  "Беркут унесёт асык, над которым кружит. Выбейте его раньше, и получите ещё бросок": "Бүркіт үстінде айналып ұшқан асықты алып кетеді. Одан бұрын шығарсаңыз, тағы бір лақтыру беріледі",
+  "Сила алшы": "Алшы күші",
+  "Как лёг сақа, таков следующий бросок: алшы бьёт сильнее, бүк точнее": "Сақа қалай түссе, келесі лақтыру сондай: алшы күштірек соғады, бүк дәлірек",
+  "Охота": "Аң аулау",
+  "Беркут охотится за ханом и каждый раз уносит его на новое место": "Бүркіт ханды аулайды және оны әр жолы жаңа орынға апарады",
+  "Бүркітші": "Бүркітші",
+  "Охотник с беркутом. За асык, который отметил беркут, даётся лишнее очко": "Бүркіт ұстаған аңшы. Бүркіт белгілеген асық үшін қосымша ұпай беріледі",
+  "Тесный круг": "Тар шеңбер",
+  "После каждого промаха круг сужается: выбить легче, но бросков меньше": "Әр мүлт кеткен сайын шеңбер тарылады: шығару оңайырақ, бірақ лақтыру азаяды",
+  "Кочевье": "Көш",
+  "Круг сужается, а беркут переставляет асыки. Обойдите камни дугой": "Шеңбер тарылады, ал бүркіт асықтардың орнын ауыстырады. Тастарды доғамен айналып өтіңіз",
+  "Наурыз-көже": "Наурыз көже",
+  "Семь асыков, как семь частей наурыз-көже, и нужны все. Здесь туман, беркут, круг и сила стороны": "Наурыз көженің жеті дәміндей жеті асық, бәрі керек. Мұнда тұман, бүркіт, шеңбер және сақаның жатысы бар",
+  "Наурызбек": "Наурызбек",
+  "Последняя партия: 15 асыков, до 8. Каждый круг что-то случается, но одинаково для обоих": "Соңғы ойын: 15 асық, 8-ге дейін. Ойын барысында бірдеңе болып тұрады, бірақ екеуіңізге де бірдей",
+  "Проводите пальцем посередине экрана, а не с края": "Саусақты экранның шетінен емес, ортасынан жүргізіңіз",
+  "Алтай": "Алтай",
+  "Наурыз": "Наурыз",
+  "Туман: асыки видно три секунды, запомните места": "Тұман: асықтар үш секунд көрінеді, орнын есте сақтаңыз",
+  "Беркут: +1 очко": "Бүркіт: +1 ұпай",
+  "Беркут: выбейте асык под ним, и получите лишнее очко": "Бүркіт: астындағы асықты шығарсаңыз, қосымша ұпай аласыз",
+  "Круг уже": "Шеңбер тар",
+  "Круг стал уже: асыки ближе к краю": "Шеңбер тарылды: асықтар шетке жақын",
+  "Алшы: сильнее": "Алшы: күштірек",
+  "Алшы: сақа бьёт сильнее": "Алшы: сақа күштірек соғады",
+  "Бүк: точнее": "Бүк: дәлірек",
+  "Обычный бросок": "Кәдімгі лақтыру",
+  "Закрутить влево": "Солға айналдыру",
+  "Закрутить вправо": "Оңға айналдыру",
+  "Теперь проведите пальцем вбок: туда сақа и повернёт": "Енді саусағыңызды бүйірге жүргізіңіз: сақа сол жаққа бұрылады",
+  "Беркут: +1": "Бүркіт: +1",
+  "Ещё бросок!": "Тағы бір лақтыру!",
+  "Прицельтесь и отпустите, как обычно. Потом закрутите": "Әдеттегідей көздеп, жіберіңіз. Содан кейін айналдырыңыз",
+  "По ходу игры случается разное, у обоих одинаково: туман, беркут, узкий круг или сильный сақа.": "Ойын барысында екеуіңізге де бірдей оқиғалар болады: тұман, бүркіт, тар шеңбер немесе күшті сақа.",
+  "С событиями": "Оқиғалы",
+  "Без событий": "Оқиғасыз",
+  "Дуэль с событиями": "Оқиғалы жекпе-жек",
+  "Игра обновилась. Обновите страницу и зайдите ещё раз": "Ойын жаңарды. Бетті жаңартып, қайта кіріңіз",
+  "Закрутка": "Айналдыру",
+  "Отмена": "Болдырмау",
+  "Бросить": "Лақтыру",
+  "Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.": "«Айналдыру» түймесі жекпе-жекте және 37-деңгейден бастап бар: көздеңіз, жіберіңіз, содан кейін саусақты бүйірге жүргізіңіз. Сақа доғамен ұшады.",
+  "Уровни 37–48": "37–48-деңгейлер",
 });
 </script>
 <script>
@@ -1139,6 +1335,7 @@ const KK = Object.assign(Object.create(null), {
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
   let Online = null, net = null, day = null, bot = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
   const me = () => net ? net.me : 0, foeName = () => net ? net.foe : tr(M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -1187,7 +1384,7 @@ const KK = Object.assign(Object.create(null), {
   function rise() {                                    // one step up; false: the player has to ask twice
     if (!$("sheet").hidden) return show("sheet", false);
     if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
-    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500) { asked = Date.now(); say(tr("Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
+    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500 || locked && Date.now() - asked > 3500) { asked = Date.now(); say(tr(locked ? "Проводите пальцем посередине экрана, а не с края" : "Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
     if (pane !== "home") menu("home");
   }
   const deeper = f => { up = f; settle(); };
@@ -1198,34 +1395,39 @@ const KK = Object.assign(Object.create(null), {
     if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
-    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур" };
+    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз" };
     if (page < 0) page = Math.floor(n / 12); document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
     $("play").innerHTML = `${tr("Играть")}<small>${n + 1}. ${tr(LEVELS[n].name)}</small>`; $("play").onclick = () => start(n);
     $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
-    $("sm1").textContent = tr(save.stars[n] ? "36 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
-    $("levels").innerHTML = [["felt", "steppe", "ice"], ["jailau", "sand", "night"], ["charyn", "caspi", "baikonur"]][page].map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
+    $("sm1").textContent = tr(save.stars[n] ? "48 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
+    $("levels").innerHTML = [["felt", "steppe", "ice"], ["jailau", "sand", "night"], ["charyn", "caspi", "baikonur"], ["altai", "burkit", "nauryz"]][page].map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
       `<button data-l="${i}" ${i > n ? "disabled" : ""} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${i > n ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
     measure();
   }
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title) {                             // i: a level's number, or a whole level made for friends
-    Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = 0;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("air", !!M.L.hard); app.classList.toggle("hard", !!M.L.hard); shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
+    Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = false; prey = null; rim = M.T.R; bird = null;
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
   }
   function start(i) {
     net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
-  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
+  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = me(), b = 1 - a;
     if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${pip(M.score[a], L.duel, "b")}</p></div><div class="side foe ${M.turn === b ? "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${pip(M.score[b], L.duel, "b")}</p></div>`;
-    else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, L.throws, "s")}</p></div>`;
-    else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, L.throws, "s")}</p></div>`;
+    else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
+    else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
   const wing = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg>';
+  /* what is special about this throw: its name stays at the top, a longer line says it once when it begins */
+  const MOOD = { fog: ["Туман", "Туман: асыки видно три секунды, запомните места"], eagle: ["Беркут: +1 очко", "Беркут: выбейте асык под ним, и получите лишнее очко"], ring: ["Круг уже", "Круг стал уже: асыки ближе к краю"], alshy: ["Алшы: сильнее", "Алшы: сақа бьёт сильнее"], buk: ["Бүк: точнее", ""] };
+  function chip() {
+    const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""); e.hidden = !k; if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
+  }
   function air() {                                     // the wind of this throw
-    if (!M.L.hard) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = `<span>${tr(w ? "Ветер" : "Штиль")}</span>` + wing.repeat(Math.abs(w));
+    chip(); if (!M.L.hard) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = `<span>${tr(w ? "Ветер" : "Штиль")}</span>` + wing.repeat(Math.abs(w));
     e.setAttribute("aria-label", w ? tr(w < 0 ? "Ветер влево, сила {0} из 3" : "Ветер вправо, сила {0} из 3", Math.abs(w)) : tr("Ветра нет"));
   }
   /* seconds left for the throw. In a duel with a friend the server keeps the time, against a bot the game does */
@@ -1235,7 +1437,7 @@ const KK = Object.assign(Object.create(null), {
     const n = Math.max(0, Math.min(15, Math.ceil(v))); if (n !== shown) { shown = n; $("tick").textContent = n; $("tick").className = n < 6 ? "low" : ""; if (n && n < 6 && state === "aim") Snd.tap(); }
     if (v > 0) return;
     if (state === "net") { if (v < -2.2) Online.late(); return; }
-    if (pow > 0 && (drag || ctrlKeys)) { drag = null; return fire(); }          // already pulled back: the сақа flies as it is
+    if (pow > 0 && (drag || ctrlKeys || locked)) { drag = null; return fire(); }          // already pulled back: the сақа flies as it is
     drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say(tr("Время вышло, ход переходит")); return Online.late(); }
     M.log.push({ late: 1 }); M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say(tr("Время вышло, ход переходит")); }
   }
@@ -1243,29 +1445,39 @@ const KK = Object.assign(Object.create(null), {
 
   /* ---------- the turn ---------- */
   function turn() {
-    ang = 0; pow = 0; drag = null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
-    saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
+    ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
+    saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
-    state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true;
+    state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
+    if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
-  function shoot(a, p) {
-    lesson = false; show("left", false); show("right", false);
-    const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
+  function shoot(a, p, c) {
+    lesson = locked = false; show("left", false); show("right", false); knob();
+    const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     state = "fly"; t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
   }
-  function shift(d) { if (state === "aim" && level !== 0) { sx = Math.max(-24, Math.min(24, sx + d * 8)); saka.x = sx; Snd.tap(); dirty = true; } }
+  /* the twist: press the button, aim as usual and let go, then draw a finger to the side. The arrows and the button «Бросить» do the same without a gesture */
+  const canTwist = () => M && !M.L.hop && !!(M.L.curl || net || bot || day || next() > 35), taught = () => save.stars[36] > 0 || wish2 && M.log.some(s => s.cur);
+  function knob() {
+    const mine = state === "aim" && M.turn === me(), on = mine && canTwist(); show("curl", on && !locked); show("lock", on && locked); $("curl").setAttribute("aria-pressed", twist); $("curl").classList.toggle("hint", on && !twist && level === 36 && !taught());
+    for (const [id, a, b] of [["left", "Сдвинуть сақа влево", "Закрутить влево"], ["right", "Сдвинуть сақа вправо", "Закрутить вправо"]]) { $(id).classList.toggle("spin", locked); $(id).setAttribute("aria-label", tr(locked ? b : a)); }
+  }
+  function lock(on) { locked = on; cur = 0; if (!on) pow = 0; knob(); dirty = true; if (on) say(tr("Теперь проведите пальцем вбок: туда сақа и повернёт"), taught() ? 1800 : 5000); }
+  const turnBy = d => { cur = Math.max(-1, Math.min(1, Math.round((cur + d) * 4) / 4)); Snd.tap(); dirty = true; };
+  function shift(d) { if (state === "aim" && locked) return turnBy(d * .25); if (state === "aim" && level !== 0) { sx = Math.max(-24, Math.min(24, sx + d * 8)); saka.x = sx; Snd.tap(); dirty = true; } }
 
   function puff(x, y, n, v) {
-    if (calm) return; const c = { felt: ["#9fe6d6", "#f8ecd0"], steppe: ["#e8b27a", "#c98a56"], ice: ["#ffffff", "#c9efff"], jailau: ["#d6f29a", "#7fc04b"], sand: ["#fff0c4", "#e2b26c"], night: ["#ffbd7a", "#8d86c9"], charyn: ["#ffc08a", "#b45b3a"], caspi: ["#eafffb", "#e6cf9a"], baikonur: ["#dfe8ff", "#ffc845"] }[M.L.place];
+    if (calm) return; const c = { felt: ["#9fe6d6", "#f8ecd0"], steppe: ["#e8b27a", "#c98a56"], ice: ["#ffffff", "#c9efff"], jailau: ["#d6f29a", "#7fc04b"], sand: ["#fff0c4", "#e2b26c"], night: ["#ffbd7a", "#8d86c9"], charyn: ["#ffc08a", "#b45b3a"], caspi: ["#eafffb", "#e6cf9a"], baikonur: ["#dfe8ff", "#ffc845"], altai: ["#d9f2ff", "#8fb7a8"], burkit: ["#ffe2a6", "#c08a3e"], nauryz: ["#ffe27a", "#ff8a5c"] }[M.L.place];
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = Math.random() * v; dust.push({ x, y, z: 1, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 8 + Math.random() * 24, r: .25 + Math.random() * .6, o: .8, l: 1, c: c[i % 2] }); }
     if (dust.length > 160) dust.splice(0, dust.length - 160);
   }
   function roll(b, dt) {
     const v = Math.hypot(b.vx, b.vy), per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a);
-    if (b.fly > 0) { const u = 1 - b.fly / b.way; b.roll -= v * dt * .5; b.z = 1 + 4 * u * (1 - u) * b.way * .24; }
+    if (b.saka) { b.roll = v > 26 || b.fly > 0 ? b.rol : b.roll + (Math.round(b.rol / 3) * 3 - b.roll) * Math.min(1, dt * 16); if (b.fly > 0) { const u = 1 - b.fly / b.way; b.z = 1 + 4 * u * (1 - u) * b.way * .24; } else if (v > 26) { b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); } else b.z *= Math.max(0, 1 - dt * 12); }      // the rules decide how it turns over
+    else if (b.fly > 0) { const u = 1 - b.fly / b.way; b.roll -= v * dt * .5; b.z = 1 + 4 * u * (1 - u) * b.way * .24; }
     else if (v > 26) { b.roll -= per * dt / (4.4 * b.k) / .5236; b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); }
     else { const to = Math.round(b.roll / 3) * 3; b.roll += (to - b.roll) * Math.min(1, dt * 16); b.z *= Math.max(0, 1 - dt * 12); }
   }
@@ -1287,10 +1499,11 @@ const KK = Object.assign(Object.create(null), {
     if (T.n >= 2160 || !T.moving() && T.all().every(b => Math.abs(b.roll - Math.round(b.roll / 3) * 3) < .12)) land();
   }
   function land() {
-    const T = M.T, who = M.turn, pose = ((Math.round(saka.roll / 3) * 3) % 12 + 12) % 12, last = saka;
+    const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
     const r = M.finish(); ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
+    prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
       const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
       if (r.n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (r.n > 2 ? "Керемет!" : "Жақсы!") + " ×" + r.n, c: "#ffd76a" });
@@ -1299,8 +1512,8 @@ const KK = Object.assign(Object.create(null), {
     hud(); state = "back"; t0 = clock;
   }
   function back() {
-    const p = Math.min(1, (clock - t0) / (M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
-    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * 5 : 0; }
+    const p = Math.min(1, (clock - t0) / (prey ? 1 : M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
+    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * (prey && prey.b === b ? 13 : 5) : 0; }
     for (const b of ghosts) { b.fade = e; b.z = e * 9; }
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
@@ -1322,30 +1535,35 @@ const KK = Object.assign(Object.create(null), {
   function think() {                                  // a few milliseconds a frame, so that a slow phone doesn't stumble
     if (!ai) ai = { n: 0, best: null }; ai.t = 0;
     for (const t = performance.now(); ai.n < (M.L.tries || 27) && (!ai.t || performance.now() - t < 5); ai.n++, ai.t = 1) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
-    if (ai.n >= (M.L.tries || 27) && clock - t0 > .7) { ai.a = shake(ai.best, M.near, M.L.sd, Math.random); state = "foe"; t0 = clock; ai.x0 = sx; }
+    if (ai.n >= (M.L.tries || 27) && clock - t0 > .7) { ai.a = shake(ai.best, M.near, M.L.sd * (M.fog ? 1.35 : 1) * M.sharp, Math.random); state = "foe"; t0 = clock; ai.x0 = sx; }
   }
   function foe() {
-    const p = Math.min(1, (clock - t0) / .85), e = p * p * (3 - 2 * p); sx = saka.x = ai.x0 + (ai.a.x - ai.x0) * Math.min(1, e * 1.6); ang = ai.a.ang * e; pow = ai.a.pow * e;
-    if (p === 1) { sx = ai.a.x; if (net) M.T.clk = ai.a.clk; shoot(ai.a.ang, ai.a.pow); }
+    const p = Math.min(1, (clock - t0) / .85), e = p * p * (3 - 2 * p); sx = saka.x = ai.x0 + (ai.a.x - ai.x0) * Math.min(1, e * 1.6); ang = ai.a.ang * e; pow = ai.a.pow * e; cur = (ai.a.cur || 0) * e;
+    if (p === 1) { sx = ai.a.x; if (net) M.T.clk = ai.a.clk; shoot(ai.a.ang, ai.a.pow, ai.a.cur); }
   }
 
   /* ---------- controls: pull back like a slingshot, or push forward, both work ---------- */
   const full = () => Math.max(95, Math.min(165, H * .2)), lim = 1.2;
   function setAim(x, y) {
+    if (locked) { cur = Math.max(-1, Math.min(1, Math.round((x - drag.x) / Math.max(56, Math.min(90, W * .2)) * 20) / 20)); dirty = true; return; }
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m, -dy * m || 1e-6))); dirty = true;
   }
-  cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; pow = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
-  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) fire(); dirty = true; });
-  cv.addEventListener("pointercancel", () => { drag = null; pow = 0; dirty = true; });
+  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } dirty = true; });
+  cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
   cv.addEventListener("contextmenu", e => e.preventDefault());
-  function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8, pow); }
+  function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp, pow, cur); }
+  $("curl").onclick = () => { Snd.tap(); twist = wish2 = !twist; if (twist) say(tr("Прицельтесь и отпустите, как обычно. Потом закрутите"), 3200); else cur = 0; knob(); dirty = true; };
+  $("cgo").onclick = () => { Snd.wake(); if (state === "aim" && locked && pow > 0) fire(); }; $("cno").onclick = () => { Snd.tap(); if (state === "aim") lock(false); };
   addEventListener("keydown", e => {
     if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
     const k = e.key.toLowerCase(), big = e.shiftKey ? 3 : 1; Snd.wake();
     if (k === "escape") return rise(); if ((k === "r" || k === "к") && level >= 0) return start(level);
     if (state !== "aim") return;
+    if (canTwist() && (k === "q" || k === "й" || k === "e" || k === "у")) return turnBy(k === "q" || k === "й" ? -.25 : .25);
+    if (locked && (k === "escape" || k === "backspace")) return lock(false); if (locked && (k === " " || k === "enter")) { if (!(document.activeElement && document.activeElement.closest("button"))) { e.preventDefault(); fire(); } return; }
     if (k === "a" || k === "ф") return shift(-1); if (k === "d" || k === "в") return shift(1);
     if (k.startsWith("arrow")) { if (!pow) pow = .6; if (k === "arrowleft") ang = Math.max(-lim, ang - .012 * big); if (k === "arrowright") ang = Math.min(lim, ang + .012 * big); if (k === "arrowup") pow = Math.min(1, pow + .03 * big); if (k === "arrowdown") pow = Math.max(.08, pow - .03 * big); ctrlKeys = true; dirty = true; e.preventDefault(); }
     if ((k === " " || k === "enter") && pow > 0 && ctrlKeys && !(document.activeElement && document.activeElement.closest("#hud"))) { e.preventDefault(); fire(); }
@@ -1383,6 +1601,18 @@ const KK = Object.assign(Object.create(null), {
   $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
+  /* ---------- fog, the eagle, the narrowing circle ---------- */
+  const faint = calm || matchMedia("(prefers-contrast: more)").matches;      // for them the fog waits longer and pale shapes stay visible
+  const T0 = id => id < 0 ? null : M.T.bones.find(b => b.id === id);
+  function sky(dt) {
+    const T = M.T; rim += (T.R - rim) * Math.min(1, dt * 5); if (Math.abs(rim - T.R) < .06) rim = T.R;
+    if (M.fog && ["aim", "net", "think", "foe"].includes(state)) { const see = (Asyk.SEE + (M.count ? 0 : 2.5)) * (faint ? 2 : 1), t = state === "foe" ? 9 : clock - t0; mist = Math.max(mist, Math.min(1, Math.max(0, (t - see + 1.2) / 1.2))); } else if (mist) mist = Math.max(0, mist - dt * 2.2);
+    const b = state === "back" && prey ? prey.b : T0(T.mark); if (!b && !bird) return;
+    if (!bird) bird = { x: -M.L.R - 30, y: -M.L.R - 20, a: 0, z: 14, v: 0 }; if (!b) { bird.x += dt * 60; bird.y -= dt * 45; bird.a = .9; bird.v += dt; if (bird.v > 1.6) bird = null; return; } bird.v = 0;
+    const lift = state === "back" && prey, r = lift || calm ? 0 : 7.5, w = clock * 1.25, tx = b.x + Math.cos(w) * r, ty = b.y + Math.sin(w) * r * .8 - (calm && !lift ? 7 : 0), ox = bird.x, oy = bird.y, k = calm && !lift ? 1 : Math.min(1, dt * (lift ? 14 : 4.5)); bird.x += (tx - bird.x) * k; bird.y += (ty - bird.y) * k; bird.z += ((lift ? b.z + 4 : 11) - bird.z) * Math.min(1, dt * 8);
+    const mx = bird.x - ox, my = bird.y - oy; if (!calm && Math.hypot(mx, my) > dt * 3) { let d = Math.atan2(mx, -my) - bird.a; d -= Math.round(d / 6.2832) * 6.2832; bird.a += d * Math.min(1, dt * 7); } bird.t = calm ? 0 : clock; bird.beat = lift || Math.hypot(mx, my) > dt * 30;
+  }
+
   /* ---------- the loop ---------- */
   let prev = 0, bad = 0;
   function frame(now) {
@@ -1392,19 +1622,21 @@ const KK = Object.assign(Object.create(null), {
     let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
     if (slow > 0) { slow -= dt; dt *= .32; } clock += dt;
     if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
-    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
+    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || locked && !cur && !calm && !taught() || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
+    if (M) sky(dt);
     let hand = null, aim = null; const away = M.T.movers.length && M.near ? 1 : 0; aside += (away - aside) * Math.min(1, dt * 7); for (const m of M.T.movers) if (aside < .01 || !m.to) m.to = m.x < 0 ? -1 : 1;
     if (saka && (state === "aim" || state === "foe" || state === "net")) {
       let a = ang, p = pow;
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }
+      if (locked && !cur && !drag && !calm && !taught()) { const c = (clock * .55) % 1, q = Math.sin(c * Math.PI * 2), o = px(sx, saka.y); hand = { x: (o[0] + q * 62) * D, y: Math.min(H - 34, o[1] + 52) * D, k: D }; }
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
-      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? 24 + 34 * p : 0.01, hop: M.T.hop(M.near, p), spread: spread(p), slope: M.L.slope, blind: !!M.L.hard };
+      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 34 + 50 * p : 24 + 34 * p) : 0.01, hop: M.T.hop(M.near, p), spread: spread(p) * M.sharp, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    Art.scene(g, V, bg, { R: M.L.R, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
 
   /* ---------- playing with friends (only in the site's build; this file sits inside game.js) ----------
@@ -1448,19 +1680,20 @@ const KK = Object.assign(Object.create(null), {
     }
 
     /* ----- duel ----- */
-    const HARDTIP = "Без линии прицела, 15 секунд на бросок, ветер и хан за 3 очка.", OPEN = "Партия идёт в таблицу сезона, ваше имя увидят все игроки.";
+    const HARDTIP = "Без линии прицела, 15 секунд на бросок, ветер, хан за 3 очка и случайные события.", EVTIP = "По ходу игры случается разное, у обоих одинаково: туман, беркут, узкий круг или сильный сақа.", mixing = () => !!id.hard || id.mix !== false, thin = s => ({ x: s.x, ang: s.ang, pow: s.pow, clk: s.clk, cur: s.cur || 0 }), OPEN = "Партия идёт в таблицу сезона, ваше имя увидят все игроки.";
     function modes(tip, alone) {
       const box = el("div", {}), draw = () => box.replaceChildren(...[el("div", { cls: "seg" }, ...["Обычная", "Сложная"].map((t, i) => el("button", { text: t, "aria-pressed": String(!!id.hard === !!i), on: () => { id.hard = !!i; keepId(); press1(); draw(); } }))),
-        el("p", { cls: "ask", text: id.hard ? tr(HARDTIP) + (alone ? "" : " " + tr(OPEN)) : "Видна линия прицела, думать можно сколько угодно." }), tip && el("p", { cls: "ask", text: tip })].filter(Boolean)); draw(); return box;
+        el("p", { cls: "ask", text: id.hard ? tr(HARDTIP) + (alone ? "" : " " + tr(OPEN)) : "Видна линия прицела, думать можно сколько угодно." }),
+        !id.hard && el("div", { cls: "seg" }, ...["С событиями", "Без событий"].map((t, i) => el("button", { text: t, "aria-pressed": String(mixing() === !i), on: () => { id.mix = !i; keepId(); press1(); draw(); } }))), !id.hard && mixing() && el("p", { cls: "ask", text: EVTIP }), tip && el("p", { cls: "ask", text: tip })].filter(Boolean)); draw(); return box;
     }
     function duel() {
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard) agree(c); else oops(r.error); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1 }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard) agree(c); else oops(r.error); }
     function agree(c) { const own = $("nt").textContent === tr("Дуэль"); card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Кто первым наберёт 8 очков, тот победил.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
@@ -1468,7 +1701,7 @@ const KK = Object.assign(Object.create(null), {
     function rival(k) { card(tr("Соперник: {0}", tr(BOTS[k].name)), [modes("", true), el("label", { text: "Арена" }), arenas(), el("p", { cls: "gap" }), big("Играть", () => { press1(); fight(k); })]); }
     function fight(k) {
       show("net", false); net = day = null; pane = "solo"; const h = !!id.hard, n = bot && bot.k === k ? bot.n + 1 : 0, first = bot && bot.k === k ? 1 - bot.first : Math.random() < .5 ? 0 : 1, wins = bot && bot.k === k ? bot.wins : [0, 0]; bot = { k, n, first, wins };
-      open(Object.assign({}, h ? Asyk.hard(arena) : ARENA[arena], BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
+      const mix = mixing(); open(Object.assign({}, mix ? Asyk.mixed(arena, h) : h ? Asyk.hard(arena) : ARENA[arena], { curl: true }, BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h, mix }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
     }
     function botEnd(gift) {
       const win = M.over === "win", b = bot; b.wins[win ? 0 : 1]++; if (win) { save.stat.bots++; keep(); saved(); Snd.win(true); } else Snd.lose();
@@ -1524,17 +1757,17 @@ const KK = Object.assign(Object.create(null), {
       if (v.round !== net.round) return deal(v); if (state === "aim" && v.shots.length > net.done) { drag = null; pow = 0; state = "net"; show("left", false); show("right", false); } pump();      // the clock ran out while this phone was away
     }
     function lobby(v) {
-      card("Ждём друга", [el("p", { cls: "mid", text: `${tr(v.hard ? "Сложная дуэль" : "Обычная дуэль")}, ${tr("арена: {0}", tr(ARENA[v.arena].name))}. ${tr("Отправьте другу ссылку или код:")}` }), el("div", { cls: "code", text: v.code }), ...invite(link("d", v.code), v.hard ? "Сыграем в асыки? Заходи в сложную дуэль" : "Сыграем в асыки? Заходи в дуэль"), el("p", { cls: "mid", text: "Игра начнётся сама, когда друг зайдёт. Эту страницу не закрывайте." }), soft("Отменить игру", () => { Snd.tap(); forget(); leave(); })], leave);
+      card("Ждём друга", [el("p", { cls: "mid", text: `${tr(v.hard ? "Сложная дуэль" : v.mix ? "Дуэль с событиями" : "Обычная дуэль")}, ${tr("арена: {0}", tr(ARENA[v.arena].name))}. ${tr("Отправьте другу ссылку или код:")}` }), el("div", { cls: "code", text: v.code }), ...invite(link("d", v.code), v.hard ? "Сыграем в асыки? Заходи в сложную дуэль" : "Сыграем в асыки? Заходи в дуэль"), el("p", { cls: "mid", text: "Игра начнётся сама, когда друг зайдёт. Эту страницу не закрывайте." }), soft("Отменить игру", () => { Snd.tap(); forget(); leave(); })], leave);
     }
-    const rules = v => v.hard ? Asyk.hard(v.arena) : ARENA[v.arena];
+    const rules = v => v.mix ? Asyk.mixed(v.arena, v.hard) : v.hard ? Asyk.hard(v.arena) : ARENA[v.arena];
     function deal(v) {                                   // a new round, or coming back into a running one
-      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard) M.load(v.m); hud();
+      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), tr(v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix) M.load(v.m); hud();
       if (M.over) { state = "wait"; t0 = clock; } else { turn(); if (!v.shots.length) say((M.turn === net.me ? tr("Вы бросаете первым.") : tr("Первым бросает {0}.", net.foe)) + " " + (v.hard ? tr("Звание соперника: {0}.", tr(RANKS[rank(v.p[1 - v.me].pts)][1])) + " " : "") + tr(M.L.tip), 5500); }
     }
     function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++];
       if (s.late) { M.pass(); hud(); next(); if (!M.over) say(s.w === net.me ? tr("Время вышло, ход переходит") : tr("{0} не успевает бросить", net.foe), 2600); return; } ai = { a: s, x0: sx }; M.T.clk = Math.max(0, s.clk - .85); $("say").classList.remove("on"); state = "foe"; t0 = clock; dirty = true; }
     async function sent(s) {
-      const n = net, k = n.done++; n.sending = true; const shot = { x: s.x, ang: s.ang, pow: s.pow, clk: s.clk }, r = await sure("shot", { code: n.code, round: n.round, n: k, shot }, () => net === n); if (net !== n) return;
+      const n = net, k = n.done++; n.sending = true; const shot = thin(s), r = await sure("shot", { code: n.code, round: n.round, n: k, shot }, () => net === n); if (net !== n) return;
       n.sending = false; if (r.ok) sync(r.view); else { n.round = 0; ask(); } if (state === "hold") next();
     }
     async function late() {                              // the 15 seconds are over: ask the server to pass the turn
@@ -1581,7 +1814,7 @@ const KK = Object.assign(Object.create(null), {
     async function intoTable(c) { c = String(c).trim().toUpperCase(); const r = await call("enter", { code: c, name: id.name }); if (!r.ok) return oops(r.error); my = r.me; by = pane = "pals"; if (mode === "menu") menu(); show("net", true); tab = Math.max(0, my.tables.findIndex(t => t.code === r.code)); when = "today"; board(); }
     async function begin() { const r = await call("begin"); if (!r.ok) return oops(r.error); if (mode !== "menu" && !day) return; show("net", false); net = null; pane = by; open(Asyk.daily(r.day), tr("Уровень дня, {0}", date(r.day))); day = { day: r.day, n: r.n, shots: [] }; hud(); turn(); say(tr(M.L.tip), 5200); }
     async function dayEnd(gift) {
-      M.points ? Snd.win() : Snd.lose(); id.wait = { day: day.day, n: day.n, shots: day.shots.map(s => ({ x: s.x, ang: s.ang, pow: s.pow, clk: s.clk })) }; keepId(); const res = { day: day.day, points: M.points, out: M.score[0], gift };
+      M.points ? Snd.win() : Snd.lose(); id.wait = { day: day.day, n: day.n, shots: day.shots.map(thin) }; keepId(); const res = { day: day.day, points: M.points, out: M.score[0], gift };
       card("Результат", [el("div", { cls: "big2", text: String(res.points) }), el("p", { cls: "mid", text: "Сохраняю результат…" })], leave); store(res);
     }
     async function store(res) {
@@ -1649,7 +1882,7 @@ const KK = Object.assign(Object.create(null), {
       } finally { busy = false; }
     }
     function tell() {
-      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : { x: s.x, ang: s.ang, pow: s.pow, clk: s.clk }) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, seed: M.seed, first: bot.first }); else g.level = level; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
+      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first }); else g.level = level; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
@@ -1666,12 +1899,12 @@ const KK = Object.assign(Object.create(null), {
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing() }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1 }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
@@ -1683,7 +1916,7 @@ const KK = Object.assign(Object.create(null), {
     const quit = async o => { const r = await call("cupout", Object.assign({ code: cup.code }, o)); if (!r.ok) return oops(r.error); if (o) { heed(r.cup); return drawCup(); } heed(null); leave(); };
     function sure2(title, text, yes, f) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); drawCup(); }))]); deeper(drawCup); }
     function drawCup() {
-      const c = cup, me = c.p[c.me], kids = [], kind = `${tr(c.hard ? "Сложная" : "Обычная")}, ${tr("арена: {0}", tr(ARENA[c.arena].name))}`;
+      const c = cup, me = c.p[c.me], kids = [], kind = `${tr(c.hard ? "Сложная" : c.mix ? "С событиями" : "Обычная")}, ${tr("арена: {0}", tr(ARENA[c.arena].name))}`;
       if (c.phase === "wait") {
         kids.push(el("p", { cls: "mid", text: `${kind}. ${tr("Отправьте друзьям ссылку или код:")}` }), el("div", { cls: "code", text: c.code }), ...invite(link("c", c.code), c.hard ? "Турнир по асыкам, сложная дуэль. Заходи!" : "Турнир по асыкам. Заходи!"), el("label", { cls: "gap", text: tr("Игроков: {0} из 8", c.p.length) }),
           el("ul", {}, ...c.p.map((p, i) => el("li", { cls: i === c.me ? "me" : "" }, el("i", { text: String(i + 1) }), el("span", { text: p.name + (i === c.me ? ` (${tr("вы")})` : "") }), c.boss && i !== c.me && act(el("button", { cls: "x", "aria-label": "Убрать", text: "×" }), () => quit({ i, name: p.name }))))),
@@ -1712,7 +1945,7 @@ const KK = Object.assign(Object.create(null), {
 
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
-      const st = /^#s=([0-3]{24,36})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
+      const st = /^#s=([0-3]{24,48})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
       if (st || d || t || q) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
       if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);

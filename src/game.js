@@ -30,6 +30,7 @@
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
   let Online = null, net = null, day = null, bot = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
   const me = () => net ? net.me : 0, foeName = () => net ? net.foe : tr(M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -78,7 +79,7 @@
   function rise() {                                    // one step up; false: the player has to ask twice
     if (!$("sheet").hidden) return show("sheet", false);
     if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
-    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500) { asked = Date.now(); say(tr("Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
+    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500 || locked && Date.now() - asked > 3500) { asked = Date.now(); say(tr(locked ? "Проводите пальцем посередине экрана, а не с края" : "Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
     if (pane !== "home") menu("home");
   }
   const deeper = f => { up = f; settle(); };
@@ -89,34 +90,39 @@
     if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
-    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур" };
+    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз" };
     if (page < 0) page = Math.floor(n / 12); document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
     $("play").innerHTML = `${tr("Играть")}<small>${n + 1}. ${tr(LEVELS[n].name)}</small>`; $("play").onclick = () => start(n);
     $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
-    $("sm1").textContent = tr(save.stars[n] ? "36 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
-    $("levels").innerHTML = [["felt", "steppe", "ice"], ["jailau", "sand", "night"], ["charyn", "caspi", "baikonur"]][page].map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
+    $("sm1").textContent = tr(save.stars[n] ? "48 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
+    $("levels").innerHTML = [["felt", "steppe", "ice"], ["jailau", "sand", "night"], ["charyn", "caspi", "baikonur"], ["altai", "burkit", "nauryz"]][page].map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
       `<button data-l="${i}" ${i > n ? "disabled" : ""} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${i > n ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
     measure();
   }
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title) {                             // i: a level's number, or a whole level made for friends
-    Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = 0;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("air", !!M.L.hard); app.classList.toggle("hard", !!M.L.hard); shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
+    Snd.hush(); level = typeof i === "number" ? i : -1; M = new Match(i); M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = false; prey = null; rim = M.T.R; bird = null;
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.mix || M.L.side); show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.hard); $("tick").hidden = !M.L.hard; } shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
   }
   function start(i) {
     net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
-  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
+  function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = me(), b = 1 - a;
     if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? "act" : ""}"><b>${tr("Вы")} ${M.score[a]}</b><p>${pip(M.score[a], L.duel, "b")}</p></div><div class="side foe ${M.turn === b ? "act" : ""}"><b>${M.score[b]} ${esc(foeName())}</b><p>${pip(M.score[b], L.duel, "b")}</p></div>`;
-    else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, L.throws, "s")}</p></div>`;
-    else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, L.throws, "s")}</p></div>`;
+    else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
+    else $("goal").innerHTML = `<div class="side"><b>${tr("Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
   const wing = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg>';
+  /* what is special about this throw: its name stays at the top, a longer line says it once when it begins */
+  const MOOD = { fog: ["Туман", "Туман: асыки видно три секунды, запомните места"], eagle: ["Беркут: +1 очко", "Беркут: выбейте асык под ним, и получите лишнее очко"], ring: ["Круг уже", "Круг стал уже: асыки ближе к краю"], alshy: ["Алшы: сильнее", "Алшы: сақа бьёт сильнее"], buk: ["Бүк: точнее", ""] };
+  function chip() {
+    const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""); e.hidden = !k; if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
+  }
   function air() {                                     // the wind of this throw
-    if (!M.L.hard) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = `<span>${tr(w ? "Ветер" : "Штиль")}</span>` + wing.repeat(Math.abs(w));
+    chip(); if (!M.L.hard) return; const w = M.breeze, e = $("wind"); e.className = w < 0 ? "l" : ""; e.innerHTML = `<span>${tr(w ? "Ветер" : "Штиль")}</span>` + wing.repeat(Math.abs(w));
     e.setAttribute("aria-label", w ? tr(w < 0 ? "Ветер влево, сила {0} из 3" : "Ветер вправо, сила {0} из 3", Math.abs(w)) : tr("Ветра нет"));
   }
   /* seconds left for the throw. In a duel with a friend the server keeps the time, against a bot the game does */
@@ -126,7 +132,7 @@
     const n = Math.max(0, Math.min(15, Math.ceil(v))); if (n !== shown) { shown = n; $("tick").textContent = n; $("tick").className = n < 6 ? "low" : ""; if (n && n < 6 && state === "aim") Snd.tap(); }
     if (v > 0) return;
     if (state === "net") { if (v < -2.2) Online.late(); return; }
-    if (pow > 0 && (drag || ctrlKeys)) { drag = null; return fire(); }          // already pulled back: the сақа flies as it is
+    if (pow > 0 && (drag || ctrlKeys || locked)) { drag = null; return fire(); }          // already pulled back: the сақа flies as it is
     drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say(tr("Время вышло, ход переходит")); return Online.late(); }
     M.log.push({ late: 1 }); M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say(tr("Время вышло, ход переходит")); }
   }
@@ -134,29 +140,39 @@
 
   /* ---------- the turn ---------- */
   function turn() {
-    ang = 0; pow = 0; drag = null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
-    saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
+    ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
+    saka = { x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
-    state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true;
+    state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
+    if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
-  function shoot(a, p) {
-    lesson = false; show("left", false); show("right", false);
-    const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
+  function shoot(a, p, c) {
+    lesson = locked = false; show("left", false); show("right", false); knob();
+    const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     state = "fly"; t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
   }
-  function shift(d) { if (state === "aim" && level !== 0) { sx = Math.max(-24, Math.min(24, sx + d * 8)); saka.x = sx; Snd.tap(); dirty = true; } }
+  /* the twist: press the button, aim as usual and let go, then draw a finger to the side. The arrows and the button «Бросить» do the same without a gesture */
+  const canTwist = () => M && !M.L.hop && !!(M.L.curl || net || bot || day || next() > 35), taught = () => save.stars[36] > 0 || wish2 && M.log.some(s => s.cur);
+  function knob() {
+    const mine = state === "aim" && M.turn === me(), on = mine && canTwist(); show("curl", on && !locked); show("lock", on && locked); $("curl").setAttribute("aria-pressed", twist); $("curl").classList.toggle("hint", on && !twist && level === 36 && !taught());
+    for (const [id, a, b] of [["left", "Сдвинуть сақа влево", "Закрутить влево"], ["right", "Сдвинуть сақа вправо", "Закрутить вправо"]]) { $(id).classList.toggle("spin", locked); $(id).setAttribute("aria-label", tr(locked ? b : a)); }
+  }
+  function lock(on) { locked = on; cur = 0; if (!on) pow = 0; knob(); dirty = true; if (on) say(tr("Теперь проведите пальцем вбок: туда сақа и повернёт"), taught() ? 1800 : 5000); }
+  const turnBy = d => { cur = Math.max(-1, Math.min(1, Math.round((cur + d) * 4) / 4)); Snd.tap(); dirty = true; };
+  function shift(d) { if (state === "aim" && locked) return turnBy(d * .25); if (state === "aim" && level !== 0) { sx = Math.max(-24, Math.min(24, sx + d * 8)); saka.x = sx; Snd.tap(); dirty = true; } }
 
   function puff(x, y, n, v) {
-    if (calm) return; const c = { felt: ["#9fe6d6", "#f8ecd0"], steppe: ["#e8b27a", "#c98a56"], ice: ["#ffffff", "#c9efff"], jailau: ["#d6f29a", "#7fc04b"], sand: ["#fff0c4", "#e2b26c"], night: ["#ffbd7a", "#8d86c9"], charyn: ["#ffc08a", "#b45b3a"], caspi: ["#eafffb", "#e6cf9a"], baikonur: ["#dfe8ff", "#ffc845"] }[M.L.place];
+    if (calm) return; const c = { felt: ["#9fe6d6", "#f8ecd0"], steppe: ["#e8b27a", "#c98a56"], ice: ["#ffffff", "#c9efff"], jailau: ["#d6f29a", "#7fc04b"], sand: ["#fff0c4", "#e2b26c"], night: ["#ffbd7a", "#8d86c9"], charyn: ["#ffc08a", "#b45b3a"], caspi: ["#eafffb", "#e6cf9a"], baikonur: ["#dfe8ff", "#ffc845"], altai: ["#d9f2ff", "#8fb7a8"], burkit: ["#ffe2a6", "#c08a3e"], nauryz: ["#ffe27a", "#ff8a5c"] }[M.L.place];
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = Math.random() * v; dust.push({ x, y, z: 1, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 8 + Math.random() * 24, r: .25 + Math.random() * .6, o: .8, l: 1, c: c[i % 2] }); }
     if (dust.length > 160) dust.splice(0, dust.length - 160);
   }
   function roll(b, dt) {
     const v = Math.hypot(b.vx, b.vy), per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a);
-    if (b.fly > 0) { const u = 1 - b.fly / b.way; b.roll -= v * dt * .5; b.z = 1 + 4 * u * (1 - u) * b.way * .24; }
+    if (b.saka) { b.roll = v > 26 || b.fly > 0 ? b.rol : b.roll + (Math.round(b.rol / 3) * 3 - b.roll) * Math.min(1, dt * 16); if (b.fly > 0) { const u = 1 - b.fly / b.way; b.z = 1 + 4 * u * (1 - u) * b.way * .24; } else if (v > 26) { b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); } else b.z *= Math.max(0, 1 - dt * 12); }      // the rules decide how it turns over
+    else if (b.fly > 0) { const u = 1 - b.fly / b.way; b.roll -= v * dt * .5; b.z = 1 + 4 * u * (1 - u) * b.way * .24; }
     else if (v > 26) { b.roll -= per * dt / (4.4 * b.k) / .5236; b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); }
     else { const to = Math.round(b.roll / 3) * 3; b.roll += (to - b.roll) * Math.min(1, dt * 16); b.z *= Math.max(0, 1 - dt * 12); }
   }
@@ -178,10 +194,11 @@
     if (T.n >= 2160 || !T.moving() && T.all().every(b => Math.abs(b.roll - Math.round(b.roll / 3) * 3) < .12)) land();
   }
   function land() {
-    const T = M.T, who = M.turn, pose = ((Math.round(saka.roll / 3) * 3) % 12 + 12) % 12, last = saka;
+    const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
     const r = M.finish(); ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
+    prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me()) {
       const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
       if (r.n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (r.n > 2 ? "Керемет!" : "Жақсы!") + " ×" + r.n, c: "#ffd76a" });
@@ -190,8 +207,8 @@
     hud(); state = "back"; t0 = clock;
   }
   function back() {
-    const p = Math.min(1, (clock - t0) / (M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
-    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * 5 : 0; }
+    const p = Math.min(1, (clock - t0) / (prey ? 1 : M.L.wave ? 1.15 : .45)), e = p * p * (3 - 2 * p);
+    for (const b of M.T.bones) { b.x = b.fx + (b.hx - b.fx) * e; b.y = b.fy + (b.hy - b.fy) * e; b.a = b.fa + (b.ha - b.fa) * e; b.roll = b.fr + (9 - b.fr) * e; b.z = Math.hypot(b.hx - b.fx, b.hy - b.fy) > 1 ? Math.sin(p * Math.PI) * (prey && prey.b === b ? 13 : 5) : 0; }
     for (const b of ghosts) { b.fade = e; b.z = e * 9; }
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
@@ -213,30 +230,35 @@
   function think() {                                  // a few milliseconds a frame, so that a slow phone doesn't stumble
     if (!ai) ai = { n: 0, best: null }; ai.t = 0;
     for (const t = performance.now(); ai.n < (M.L.tries || 27) && (!ai.t || performance.now() - t < 5); ai.n++, ai.t = 1) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
-    if (ai.n >= (M.L.tries || 27) && clock - t0 > .7) { ai.a = shake(ai.best, M.near, M.L.sd, Math.random); state = "foe"; t0 = clock; ai.x0 = sx; }
+    if (ai.n >= (M.L.tries || 27) && clock - t0 > .7) { ai.a = shake(ai.best, M.near, M.L.sd * (M.fog ? 1.35 : 1) * M.sharp, Math.random); state = "foe"; t0 = clock; ai.x0 = sx; }
   }
   function foe() {
-    const p = Math.min(1, (clock - t0) / .85), e = p * p * (3 - 2 * p); sx = saka.x = ai.x0 + (ai.a.x - ai.x0) * Math.min(1, e * 1.6); ang = ai.a.ang * e; pow = ai.a.pow * e;
-    if (p === 1) { sx = ai.a.x; if (net) M.T.clk = ai.a.clk; shoot(ai.a.ang, ai.a.pow); }
+    const p = Math.min(1, (clock - t0) / .85), e = p * p * (3 - 2 * p); sx = saka.x = ai.x0 + (ai.a.x - ai.x0) * Math.min(1, e * 1.6); ang = ai.a.ang * e; pow = ai.a.pow * e; cur = (ai.a.cur || 0) * e;
+    if (p === 1) { sx = ai.a.x; if (net) M.T.clk = ai.a.clk; shoot(ai.a.ang, ai.a.pow, ai.a.cur); }
   }
 
   /* ---------- controls: pull back like a slingshot, or push forward, both work ---------- */
   const full = () => Math.max(95, Math.min(165, H * .2)), lim = 1.2;
   function setAim(x, y) {
+    if (locked) { cur = Math.max(-1, Math.min(1, Math.round((x - drag.x) / Math.max(56, Math.min(90, W * .2)) * 20) / 20)); dirty = true; return; }
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m, -dy * m || 1e-6))); dirty = true;
   }
-  cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; pow = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
-  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) fire(); dirty = true; });
-  cv.addEventListener("pointercancel", () => { drag = null; pow = 0; dirty = true; });
+  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } dirty = true; });
+  cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
   cv.addEventListener("contextmenu", e => e.preventDefault());
-  function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8, pow); }
+  function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp, pow, cur); }
+  $("curl").onclick = () => { Snd.tap(); twist = wish2 = !twist; if (twist) say(tr("Прицельтесь и отпустите, как обычно. Потом закрутите"), 3200); else cur = 0; knob(); dirty = true; };
+  $("cgo").onclick = () => { Snd.wake(); if (state === "aim" && locked && pow > 0) fire(); }; $("cno").onclick = () => { Snd.tap(); if (state === "aim") lock(false); };
   addEventListener("keydown", e => {
     if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
     const k = e.key.toLowerCase(), big = e.shiftKey ? 3 : 1; Snd.wake();
     if (k === "escape") return rise(); if ((k === "r" || k === "к") && level >= 0) return start(level);
     if (state !== "aim") return;
+    if (canTwist() && (k === "q" || k === "й" || k === "e" || k === "у")) return turnBy(k === "q" || k === "й" ? -.25 : .25);
+    if (locked && (k === "escape" || k === "backspace")) return lock(false); if (locked && (k === " " || k === "enter")) { if (!(document.activeElement && document.activeElement.closest("button"))) { e.preventDefault(); fire(); } return; }
     if (k === "a" || k === "ф") return shift(-1); if (k === "d" || k === "в") return shift(1);
     if (k.startsWith("arrow")) { if (!pow) pow = .6; if (k === "arrowleft") ang = Math.max(-lim, ang - .012 * big); if (k === "arrowright") ang = Math.min(lim, ang + .012 * big); if (k === "arrowup") pow = Math.min(1, pow + .03 * big); if (k === "arrowdown") pow = Math.max(.08, pow - .03 * big); ctrlKeys = true; dirty = true; e.preventDefault(); }
     if ((k === " " || k === "enter") && pow > 0 && ctrlKeys && !(document.activeElement && document.activeElement.closest("#hud"))) { e.preventDefault(); fire(); }
@@ -274,6 +296,18 @@
   $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
+  /* ---------- fog, the eagle, the narrowing circle ---------- */
+  const faint = calm || matchMedia("(prefers-contrast: more)").matches;      // for them the fog waits longer and pale shapes stay visible
+  const T0 = id => id < 0 ? null : M.T.bones.find(b => b.id === id);
+  function sky(dt) {
+    const T = M.T; rim += (T.R - rim) * Math.min(1, dt * 5); if (Math.abs(rim - T.R) < .06) rim = T.R;
+    if (M.fog && ["aim", "net", "think", "foe"].includes(state)) { const see = (Asyk.SEE + (M.count ? 0 : 2.5)) * (faint ? 2 : 1), t = state === "foe" ? 9 : clock - t0; mist = Math.max(mist, Math.min(1, Math.max(0, (t - see + 1.2) / 1.2))); } else if (mist) mist = Math.max(0, mist - dt * 2.2);
+    const b = state === "back" && prey ? prey.b : T0(T.mark); if (!b && !bird) return;
+    if (!bird) bird = { x: -M.L.R - 30, y: -M.L.R - 20, a: 0, z: 14, v: 0 }; if (!b) { bird.x += dt * 60; bird.y -= dt * 45; bird.a = .9; bird.v += dt; if (bird.v > 1.6) bird = null; return; } bird.v = 0;
+    const lift = state === "back" && prey, r = lift || calm ? 0 : 7.5, w = clock * 1.25, tx = b.x + Math.cos(w) * r, ty = b.y + Math.sin(w) * r * .8 - (calm && !lift ? 7 : 0), ox = bird.x, oy = bird.y, k = calm && !lift ? 1 : Math.min(1, dt * (lift ? 14 : 4.5)); bird.x += (tx - bird.x) * k; bird.y += (ty - bird.y) * k; bird.z += ((lift ? b.z + 4 : 11) - bird.z) * Math.min(1, dt * 8);
+    const mx = bird.x - ox, my = bird.y - oy; if (!calm && Math.hypot(mx, my) > dt * 3) { let d = Math.atan2(mx, -my) - bird.a; d -= Math.round(d / 6.2832) * 6.2832; bird.a += d * Math.min(1, dt * 7); } bird.t = calm ? 0 : clock; bird.beat = lift || Math.hypot(mx, my) > dt * 30;
+  }
+
   /* ---------- the loop ---------- */
   let prev = 0, bad = 0;
   function frame(now) {
@@ -283,19 +317,21 @@
     let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
     if (slow > 0) { slow -= dt; dt *= .32; } clock += dt;
     if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
-    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
+    const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || locked && !cur && !calm && !taught() || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
+    if (M) sky(dt);
     let hand = null, aim = null; const away = M.T.movers.length && M.near ? 1 : 0; aside += (away - aside) * Math.min(1, dt * 7); for (const m of M.T.movers) if (aside < .01 || !m.to) m.to = m.x < 0 ? -1 : 1;
     if (saka && (state === "aim" || state === "foe" || state === "net")) {
       let a = ang, p = pow;
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }
+      if (locked && !cur && !drag && !calm && !taught()) { const c = (clock * .55) % 1, q = Math.sin(c * Math.PI * 2), o = px(sx, saka.y); hand = { x: (o[0] + q * 62) * D, y: Math.min(H - 34, o[1] + 52) * D, k: D }; }
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
-      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? 24 + 34 * p : 0.01, hop: M.T.hop(M.near, p), spread: spread(p), slope: M.L.slope, blind: !!M.L.hard };
+      aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 34 + 50 * p : 24 + 34 * p) : 0.01, hop: M.T.hop(M.near, p), spread: spread(p) * M.sharp, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    Art.scene(g, V, bg, { R: M.L.R, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), y: m.y, r: m.r }), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.hard && !calm ? M.breeze : 0, time: clock, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
 
   /*online.js*/

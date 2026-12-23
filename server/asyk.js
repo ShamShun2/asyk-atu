@@ -10,11 +10,11 @@
   const code = () => Array.from({ length: 5 }, () => ALPH[Math.floor(Math.random() * ALPH.length)]).join("");
   const clean = n => String(n == null ? "" : n).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>&"'`]/g, "").replace(/\s+/g, " ").trim().slice(0, 14) || "Игрок";
   const isCode = c => typeof c === "string" && /^[A-Z0-9]{5}$/.test(c), num = (v, a, b) => typeof v === "number" && isFinite(v) && v >= a && v <= b;
-  const goodShot = s => s && num(s.x, -24, 24) && s.x % 8 === 0 && num(s.ang, -1.4, 1.4) && num(s.pow, .02, 1) && num(s.clk, 0, 1e7);
+  const goodShot = s => s && num(s.x, -24, 24) && s.x % 8 === 0 && num(s.ang, -1.4, 1.4) && num(s.pow, .02, 1) && num(s.clk, 0, 1e7) && (s.cur == null || num(s.cur, -1, 1));
   const day = (now, back = 0) => new Date(now + 5 * 36e5 - back * 864e5).toISOString().slice(0, 10);       // Almaty
 
   const address = m => { m = String(m == null ? "" : m).trim().toLowerCase(); return m.length <= 100 && /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m) ? m : null; };
-  const whole = (v, max) => num(v, 0, max) ? Math.floor(v) : 0, SOLO = ["throws", "out", "top", "alshy", "bots"], KEYS = 36;
+  const whole = (v, max) => num(v, 0, max) ? Math.floor(v) : 0, SOLO = ["throws", "out", "top", "alshy", "bots"], KEYS = A.LEVELS.length;
   const goodRun = r => ({ day: r && /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : "", n: whole(r && r.n, 9999), top: whole(r && r.top, 9999) });      // days in a row
   const run = (a, b) => ({ day: a.day > b.day ? a.day : b.day, n: a.day === b.day ? Math.max(a.n, b.n) : a.day > b.day ? a.n : b.n, top: Math.max(a.top, b.top) });
   const goodSave = d => ({ stars: Array.from({ length: KEYS }, (_, i) => whole(d && d.stars && d.stars[i], 3)), best: Array.from({ length: KEYS }, (_, i) => whole(d && d.best && d.best[i], 1e5)), dye: d && /^[a-z]{1,10}$/.test(d.dye) ? d.dye : "red", set: d && /^[a-z]{1,10}$/.test(d.set) ? d.set : "bone", run: goodRun(d && d.run) });
@@ -22,13 +22,14 @@
   const best = (a, b) => a.map((x, i) => Math.max(x, b[i] || 0));
 
   const field = k => typeof k === "string" && Object.prototype.hasOwnProperty.call(A.ARENAS, k);
-  const fresh = s => new A.Match(s.hard ? A.hard(s.arena) : A.ARENAS[s.arena]);
+  const rules = (arena, hard, mix) => mix ? A.mixed(arena, hard) : hard ? A.hard(arena) : A.ARENAS[arena], fresh = s => new A.Match(rules(s.arena, s.hard, s.mix));      // mix: a duel with events
+  const OLD = "Игра обновилась. Обновите страницу и зайдите ещё раз";
   function view(row, own, now) {
     const s = row.state, me = s.p.findIndex(p => own(p.pid));
-    return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, wait: s.until ? s.until - now : null, gone: !!s.gone, cup: s.cup || null,
+    return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, cup: s.cup || null,
       p: s.p.map(p => ({ name: p.name, pts: p.pts, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
   }
-  function deal(s, now) { const M = fresh(s); M.turn = s.first; M.seed = s.hard ? Math.floor(Math.random() * 2e9) : 0; s.m = M.dump(); s.shots = []; s.phase = "play"; s.round++; s.gone = false; s.q = [A.tally(), A.tally()]; s.until = s.hard ? now + THINK + 6000 : null; }
+  function deal(s, now) { const M = fresh(s); M.turn = s.first; M.seed = s.hard || s.mix ? Math.floor(Math.random() * 2e9) : 0; s.m = M.dump(); s.shots = []; s.phase = "play"; s.round++; s.gone = false; s.q = [A.tally(), A.tally()]; s.until = s.hard ? now + THINK + 6000 : null; }
   const real = s => s.shots.filter(q => !q.late).length, month = d => d.slice(0, 7), before = m => { const [y, k] = m.split("-").map(Number); return k > 1 ? `${y}-${String(k - 1).padStart(2, "0")}` : `${y - 1}-12`; };
 
   function late(s, now) { const M = fresh(s).load(s.m), w = M.turn; M.pass(); s.shots.push({ w, late: 1 }); s.m = M.dump(); s.until = now + THINK + 2500; }
@@ -50,7 +51,7 @@
     }
     if (a === "game") {                                  // a level or a match against a bot: the phone sends the throws, the result is worked out here
       const d = b.day, bad = () => err("Неверный результат", 400); if (d !== today && d !== day(now, 1)) return err("Этот день уже закончился");
-      const L = b.arena ? field(b.arena) && (b.hard ? A.hard(b.arena) : A.ARENAS[b.arena]) : num(b.level, 0, A.LEVELS.length - 1) ? A.LEVELS[Math.floor(b.level)] : null;
+      const L = b.arena ? field(b.arena) && rules(b.arena, !!b.hard, !!b.mix) : num(b.level, 0, A.LEVELS.length - 1) ? A.LEVELS[Math.floor(b.level)] : null;
       if (!L || !Array.isArray(b.shots) || !b.shots.length || b.shots.length > SHOTS) return bad();
       const M = new A.Match(L), t = A.tally(); if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.air(); }
       for (const s of b.shots) { const w = M.turn; if (M.over) return bad(); if (s && s.late) { if (!L.hard) return bad(); M.pass(); if (!w) t.run = 0; } else { if (!goodShot(s)) return bad(); const r = M.play(s); if (!w) A.count(t, r); } }
@@ -72,7 +73,7 @@
             const live = k => k >= 0 && !s.p[k].out, A1 = live(m.a), B1 = live(m.b);
             if (!A1 || !B1) { if (m.room) { const r = await store.room(m.room); if (r && r.state.phase !== "over" && r.state.phase !== "left") { r.state.phase = "left"; r.state.left = A1 ? 1 : 0; r.state.until = null; if (await store.roomSet(m.room, r.state, r.version, r.seen)) await store.notify(m.room, r.version + 1); } } done(i, A1 ? m.a : B1 ? m.b : -1, m.room ? "out" : "free"); continue; }
             if (!m.room) {
-              const q = { arena: s.arena, hard: s.hard, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await other(m, "a", s), await other(m, "b", s)], cup: c, here: [0, 0] }; if (!s.hard) deal(q, now);      // without a clock the two may throw whenever they like
+              const q = { arena: s.arena, hard: s.hard, mix: !!s.mix, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await other(m, "a", s), await other(m, "b", s)], cup: c, here: [0, 0] }; if (!s.hard) deal(q, now);      // without a clock the two may throw whenever they like
               for (let k = 0; k < 6 && !m.room; k++) { const x = code(); if (await store.roomNew(x, q, {})) m.room = x; } if (!m.room) throw new Error("no room"); m.until = now + DAY; any = true; continue;
             }
             const r = await store.room(m.room), q = r && r.state;
@@ -89,13 +90,13 @@
       }
       return await store.cup(c);
     }
-    const cupView = row => { const s = row.state, me = s.p.findIndex(p => own(p.pid)); return { code: row.code, v: row.version, me, boss: me === 0, arena: s.arena, hard: !!s.hard, phase: s.phase, size: s.size, champ: s.champ == null ? null : s.champ, p: s.p.map(p => ({ name: p.name, out: !!p.out })), m: s.m.map(m => { const mine = me >= 0 && (m.a === me || m.b === me); return { a: m.a, b: m.b, w: m.w == null ? null : m.w, why: m.why || "", sc: m.sc || null, wait: m.w == null && m.until ? m.until - now : null, mine, room: mine && m.w == null ? m.room || null : null }; }) }; };
+    const cupView = row => { const s = row.state, me = s.p.findIndex(p => own(p.pid)); return { code: row.code, v: row.version, me, boss: me === 0, arena: s.arena, hard: !!s.hard, mix: !!s.mix, phase: s.phase, size: s.size, champ: s.champ == null ? null : s.champ, p: s.p.map(p => ({ name: p.name, out: !!p.out })), m: s.m.map(m => { const mine = me >= 0 && (m.a === me || m.b === me); return { a: m.a, b: m.b, w: m.w == null ? null : m.w, why: m.why || "", sc: m.sc || null, wait: m.w == null && m.until ? m.until - now : null, mine, room: mine && m.w == null ? m.room || null : null }; }) }; };
     function begin(s) {
       const n = s.p.length, size = s.size = n > 4 ? 8 : 4, o = s.p.map((_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
       s.m = Array.from({ length: size - 1 }, (_, i) => i < size / 2 ? { a: o[i], b: size / 2 + i < n ? o[size / 2 + i] : -1, w: null } : { a: null, b: null, w: null }); s.phase = "play";
     }
     if (a === "cupnew") {
-      if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const s = { arena: b.arena, hard: !!b.hard, phase: "wait", size: 0, p: [{ pid, name: clean(b.name) }], m: [] };
+      if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const s = { arena: b.arena, hard: !!b.hard, mix: !!b.mix, phase: "wait", size: 0, p: [{ pid, name: clean(b.name) }], m: [] };
       for (let i = 0; i < 6; i++) { const c = code(); if (await store.cupNew(c, s)) return ok({ cup: cupView({ code: c, state: s, version: 0 }) }); } return err("Не получилось создать турнир, попробуйте ещё раз", 500);
     }
     if (["cup", "cupin", "cupgo", "cupout"].includes(a)) {
@@ -104,7 +105,7 @@
         const row = a === "cup" ? await settle(c, now) : await store.cup(c); if (!row) return err("Турнир с таким кодом не найден", 404); const s = row.state, me = s.p.findIndex(p => own(p.pid));
         if (a === "cup" || a === "cupin" && me >= 0) return me < 0 ? err("Вы не в этом турнире") : ok({ cup: cupView(row) });
         if (a === "cupin") {
-          if (s.phase !== "wait") return err("Этот турнир уже начался"); if (s.p.length > 7) return err("В этом турнире уже 8 игроков"); if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложный турнир" } };
+          if (s.phase !== "wait") return err("Этот турнир уже начался"); if (s.p.length > 7) return err("В этом турнире уже 8 игроков"); if (s.mix && !b.ev) return err(OLD); if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложный турнир" } };
           s.p.push({ pid, name: clean(b.name) }); if (s.p.length === 8) begin(s);
         } else if (me < 0) return err("Вы не в этом турнире");
         else if (a === "cupgo") { if (s.phase !== "wait") return ok({ cup: cupView(row) }); if (me) return err("Начать может только тот, кто создал турнир"); if (s.p.length < 3) return err("Для турнира нужно хотя бы трое"); begin(s); }
@@ -118,7 +119,7 @@
     if (a === "create") {
       if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now);
       for (let i = 0; i < 6; i++) {
-        const c = code(), s = { arena: b.arena, hard: !!b.hard, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await seat()] };
+        const c = code(), s = { arena: b.arena, hard: !!b.hard, mix: !!b.mix, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await seat()] };
         if (await store.roomNew(c, s, { [pid]: now })) return ok({ view: view({ code: c, state: s, version: 0, seen: { [pid]: now } }, own, now) });
       }
       return err("Не получилось создать игру, попробуйте ещё раз", 500);
@@ -135,6 +136,7 @@
             s.here[me] = 1; if (met) deal(s, now);
           } else if (me >= 0) return ok({ view: view(row, own, now) });
           else if (s.p.length > 1) return err("В этой игре уже двое");
+          else if (s.mix && !b.ev) return err(OLD);      // a page opened before the update doesn't know the events
           else if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложная дуэль. Обновите страницу, чтобы сыграть" } };      // it goes into the open table, so the friend agrees first
           else { s.p.push(await seat()); deal(s, now); row.seen = Object.assign({}, row.seen, { [pid]: now }); }
         } else {
@@ -144,7 +146,7 @@
             if (s.phase !== "play" || s.m.turn !== me || b.n !== s.shots.length) return err("Сейчас не ваш ход");
             if (s.hard && now > s.until + 2500) late(s, now);
             else if (!goodShot(b.shot)) return err("Неверный бросок", 400);
-            else { const q = { x: b.shot.x, ang: b.shot.ang, pow: b.shot.pow, clk: b.shot.clk }, M = fresh(s).load(s.m); const r = M.play(q); if (s.q) A.count(s.q[me], r); s.shots.push(Object.assign({ w: me }, q)); s.m = M.dump(); if (s.hard) s.until = now + THINK + Math.round(M.T.n / 240 * 1000) + 3500; }      // the friend first sees the throw
+            else { const q = { x: b.shot.x, ang: b.shot.ang, pow: b.shot.pow, clk: b.shot.clk, cur: b.shot.cur || 0 }, M = fresh(s).load(s.m); const r = M.play(q); if (s.q) A.count(s.q[me], r); s.shots.push(Object.assign({ w: me }, q)); s.m = M.dump(); if (s.hard) s.until = now + THINK + Math.round(M.T.n / 240 * 1000) + 3500; }      // the friend first sees the throw
           } else if (a === "late") {                      // the clock ran out: own phone says so at once, the friend's may two seconds later
             if (!s.hard || s.phase !== "play" || b.round !== s.round || b.n !== s.shots.length || now < s.until + (s.m.turn === me ? -3000 : 2000)) return ok({ view: view(row, own, now) });
             late(s, now);

@@ -19,15 +19,20 @@ function aim(T, near, m, tries) {                                // imagines onl
     const ang = Math.atan2(tx - x - T.gx * .0045 * (y - b.y), y - b.y), got = T.simulate(x, near, ang, pow), v = got.length + (kings ? got.filter(g => g.khan).length * 2 : 0) + Math.min(room, 2) * .1 + rnd() * .3;
     if (!best || v > best.v) best = { x, ang, pow, v };
   }
+  if (m.L.curl && !process.env.NOCURL) for (let i = 0; i < tries * .7; i++) {                                // a twisted throw is judged by the drawn arc, so less exactly
+    const b = T.bones[Math.floor(rnd() * T.bones.length)], x = (Math.floor(rnd() * 7) - 3) * 8, pow = .5 + rnd() * .48, cur = (rnd() < .5 ? -1 : 1) * (.4 + rnd() * .6), d = y - b.y;
+    const ang = Math.atan2(b.x + (rnd() - .5) * 8 - x - T.bend(d, pow, cur), d), got = T.simulate(x, near, ang, pow, cur), v = got.length + (kings ? got.filter(g => g.khan).length * 2 : 0) + rnd() * .3 + (got.some(g => g.id === T.mark) ? .5 : 0);
+    if (!best || v > best.v) best = { x, ang, pow, cur, v };
+  }
   return best;
 }
 function game(L, sd, tries) {
   const m = new Match(L); let g = 0, o = 0, t = 0, hit = 0;
   while (!m.over && g++ < 200) { let a;
     if (m.turn === 1) a = think(m.T, m.near, m.L.sd, rnd, 26);
-    else { t++; a = aim(m.T, m.near, m, tries); if (a) o++; else a = { x: (Math.floor(rnd() * 7) - 3) * 8, ang: (rnd() - .5) * .5, pow: .8 }; a.ang += (gauss(rnd) * sd * (m.near ? .7 : 1)) * Math.PI / 180 + gauss(rnd) * spread(a.pow); a.pow = Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)); }
+    else { t++; a = aim(m.T, m.near, m, tries); if (a) o++; else a = { x: (Math.floor(rnd() * 7) - 3) * 8, ang: (rnd() - .5) * .5, pow: .8 }; a.ang += (gauss(rnd) * sd * (m.near ? .7 : 1) * (m.fog ? 1.35 : 1) * (a.cur ? 1.25 : 1)) * Math.PI / 180 + gauss(rnd) * spread(a.pow) * m.sharp; a.pow = Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)); }
     if (m.T.movers.length) m.T.drift(rnd() * 5);
-    const me = m.turn === 0; m.T.launch(a.x, m.near, a.ang, a.pow); while (m.T.tick()); if (m.finish().n && me) hit++; }
+    const me = m.turn === 0; m.T.launch(a.x, m.near, a.ang, a.pow, a.cur); while (m.T.tick()); if (m.finish().n && me) hit++; }
   return { win: m.over === "win", o, t, hit, sc: m.score[0] };
 }
 module.exports = { game, aim }; if (require.main !== module) return;

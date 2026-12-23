@@ -85,12 +85,15 @@
     charyn: { a: "#d98d55", b: "#a4512f", c: "#2b0f12", grain: "#ffd2a0" },
     caspi:  { a: "#dcc592", b: "#a78d62", c: "#1b4a5c", grain: "#fff3d0" },
     baikonur: { a: "#77849a", b: "#3d475d", c: "#090c1a", grain: "#dfe8ff" },
+    altai:  { a: "#6fa093", b: "#2f5d63", c: "#0a1f2b", grain: "#d9f2ff" },
+    burkit: { a: "#d9b765", b: "#8f7333", c: "#2a1e0e", grain: "#fff0c0" },
+    nauryz: { a: "#a03c7a", b: "#5c1d56", c: "#1d0820", grain: "#ffd9ee" },
   };
 
   /* view: {w,h,s,cx,cy} in px (already multiplied by the pixel ratio) */
   function ground(place, view, R, rocks, lineY, extra) {
     const X = extra || {};
-    const { w, h, s, cx, cy } = view, c = mk(w, h), g = c.getContext("2d"), P = SKY[place], rnd = rng(77);
+    const cloth = place === "felt" || place === "nauryz", { w, h, s, cx, cy } = view, c = mk(w, h), g = c.getContext("2d"), P = SKY[place], rnd = rng(77);
     const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
     let q = g.createRadialGradient(cx, cy + 8 * s, 5 * s, cx, cy + 8 * s, far * 1.02);
     q.addColorStop(0, P.a); q.addColorStop(.42, P.b); q.addColorStop(1, P.c); g.fillStyle = q; g.fillRect(0, 0, w, h);
@@ -100,16 +103,34 @@
 
     at(() => {                                       // surface texture
       g.lineCap = "round";
-      if (place === "felt") {
+      if (cloth) {
         for (let i = 0; i < area * .55; i++) {
           const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), a = rnd() * TAU, l = .8 + rnd() * 2.4;
-          g.strokeStyle = rnd() < .5 ? P.grain : "#00191c"; g.globalAlpha = .035 + rnd() * .06; g.lineWidth = .16 + rnd() * .2;
+          g.strokeStyle = rnd() < .5 ? P.grain : place === "felt" ? "#00191c" : "#1a0418"; g.globalAlpha = .035 + rnd() * .06; g.lineWidth = .16 + rnd() * .2;
           g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .6 + rnd() - .5, y + Math.sin(a) * l * .6 + rnd() - .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
         }
       } else if (place === "jailau") {
         for (let i = 0; i < area * .8; i++) {          // short grass, combed a little by the wind
           const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), l = 1 + rnd() * 2.2; g.strokeStyle = ["#d9f59a", "#17451f", "#a9d668", "#0f3a1b"][i % 4]; g.globalAlpha = .1 + rnd() * .16; g.lineWidth = .2 + rnd() * .2;
           g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + .2, y - l * .6, x + .5 + rnd() * .7, y - l); g.stroke();
+        }
+      } else if (place === "altai") {
+        for (let i = 0; i < area * .5; i++) {          // moss and short grass between flat stones
+          const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), l = .7 + rnd() * 1.5; g.strokeStyle = ["#bfe3cf", "#123a3c", "#8cc0a4", "#0f2f38"][i % 4]; g.globalAlpha = .1 + rnd() * .14; g.lineWidth = .2 + rnd() * .25; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - .1, y - l * .6, x + (rnd() - .5), y - l); g.stroke();
+        }
+        for (let i = 0; i < area * .035; i++) { const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), q = .4 + rnd() * rnd() * 2; g.globalAlpha = .3; g.fillStyle = "#07202a"; g.beginPath(); g.ellipse(x + q * .3, y + q * .35, q, q * .7, 0, 0, TAU); g.fill(); g.globalAlpha = .42; g.fillStyle = rnd() < .5 ? "#a9c2bd" : "#5f7f80"; g.beginPath(); g.ellipse(x, y, q, q * .7, rnd() * 3, 0, TAU); g.fill(); }
+        const base = -R - 17;                          // the range beyond the field: a far ridge, a near one with snow, larches at the foot
+        for (const [low, high, col, dark, snow, step] of [[9, 25, "#6b9aa6", "#547f8d", "#f2fbff", 21], [2, 14, "#2b5c66", "#1c4650", "#dceff5", 17]]) {
+          const top = []; for (let x = X0 - 10; x < X1 + step; x += step * (.7 + rnd() * .5)) top.push([x, base - low - (high - low) * (.55 + rnd() * .45), step * (.62 + rnd() * .25)]);
+          for (const [x, y, q] of top) {                // a lit side, a shaded side, a ragged cap of snow
+            const e = base + 2, a = (e - y) * .34; g.globalAlpha = 1; g.fillStyle = col; g.beginPath(); g.moveTo(x, y); g.lineTo(x - q, e); g.lineTo(x + q, e); g.fill(); g.fillStyle = dark; g.beginPath(); g.moveTo(x, y); g.lineTo(x + q, e); g.lineTo(x + q * .12, e); g.lineTo(x - q * .1, y + (e - y) * .5); g.fill();
+            const u = q * .34; g.fillStyle = snow; g.beginPath(); g.moveTo(x, y); g.lineTo(x - u, y + a); g.lineTo(x - u * .5, y + a * .72); g.lineTo(x - u * .1, y + a * 1.2); g.lineTo(x + u * .35, y + a * .7); g.lineTo(x + u, y + a); g.fill(); g.globalAlpha = .28; g.fillStyle = dark; g.beginPath(); g.moveTo(x, y); g.lineTo(x + u, y + a); g.lineTo(x + u * .35, y + a * .7); g.lineTo(x + u * .1, y + a); g.fill();
+          }
+        }
+        const haze = g.createLinearGradient(0, base - 12, 0, base + 7); haze.addColorStop(0, "rgba(215,240,245,0)"); haze.addColorStop(.7, "rgba(215,240,245,.42)"); haze.addColorStop(1, "rgba(215,240,245,0)"); g.globalAlpha = 1; g.fillStyle = haze; g.fillRect(X0, base - 12, X1 - X0, 19);
+      } else if (place === "burkit") {
+        for (let i = 0; i < area * .75; i++) {         // feather grass, all of it leaning with the wind
+          const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0), l = 1.4 + rnd() * 2.8; g.strokeStyle = ["#fff0c0", "#5b4217", "#e9cd84", "#3d2b10"][i % 4]; g.globalAlpha = .1 + rnd() * .16; g.lineWidth = .18 + rnd() * .24; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + .3, y - l * .7, x + l * .75, y - l); g.stroke();
         }
       } else if (place === "sand") {
         for (let i = 0; i < 40; i++) {                 // soft dunes
@@ -170,36 +191,36 @@
 
     at(() => {                                       // the playing circle and its ornament
       const band = R + 8.6, n = Math.round(TAU * band / 15);
-      if (place === "felt") {
-        const disc = (r, col, dy, al) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.arc(0, dy, r, 0, TAU); g.fill(); g.globalAlpha = 1; };
-        for (let i = 4; i > 0; i--) disc(R + 15.5 + i * .7, "#001416", 1.4, .13);
-        disc(R + 15.2, "#0f5557", 0, 1); disc(R + 14.6, "#c8402b", 0, 1); disc(R + 13.7, "#0b4246", 0, 1);
+      if (cloth) {
+        const hue = place === "felt" ? ["#001416", "#0f5557", "#c8402b", "#0b4246"] : ["#14040f", "#7c2c61", "#ffc23d", "#541744"], disc = (r, col, dy, al) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.arc(0, dy, r, 0, TAU); g.fill(); g.globalAlpha = 1; };
+        for (let i = 4; i > 0; i--) disc(R + 15.5 + i * .7, hue[0], 1.4, .13);
+        disc(R + 15.2, hue[1], 0, 1); disc(R + 14.6, hue[2], 0, 1); disc(R + 13.7, hue[3], 0, 1);
       }
       g.lineCap = g.lineJoin = "round";
-      const horns = place === "felt" ? [["#02191b", .5, .55, 2.1], ["#35a99b", 1, 0, 1.75], ["#7fe0cc", .55, -.28, .5]]
+      const horns = place === "felt" ? [["#02191b", .5, .55, 2.1], ["#35a99b", 1, 0, 1.75], ["#7fe0cc", .55, -.28, .5]] : place === "nauryz" ? [["#25081e", .5, .55, 2.1], ["#ffb83d", 1, 0, 1.75], ["#fff0b8", .6, -.28, .5]] : place === "altai" ? [["#08222b", .5, .4, 1.7], ["#e6fbf6", .6, 0, 1.2]] : place === "burkit" ? [["#3a2609", .5, .4, 1.8], ["#fff3cd", .7, 0, 1.2]]
         : place === "steppe" ? [["#1a0a08", .42, .3, 1.5], ["#e0a06a", .2, -.35, .9]] : place === "jailau" ? [["#0c2f16", .45, .4, 1.8], ["#f3ffd0", .5, 0, 1.3]] : place === "sand" ? [["#5d3415", .5, 0, 1.6], ["#fff2cc", .5, .6, .7]] : place === "night" ? [["#05061a", .5, .4, 1.7], ["#ffb067", .5, 0, 1.2]] : place === "charyn" ? [["#2f0e0d", .5, .4, 1.7], ["#ffcf97", .5, 0, 1.2]] : place === "caspi" ? [["#5a4425", .45, .4, 1.7], ["#fdfaf0", .65, 0, 1.2]] : place === "baikonur" ? [["#080b16", .5, .4, 1.7], ["#ffc845", .75, 0, 1.15]] : [["#e9fbff", .26, 0, 1.3], ["#ffffff", .35, -.3, .35]];
       for (let i = 0; i < n; i++) {
         g.save(); g.rotate(i / n * TAU); g.translate(0, -band);
         for (const [col, al, d, lw] of horns) { g.save(); g.rotate(-i / n * TAU); g.translate(d, d); g.rotate(i / n * TAU); g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = lw; g.scale(.92, .92); horn(g); g.restore(); }
         g.restore();
-        if (place === "felt") { g.save(); g.rotate((i + .5) / n * TAU); g.translate(0, -band - .4); g.fillStyle = "#e2543b"; g.globalAlpha = 1; lozenge(g, 1.05); g.restore(); }
+        if (cloth) { g.save(); g.rotate((i + .5) / n * TAU); g.translate(0, -band - .4); g.fillStyle = place === "felt" ? "#e2543b" : "#3fd0bd"; g.globalAlpha = 1; lozenge(g, 1.05); g.restore(); }
       }
       g.globalAlpha = 1;
       const inner = g.createRadialGradient(-R * .2, -R * .3, R * .1, 0, 0, R);
-      const I = { felt: ["#2a8a83", "#12595a"], steppe: ["#c08050", "#84492d"], ice: ["#86cfe6", "#3480ab"], jailau: ["#a6d36c", "#4f9145"], sand: ["#ffdc9c", "#cf9a57"], night: ["#8e6f9c", "#37346f"], charyn: ["#f0b078", "#a9542f"], caspi: ["#fbe7b8", "#c4a56c"], baikonur: ["#93a3bd", "#465270"] }[place];
-      inner.addColorStop(0, I[0]); inner.addColorStop(1, I[1]); g.fillStyle = inner; g.globalAlpha = place === "felt" ? .92 : .5; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
-      if (place === "felt") for (let i = 0; i < R * R * 2.4; i++) {
-        const r = Math.sqrt(rnd()) * R, t = rnd() * TAU, x = Math.cos(t) * r, y = Math.sin(t) * r, a = rnd() * TAU, l = .8 + rnd() * 2; g.strokeStyle = rnd() < .5 ? "#c9fff0" : "#00282a"; g.globalAlpha = .04 + rnd() * .06; g.lineWidth = .2;
+      const I = { felt: ["#2a8a83", "#12595a"], steppe: ["#c08050", "#84492d"], ice: ["#86cfe6", "#3480ab"], jailau: ["#a6d36c", "#4f9145"], sand: ["#ffdc9c", "#cf9a57"], night: ["#8e6f9c", "#37346f"], charyn: ["#f0b078", "#a9542f"], caspi: ["#fbe7b8", "#c4a56c"], baikonur: ["#93a3bd", "#465270"], altai: ["#a3cfc0", "#3f7a7c"], burkit: ["#f5dc96", "#b8923f"], nauryz: ["#bd4f8d", "#722564"] }[place];
+      inner.addColorStop(0, I[0]); inner.addColorStop(1, I[1]); g.fillStyle = inner; g.globalAlpha = cloth ? .92 : .5; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+      if (cloth) for (let i = 0; i < R * R * 2.4; i++) {
+        const r = Math.sqrt(rnd()) * R, t = rnd() * TAU, x = Math.cos(t) * r, y = Math.sin(t) * r, a = rnd() * TAU, l = .8 + rnd() * 2; g.strokeStyle = rnd() < .5 ? P.grain : P.c; g.globalAlpha = .04 + rnd() * .06; g.lineWidth = .2;
         g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
       }
       g.globalAlpha = 1;
-      if (place === "steppe" || place === "sand" || place === "charyn" || place === "caspi") {     // a line scratched in the earth
+      if (place === "steppe" || place === "sand" || place === "charyn" || place === "caspi" || place === "burkit") {     // a line scratched in the earth
         g.lineWidth = 1.7; g.strokeStyle = "rgba(28,10,6,.75)"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
         g.lineWidth = .7; g.strokeStyle = "rgba(255,214,164,.75)"; g.beginPath(); g.arc(.35, .75, R + .4, 0, TAU); g.stroke();
       } else {
         g.lineWidth = 1.5; g.strokeStyle = "rgba(0,18,22,.5)"; g.beginPath(); g.arc(.3, .6, R, 0, TAU); g.stroke();
         g.lineWidth = 1.15; g.strokeStyle = place === "ice" ? "#ff5b45" : place === "night" ? "#ffc58a" : place === "baikonur" ? "#ffc845" : IVORY; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
-        if (place === "felt") { g.lineWidth = .3; g.strokeStyle = "rgba(120,80,40,.7)"; g.setLineDash([.9, .9]); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.setLineDash([]); }
+        if (cloth) { g.lineWidth = .3; g.strokeStyle = "rgba(120,80,40,.7)"; g.setLineDash([.9, .9]); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.setLineDash([]); }
       }
       if (place === "baikonur") {                      // the launch pad: stripes round the circle
         g.lineWidth = 1.6; g.setLineDash([3.2, 3.2]); g.strokeStyle = "rgba(255,200,69,.9)"; g.beginPath(); g.arc(0, 0, R + 2.6, 0, TAU); g.stroke(); g.lineDashOffset = 3.2; g.strokeStyle = "rgba(10,13,24,.85)"; g.beginPath(); g.arc(0, 0, R + 2.6, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
@@ -229,7 +250,7 @@
     });
 
     if (place !== "felt" && place !== "baikonur") at(() => {                 // edges: grass or snow, kept out of the lane
-      const spots = Math.round(area * { steppe: .013, ice: .0062, jailau: .02, sand: .0045, night: .009, charyn: .004, caspi: 0, baikonur: .0035 }[place]);
+      const spots = Math.round(area * { steppe: .013, ice: .0062, jailau: .02, sand: .0045, night: .009, charyn: .004, caspi: 0, altai: .006, burkit: .012, nauryz: .007 }[place]);
       const list = []; for (let i = 0; i < spots; i++) { const x = X0 + rnd() * (X1 - X0), y = Y0 + rnd() * (Y1 - Y0); if (Math.abs(x) > R + (place === "ice" ? 34 : 18) || y < -R - 15 || y > (lineY || R) + 30) list.push([x, y]); }
       list.sort((a, b) => a[1] - b[1]);
       if (place === "ice") {                         // drifts: shadow, body, lit tops, each in one pass so the heaps melt together
@@ -240,7 +261,12 @@
         for (const [x, y, r] of puffs) { const e = g.createRadialGradient(x - r * .2, y - r * .35, 0, x - r * .1, y - r * .2, r); e.addColorStop(0, "rgba(250,254,255,.95)"); e.addColorStop(.5, "rgba(226,243,252,.75)"); e.addColorStop(1, "rgba(190,222,240,0)"); g.fillStyle = e; g.beginPath(); g.ellipse(x - r * .1, y - r * .2, r, r * .6, 0, 0, TAU); g.fill(); }
       }
       for (const [x, y] of list) {
-        if (place === "jailau" && rnd() < .42) {       // wild tulips
+        if (place === "altai") {                       // larches
+          if (y < -R - 15) continue; const hh = 9 + rnd() * 6, ww = hh * .3; g.globalAlpha = .9; g.drawImage(shadow, x - ww * 1.1, y - 1.6, ww * 3.2, 4.4); g.globalAlpha = 1; g.fillStyle = "#4a3325"; g.fillRect(x - .4, y - 1.6, .8, 2);
+          for (let j = 0; j < 4; j++) { const t = y - 1 - j * hh * .22, q = ww * (1 - j * .2), e = g.createLinearGradient(x - q, 0, x + q, 0); e.addColorStop(0, "#5d9c84"); e.addColorStop(.5, "#2d6a60"); e.addColorStop(1, "#123b3f"); g.fillStyle = e; g.beginPath(); g.moveTo(x - q, t); g.quadraticCurveTo(x, t + 1.1, x + q, t); g.lineTo(x, t - hh * .4); g.fill(); }
+        } else if (place === "burkit") {               // tufts with white plumes
+          g.drawImage(shadow, x - 5, y - 2.5, 13, 6); for (let j = 0; j < 11; j++) { const t = (j - 5) * .6 + rnd() - .5, hh = 5 + rnd() * 5; g.strokeStyle = ["#b08a3a", "#6d531f", "#dcbd6c", "#4c3914"][j % 4]; g.lineWidth = .4; g.beginPath(); g.moveTo(x + t * .3, y); g.quadraticCurveTo(x + t * .6 + 1, y - hh * .6, x + t * 1.3 + 3, y - hh); g.stroke(); if (j % 3 === 0) { g.strokeStyle = "rgba(255,250,226,.85)"; g.lineWidth = .75; g.beginPath(); g.moveTo(x + t * 1.3 + 3, y - hh); g.quadraticCurveTo(x + t * 1.3 + 5, y - hh - 1.4, x + t * 1.3 + 7, y - hh - .6); g.stroke(); } }
+        } else if (place === "nauryz" || place === "jailau" && rnd() < .42) {       // wild tulips
           g.drawImage(shadow, x - 2.2, y - 1.2, 5.5, 3); for (let j = 0; j < 3; j++) { const u = x + (j - 1) * 2.6 + rnd(), v = y + rnd() * 1.6, hh = 3.6 + rnd() * 2; g.strokeStyle = "#2f7a35"; g.lineWidth = .5; g.beginPath(); g.moveTo(u, v); g.lineTo(u + .3, v - hh); g.stroke(); g.fillStyle = ["#e8402c", "#ffcb3d", "#e8402c"][j]; g.beginPath(); g.moveTo(u - .8, v - hh - 1.7); g.quadraticCurveTo(u - 1.2, v - hh + .7, u + .3, v - hh + .7); g.quadraticCurveTo(u + 1.8, v - hh + .7, u + 1.4, v - hh - 1.7); g.lineTo(u + .8, v - hh - .9); g.lineTo(u + .3, v - hh - 1.9); g.lineTo(u - .2, v - hh - .9); g.fill(); }
         } else if (place !== "ice") {
           g.drawImage(shadow, x - 5, y - 2.5, 12, 6);
@@ -288,11 +314,16 @@
   function aim(g, V, p) {
     const { s } = V, x = V.cx + p.x * s, y = V.cy + p.y * s * K, reach = p.reach * s;
     g.save(); g.translate(x, y); g.scale(1, K);
+    if (p.cur) {                                       // the twist: an arrow round the сақа, longer for a stronger one
+      const m = Math.sign(p.cur), q = 15.5 * s, a0 = p.ang - Math.PI / 2 - m * .25, a1 = a0 + m * (.35 + 1.15 * Math.abs(p.cur)), ex = Math.cos(a1) * q, ey = Math.sin(a1) * q, dx = -Math.sin(a1) * m, dy = Math.cos(a1) * m; g.lineCap = g.lineJoin = "round";
+      for (const [col, lw] of [["rgba(0,20,26,.55)", 3], ["#8ff5e2", 1.7]]) { g.strokeStyle = col; g.lineWidth = lw * s; g.beginPath(); g.arc(0, 0, q, a0, a1, m < 0); g.moveTo(ex - dx * 3.2 * s - dy * 2.4 * s, ey - dy * 3.2 * s + dx * 2.4 * s); g.lineTo(ex + dx * s, ey + dy * s); g.lineTo(ex - dx * 3.2 * s + dy * 2.4 * s, ey - dy * 3.2 * s - dx * 2.4 * s); g.stroke(); }
+    }
     if (!p.blind) { g.save(); g.rotate(p.ang); const w = Math.tan(p.spread * 1.6) * reach, w0 = 2.4 * s, q = g.createLinearGradient(0, 0, 0, -reach);
-    q.addColorStop(0, "rgba(255,244,214,.34)"); q.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = q;
-    g.beginPath(); g.moveTo(-w0, 0); g.lineTo(-w0 - w, -reach); g.lineTo(w0 + w, -reach); g.lineTo(w0, 0); g.fill();
+    q.addColorStop(0, "rgba(255,244,214,.34)"); q.addColorStop(1, "rgba(255,244,214,0)"); g.fillStyle = q; g.beginPath();
+    if (p.arc) { for (let i = 0; i <= 10; i++) g.lineTo(p.arc(reach / s * i / 10) * s - w0 - w * i / 10, -reach * i / 10); for (let i = 10; i >= 0; i--) g.lineTo(p.arc(reach / s * i / 10) * s + w0 + w * i / 10, -reach * i / 10); }
+    else { g.moveTo(-w0, 0); g.lineTo(-w0 - w, -reach); g.lineTo(w0 + w, -reach); g.lineTo(w0, 0); } g.fill();
     const bend = d => { const t = d / s / (205 * (.22 + .78 * p.pow) * .9); return .5 * (p.slope || 0) * t * t * s; };
-    for (let d = 11 * s, i = 0; d < reach; d += 6.2 * s, i++) { g.globalAlpha = 1 - d / reach * .85; g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(bend(d) * Math.cos(p.ang), -d + bend(d) * Math.sin(p.ang), Math.max(.5, 1.15 - i * .07) * s, 0, TAU); g.fill(); }
+    for (let d = 11 * s, i = 0; d < reach; d += 6.2 * s, i++) { g.globalAlpha = 1 - d / reach * .85; g.fillStyle = "#fff6dc"; g.beginPath(); g.arc(bend(d) * Math.cos(p.ang) + (p.arc ? p.arc(d / s) * s : 0), -d + bend(d) * Math.sin(p.ang), Math.max(.5, 1.15 - i * .07) * s, 0, TAU); g.fill(); }
     g.restore(); } g.globalAlpha = 1;                 // in a hard duel only the arc of power is left
     if (p.hop && p.pow > 0) {                          // Baikonur: the place where the сақа comes down
       g.save(); g.rotate(p.ang); g.translate(0, -p.hop * s); g.globalAlpha = .95; g.strokeStyle = "#fff"; g.lineWidth = .9 * s; g.setLineDash([2.2 * s, 1.6 * s]); g.beginPath(); g.arc(0, 0, 5 * s, 0, TAU); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(-1.8 * s, 0); g.lineTo(1.8 * s, 0); g.moveTo(0, -1.8 * s); g.lineTo(0, 1.8 * s); g.stroke(); g.restore();
@@ -312,6 +343,40 @@
     const e = g.createRadialGradient(x - r * .4, y - r * .95 - hop, 0, x, y - r * .45 - hop, r * 1.1); e.addColorStop(0, "rgba(255,236,190,.34)"); e.addColorStop(.6, "rgba(40,20,8,0)"); e.addColorStop(1, "rgba(30,14,6,.42)"); g.fillStyle = e; g.beginPath(); g.arc(x, y - r * .45 - hop, r * 1.02, 0, TAU); g.fill();
   }
 
+  /* Altai: a lid of fog over the circle, painted once. While it closes, a round hole in it gets smaller */
+  let lid, lidKey, veil; function fog(g, V, R, k) {
+    const s = V.s, r = (R + 9) * s, w = Math.ceil(r * 2), h = Math.ceil(r * 2 * K), key = w + "." + h;
+    if (lidKey !== key) {
+      lidKey = key; lid = mk(w, h); veil = mk(w, h); const q = lid.getContext("2d"), rn = rng(41); q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, 0, 0, 0, r); e.addColorStop(0, "rgba(203,224,229,1)"); e.addColorStop(.8, "rgba(196,219,226,1)"); e.addColorStop(.9, "rgba(196,219,226,.72)"); e.addColorStop(1, "rgba(200,222,228,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill();
+      for (let i = 0; i < 120; i++) { const a = rn() * TAU, d = Math.sqrt(rn()) * r * .84, x = Math.cos(a) * d, y = Math.sin(a) * d, z = r * (.12 + rn() * .2), c = rn() < .55 ? "250,254,255" : "150,184,196", e = q.createRadialGradient(x, y - z * .3, 0, x, y, z); e.addColorStop(0, `rgba(${c},.3)`); e.addColorStop(1, `rgba(${c},0)`); q.fillStyle = e; q.beginPath(); q.ellipse(x, y, z, z * .8, 0, 0, TAU); q.fill(); }
+    }
+    let i = lid; if (k < 1) { const q = veil.getContext("2d"), o = (1 - k) * r * 1.25; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "copy"; q.drawImage(lid, 0, 0); q.globalCompositeOperation = "destination-out"; q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, Math.max(0, o - r * .35), 0, 0, o + .01); e.addColorStop(0, "#000"); e.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r * 1.3, 0, TAU); q.fill(); i = veil; }
+    g.globalAlpha = Math.min(1, k * 4); g.drawImage(i, V.cx - w / 2, V.cy - h / 2); g.globalAlpha = 1;
+  }
+
+  /* беркут, seen from above: painted once, the wings are only pressed together a little when it beats them */
+  let eagle; function wings() {
+    eagle = mk(360, 240); const g = eagle.getContext("2d"); g.translate(180, 112); g.lineJoin = g.lineCap = "round";
+    const feather = (x, y, a, l, w, c1, c2) => { g.save(); g.translate(x, y); g.rotate(a); const e = g.createLinearGradient(0, 0, 0, l); e.addColorStop(0, c1); e.addColorStop(1, c2); g.fillStyle = e; g.strokeStyle = "rgba(20,10,5,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-w * .5, 0); g.quadraticCurveTo(-w * .75, l * .7, 0, l); g.quadraticCurveTo(w * .75, l * .7, w * .5, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); };
+    for (let i = -3; i <= 3; i++) feather(i * 3, 42, -i * .13, 50 - Math.abs(i) * 3, 12, "#e9dcc0", "#2c1a10");
+    for (const m of [-1, 1]) {
+      g.save(); g.scale(m, 1);
+      for (let i = 0; i < 9; i++) feather(24 + i * 11, 0 - i * 1.6, -.06 - i * .035, 50 - i * 1.2, 15, "#6b4527", "#23130b");      // the hind edge
+      for (let i = 0; i < 7; i++) feather(116 + i * 3.2, -18 + i * .4, -.42 - i * .24, 62 - i * 2.6, 11.5, "#4c2f1b", "#160b07");      // the "fingers" at the end
+      const e = g.createLinearGradient(0, -34, 0, 22); e.addColorStop(0, "#c98d43"); e.addColorStop(.45, "#8a5a2c"); e.addColorStop(1, "#4d2f1a"); g.fillStyle = e; g.beginPath(); g.moveTo(8, -20); g.bezierCurveTo(40, -40, 74, -40, 112, -30); g.quadraticCurveTo(142, -24, 132, -10); g.bezierCurveTo(100, 4, 60, 22, 10, 26); g.closePath(); g.fill();
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 11 - r; i++) { const x = 18 + i * 11 + r * 4, y = -17 + r * 11 - i * .5; g.fillStyle = ["rgba(236,186,104,.5)", "rgba(120,78,38,.8)", "rgba(92,58,30,.8)"][r]; g.beginPath(); g.ellipse(x, y, 7, 5.6, -.1, 0, TAU); g.fill(); g.strokeStyle = "rgba(40,22,10,.5)"; g.lineWidth = 1; g.beginPath(); g.arc(x, y - 1, 6, .4, 2.7); g.stroke(); }
+      g.restore();
+    }
+    const b = g.createLinearGradient(-20, 0, 20, 0); b.addColorStop(0, "#b57c3a"); b.addColorStop(.5, "#80522a"); b.addColorStop(1, "#472a17"); g.fillStyle = b; g.beginPath(); g.moveTo(0, -46); g.bezierCurveTo(24, -36, 24, 14, 9, 54); g.quadraticCurveTo(0, 62, -9, 54); g.bezierCurveTo(-24, 14, -24, -36, 0, -46); g.fill();
+    for (let r = 0; r < 6; r++) for (let i = -1; i <= 1; i++) { g.strokeStyle = "rgba(38,20,9,.45)"; g.lineWidth = 1.3; g.beginPath(); g.arc(i * 8 + (r % 2 ? 4 : 0), -22 + r * 11, 5, .3, 2.8); g.stroke(); }
+    const h = g.createRadialGradient(-4, -60, 2, 0, -54, 20); h.addColorStop(0, "#ffd98a"); h.addColorStop(1, "#b4742c"); g.fillStyle = h; g.beginPath(); g.ellipse(0, -53, 12.5, 16, 0, 0, TAU); g.fill(); g.fillStyle = "#ffcf3a"; g.beginPath(); g.moveTo(-6, -66); g.quadraticCurveTo(0, -84, 3, -82); g.quadraticCurveTo(6, -74, 6, -66); g.fill(); g.fillStyle = "#3a332c"; g.beginPath(); g.moveTo(-1, -78); g.lineTo(3, -82); g.lineTo(4, -75); g.fill(); g.fillStyle = "#1a0d06"; for (const m of [-1, 1]) { g.beginPath(); g.arc(m * 7, -61, 2.2, 0, TAU); g.fill(); }
+  }
+  function soar(g, V, B) {
+    if (!eagle) wings(); const s = V.s, x = V.cx + B.x * s, y = V.cy + B.y * s * K, w = 27 * s, h = w * 240 / 360, f = B.beat ? .84 + .16 * Math.cos((B.t || 0) * 13) : 1 - .03 * Math.sin((B.t || 0) * 2);
+    const put = (px, py) => { g.save(); g.translate(px, py); g.scale(1, .92); g.rotate(B.a); g.scale(f, 1); g.drawImage(eagle, -w / 2, -h * 112 / 240, w, h); g.restore(); };
+    g.save(); g.translate(x + B.z * .5 * s, y + B.z * .25 * s); g.scale(1, K); g.rotate(B.a); g.globalAlpha = .5; g.drawImage(shadow, -w * .46 * f, -w * .13, w * .92 * f, w * .2); g.drawImage(shadow, -w * .11, -w * .25, w * .22, w * .52); g.restore(); g.globalAlpha = 1; put(x, y - B.z * .7 * s);
+  }
+
   function hand(g, x, y, k) {                          // a fingertip for the first lesson
     g.save(); g.translate(x, y); g.scale(k, k); g.globalAlpha *= .95; g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.stroke();
     g.fillStyle = "rgba(255,255,255,.32)"; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fill(); g.restore();
@@ -320,12 +385,18 @@
   function scene(g, V, bg, D) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, D.shake || 0, 0);
     const X = b => V.cx + b.x * V.s + (D.shake || 0), Y = b => V.cy + b.y * V.s * K;
-    if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; g.beginPath(); g.arc(0, 0, D.R * V.s, 0, TAU); g.stroke(); g.restore(); g.globalAlpha = 1; }
+    if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; g.beginPath(); g.arc(0, 0, (D.rim || D.R) * V.s, 0, TAU); g.stroke(); g.restore(); g.globalAlpha = 1; }
+    if (D.rim && D.rim < D.R - .1) {                   // the circle has become narrower: the outer part is dark now
+      g.save(); g.translate(V.cx + (D.shake || 0), V.cy); g.scale(1, K); g.fillStyle = "rgba(12,4,18,.5)"; g.beginPath(); g.arc(0, 0, D.R * V.s, 0, TAU); g.arc(0, 0, D.rim * V.s, 0, TAU, true); g.fill();
+      g.lineWidth = 3.4 * V.s; g.strokeStyle = "rgba(255,200,69,.28)"; g.beginPath(); g.arc(0, 0, D.rim * V.s, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = "#ffd76a"; g.stroke(); g.restore();
+    }
+    if (D.mark) { g.save(); g.translate(X(D.mark), Y(D.mark)); g.scale(1, K); g.rotate(D.bird && D.bird.t ? D.time * .8 : 0); const q = 9.6 * D.mark.k * V.s; g.lineCap = "butt"; for (const [c, lw] of [["rgba(20,10,0,.5)", 2.2], ["#ffd23f", 1.3]]) { g.strokeStyle = c; g.lineWidth = lw * V.s; g.setLineDash([q * .75, q * .2972]); g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); } g.setLineDash([]); g.restore(); }
     if (D.aim) aim(g, V, D.aim);
-    const L = D.bones.slice().sort((a, b) => a.y - b.y);
+    const under = D.mist >= 1, L = D.bones.filter(b => !under || !b.home).sort((a, b) => a.y - b.y);
     for (const b of L) { g.globalAlpha = 1; if ((b.fade || 0) < .99) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     for (const b of L) { g.globalAlpha = 1 - (b.fade || 0); bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, b.z); }
     g.globalAlpha = 1;
+    if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
     for (const m of D.movers || []) tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = p.l * p.o; g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
     if (D.wave > 0 && D.wave < 1) {                    // the Caspian runs over the field and draws back
@@ -338,6 +409,7 @@
         g.globalAlpha = .13 + .05 * Math.abs(D.wind); g.lineWidth = .5 * V.s; g.beginPath(); g.moveTo(X0 * V.s, y); g.quadraticCurveTo(X0 * V.s + q * .5, y - V.s * 1.2, X0 * V.s + q, y); g.stroke(); }
       g.globalAlpha = 1;
     }
+    if (D.bird) soar(g, V, D.bird);
     if (D.hand) hand(g, D.hand.x, D.hand.y, D.hand.k);
     g.textAlign = "center"; g.textBaseline = "middle";
     for (const f of D.floats || []) {

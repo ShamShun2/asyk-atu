@@ -38,19 +38,20 @@ async function main() {
   }
   const canAim = () => { const M = win.__M; if (!M || M.turn || M.over) return false; ev("pointerdown", w / 2, h * .7); ev("pointermove", w / 2, h * .7 + 60); const ok = aimed; ev("pointerup", w / 2, h * .7); return ok; };
   const tryShoot = (ang, pow) => { const d = 16 + (pow - .06) / .94 * (full - 16), x = w / 2, y = h * .7; ev("pointerdown", x, y); ev("pointermove", x - Math.sin(ang) * d * .5, y + Math.cos(ang) * d * .5); ev("pointermove", x - Math.sin(ang) * d, y + Math.cos(ang) * d); step(1); if (win.__shoot) shot(win.__shoot); win.__shoot = 0; ev("pointerup", x - Math.sin(ang) * d, y + Math.cos(ang) * d); };
-  let sxMoves = 0;
+  let twisted = 0;
   for (const lv of list.split(",").map(Number)) {
     for (let tryNo = 1; tryNo <= 6; tryNo++) {
       win.localStorage.getItem("asyk-atu-1"); if (tryNo === 1) $("tab" + Math.floor((lv - 1) / 12)).click(); const btn = doc.querySelector(`[data-l="${lv - 1}"]`); if (tryNo === 1) { if (btn.disabled) throw new Error("locked " + lv); btn.click(); } else $("onext").click();
       let shots = 0, sx = 0; const M = win.__M; step(4); if (tryNo === 1) { win.__shoot = "l" + lv + "-aim"; }
       while (!M.over) {
-        until(() => M.over || (!M.turn && !M.T.saka)); if (M.over) break; step(M.L.wave ? 84 : 70); if (M.T.saka || M.turn) continue;
+        until(() => M.over || (!M.turn && !M.T.saka), 6000); if (M.over) break; step(M.L.wave ? 84 : 70); if (M.T.saka || M.turn) continue;
         let best = null; for (let i = 0; i < 40; i++) { const a = A().tryAim(M.T, M.near, Math.random); if (lv === 1 && a.x) continue; if (!best || a.v > best.v) best = a; }
-        if (M.near) sx = 0; while (sx !== best.x) { $(best.x > sx ? 'right' : 'left').click(); sx += best.x > sx ? 8 : -8; } tryShoot(best.ang, best.pow); shots++; if (!M.T.saka) throw new Error("throw did not start, level " + lv);
+        if (M.near) sx = 0; while (sx !== best.x) { $(best.x > sx ? 'right' : 'left').click(); sx += best.x > sx ? 8 : -8; } const tw = $("curl"); if (!tw.hidden && (tw.getAttribute("aria-pressed") === "true") !== !!best.cur) tw.click();
+        tryShoot(best.ang, best.pow); if (best.cur) { if ($("lock").hidden || M.T.saka) throw new Error("the aim is not locked, level " + lv); const y = h * .75, x = w / 2 + best.cur * Math.max(56, Math.min(90, w * .2)); ev("pointerdown", w / 2, y); ev("pointermove", x, y); if (!twisted) shot("l" + lv + "-twist"); twisted++; ev("pointerup", x, y); if (M.T.saka && Math.abs(M.T.last.cur - best.cur) > .06) throw new Error("wrong twist"); } shots++; if (!M.T.saka) throw new Error("throw did not start, level " + lv);
         step(22); if (shots === 1 && tryNo === 1) shot("l" + lv + "-fly");
         until(() => !M.T.saka);
       }
-      until(() => !$("over").hidden, 400); console.log(`level ${lv} try ${tryNo}: ${M.over} ${M.score} throws left ${M.throws} points ${M.points} | ${$("ot").textContent} | ${$("op").textContent}`);
+      until(() => !$("over").hidden, 400); console.log(`twisted throws so far ${twisted}`); console.log(`level ${lv} try ${tryNo}: ${M.over} ${M.score} throws left ${M.throws} points ${M.points} | ${$("ot").textContent} | ${$("op").textContent}`);
       if (M.over === "win") { $("omenu").click(); step(2); break; }
       if (tryNo === 6) throw new Error("not won in 6 tries: " + lv);
     }

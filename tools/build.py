@@ -8,5 +8,5 @@ if site: del A["m_atlas"]      # 226 KB that only owners of ornaments need: the 
 h=h.replace("/*ASSETS*/","const ATLAS="+open(G+"atlas.json").read()+",ASSETS="+json.dumps(A)+";")
 G_=open(S+"game.js").read().replace("/*online.js*/",open(S+("online.js" if site else "link.js")).read().replace("/*cabinet.js*/",open(S+"cabinet.js").read()+open(S+"extras.js").read()))
 for f in ("engine.js","art.js","sound.js","kk.js","game.js"): h=h.replace("/*"+f+"*/","\n"+(G_ if f=="game.js" else open(S+f).read()))
-if site: h=h.replace('<meta name="viewport"','<meta name="description" content="Асық ату: выбивайте асыки из круга. 36 уровней, дуэль с другом по сети и уровень дня."><meta property="og:title" content="Асық ату"><meta property="og:description" content="Дуэль с другом, уровень дня и 36 уровней. Открывается сразу, ставить ничего не нужно.">\n<meta name="viewport"',1)
+if site: h=h.replace('<meta name="viewport"','<meta name="description" content="Асық ату: выбивайте асыки из круга. 48 уровней, дуэль с другом по сети и уровень дня."><meta property="og:title" content="Асық ату"><meta property="og:description" content="Дуэль с другом, уровень дня и 48 уровней. Открывается сразу, ставить ничего не нужно.">\n<meta name="viewport"',1)
 open(sys.argv[1],"w").write(h); print(len(h)//1024,"KB")
