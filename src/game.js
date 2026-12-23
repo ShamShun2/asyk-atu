@@ -129,7 +129,7 @@
   }
   function tell(l, then) {                             // then: what comes after it; without it the tale is only read again
     const t = Story.tale(l), [name, text] = t[save.lang === "kk" ? "kk" : "ru"], v = $("tv"), last = l > LEVELS.length; if (then) { Snd.hush(); show("over", false); for (const b of ["left", "right", "lob", "curl", "lock", "kind"]) show(b, false); goalCard(false); }
-    $("tt").textContent = name; $("tx").textContent = text; v.hidden = !t.verse; if (t.verse) { v.children[0].textContent = t.verse.join("\n"); v.children[1].textContent = t.mean; v.children[1].hidden = save.lang === "kk"; v.children[2].textContent = tr("Абай Құнанбайұлы") + (t.from === "Абай" ? "" : ", " + t.from); }
+    $("tt").textContent = name; $("tx").textContent = text; v.hidden = !t.verse; if (t.verse) { v.children[0].textContent = t.verse.join("\n"); v.children[1].textContent = t.mean; v.children[1].hidden = save.lang === "kk"; v.children[2].textContent = tr("Абай Құнанбайұлы") + (t.from === "Абай" ? "" : ", " + (typeof t.from === "number" ? tr("«Слова назидания», слово {0}", t.from) : t.from)); }
     const c = $("tpic"); Story.paint(c, l, t.look, Art, save.dye); $("tgo").textContent = tr(!then ? "Закрыть" : last ? "Спасибо, Ата" : t.look === "play" ? "Сыграть с Ата" : "Дальше"); $("tno").hidden = !then || last;
     const done = quiet => { Snd.tap(); show("tale", false); if (!save.tales.includes(l)) save.tales.push(l); if (quiet) save.quiet = true; keep(); if (then) then(); }; $("tgo").onclick = () => done(); $("tno").onclick = () => { done(true); };
     show("tale", true); $("tale").scrollTop = 0; $("tgo").focus({ preventScroll: true }); if (then) Snd.tap();
