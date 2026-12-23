@@ -46,7 +46,7 @@
 
     /* ---- coins: only for games that were repeated here throw by throw ---- */
     const earn = async (who, d, tag, t) => { const add = {}, need = {}; for (const q of A.quests(d)) { need[q.id] = q.n; add[q.id] = Math.min(999, t[q.id] | 0); } return await store.quest(d, who, tag, add, need, A.COIN); };
-    const purse = async () => { const [q, w] = await Promise.all([store.quests(today, pid), store.wallet(pid)]); return { day: today, now, list: A.quests(today).map(t => ({ id: t.id, n: t.n, got: Math.min(t.n, (q || {})[t.id] | 0) })), coins: w ? w.coins : 0, owned: w ? w.owned : [], bag: w && w.bag < LOW ? await bagOf(pid, w) : w ? w.bag : BAG, top: w ? w.bag_top : BAG }; };
+    const purse = async () => { const [q, w, march] = await Promise.all([store.quests(today, pid), store.wallet(pid), store.march()]); return { day: today, now, march, list: A.quests(today).map(t => ({ id: t.id, n: t.n, got: Math.min(t.n, (q || {})[t.id] | 0) })), coins: w ? w.coins : 0, owned: w ? w.owned : [], bag: w && w.bag < LOW ? await bagOf(pid, w) : w ? w.bag : BAG, top: w ? w.bag_top : BAG }; };
     /* the bag of asyks for games with a stake. Whoever has almost nothing left gets five, once a day */
     const bagOf = async (who, w) => { w = w || await store.wallet(who); return !w ? BAG : w.bag < LOW && w.bag_day !== today ? await store.refill(who, today) : w.bag; };
     const bet = async s => {                             // what the next game is played for: never more than either has
@@ -57,6 +57,13 @@
     if (a === "buy") {
       const cost = Object.prototype.hasOwnProperty.call(A.SHOP, b.item) ? A.SHOP[b.item] : 0; if (!cost) return err("Такого в коллекции нет");
       if (!await store.buy(pid, b.item, cost)) { const w = await store.wallet(pid); if (!w || !w.owned.includes(b.item)) return err("Не хватает монет"); } return ok({ purse: await purse() });
+    }
+    if (a === "box") {                                   // the chest: the lot is drawn here, so a page can't choose what comes out
+      const B = A.BOX, list = Object.keys(B.items); for (let n = 0; n < 4; n++) {
+        const w = await store.wallet(pid); if (!w || w.coins < B.cost) return err("Не хватает монет"); let x = store.lot(list.reduce((q, i) => q + B.items[i][0], 0)), item = list[0]; for (const i of list) { if (x < B.items[i][0]) { item = i; break; } x -= B.items[i][0]; }
+        const dup = w.owned.includes(item); if (await store.boxed(pid, w.coins, w.coins - B.cost + (dup ? B.back : 0), dup ? w.owned : w.owned.concat(item))) return ok({ item, dup, purse: await purse() });
+      }
+      return err("Сервер занят, попробуйте ещё раз", 409);
     }
     if (a === "game") {                                  // a level or a match against a bot: the phone sends the throws, the result is worked out here
       const d = b.day, bad = () => err("Неверный результат", 400); if (d !== today && d !== day(now, 1)) return err("Этот день уже закончился");
@@ -209,6 +216,7 @@
     /* ---- the endless march: the phone plays on by itself and sends finished fields, here every throw is repeated. Not more than three fields at once ---- */
     const run1 = t => t ? { seed: Number(t.seed), k: t.k, n: t.n, life: t.life, pts: t.pts, best: t.best, top: t.best_pts, runs: t.runs } : null;
     if (a === "trekme") return ok({ trek: run1(await store.trek(pid)) });
+    if (a.startsWith("trek") && !await store.march()) return err("Поход скоро откроется");
     if (a === "trekgo") return ok({ trek: run1(await store.trekNew(pid, Math.floor(Math.random() * 2e9))) });
     if (a === "trek") {
       const row = await store.trek(pid), list = Array.isArray(b.list) ? b.list.slice(0, 3) : []; if (!row || !list.length || Number(row.seed) !== b.seed || row.life < 1) return ok({ trek: run1(row) });

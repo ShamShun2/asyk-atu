@@ -16,6 +16,7 @@ const must = (r: any) => { if (r.error) throw r.error; return r.data; };
 const later = (p: Promise<any>) => { const q = p.catch(() => {}); (globalThis as any).EdgeRuntime?.waitUntil?.(q); };
 const BOX = () => ({ user: (Deno.env.get("ASYK_MAIL_USER") || "").trim(), pass: (Deno.env.get("ASYK_MAIL_PASS") || "").replace(/\s+/g, "") });
 
+let marchOn = false;
 const store = {
   async who(raw: string) { return must(await db.from("asyk_devices").select("pid").eq("raw", raw).maybeSingle())?.pid ?? null; },
   async stat(pid: string) { return must(await db.from("asyk_stats").select("duels,wins,top,days,day_top,cups").eq("pid", pid).maybeSingle()); },
@@ -31,11 +32,15 @@ const store = {
   async quests(d: string, pid: string) { return must(await db.from("asyk_quests").select("got").eq("day", d).eq("pid", pid).maybeSingle())?.got ?? null; },
   async quest(d: string, p: string, tag: string, add_: any, need: any, coin: number) { const r = await db.rpc("asyk_quest", { d, p, tag, add_, need, coin }); if (r.error) console.error("asyk quest", r.error.code); },
   async buy(p: string, item: string, cost: number) { return must(await db.rpc("asyk_buy", { p, item, cost })); },
+  lot(n: number) { const lim = Math.floor(4294967296 / n) * n; for (;;) { const x = crypto.getRandomValues(new Uint32Array(1))[0]; if (x < lim) return x % n; } },
+  async boxed(p: string, was: number, coins: number, owned: string[]) { return must(await db.from("asyk_wallet").update({ coins, owned }).eq("pid", p).eq("coins", was).select("pid")).length === 1; },      // only if nothing was bought or earned meanwhile
   async staked(d: string, x: string, y: string) { const [a, b] = x < y ? [x, y] : [y, x]; return must(await db.from("asyk_pairs").select("staked").eq("day", d).eq("a", a).eq("b", b).maybeSingle())?.staked ?? 0; },
   async refill(p: string, d: string) { return must(await db.rpc("asyk_refill", { p, d })); },
   async stake(w: string, l: string, n: number, d: string, lim: number) { const r = await db.rpc("asyk_stake", { w, l, n, d, lim }); if (r.error) console.error("asyk stake", r.error.code); return r.data ?? 0; },
-  async trek(pid: string) { return must(await db.from("asyk_trek").select("seed,k,n,life,pts,runs,best,best_pts").eq("pid", pid).maybeSingle()); },
-  async treks(pids: string[]) { return must(await db.from("asyk_trek").select("pid,best,best_pts").in("pid", pids)); },
+  // the march appears in the game by itself as soon as its table (trek.sql) is in the database
+  async march() { if (!marchOn) marchOn = !(await db.from("asyk_trek").select("pid", { head: true }).limit(1)).error; return marchOn; },
+  async trek(pid: string) { return !await store.march() ? null : must(await db.from("asyk_trek").select("seed,k,n,life,pts,runs,best,best_pts").eq("pid", pid).maybeSingle()); },
+  async treks(pids: string[]) { return !await store.march() ? [] : must(await db.from("asyk_trek").select("pid,best,best_pts").in("pid", pids)); },
   async trekNew(p: string, s: number) { return must(await db.rpc("asyk_trek_new", { p, s }))[0]; },
   async trekOn(p: string, s: number, k0: number, k1: number, n1: number, l1: number, p1: number) { return must(await db.rpc("asyk_trek_on", { p, s, k0, k1, n1, l1, p1 }))[0] ?? null; },
   async cup(code: string) { return must(await db.from("asyk_cups").select("code,state,version").eq("code", code).maybeSingle()); },

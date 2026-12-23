@@ -3,7 +3,9 @@
   const { LEVELS, Match, spread, tryAim, shake } = Asyk, K = Art.K, $ = id => document.getElementById(id);
   const app = $("app"), cv = $("c"), g = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DYE = [["red", 0, "Красный"], ["blue", 6, "Бирюзовый"], ["green", 12, "Зелёный"], ["violet", 20, "Фиолетовый"], ["gold", 28, "Золотой"], ["silver", 0, "Серебряный", 3], ["dawn", 0, "Зарево", 7], ["aurora", 0, "Сияние", 30],      // the last number: days in a row
-    ["irek", 0, "Ирек"], ["muiiz", 0, "Қошқар мүйіз"], ["jailaus", 0, "Жайлау"], ["juldyz", 0, "Жұлдызша"], ["qyran", 0, "Қыран"], ["hansaqa", 0, "Хан сақасы"]];      // these six and the sets are bought for coins
+    ["irek", 0, "Ирек"], ["muiiz", 0, "Қошқар мүйіз"], ["jailaus", 0, "Жайлау"], ["juldyz", 0, "Жұлдызша"], ["qyran", 0, "Қыран"], ["hansaqa", 0, "Хан сақасы"],
+    ...[["jusan", "Жусан"], ["tobylgy", "Тобылғы"], ["shyrganaq", "Шырғанақ"], ["boztorgai", "Бозторғай"], ["kokjiek", "Көкжиек"], ["muztau", "Мұзтау"], ["qyzgaldaq", "Қызғалдақ"], ["naizagai", "Найзағай"], ["tolqyn", "Толқын"], ["jalyn", "Жалын"], ["samuryq", "Самұрық"], ["altynadam", "Алтын адам"]].map(x => [x[0], 0, x[1], 0, 1])];      // the last ones come out of the chest
+  const TRAIL = { muztau: ["#ffffff", "#bdeaff"], qyzgaldaq: ["#ff5a4a", "#ffd23f"], naizagai: ["#ffef6a", "#a98bff"], tolqyn: ["#eaffff", "#4fd0d6"], jalyn: ["#ffd84a", "#ff5a1f", "#ff2a10"], samuryq: ["#ffe27a", "#5fe0cf", "#c98bff"], altynadam: ["#fff3b0", "#ffc845", "#ffffff"] };      // what a rare one leaves behind in flight      // these six and the sets are bought for coins
   const SETS = [["bone", 0, "Обычные"], ["sirek", 0, "Қызыл ирек"], ["smuiiz", 0, "Көк мүйіз"], ["sjuldyz", 0, "Алтын жұлдыз"], ["sqara", 0, "Қара жаңғақ"]], price = id => Asyk.SHOP[id] || 0;
   const WHO = new URLSearchParams(location.search).get("me"), KEY = "asyk-atu-1" + (WHO ? "-" + WHO : ""), save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", set: "bone", lang: /^kk/i.test(navigator.language || "") ? "kk" : "ru", purse: { day: "", list: [], coins: 0, owned: [], bag: 20, top: 20 }, mute: false, kind: "usual", stat: { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, run: { day: "", n: 0, top: 0 }, tips: {} };
   /* the four сақа differ only in how they fly; colours are a matter of taste and change nothing */
@@ -19,7 +21,7 @@
   /* days in a row: any game played to its end counts, a day is Almaty's, like the level of the day */
   let skew = 0; const dayOf = back => new Date(Date.now() + skew + 5 * 36e5 - (back || 0) * 864e5).toISOString().slice(0, 10), streak = () => save.run.day >= dayOf(1) ? save.run.n : 0;
   const blend = q => { if (!q || !/^\d{4}-\d\d-\d\d$/.test(q.day)) return; const a = save.run, n = q.n | 0; a.top = Math.max(a.top, q.top | 0); if (q.day === a.day) a.n = Math.max(a.n, n); else if (q.day > a.day) { a.day = q.day; a.n = n; } };
-  const has = d => price(d[0]) ? save.purse.owned.includes(d[0]) : d[3] ? save.run.top >= d[3] : d[1] <= total(), days = n => `${n} ${plural(n, "день", "дня", "дней")}`;
+  const has = d => price(d[0]) || d[4] ? save.purse.owned.includes(d[0]) : d[3] ? save.run.top >= d[3] : d[1] <= total(), days = n => `${n} ${plural(n, "день", "дня", "дней")}`;
   function played() {                                  // returns what to tell the player, if anything
     const a = save.run, t = dayOf(); if (a.day >= t) return ""; const old = a.top; a.n = streak() + 1; a.day = t; a.top = Math.max(a.top, a.n); keep(); const got = DYE.find(d => d[3] && d[3] > old && d[3] <= a.top);
     return got ? tr("{0} подряд! Открыт редкий сақа: {1}.", days(a.n), tr(got[2]).toLowerCase()) : "";
@@ -74,7 +76,7 @@
   const PANES = { solo: "Играть одному", pals: "С друзьями" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
   const show = (id, on) => { $(id).hidden = !on; settle(); };
   function depth() {
-    const d = (pane === "home" ? 0 : 1) + (rep ? 1 : 0); if (mode === "game") return d + 1; if (!$("net").hidden) return d + (up ? 2 : 1); return $("sheet").hidden ? d : d + 1;
+    const d = (pane === "home" ? 0 : 1) + (rep ? 1 : 0); if (mode === "game") return d + 1; if (!$("net").hidden) return d + (up ? 2 : 1) + ($("sheet").hidden ? 0 : 1); return $("sheet").hidden ? d : d + 1;
   }
   function settle() {
     if (!Online || due || going) return; due = setTimeout(() => {
@@ -83,7 +85,7 @@
     });
   }
   function rise() {                                    // one step up; false: the player has to ask twice
-    if (!$("sheet").hidden) return show("sheet", false); if (rep) return void repClose();
+    if (!$("sheet").hidden && $("net").hidden) return show("sheet", false); if (rep) return void repClose();
     if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
     if (mode === "game") { if (!net && !trek && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500 || locked && Date.now() - asked > 3500) { asked = Date.now(); say(tr(locked ? "Проводите пальцем посередине экрана, а не с края" : "Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
     if (pane !== "home") menu("home");
@@ -242,6 +244,10 @@
     for (const b of T.all()) roll(b, dt);
     if (T.n >= 2160 || !T.moving() && T.all().every(b => Math.abs(b.roll - Math.round(b.roll / 3) * 3) < .12)) land();
   }
+  function trail() {
+    const c = saka && !calm && TRAIL[saka.dye]; if (!c || state !== "fly" || Math.hypot(saka.vx, saka.vy) < 22 || dust.length > 120) return;
+    for (let i = 0; i < 2; i++) dust.push({ x: saka.x + (Math.random() - .5) * 5, y: saka.y + (Math.random() - .5) * 5, z: saka.z + 1 + Math.random() * 2, vx: (Math.random() - .5) * 9, vy: (Math.random() - .5) * 9, vz: 12 + Math.random() * 14, r: .3 + Math.random() * .55, o: .9, l: 1, c: c[Math.floor(Math.random() * c.length)] });
+  }
   function land() {
     if (rep) return shown1(); const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
@@ -329,19 +335,19 @@
   const coin = '<i class="coin" aria-hidden="true"></i>'; let wish = "";
   function thing(d, kind) {                            // one сақа or one set in the collection
     const [id, need, name, run] = d, cost = price(id), ok = has(d), on = save[kind] === id, b = document.createElement("button"), t = document.createElement("b"), n = document.createElement("span"), rich = save.purse.coins >= cost;
-    b.disabled = !ok && !cost; b.className = on ? "sel" : ""; b.setAttribute("aria-pressed", on); b.append(pic(kind === "set" ? "alshy" : "buk", id, 184)); t.textContent = tr(name);
-    if (cost && !ok) { n.className = "cost"; n.innerHTML = wish === id && rich ? tr("Купить за {0}?", cost) : coin + cost; } else n.textContent = ok ? tr(on ? "Выбран" : "Выбрать") : run ? tr("Дней подряд: {0}", run) : tr("Нужно звёзд: {0}", need);
-    b.onclick = () => { Snd.tap(); if (!ok) { if (!rich) { wish = ""; note(tr("Не хватает монет: {0}. Их дают за задания дня.", cost - save.purse.coins)); return; } if (wish !== id) { wish = id; return sheet("dyes"); } b.disabled = true; return Online.buy(id).then(e => { wish = ""; if (!e) save[kind] = id; keep(); redye(); if (e) note(tr(e)); }); } save[kind] = id; wish = ""; keep(); redye(); };
+    b.disabled = !ok && !cost && !d[4]; b.className = on ? "sel" : ""; b.setAttribute("aria-pressed", on); b.append(pic(kind === "set" ? "alshy" : "buk", id, 184)); t.textContent = tr(name);
+    if (cost && !ok) { n.className = "cost"; n.innerHTML = wish === id && rich ? tr("Купить за {0}?", cost) : coin + cost; } else if (d[4] && !ok) n.textContent = tr("В сундуке"); else n.textContent = ok ? tr(on ? "Выбран" : "Выбрать") : run ? tr("Дней подряд: {0}", run) : tr("Нужно звёзд: {0}", need);
+    if (d[4] && !ok) b.classList.add("lock"); b.onclick = () => { Snd.tap(); if (d[4] && !ok) return Online.boxCard(); if (!ok) { if (!rich) { wish = ""; note(tr("Не хватает монет: {0}. Их дают за задания дня.", cost - save.purse.coins)); return; } if (wish !== id) { wish = id; return sheet("dyes"); } b.disabled = true; return Online.buy(id).then(e => { wish = ""; if (!e) save[kind] = id; keep(); redye(); if (e) note(tr(e)); }); } save[kind] = id; wish = ""; keep(); redye(); };
     b.append(t, n); return b;
   }
   const note = t => { $("dnote").textContent = t; };
   function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
-    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = $("today").hidden = kind === "help"; $("kinds").hidden = true; show("sheet", true);
+    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("hmarch").hidden = !save.purse.march; $("dyes").hidden = $("today").hidden = kind === "help"; $("kinds").hidden = true; show("sheet", true);
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
     if (kind !== "help") {
       const D = $("dyes"), head = (t, x) => { const h = document.createElement("h3"); h.textContent = t; if (x) h.insertAdjacentHTML("beforeend", x); D.append(h); }, open = l => l.filter(d => Online || !price(d[0])); D.textContent = "";
-      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.today($("today"), `<em>${coin}${save.purse.coins}</em>`); head(tr("Сақа")); open(DYE).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
+      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.today($("today"), `<em>${coin}${save.purse.coins}</em>`); head(tr("Сақа")); open(DYE).filter(d => !d[4]).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Из сундука")); Online.boxRow(D); DYE.filter(d => d[4]).forEach(d => D.append(thing(d, "dye"))); head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
       const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); if (Online) { const q = document.createElement("p"); q.textContent = tr("В задания дня считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь."); D.append(q); } $("sheet").scrollTop = top;
       if (Online) note(tr(save.purse.day ? "Монеты дают за задания дня, купить их нельзя." : "Монеты появятся, когда будет связь."));
     }
@@ -373,7 +379,7 @@
     if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
     const busy = !["aim", "done", "net", "hold", "held"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || (M.L.hard || M.L.wind && !calm) && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
-    if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "show") showing(); else if (state === "wait" && clock - t0 > .55) end();
+    if (state === "fly") { fly(dt); trail(); } else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "show") showing(); else if (state === "wait" && clock - t0 > .55) end();
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
     if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);

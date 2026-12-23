@@ -474,7 +474,9 @@
   function count(t, r) { t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
+  /* «Сандық», the chest: how many times out of a hundred each сақа comes out of it, and how rare it is, 0 to 3. They only look different */
+  const BOX = { cost: 60, back: 20, items: { jusan: [12, 0], tobylgy: [12, 0], shyrganaq: [12, 0], boztorgai: [12, 0], kokjiek: [12, 0], muztau: [7, 1], qyzgaldaq: [7, 1], naizagai: [7, 1], tolqyn: [7, 1], jalyn: [5, 2], samuryq: [5, 2], altynadam: [2, 3] } };
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

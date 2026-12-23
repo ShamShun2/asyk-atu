@@ -10,13 +10,16 @@ const wise = M => { const T = M.T, y = T.lineY(M.near), S = M.L.sol; if (S && !M
 const solo = (L, n) => { const M = new A.Match(L), shots = []; while (!M.over) { const s = M.L.goal ? wise(M) : best(M, n); delete s.v; if (!s.clk) s.clk = 0; shots.push(s); M.play(s); } return { shots, M }; }, day = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
 (async () => {
   if (!/run/.test(location.search)) return out("add ?run");
+  const pu = (await ok(0, "purse")).purse; out("the march is " + (pu.march ? "open" : "not open yet")); if (pu.march) {
   let t = (await ok(0, "trekgo")).trek, k = 0, n = 0, life = 3, pts = 0, list = [], ms = []; must(t.life === 3 && t.k === 0, "a new run");
   while (life && k < 24) { const L = A.trek(t.seed, k, n), M = new A.Match(L), shots = [], kind = k % 5 === 4 ? "heavy" : undefined; if (kind) { M.kinds[0] = kind; M.air(); } while (!M.over) { const s = L.goal ? wise(M) : best(M, n > 8 ? 1 : 9); delete s.v; s.clk = shots.length * 1.31; M.T.clk = s.clk; shots.push(s); M.play(s); } list.push({ k, shots, kind }); k++; if (M.over === "win") { n++; pts += M.points; } else life--;
     if (list.length === 3 || !life || k === 24) { const t0 = Date.now(), r = await ok(0, "trek", { seed: t.seed, list }); ms.push(Date.now() - t0); must(r.trek.k === k && r.trek.n === n && r.trek.life === life && r.trek.pts === pts, "the server counts otherwise: " + JSON.stringify([r.trek, k, n, life, pts])); list = []; } }
   out("the march: fields passed " + n + ", played " + k + ", points " + pts + ", answers in ms " + ms.join(" ")); const again = await call(0, "trek", { seed: t.seed, list: [{ k: 0, shots: [{ x: 0, ang: 0, pow: .5, clk: 0 }] }] }); must(again.ok && again.trek.k === k, "an old field counted twice");
   const c = (await ok(0, "table", { name: "Тест0" })).code; await ok(1, "enter", { code: c, name: "Тест1" }); const rows = (await ok(1, "me")).me.tables[0].trek; must(rows[0].best === n && rows[1].best === null, "the friends' records"); out("friends see: " + rows.map(r => r.name + " " + r.best).join(", ")); await ok(0, "exit", { code: c }); await ok(1, "exit", { code: c });
+  }
   let v = (await ok(0, "create", { name: "Тест0", arena: "live", fair: 1, kn: 1, lv: 1 })).view; const code = v.code, old = await call(1, "join", { code, name: "Тест1", ev: 1, fair: 1, kn: 1 }); must(!old.ok, "an old page got in"); await ok(1, "join", { code, name: "Тест1", ev: 1, fair: 1, kn: 1, lv: 1 }); v = (await ok(0, "state", { code })).view; let i = 0;
   while (v.phase === "play") { const M = new A.Match(A.ARENAS.live).load(v.m), w = M.turn; M.T.clk = i * 1.7; M.T.drift(0); const s = best(M, 9); s.clk = M.T.clk; M.play(s); v = (await ok(w, "shot", { code, round: v.round, n: i++, shot: s })).view; must(JSON.stringify(v.m.score) === JSON.stringify(M.score) && v.m.alive.join() === M.T.bones.map(b => b.id).join(), "the server's throw differs"); if (i > 120) throw Error("endless"); }
+  { const x = await call(0, "box", { item: "altynadam" }); must(!x.ok || x.item, "the chest"); out("the chest without coins: " + (x.error || x.item)); }
   out("the living field: " + v.m.score.join(":") + ", throws " + i); await call(0, "leave", { code }); await call(1, "leave", { code }); out("ALL OK " + Math.round((Date.now() - T0) / 1000) + " s");
 })().catch(e => out("FAIL " + e.message));
 </script>

@@ -7,6 +7,10 @@
     silver: ["#e6f1ff", "#7d97bd", "#2c4470"], dawn: ["#ffd24a", "#f0452f", "#6a2bb0"], aurora: ["#7dffc8", "#17a7c9", "#7a35e0"],
     /* from the collection: [body, ornament, which one]: 0 ирек, a zigzag; 1 қошқар мүйіз, the ram's horn; 2 жұлдызша, a star */
     irek: { c: "#dc3122", o: "#ffd35a", m: 0 }, muiiz: { c: "#14948c", o: "#fff0cf", m: 1 }, jailaus: { c: "#4f9f3a", o: "#fff3c4", m: 0 }, juldyz: { c: "#3a3f9e", o: "#e8efff", m: 2 }, qyran: { c: "#33302f", o: "#ffc845", m: 1 }, hansaqa: { c: "#ffc02c", o: "#a5121f", m: 1 },
+    /* from the chest. The body may run from one colour into another */
+    jusan: { c: "#a9b98f", o: "#4d5f3a", m: 0 }, tobylgy: { c: "#7d2b2c", o: "#ffd9a8", m: 2 }, shyrganaq: { c: "#f5871f", o: "#fff6e0", m: 1 }, boztorgai: { c: "#b08a5e", o: "#4a2f1a", m: 1 }, kokjiek: { c: ["#bfe9ff", "#4f9fe0", "#25408f"], o: "#17276b", m: 0 },
+    muztau: { c: ["#ffffff", "#a5e4ff", "#3f86c9"], o: "#1f5f9e", m: 1 }, qyzgaldaq: { c: ["#ffd23f", "#f0382c", "#3f9a3c"], o: "#5a0f14", m: 2 }, naizagai: { c: ["#6a3fd0", "#2b1c5e", "#140c30"], o: "#ffef6a", m: 0 }, tolqyn: { c: ["#e9dcae", "#2fb7bd", "#155a86"], o: "#0c3c62", m: 0 },
+    jalyn: { c: ["#ffd84a", "#f2431f", "#3a0a08"], o: "#4a0c08", m: 1 }, samuryq: { c: ["#ffe27a", "#19b8a6", "#6a35c9"], o: "#38125f", m: 2 }, altynadam: { c: ["#fff3b0", "#ffc226", "#c07a08"], o: "#0f8f8a", m: 1 },
     white: "#ffffff", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 } };      // the last three are rare: light runs over them from top to bottom
   const IVORY = "#f8ecd0";
   let mk, img, meta, shadow, more;

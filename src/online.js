@@ -174,7 +174,7 @@
       else if (my.tables.length) {
         const t = my.tables[tab = Math.min(tab, my.tables.length - 1)], seg = (items, cur, on) => el("div", { cls: "seg" }, ...items.map((x, i) => el("button", { text: x, "aria-pressed": String(i === cur), on: () => { const f = up; Snd.tap(); on(i); board(res); if (f) deeper(f); } })));
         if (my.tables.length > 1) kids.push(seg(my.tables.map((x, i) => tr("Таблица {0}", i + 1)), tab, i => { tab = i; }));
-        kids.push(seg(["Сегодня", "Вчера", "Поход"], ["today", "before", "trek"].indexOf(when), i => { when = ["today", "before", "trek"][i]; }), rows(), when === "trek" && el("p", { cls: "ask", text: "Сколько полей прошёл каждый за один поход, лучший результат." }), el("p", { cls: "mid gap", text: tr("Код таблицы: {0}. Кто откроет ссылку, попадёт в неё.", t.code) }), ...invite(link("t", t.code), "Заходи в нашу таблицу по асыкам, сравним, кто больше выбьет"));
+        kids.push(seg(["Сегодня", "Вчера", save.purse.march && "Поход"].filter(Boolean), ["today", "before", "trek"].indexOf(when), i => { when = ["today", "before", "trek"][i]; }), rows(), when === "trek" && el("p", { cls: "ask", text: "Сколько полей прошёл каждый за один поход, лучший результат." }), el("p", { cls: "mid gap", text: tr("Код таблицы: {0}. Кто откроет ссылку, попадёт в неё.", t.code) }), ...invite(link("t", t.code), "Заходи в нашу таблицу по асыкам, сравним, кто больше выбьет"));
       } else kids.push(el("p", { cls: "or", text: "Соревнуйтесь с друзьями: создайте таблицу и отправьте им ссылку." }));
       if (pals && !my.tables.length) kids.push(...nameBox(), el("div", { cls: "two" }, act(soft("Создать таблицу"), async () => { if (!named()) return; const r = await call("table", { name: id.name }); if (!r.ok) return oops(r.error); my = r.me; tab = my.tables.length - 1; board(res); })), el("p", { cls: "or", text: "Есть код от друга?" }), codeBox());
       if (pals && when === "trek" && my.tables.length) kids.push(el("p", { cls: "gap" }), big("В поход", () => { Snd.tap(); trekHome(); })); else if (pals) kids.push(el("p", { cls: "gap" }), play, el("p", { cls: "mid gap", text: tries(left) }));
@@ -196,6 +196,7 @@
 /*cabinet.js*/
 /*trek.js*/
 /*share.js*/
+/*box.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
       const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,48})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
@@ -205,5 +206,5 @@
     }
     for (const [b, f] of [["bduel", duel], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, kinds: () => !!(net && net.view && net.view.kn && !net.view.cup), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
+    return { boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, kinds: () => !!(net && net.view && net.view.kn && !net.view.cup), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
   })();
