@@ -350,7 +350,7 @@
       lidKey = key; lid = mk(w, h); veil = mk(w, h); const q = lid.getContext("2d"), rn = rng(41); q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, 0, 0, 0, r); e.addColorStop(0, "rgba(203,224,229,1)"); e.addColorStop(.8, "rgba(196,219,226,1)"); e.addColorStop(.9, "rgba(196,219,226,.72)"); e.addColorStop(1, "rgba(200,222,228,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill();
       for (let i = 0; i < 120; i++) { const a = rn() * TAU, d = Math.sqrt(rn()) * r * .84, x = Math.cos(a) * d, y = Math.sin(a) * d, z = r * (.12 + rn() * .2), c = rn() < .55 ? "250,254,255" : "150,184,196", e = q.createRadialGradient(x, y - z * .3, 0, x, y, z); e.addColorStop(0, `rgba(${c},.3)`); e.addColorStop(1, `rgba(${c},0)`); q.fillStyle = e; q.beginPath(); q.ellipse(x, y, z, z * .8, 0, 0, TAU); q.fill(); }
     }
-    let i = lid; if (k < 1) { const q = veil.getContext("2d"), o = (1 - k) * r * 1.25; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "copy"; q.drawImage(lid, 0, 0); q.globalCompositeOperation = "destination-out"; q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, Math.max(0, o - r * .35), 0, 0, o + .01); e.addColorStop(0, "#000"); e.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r * 1.3, 0, TAU); q.fill(); i = veil; }
+    if (!k) return; let i = lid; if (k < 1) { const q = veil.getContext("2d"), o = (1 - k) * r * 1.25; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "copy"; q.drawImage(lid, 0, 0); q.globalCompositeOperation = "destination-out"; q.translate(w / 2, h / 2); q.scale(1, K); const e = q.createRadialGradient(0, 0, Math.max(0, o - r * .35), 0, 0, o + .01); e.addColorStop(0, "#000"); e.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = e; q.beginPath(); q.arc(0, 0, r * 1.3, 0, TAU); q.fill(); i = veil; }
     g.globalAlpha = Math.min(1, k * 4); g.drawImage(i, V.cx - w / 2, V.cy - h / 2); g.globalAlpha = 1;
   }
 
@@ -431,5 +431,7 @@
     };
     put(set ? "alshy" : "shik", set || "bone", -66, -28, 150, .22); put("alshy", set || "bone", 74, -34, 142, .75); put("buk", dye, 4, 30, 196, .06);
   }
-  root.Art = { trim, init, ground, scene, hero, bone, boneShadow, big, K, DYES, rng };
+  /* made while the level opens, so that the first wisp of fog or the first look at the eagle doesn't hold a frame up */
+  const warm = (V, R, mist, bird) => { if (mist) fog(null, V, R, 0); if (bird && !eagle) wings(); };
+  root.Art = { warm, trim, init, ground, scene, hero, bone, boneShadow, big, K, DYES, rng };
 })(typeof module !== "undefined" ? module.exports : globalThis);

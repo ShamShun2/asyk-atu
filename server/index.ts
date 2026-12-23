@@ -3,7 +3,7 @@
 // shared with another game in this project. Letters with a code go through a Gmail box whose address and app password are the
 // secrets ASYK_MAIL_USER and ASYK_MAIL_PASS; without them everything works except binding an e-mail.
 // the rules come from this repository at one fixed commit and are packed into the function when it is deployed
-import "https://raw.githubusercontent.com/ShamShun2/asyk-atu/4e64c3f1829a99f80ad4c17cc2dfbaef63d691b1/server/rules.js";
+import "https://raw.githubusercontent.com/ShamShun2/asyk-atu/edeb902cd6fc3059ab2780052b91a4b397287e37/server/rules.js";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // deno-lint-ignore-file no-explicit-any

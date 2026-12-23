@@ -52,7 +52,7 @@
     } else {
       const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
-      bg = ground(L.place, V, L.R, M.T.rocks, L.line, { pools: L.pools, slope: L.slope, walls: L.walls }); place();
+      bg = ground(L.place, V, L.R, M.T.rocks, L.line, { pools: L.pools, slope: L.slope, walls: L.walls }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
     }
     dirty = true;
   }
