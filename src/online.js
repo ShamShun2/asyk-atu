@@ -126,7 +126,7 @@
     function pump() { const v = net.view; if (state !== "net" || v.round !== net.round || v.shots.length <= net.done) return; const s = v.shots[net.done++];
       if (s.late) { M.pass(); hud(); next(); if (!M.over) say(s.w === net.me ? tr("Время вышло, ход переходит") : tr("{0} не успевает бросить", net.foe), 2600); return; } ai = { a: s, x0: sx }; M.T.clk = Math.max(0, s.clk - .85); $("say").classList.remove("on"); state = "foe"; t0 = clock; dirty = true; }
     async function sent(s) {
-      const n = net, k = n.done++; n.sending = true; const shot = thin(s), r = await sure("shot", { code: n.code, round: n.round, n: k, shot }, () => net === n); if (net !== n) return;
+      const n = net, k = n.done++; n.sending = true; const shot = thin(s), r = await sure("shot", { code: n.code, round: n.round, n: k, shot, fair: 1 }, () => net === n); if (net !== n) return;
       n.sending = false; if (r.ok) sync(r.view); else { n.round = 0; ask(); } if (state === "hold") next();
     }
     async function late() {                              // the 15 seconds are over: ask the server to pass the turn
@@ -140,7 +140,7 @@
     function duelEnd(gift) {
       const v = net.view, w = v.wins, win = (M.over === "win" ? 0 : 1) === net.me; if (v.round !== net.round && v.phase === "play") return deal(v); win ? Snd.win() : Snd.lose(); setTimeout(fresh, 700, true); if (v.cup) return cupEnd(v, win, gift);
       card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: (M.miss.some(x => x > 2) ? tr(win ? "Соперник три раза подряд не успел бросить." : "Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", w[net.me], w[1 - net.me]) }), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), el("label", { text: "Арена для новой партии" }), arenas(),
-        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
+        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1 }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
       arena = v.arena; $("nb").querySelectorAll(".ar button").forEach(b => b.setAttribute("aria-pressed", String(b.className === arena)));
     }
 

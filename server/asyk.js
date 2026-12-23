@@ -140,7 +140,7 @@
           else if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложная дуэль. Обновите страницу, чтобы сыграть" } };      // it goes into the open table, so the friend agrees first
           else { s.p.push(await seat()); s.fair = !!s.fair && !!b.fair; deal(s, now); row.seen = Object.assign({}, row.seen, { [pid]: now }); }
         } else {
-          if (me < 0) return err("Вы не в этой игре");
+          if (me < 0) return err("Вы не в этой игре"); if (b.fair) (s.know = s.know || [0, 0])[me] = 1;      // a room older than the answering turn: from the next game on, once both pages know it
           if (a === "shot") {
             if (b.round !== s.round || b.n < s.shots.length) return ok({ view: view(row, own, now) });       // sent twice, already counted
             if (s.phase !== "play" || s.m.turn !== me || b.n !== s.shots.length) return err("Сейчас не ваш ход");
@@ -152,7 +152,7 @@
             late(s, now);
           } else if (a === "again") {
             if (s.phase !== "over" || s.p.length < 2 || s.cup) return ok({ view: view(row, own, now) });
-            if (field(b.arena)) s.arena = b.arena; s.first = 1 - s.first; deal(s, now);
+            if (field(b.arena)) s.arena = b.arena; s.first = 1 - s.first; if (s.know && s.know[0] && s.know[1]) s.fair = true; deal(s, now);
           } else if (a === "leave") {
             if (s.hard && s.phase === "play" && real(s) >= ENOUGH) { s.wins[1 - me]++; end = [1 - me, me]; s.gone = true; } s.left = me; s.phase = "left"; }
           if ((a === "shot" || a === "late") && s.m.over) { const w = s.m.over === "win" ? 0 : 1; s.phase = "over"; s.until = null; s.wins[w]++; end = [w, 1 - w]; }
