@@ -66,7 +66,7 @@
   }
   const px = (x, y) => [(V.cx + x * V.s) / D, (V.cy + y * V.s * K) / D];
   function place() {                                   // arrows beside the сақа
-    if (!M) return; const y = M.T.lineY(M.near), room = H - px(0, M.L.line)[1] - 28, tall = Math.max(32, Math.min(46, room - 6)); app.style.setProperty("--lh", tall + "px"); app.style.setProperty("--lb", Math.max(3, Math.min(12, room - tall)) + "px");      // the buttons at the bottom keep clear of the arrows
+    if (!M) return; const y = M.T.lineY(M.near), room = H - px(0, M.L.line)[1] - 28, side = W / 2 - 33 * V.s / D - 24 > 170, tall = side ? 46 : Math.max(32, Math.min(46, room - 6)); app.style.setProperty("--lh", tall + "px"); app.style.setProperty("--lb", (side ? 12 : Math.max(3, Math.min(12, room - tall))) + "px");      // the buttons at the bottom keep clear of the arrows
     [["left", -1], ["right", 1]].forEach(([id, m]) => { const p = px(m * Math.min(33, (W / 2 - 30) * D / V.s), y); $(id).style.transform = `translate(${p[0] - 24}px,${p[1] - 24}px)`; });
   }
 

@@ -93,7 +93,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #tabs{display:flex;gap:6px;margin:0 -16px 7px;padding:0 16px 3px;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{flex:1 0 76px;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
 #tabs button[aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink);box-shadow:inset 0 1px 0 #7fd6c8,0 3px 0 #052a2e}
 .tiny #hero{min-height:64px}.tiny #menu header p{display:none}
-.wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px;width:96px;flex-wrap:wrap}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}@media(max-width:779px){.wide.short #menu header>div:first-child{visibility:hidden}.wide.short #menu{padding-inline:20px}.wide.short #menu header{left:20px;right:20px}.wide.short #hb{right:auto;left:0}}@media(max-width:370px){#dyes b{font-size:11.5px}#dyes span{font-size:12px}}
+.wide.short #levels button{height:42px}.wide.short #hb{right:424px;top:-10px;width:96px;flex-wrap:wrap}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}@media(max-width:779px){.wide.short #menu header>div:first-child{visibility:hidden}.wide.short #menu{padding-inline:20px}.wide.short #menu header{left:20px;right:20px}.wide.short #hb{right:auto;left:0}}
 
 #hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0410148c,#04101400 128px)}
 #bar{display:flex;align-items:center;gap:8px;padding:12px 12px 0;max-width:720px;margin:0 auto}
@@ -143,6 +143,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
 @keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
 @media(prefers-reduced-motion:reduce){#lob.hint,#curl.hint,#kind.hint{animation:none;box-shadow:0 0 0 4px #ffc845cc}#toast{transition:none}.chest.shake,.prize{animation:none}.card{animation:none}#say{transition:none}}
+@media(max-width:370px){#dyes button{width:calc(33.3% - 5px)}#dyes{gap:7px}#dyes button b{font-size:11.5px;letter-spacing:-.02em}#dyes button span{font-size:12px}}@media(max-width:340px){#dyes button b{font-size:10.5px}#dyes button span{font-size:11px;letter-spacing:-.02em}}
 </style></head><body>
 <div id="app">
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
