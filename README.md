@@ -23,3 +23,14 @@
 - Эмоции: готовый список `EMO` в `src/crowd.js`, по сети идёт только номер. Сервер (`emo`) принимает их от двух игроков партии не чаще раза в 2 секунды, версия игры не меняется.
 - Просмотр: `watch` на сервере отдаёт чужой матч своего турнира, менять в нём ничего нельзя. Проверка на четырёх телефонах: `node tools/crowd-test.js index.html [hard]`, на настоящем сервере `tools/live-crowd.html?run`.
 - Сақа в дуэлях и турнирах меняется перед каждым своим броском. Честность: `node tools/switch-sim.js СЕКУНДЫ ЗЕРНО`; кто меняет, выигрывает 51% ± 4 у того, кто бросает обычной.
+
+## Картинки
+
+Асыки и предметы на полях нарисованы программами из `tools/gfx/`: `march.py` считает свет и тени, `asyk.py` описывает кость, `things.py` и `objs.py` предметы, `coin.py` монету. Нужны numpy и Pillow.
+
+    cd tools/gfx; mkdir -p out/cells out/t
+    for i in 0 1 2 3; do python3 atlas.py out part $i/4 & done; wait; python3 atlas.py out big; python3 atlas.py out join
+    python3 things.py out/t brick0 brick1 …      # имена в списке JOBS
+    python3 coin.py; cp out/coin.png out/t/; python3 pack.py out/t ../../gfx
+
+Страница открывается с маленьким листом асыков внутри, чёткий лист `gfx/atlas.webp` и лист предметов `gfx/things.webp` догружаются сразу после. Насколько асыки видны на каждом поле, считает `node tools/seen.js`.

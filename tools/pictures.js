@@ -3,7 +3,7 @@ const fs = require("fs"), C = require("@napi-rs/canvas"), D = __dirname + "/../"
 const FONT = Array.from({ length: 6 }, (_, i) => "U" + i).join(","), { Asyk } = require("../src/engine.js"); globalThis.Path2D = C.Path2D; globalThis.document = { createElement: () => C.createCanvas(1, 1) }; globalThis.Asyk = Asyk;
 const run = f => new Function(fs.readFileSync(D + "src/" + f, "utf8")).call(globalThis); run("lands.js"); run("art.js"); run("story.js"); const { Art, Story } = globalThis;
 (async () => {
-  const I = {}; for (const n of ["atlas", "alshy", "buk", "shik", "taike", "rock0", "rock1", "m_atlas", "m_buk", "m_alshy"]) I[n] = await C.loadImage(D + "gfx/" + n + ".webp");
+  const I = {}; for (const n of ["atlas", "alshy", "buk", "shik", "taike", "rock0", "rock1", "w_atlas", "m_atlas", "m_buk", "m_alshy", "m_shik", "m_taike", "rock2"]) I[n] = await C.loadImage(D + "gfx/" + n + ".webp");
   Art.init((w, h) => C.createCanvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))), I, JSON.parse(fs.readFileSync(D + "gfx/atlas.json")));
   /* the icon: a red сақа in the ring with two bones flying apart */
   const icon = (n, pad) => { const c = C.createCanvas(n, n), g = c.getContext("2d"), k = n / 512; g.scale(k, k); const b = g.createRadialGradient(256, 190, 20, 256, 256, 390); b.addColorStop(0, "#1f8a83"); b.addColorStop(.55, "#0f5558"); b.addColorStop(1, "#052a2e"); g.fillStyle = b; g.fillRect(0, 0, 512, 512); g.translate(256, 256); g.scale(pad, pad);

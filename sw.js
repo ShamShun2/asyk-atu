@@ -1,5 +1,5 @@
 // keeps the last page of the game for a bad connection. The network always goes first, so a new version is never hidden by an old one; other sites and the check pages are not touched
-const KEEP = "asyk-page-1", HOME = new URL("./", self.location).href;
+const KEEP = "asyk-page-2", HOME = new URL("./", self.location).href;
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(KEEP).then(c => c.add(HOME)).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith("asyk-") && k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

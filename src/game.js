@@ -3,7 +3,7 @@
   const { LEVELS, Match, spread, tryAim, shake } = Asyk, K = Art.K, $ = id => document.getElementById(id);
   const app = $("app"), cv = $("c"), g = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DYE = [["red", 0, "Красный"], ["blue", 6, "Бирюзовый"], ["green", 12, "Зелёный"], ["violet", 20, "Фиолетовый"], ["gold", 28, "Золотой"], ["silver", 0, "Серебряный", 3], ["dawn", 0, "Зарево", 7], ["aurora", 0, "Сияние", 30],      // the last number: days in a row
-    ["irek", 0, "Ирек"], ["muiiz", 0, "Қошқар мүйіз"], ["jailaus", 0, "Жайлау"], ["juldyz", 0, "Жұлдызша"], ["qyran", 0, "Қыран"], ["hansaqa", 0, "Хан сақасы"],
+    ["irek", 0, "Ирек"], ["muiiz", 0, "Қошқар мүйіз"], ["jailaus", 0, "Жайлау"], ["juldyz", 0, "Жұлдызша"], ["qyran", 0, "Қыран"], ["hansaqa", 0, "Хан сақасы"], ["qorgasyn", 0, "Құйма"], ["tanba", 0, "Таңбалы"], ["qulja", 0, "Құлжа"], ["qola", 0, "Қола"],
     ...[["jusan", "Жусан"], ["tobylgy", "Тобылғы"], ["shyrganaq", "Шырғанақ"], ["boztorgai", "Бозторғай"], ["kokjiek", "Көкжиек"], ["muztau", "Мұзтау"], ["qyzgaldaq", "Қызғалдақ"], ["naizagai", "Найзағай"], ["tolqyn", "Толқын"], ["jalyn", "Жалын"], ["samuryq", "Самұрық"], ["altynadam", "Алтын адам"]].map(x => [x[0], 0, x[1], 0, 1])];      // the last ones come out of the chest
   const TRAIL = { muztau: ["#ffffff", "#bdeaff"], qyzgaldaq: ["#ff5a4a", "#ffd23f"], naizagai: ["#ffef6a", "#a98bff"], tolqyn: ["#eaffff", "#4fd0d6"], jalyn: ["#ffd84a", "#ff5a1f", "#ff2a10"], samuryq: ["#ffe27a", "#5fe0cf", "#c98bff"], altynadam: ["#fff3b0", "#ffc845", "#ffffff"] };      // what a rare one leaves behind in flight      // these six and the sets are bought for coins
   const SETS = [["bone", 0, "Обычные"], ["sirek", 0, "Қызыл ирек"], ["smuiiz", 0, "Көк мүйіз"], ["sjuldyz", 0, "Алтын жұлдыз"], ["sqara", 0, "Қара жаңғақ"]], price = id => Asyk.SHOP[id] || 0;
@@ -273,6 +273,11 @@
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = Math.random() * v; dust.push({ x, y, z: 1, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 8 + Math.random() * 24, r: .25 + Math.random() * .6, o: .8, l: 1, c: c[i % 2] }); }
     if (dust.length > 160) dust.splice(0, dust.length - 160);
   }
+  /* splinters: what was hit throws off pieces of its own; they fly on where the blow went */
+  const SHARD = { brick: ["#cf9560", "#7d5230"], snow: ["#ffffff", "#9fc0e2"], rock: ["#a9a196", "#57514b"], bone: ["#f6e8c6", "#a88a5c"] };
+  function shards(kind, x, y, n, v) {
+    if (calm) return; const c = SHARD[kind], w = saka ? Math.atan2(saka.vy, saka.vx) : 0; for (let i = 0; i < n; i++) { const a = i % 3 ? w + (Math.random() - .5) * 1.9 : Math.random() * 6.28, s = v * (.35 + Math.random() * .8); dust.push({ x: x + (Math.random() - .5) * 3, y: y + (Math.random() - .5) * 2.4, z: 1 + Math.random() * 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 14 + Math.random() * 30, q: (kind === "bone" ? .35 : .55) + Math.random() * Math.random() * (kind === "brick" || kind === "snow" ? 1.5 : .6), a: Math.random() * 6.28, w: (Math.random() - .5) * 22, s: Math.random() * 6, o: 1.6, l: 1 + Math.random() * .5, c: c[0], d: c[1] }); }
+  }
   function roll(b, dt) {
     if (b.sunk) { b.sink = Math.min(1, (b.sink || 0) + dt * 4); if (b.pit) { b.x += (b.pit[0] - b.x) * Math.min(1, dt * 14); b.y += (b.pit[1] - b.y) * Math.min(1, dt * 14); } b.z = 0; b.a += dt * 9; b.roll = Math.round(b.roll / 3) * 3; return; }
     const v = Math.hypot(b.vx, b.vy), per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a);
@@ -292,14 +297,14 @@
         else if (e.t === "out" && wait) { Snd.out(outs++); flash = .6; puff(e.b.x, e.b.y, 8, 26); }
         else if (e.t === "pit") { Snd.rock(38); puff(e.x, e.y, 7, 16); if (e.b.saka) floats.push({ x: e.x, y: e.y, l: 1.1, text: tr("Провалился!"), c: "#ff8a70" }); }
         else if (e.t === "gate") { Snd.gate(); puff(e.x, e.y, 9, 22); puff(e.to[0], e.to[1], 9, 22); }
-        else if (e.t === "brick") { Snd.rock(e.v); puff(e.x, e.y, 12, 34); if (!calm) jolt = .5; }
+        else if (e.t === "brick") { Snd.rock(e.v); puff(e.x, e.y, 14, 34); shards(M.L.place === "shym" ? "snow" : "brick", e.x, e.y, 13, 34); if (!calm) jolt = .5; }
         else if (e.t === "boom") { Snd.boom(); flash = .8; if (!calm) { jolt = 1; const C = ["#ffd23f", "#ff4a2a", "#35c7d6", "#ffffff", "#ff7ac2"]; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.28, s = 16 + Math.random() * 34; dust.push({ x: e.x, y: e.y, z: 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 22 + Math.random() * 40, r: .35 + Math.random() * .7, o: 1, l: 1.2, c: C[i % 5] }); } } }
         else if (e.t === "drum") { Snd.drum(e.v); puff(e.x, e.y, 8, 26); jolt = calm ? 0 : .5; }
         else if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
           if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm && !rep) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
-        else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); }
+        else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 55) shards(e.t === "rock" ? "rock" : "bone", e.x, e.y, Math.min(5, 1 + Math.floor(e.v / 45)), 12 + e.v * .16); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); }
       }
       T.events.length = 0;
     }
@@ -436,7 +441,7 @@
   }
 
   /* ---------- the loop ---------- */
-  let prev = 0, bad = 0;
+  let prev = 0, bad = 0, lick = 0;                     // lick: when the flame of the fire was last painted; it alone doesn't need sixty pictures a second
   function frame(now) {
     requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { console.error(e); if (++bad > 2) { bad = 0; menu(); } }      // never a frozen picture
   }
@@ -444,10 +449,10 @@
     let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
     if (slow > 0) { slow -= dt; dt *= .32; } if (rep && state === "fly") dt *= pace(); clock += dt;
     if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
-    const busy = !["aim", "done", "net", "hold", "held"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || (M.L.hard || M.L.wind && !calm) && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || (M.T.movers.length || M.L.ride || M.L.lamp || M.L.clock || M.L.flow && !calm) && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
+    const busy = !["aim", "done", "net", "hold", "held"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || (M.L.hard || M.L.wind && !calm) && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || (M.T.movers.length || M.L.ride || M.L.lamp || M.L.clock || M.L.flow && !calm) && (state === "aim" || state === "net"); const alive = M.L.place === "night" && !calm && clock - lick > .11; if (!busy && !dirty && !alive) return; dirty = false; lick = clock;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick(); if (M.L.clock) hurry(dt);
     if (state === "fly") { fly(dt); trail(); } else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "mix") mixing(); else if (state === "show") showing(); else if (state === "wait" && clock - t0 > .55) end();
-    for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
+    for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; if (p.q) { p.a += p.w * dt; if (!p.z) { p.w *= .5; p.vx *= .8; p.vy *= .8; if (p.vz < -14) p.vz *= -.32; } } p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
     if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);
     const up = state === "foe" ? !!(ai && ai.a.lob) : lob;
@@ -460,7 +465,7 @@
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
       aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : (M.L.goal === "one" ? 1.7 : 1) * (24 + 34 * p)) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, spot: M.L.ride ? guide.spot : null, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : Object.assign({}, m, { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), off: aside })), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.wind && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, bricks: M.T.bricks, snow: M.L.place === "shym", flow: calm ? null : M.L.flow, lamp: M.L.lamp ? state === "back" || state === "done" || state === "wait" || rep ? .35 : 1 : 0, caps: !rep && caps, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { fire: M.L.place === "night", kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, spot: M.L.ride ? guide.spot : null, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : Object.assign({}, m, { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), off: aside })), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.wind && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, bricks: M.T.bricks, snow: M.L.place === "shym", flow: calm ? null : M.L.flow, lamp: M.L.lamp ? state === "back" || state === "done" || state === "wait" || rep ? .35 : 1 : 0, caps: !rep && caps, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 });
   }
 
   /*replay.js*/
@@ -470,15 +475,23 @@
   /* ---------- begin ---------- */
   const m = /^#phone(\d+)$/.exec(location.hash); if (m) { app.style.cssText = `width:${m[1]}px;height:min(100%,${Math.round(m[1] * 1.95)}px);margin:0 auto`; }     // a phone-sized preview on a computer
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  let newLook;
+  /* The page opens with small pictures inside it. The sharp sheet of asyks and the sheet of things come right after; if they don't, the game goes on with what it has and asks again later */
+  async function fine(n) {
+    try { const [a, t] = await Promise.all([loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i.decode ? i.decode().catch(() => {}) : 0)); Art.sheets(a); Art.things(t, THINGS); newLook(); }
+    catch (e) { if ((n || 0) < 6) setTimeout(() => fine((n || 0) + 1), 4000 * ((n || 0) + 1)); }
+  }
   const names = Object.keys(ASSETS);
   Promise.all(names.map(n => loadImg(ASSETS[n]))).then(list => {
     const I = {}; names.forEach((n, i) => I[n] = list[i]);
-    Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS, () => loadImg("gfx/m_atlas.webp").then(i => { dirty = true; return i; }));
+    newLook = () => { for (const k in kept) { kept[k].c.width = kept[k].c.height = 0; delete kept[k]; } if (V) paint(); dirty = true; };
+    Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS, () => loadImg(GFX.m_atlas).then(i => { dirty = true; return i; }));
     const icon = (dye, r, y) => { const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"); Art.bone(q, 32, 38, 4.6, y, r, 1, dye, 0); return `url(${c.toDataURL()})`; };
     app.style.setProperty("--b", icon("bone", 9, 1.2)); app.style.setProperty("--k", icon("gold", 9, 1.2)); app.style.setProperty("--s", icon("red", 0, .5));
     const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (Online) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save, level: mode === "game" ? level : -1 }));
     if (hot && hot.ready) hot.ready(go); else go(hot && hot.data);
+    fine();
     if (document.fonts && document.fonts.load) document.fonts.load("800 20px Unbounded", "Жақсы").then(() => { dirty = true; }).catch(() => {});
   }).catch(e => { console.error(e); $("load").textContent = "Не удалось загрузить игру. Обновите страницу."; });
 }

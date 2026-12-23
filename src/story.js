@@ -133,7 +133,7 @@
   /* the picture over the words: the land of the level, the two of them, and a few asyks between them */
   function paint(c, l, look, Art, dye) {
     const g = c.getContext("2d"), w = c.width, h = c.height, L = root.Asyk.LEVELS[Math.min(l, root.Asyk.LEVELS.length) - 1], s = h * .0178, R = 21; g.setTransform(1, 0, 0, 1, 0, 0);
-    const place = l === 101 ? "uly" : L.place; g.drawImage(Art.ground(place, { w, h, s, cx: w / 2, cy: h * .5 + (R + 13) * s * Art.K }, R, [], 0), 0, 0);
+    const place = l === 101 ? "uly" : L.place; g.drawImage(Art.ground(place, { w, h, s, cx: w / 2, cy: h * .5 + (R + 13) * s * Art.K }, R, [], 0, { still: 1 }), 0, 0);
     let q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, "rgba(0,10,16,.12)"); q.addColorStop(.6, "rgba(0,10,16,0)"); q.addColorStop(1, "rgba(3,22,26,.72)"); g.fillStyle = q; g.fillRect(0, 0, w, h);
     const u = h / 172, put = (f, x, y, k) => { g.save(); g.translate(x, y); g.save(); g.scale(1, .3); const e = g.createRadialGradient(0, 0, 4 * u, 0, 0, 78 * u * k); e.addColorStop(0, "rgba(0,0,0,.5)"); e.addColorStop(1, "rgba(0,0,0,0)"); g.restore(); g.shadowColor = "rgba(0,14,20,.55)"; g.shadowBlur = 9 * u; g.shadowOffsetY = 2 * u; g.scale(u * k, u * k); const o = document.createElement("canvas"); o.width = Math.ceil(150 * u * k); o.height = Math.ceil(210 * u * k); const z = o.getContext("2d"); z.scale(u * k, u * k); z.translate(75, 108); f(z, look); g.drawImage(o, -75, -108, 150, 210); g.restore(); };
     const d = Math.min(w * .235, 76 * u); put(ata, w / 2 - d, h - 71 * u, .97); put(kid, w / 2 + d * 1.02, h - 50 * u, .86);
