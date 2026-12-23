@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #levels button:disabled{cursor:default;background:#0b3236;box-shadow:inset 0 1px 0 #ffffff14;color:#6f9a97}
 #levels button:disabled b{text-shadow:none}#levels button:disabled b i{opacity:.38}#levels button:disabled span{opacity:.5}
 #levels .now{outline:2.5px solid var(--gold);outline-offset:2px}
-.live{--c1:#cfa345;--c2:#7a5a1f}.felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}.charyn{--c1:#d9784a;--c2:#8a3a22}.caspi{--c1:#3fb8b4;--c2:#1b5c86}.baikonur{--c1:#7e8db0;--c2:#38445f}.altai{--c1:#5fa596;--c2:#23545c}.burkit{--c1:#cfa345;--c2:#7a5a1f}.nauryz{--c1:#c04c8e;--c2:#692060}
+.live{--c1:#cfa345;--c2:#7a5a1f}.felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}.charyn{--c1:#d9784a;--c2:#8a3a22}.caspi{--c1:#3fb8b4;--c2:#1b5c86}.baikonur{--c1:#7e8db0;--c2:#38445f}.altai{--c1:#5fa596;--c2:#23545c}.burkit{--c1:#cfa345;--c2:#7a5a1f}.nauryz{--c1:#c04c8e;--c2:#692060}.burabay{--c1:#5a9c62;--c2:#1f5540}.otrar{--c1:#c8935a;--c2:#74481f}.ile{--c1:#5fa9b0;--c2:#3f6a2f}.toi{--c1:#d1403f;--c2:#741420}.tamgaly{--c1:#a07860;--c2:#4d3630}.altyn{--c1:#e2ab4e;--c2:#935c20}.garysh{--c1:#7a7d92;--c2:#262a44}.mangy{--c1:#c9b48c;--c2:#7a6240}.balqash{--c1:#4a86a0;--c2:#1d3a5a}.shym{--c1:#8fbbdc;--c2:#3f6c94}.almaty{--c1:#8fb84c;--c2:#a8322a}.astana{--c1:#5a6fc0;--c2:#283060}.uly{--c1:#e09a48;--c2:#8a3a34}
 svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .ic svg path{fill:none}
 #hm,#friends{display:flex;flex-direction:column;gap:13px}#ph{display:flex;align-items:center;gap:12px}#ph h2{font:800 23px/1.15 Unbounded,"Golos Text",sans-serif;text-shadow:0 2px 0 #03191c}
@@ -90,7 +90,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .wide #levels button{height:56px}.wide h1{font-size:50px}
 .wide #hb{right:0;top:0}
 .short #tabs{margin-bottom:5px}.short #tabs button{min-height:36px}.short #hero{min-height:84px}.short #menu{gap:8px;padding-block:12px 14px}.short h1{font-size:31px}.short #levels button{height:47px}.short #levels{padding-block:9px 11px}
-#tabs{display:flex;gap:6px;margin-bottom:7px}#tabs button{flex:1 1 0;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
+#tabs{display:flex;gap:6px;margin:0 -16px 7px;padding:0 16px 3px;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{flex:1 0 76px;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
 #tabs button[aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink);box-shadow:inset 0 1px 0 #7fd6c8,0 3px 0 #052a2e}
 .tiny #hero{min-height:64px}.tiny #menu header p{display:none}
 .wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
@@ -125,9 +125,13 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .card{width:100%;max-width:400px;margin:auto;padding:24px 20px 24px;border-radius:26px;background:linear-gradient(#17595c,#0a3539 60%);box-shadow:inset 0 1px 0 #6cc9bb,0 24px 60px #000b;text-align:center;animation:up .3s cubic-bezier(.2,1.3,.4,1)}
 .card h2{font:800 25px/1.15 Unbounded,"Golos Text",sans-serif}
 #os{display:flex;justify-content:center;gap:6px;margin:14px 0 2px}#os svg{width:62px;height:62px;filter:drop-shadow(0 4px 3px #0007)}#os svg:nth-child(2){width:76px;height:76px;margin-top:-10px}
-#op{margin:12px 0 20px;color:#dff3ea}
+#op{margin:12px 0 20px;color:#dff3ea;white-space:pre-line}
 .two{display:flex;gap:10px;margin-top:16px}.two button{flex:1 1 0}
 #sheet .card{max-width:480px;text-align:left}
+#btale{margin-left:auto;min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}
+#tale .card{padding:0 0 18px;overflow:hidden;text-align:left}#tpic{display:block;width:100%;aspect-ratio:36/19;background:#0a3539}#tale .card>:not(canvas){margin-left:20px;margin-right:20px}#tale h2{margin-top:15px;font-size:21px}#tx{margin-top:9px;color:#e9f6ee;font-size:16.5px;line-height:1.45;white-space:pre-line}#tv{margin-top:13px;margin-bottom:0;padding:1px 0 1px 13px;border-left:3px solid var(--gold);white-space:pre-line;font-size:16px;line-height:1.35}#tv p:first-child{color:#ffe2a0;font-weight:700}#tv .m{color:var(--dim);font-size:15px;margin-top:3px}#tv cite{display:block;font-style:normal;color:var(--dim);font-size:13.5px;margin-top:4px}#tgo{display:block;width:calc(100% - 40px);margin-top:17px}#tno{display:block;margin-top:10px;width:calc(100% - 40px);background:none;box-shadow:none;color:var(--dim);min-height:44px;font-size:15px}
+#tales{display:flex;flex-direction:column;gap:8px}#tales p{color:#cfe9e0;font-size:15px}#tales button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:15px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c;font-weight:600;min-height:48px}#tales button b{flex:0 0 34px;color:var(--gold);font-size:15px}#tales button.sw{justify-content:space-between}#tales .sw i{font-style:normal;color:var(--gold)}
+.wide.short #tale .card{max-width:640px;display:grid;grid-template-columns:250px 1fr;align-content:start}.wide.short #tpic{grid-row:1/9;height:100%;aspect-ratio:auto;object-fit:cover}
 #sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold);font-weight:700}
 #help>p{margin-top:14px;color:#cfe9e0;font-size:15px}
@@ -144,9 +148,9 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
   <div id="menu" hidden>
     <header><div><h1>Асық ату</h1><p id="sub">Выбейте асыки из круга</p></div><div id="hb"><button class="ic" id="bme" aria-label="Моя статистика и кабинет" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.200 3.700-6.300 7.500-6.300s6.700 2.100 7.500 6.300"/></svg></button><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="lang" aria-label="Тіл, язык"><span>ҚАЗ</span><span>РУС</span></button></div></header>
-    <div id="ph"><button class="ic" id="up" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pt"></h2></div>
+    <div id="ph"><button class="ic" id="up" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pt"></h2><button class="soft" id="btale" hidden>Рассказы Ата</button></div>
     <div id="hero"></div>
-    <div id="lv"><div id="tabs"><button data-p="0" id="tab0" aria-label="Уровни 1–12">1–12</button><button data-p="1" id="tab1" aria-label="Уровни 13–24">13–24</button><button data-p="2" id="tab2" aria-label="Уровни 25–36">25–36</button><button data-p="3" id="tab3" aria-label="Уровни 37–48">37–48</button></div><div id="levels"></div></div>
+    <div id="lv"><div id="tabs"></div><div id="levels"></div></div>
     <div id="row"><button class="big" id="play">Играть</button></div>
     <div id="solo" hidden><div><button class="soft" id="bday">Уровень дня</button><button class="soft" id="btrek" hidden>Бесконечный поход</button></div><label>Сильные соперники</label><div><button class="soft" id="bbat">Батыр</button><button class="soft" id="bmer">Мерген-ата</button></div></div>
     <div id="friends"><button class="way gold" id="bduel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/></svg><span><b>Дуэль</b><small>Один на один, по ссылке или коду</small></span></button><button class="way gold" id="bcup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M12 14v5M8 20h8"/></svg><span><b>Турнир</b><small id="scup">От 3 до 8 друзей, проигравший выбывает</small></span></button><button class="way teal" id="btab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span><b>Таблица друзей</b><small>Кто больше выбил на уровне дня</small></span></button><button class="way teal" id="bsea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12z"/></svg><span><b>Сезон</b><small>Звания и лучшие игроки месяца</small></span></button></div>
@@ -167,17 +171,20 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><button class="soft wide" id="orep" hidden>Повтор лучшего броска</button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li><li id="hmarch">«Бесконечный поход»: каждое поле новое и чуть труднее, а жизней три. Выйти можно когда угодно, поход подождёт.</li><li>Арена «Живое поле»: лёд ускоряет, песок тормозит, ветер сносит, а от барана всё отскакивает.</li><li>После игры можно посмотреть свой лучший бросок ещё раз, медленно, и отправить его другу ссылкой.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
-    <div id="kinds" hidden></div>
+    <div id="kinds" hidden></div><div id="tales" hidden></div>
     <div id="today"></div>
     <div id="dyes"></div></div></div>
   <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
+  <div id="tale" class="veil" role="dialog" aria-labelledby="tt" hidden><div class="card"><canvas id="tpic" width="720" height="380" role="img" aria-label="Ата и внук у круга с асыками"></canvas><h2 id="tt"></h2><p id="tx"></p><blockquote id="tv" hidden><p lang="kk"></p><p class="m"></p><cite></cite></blockquote><button class="big" id="tgo"></button><button class="soft" id="tno">Больше не показывать</button></div></div>
   <div id="rep" hidden><div><b id="rept"></b><span id="reps" role="status"></span></div><p><button class="soft" id="ragain" hidden>Ещё раз</button><button class="soft" id="rsend">Отправить другу</button><button class="soft gold" id="rclose">Закрыть</button></p></div>
   <div id="toast" role="status"></div>
   <div id="load">Раскладываем асыки…</div>
 </div>
 <script>/*ASSETS*/</script>
 <script>/*engine.js*/</script>
-<script>/*art.js*/</script>
+<script>/*lands.js*/
+/*art.js*/
+/*story.js*/</script>
 <script>/*sound.js*/</script>
 <script>/*kk.js*/</script>
 <script>/*game.js*/</script>

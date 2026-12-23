@@ -199,7 +199,7 @@
 /*box.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
-      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,48})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
+      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,100})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
       if (st || d || t || q || th) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
       if (th) return watchThrow(th[1]); if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);

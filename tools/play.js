@@ -3,7 +3,7 @@ const NM = "/home/user/asyk/node_modules/", { JSDOM, VirtualConsole } = require(
 const [, , page, W, H, list, dir] = process.argv; let html = fs.readFileSync(page, "utf8"); const errs = [];
 const vc = new VirtualConsole(); vc.on("jsdomError", e => errs.push(String(e.detail || e.message || e).slice(0, 600))); vc.on("error", (...a) => errs.push(a.map(x => x && x.stack || x).join(" ")));
 const w = +W, h = +H; let q = [], now = 0, draw = true;
-html = html.replace("root.Asyk = {", "root.__cap = 1; root.Asyk = {").replace(/<link rel="stylesheet"[^>]*>/, "").replace("<script>\n/* Асық ату: everything", "<script>{const O=Asyk.Match;Asyk.Match=class extends O{constructor(i){super(i);window.__M=this}}}</script><script>\n/* Асық ату: everything");
+html = html.replace("root.Asyk = {", "root.__cap = 1; root.Asyk = {").replace(/<link rel="stylesheet"[^>]*>/, "").replace("<script>\n/* Асық ату: screens", "<script>{const O=Asyk.Match;Asyk.Match=class extends O{constructor(i){super(i);window.__M=this}}}</script><script>\n/* Асық ату: screens");
 if (process.env.SNAP) html = html.replace("/* ---------- begin ---------- */", "window.__go=i=>start(i-1);window.__end=end;window.__menu=menu;window.__set=load;");
 if (process.env.STARS) html = html.replace("try { load(JSON.parse(localStorage.getItem(KEY))); }", "try { load({stars:" + process.env.STARS + "}); }");
 let get;

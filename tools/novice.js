@@ -14,7 +14,19 @@ function pick(m, way) {
   // with a white asyk or numbers people look at what else stands on the line
   const clean = (x, b) => { const D = Math.hypot(b.x - x, b.y - y), ex = b.x + (b.x - x) / D * 45, ey = b.y + (b.y - y) / D * 45; if (goal === "white" && W && seg(W.x, W.y, x, y, ex, ey) < 9) return false; if (goal === "order") for (const o of T.bones) if (o !== b && seg(o.x, o.y, x, y, b.x, b.y) < 9) return false; return true; };
   for (const x of XS) for (const b of list) if (room(T, x, y, b, T.hop(m.near, pow)) >= 0) ways.push([x, b]);
-  if (goal) { const c = ways.filter(w => clean(...w)); if (c.length) { const mid = c.filter(w => Math.abs(w[0]) < 9), l = mid.length && rnd() < .6 ? mid : c, w = l[Math.floor(rnd() * l.length)]; return { x: w[0], b: w[1], pow, open: 1 }; } }
+  if (goal === "white" || goal === "order") { const c = ways.filter(w => clean(...w)); if (c.length) { const mid = c.filter(w => Math.abs(w[0]) < 9), l = mid.length && rnd() < .6 ? mid : c, w = l[Math.floor(rnd() * l.length)]; return { x: w[0], b: w[1], pow, open: 1 }; } }
+  // the later goals: what a person looks for in the line from the сақа through an asyk and on
+  const beyond = (x, b, px, py) => { const D = Math.hypot(b.x - x, b.y - y), ex = b.x + (b.x - x) / D * 40, ey = b.y + (b.y - y) / D * 40; return seg(px, py, b.x, b.y, ex, ey); }, best = f => { const l = ways.map(w => [f(...w), w]).sort((p, q) => p[0] - q[0]).slice(0, 4); if (!l.length) return null; const w = l[Math.floor(rnd() * Math.min(l.length, 3))][1]; return { x: w[0], b: w[1], pow, open: 1 }; };
+  // the burrows: one end lies on this side of the circle, somebody who cannot get through otherwise aims at it, or just tries it
+  const G = T.gates.filter(q => q[1] > m.T.R && !m.near); if (G.length && (!ways.length || rnd() < .35)) { const q = G[Math.floor(rnd() * G.length)], x = Math.max(-24, Math.min(24, Math.round(q[0] / 8) * 8)); return { x: goal === "kazan" || q[5] ? x : XS[Math.floor(rnd() * 5)], b: { x: q[0], y: q[1] }, pow: .75 + rnd() * .25, open: 1 }; }
+  const king = T.bones.find(b => b.khan); let c1 = null;
+  if (goal === "hat") { const b = rnd() < .8 ? king : T.bones[Math.floor(rnd() * T.bones.length)]; return { x: 0, b, pow, open: 1 }; }
+  if (goal === "rico" && king) c1 = best((x, b) => b === king ? 99 : beyond(x, b, king.x, king.y) + Math.abs(x) * .05);
+  if (goal === "kazan") { c1 = best((x, b) => Math.min(...T.pits.map(q => beyond(x, b, q[0], q[1]))) + Math.abs(x) * .03); if (c1) c1.pow = .45 + rnd() * .35; }
+  if (goal === "twins") c1 = best((x, b) => { const o = T.bones.find(q => q !== b && q.num === b.num); return o ? Math.min(beyond(x, b, o.x, o.y), Math.hypot(o.x - b.x, o.y - b.y) * .6) : 99; });
+  if (goal === "pairs" || T.bones.some(b => b.boom)) c1 = rnd() < .75 ? best((x, b) => (b.boom ? -6 : 0) + Math.min(...T.bones.map(o => o === b ? 99 : Math.min(beyond(x, b, o.x, o.y), Math.hypot(o.x - b.x, o.y - b.y) * .55)))) : null;
+  if (goal === "exact" && m.need - m.score[0] < 3) c1 = best((x, b) => -Math.min(...T.bones.map(o => o === b ? 99 : Math.min(beyond(x, b, o.x, o.y), Math.hypot(o.x - b.x, o.y - b.y)))));
+  if (m.L.boss && king && rnd() < .85) c1 = best((x, b) => b === king ? Math.abs(x) * .04 : 50 + Math.abs(b.x - king.x)); if (c1) return c1;
   const calm = ways.filter(w => !w[0]), from = calm.length && rnd() < .75 ? calm : ways, any = () => [rnd() < .7 ? 0 : XS[Math.floor(rnd() * 7)], list[Math.floor(rnd() * list.length)]];
   const shut = !calm.length;                               // from the middle everything is behind stones: that is where a beginner tries the button
   if (way === "lob" && shut && !T.L.hop) { const [x, b] = any(), D = y - b.y; let p = .6; if (T.reach) for (let q = .3; q <= 1; q += .05) if (T.reach(m.near, q) < D - 9) p = q; return { x, b, pow: p, lob: 1, open: 1 }; }
@@ -26,9 +38,9 @@ function game(L, sd, way) {
   if (L.goal === "one") { const t = puzzle(L, sd); return { w: t <= 8, t, o: t, h: 1 }; }
   const m = new A.Match(L); if (L.kinds) { m.kinds = L.kinds; m.air(); } let g = 0, t = 0, o = 0, h = 0;
   while (!m.over && g++ < 160) {
-    let a; if (m.T.movers.length) m.T.drift(rnd() * 5);
+    let a; if (m.T.movers.length || m.L.ride) m.T.drift(rnd() * 5);
     if (m.turn === 1) { a = A.think(m.T, m.near, m.L.sd * (m.fog ? 1.35 : 1), rnd, m.L.tries || 27); }
-    else { t++; const p = pick(m, way), y = m.T.lineY(m.near) - p.b.y; o += p.open; const err = sd * (m.near ? .75 : 1) * (m.fog ? 1.4 : 1) * (p.cur ? 1.3 : p.lob ? 1.2 : 1) * Math.PI / 180;
+    else { t++; const p = pick(m, way); if (p.b.ride) { const T = m.T, v = T.speed(p.pow), D = T.lineY(m.near) - p.b.y, q = T.copy(); q.drift(D / (v * .86) * (.75 + rnd() * .5)); const o = q.bones.find(b => b.id === p.b.id); p.b = { x: o.x, y: o.y }; } for (let w = 0; w < 9 && m.T.movers.some(q => (q.orb || q.run) && (!m.near || q.y < m.T.R)) && rnd() < .85; w++) { const T = m.T, y0 = T.lineY(m.near), v = T.speed(p.pow) * .85, hot = T.movers.some(q => { const c = T.copy(), t = (y0 - q.y) / v; c.drift(t); const o = c.movers[T.movers.indexOf(q)], x = p.x + (p.b.x - p.x) * (y0 - o.y) / (y0 - p.b.y); return Math.abs(o.x - x) < o.r + 6; }); if (!hot) break; T.drift(.3); } const y = m.T.lineY(m.near) - p.b.y; o += p.open; const err = sd * (m.near ? .75 : 1) * (m.fog ? 1.4 : m.L.lamp ? 1.25 : 1) * (p.cur ? 1.3 : p.lob ? 1.2 : 1) * Math.PI / 180;
       a = { x: p.x, pow: p.pow, cur: p.cur || 0, lob: p.lob, ang: Math.atan2(p.b.x - p.x - m.T.gx * .003 * y - (p.cur ? m.T.bend(y, p.pow, p.cur) * (.9 + rnd() * .2) : 0), y) + A.gauss(rnd) * err + A.gauss(rnd) * A.spread(p.pow) * .8 * (m.sharp == null ? 1 : m.sharp) * (p.lob ? 1.5 : 1) }; }
     const me = !m.turn; m.T.launch(a.x, m.near, a.ang, a.pow, a.cur, a.lob); while (m.T.tick()); if (m.finish().n && me) h++;
   }

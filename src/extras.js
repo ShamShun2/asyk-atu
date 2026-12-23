@@ -18,7 +18,7 @@
       } finally { busy = false; }
     }
     function tell() {
-      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
+      if (ready() < 3 && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1 }); else { g.level = level; if (M.tries) g.tries = M.tries; if (M.L.goal === "hat") g.seed = M.seed; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; id.games = (id.games || []).concat(g).slice(-6); keepId(); }
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
