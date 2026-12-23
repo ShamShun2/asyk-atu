@@ -385,7 +385,7 @@
     if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);
     const up = state === "foe" ? !!(ai && ai.a.lob) : lob;
     let hand = null, aim = null; const away = M.T.movers.length && M.near ? 1 : 0; aside += (away - aside) * Math.min(1, dt * 7); for (const m of M.T.movers) if (aside < .01 || !m.to) m.to = m.x < 0 ? -1 : 1;
-    if (rep && state === "fly" && saka) rep.path.push([saka.x, saka.y, saka.z]);
+    if (rep && state === "fly" && saka) rep.path.push([saka.x, saka.y, saka.fly > 0 ? saka.z : 0]);
     if (saka && (state === "aim" || state === "foe" || state === "net" || state === "show")) {
       let a = ang, p = pow;
       if (lesson && !drag && !pow) { const c = (clock - t0) % 2.8, e = Math.max(0, Math.min(1, (c - .5) / 1.1)), q = e * e * (3 - 2 * e); p = q * .66; const o = px(sx, saka.y); hand = { x: o[0] * D, y: (o[1] + 14 + q * Math.min(74, H - o[1] - 34)) * D, k: D }; if (c > 2.3) { p = 0; hand = null; } }

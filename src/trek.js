@@ -23,7 +23,7 @@
     }
     async function deliver() {                           // false: nobody has answered
       const t = id.trek; if (sending || !t || !t.q || !t.q.length) return true; sending = true;
-      try { for (let i = 0; i < 20 && id.trek === t && t.q.length; i++) { const had = t.q.length, r = await call("trek", { seed: t.seed, list: t.q.slice(0, 3) }); if (r.lost) return false; if (!r.ok) { t.q = []; keepId(); return true; } if (r.purse) got(r.purse); if (!r.trek || r.trek.seed !== t.seed) t.q = []; heard(r.trek); if (t.q.length >= had) t.q = []; keepId(); } } finally { sending = false; } return true;
+      try { for (let i = 0; i < 60 && id.trek === t && t.q.length; i++) { const had = t.q.length, r = await call("trek", { seed: t.seed, list: t.q.slice(0, 3) }); if (r.lost) return false; if (!r.ok) { t.q = []; keepId(); return true; } if (r.purse) got(r.purse); if (!r.trek || r.trek.seed !== t.seed) t.q = []; heard(r.trek); if (t.q.length >= had) t.q = []; keepId(); } } finally { sending = false; } return true;
     }
     function march() {
       const t = id.trek; show("net", false); net = day = bot = null; pane = "solo"; const L = field(t.k, t.n), log = t.log || []; open(L, "", t); $("name").innerHTML = `<span>${tr("Поле {0}", t.n + 1)}</span>${hearts(t.life)}`;

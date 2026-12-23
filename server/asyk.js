@@ -220,8 +220,9 @@
     if (a === "trekgo") return ok({ trek: run1(await store.trekNew(pid, Math.floor(Math.random() * 2e9))) });
     if (a === "trek") {
       const row = await store.trek(pid), list = Array.isArray(b.list) ? b.list.slice(0, 3) : []; if (!row || !list.length || Number(row.seed) !== b.seed || row.life < 1) return ok({ trek: run1(row) });
-      let { k, n, life, pts } = row; const t = A.tally(), first = k;
+      let { k, n, life, pts } = row; const t = A.tally(), first = k, t0 = Date.now();
       for (const f of list) {
+        if (k > first && Date.now() - t0 > 500) break;      // the rest comes with the next call: one call must not think too long
         if (!f || f.k !== k || life < 1) { if (f && f.k < k) continue; break; } const bad = () => err("Неверный результат", 400); if (!Array.isArray(f.shots) || !f.shots.length || f.shots.length > 40 || !f.shots.every(goodShot)) return bad();
         const M = new A.Match(A.trek(b.seed, k, n)); if (kind(f.kind)) { M.kinds = [f.kind, "usual"]; M.air(); } for (const s of f.shots) { if (M.over) return bad(); A.count(t, M.play(s)); } if (!M.over) return bad();
         k++; if (M.over === "win") { n++; pts += M.points; } else life--; t.run = 0;
