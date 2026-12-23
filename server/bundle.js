@@ -2,4 +2,9 @@
 const fs = require("fs"), D = __dirname + "/", { minify } = require("/home/user/asyk/node_modules/terser");
 let e = fs.readFileSync(D + "../src/engine.js", "utf8"); const i = e.indexOf("  const LEVELS = ["), j = e.indexOf("  function bone("); e = e.slice(0, i) + e.slice(i, j).replace(/name: "[^"]*", /g, "").replace(/,\s*tip: "[^"]*"/g, "") + e.slice(j);
 const a = e.indexOf("  /* Opponent:"), b = e.indexOf("  /* The match around"); e = e.slice(0, a) + e.slice(b).replace(", gauss, think, tryAim, shake }", " }").replace("spread }", "VM: 1 }");
-(async () => { const o = { compress: { passes: 2 }, mangle: true, format: { ascii_only: false } }; const r = await minify([e, fs.readFileSync(D + "asyk.js", "utf8")].join("\n"), o); fs.writeFileSync(D + "rules.js", r.code + "\n"); console.log(r.code.length); })();
+(async () => { const o = { compress: { passes: 2 }, mangle: true, format: { ascii_only: false } }; const r = await minify([e, fs.readFileSync(D + "asyk.js", "utf8")].join("\n"), o); 
+  // the squeezed file is tried out before it is written: it has to load by itself and play every level and arena like the full engine
+  const c = require("vm").createContext({}); require("vm").runInContext(r.code, c); const F = require("../src/engine.js").Asyk, B = c.Asyk; if (typeof c.AsykServer.handle !== "function") throw Error("no server"); let n = 0;
+  const same = (x, y) => { x.seed = y.seed = 12345; x.air(); y.air(); for (let i = 0; i < 14 && !x.over; i++, n++) { const s = { x: (i % 7 - 3) * 8, ang: Math.sin(i * 7) * .4, pow: .5 + (i % 5) * .1, clk: i, cur: i % 3 ? 0 : .5 }; x.play(s); y.play(s); if (JSON.stringify(x.dump()) !== JSON.stringify(y.dump())) throw Error("another result"); } };
+  F.LEVELS.forEach((_, i) => same(new F.Match(i), new B.Match(i))); for (const k in F.ARENAS) for (const h of [false, true]) { same(new F.Match(F.mixed(k, h)), new B.Match(B.mixed(k, h))); same(new F.Match(h ? F.hard(k) : F.ARENAS[k]), new B.Match(h ? B.hard(k) : B.ARENAS[k])); }
+  fs.writeFileSync(D + "rules.js", r.code + "\n"); console.log(r.code.length, "bytes,", n, "throws the same"); })().catch(e => { console.error("NOT WRITTEN", e); process.exit(1); });

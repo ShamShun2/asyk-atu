@@ -27,6 +27,7 @@
     return a * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72 * (1 - q / 110 * (1 - q / 156 * (1 - q / 210)))))));
   }
   const cos = a => sin(a + PI / 2), len = (x, y) => Math.sqrt(x * x + y * y), fix = (v, k) => Math.round(v * k) / k;
+  const EVENTS = ["fog", "eagle", "ring", "alshy"];      // what may happen in a duel, see mood()
   const LIMIT = 2160;                                // a throw is over after nine seconds at the latest
 
   const row = (n, dx, y = 0) => Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * dx, y]);
@@ -279,8 +280,6 @@
     for (let i = 0; i < tries; i++) { const a = tryAim(T, near, rnd); if (!best || a.v > best.v) best = a; }
     return shake(best, near, sd, rnd);
   }
-
-  const EVENTS = ["fog", "eagle", "ring", "alshy"];
 
   /* The match around the table: whose turn, how many throws are left, who won. */
   class Match {
