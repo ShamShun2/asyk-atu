@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:16px 16px 18px;max-width:460px;margin:0 auto;overflow-y:auto;pointer-events:none}
 #menu>*{pointer-events:auto}
-#menu header>div:first-child{flex:1}#menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#menu{justify-content:flex-start}#menu header>div:first-child{flex:1}#menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #menu header p{padding-right:104px;color:var(--dim);margin-top:8px;font-size:16px;text-shadow:0 1px 6px #000a}
 #hb{position:absolute;right:16px;top:16px}
 #hero{pointer-events:none;flex:1 1 0;min-height:110px}
@@ -48,8 +48,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .felt{--c1:#2a9a90;--c2:#136265}.steppe{--c1:#c07a48;--c2:#7c4327}.jailau{--c1:#7db04c;--c2:#3b7238}.sand{--c1:#d9a75f;--c2:#96622f}.night{--c1:#7a72bd;--c2:#3b3678}.ice{--c1:#5fb2d6;--c2:#28699a}.charyn{--c1:#d9784a;--c2:#8a3a22}.caspi{--c1:#3fb8b4;--c2:#1b5c86}.baikonur{--c1:#7e8db0;--c2:#38445f}
 svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .ic svg path{fill:none}
-#friends,#friends>div{display:flex;gap:8px}#friends{flex-direction:column}#bcup{position:relative}#bcup.on::after{content:"";position:absolute;right:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2.5px #fff8e6}#friends button,#friends a{flex:1 1 auto;padding:6px 8px;background:linear-gradient(#e0a13a,#a9661c);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208;white-space:nowrap}
-.short #friends button,.short #friends a{min-height:42px;font-size:15px}.wide #friends{width:400px}#friends a{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#hm,#friends{display:flex;flex-direction:column;gap:13px}#ph{display:flex;align-items:center;gap:12px}#ph h2{font:800 23px/1.15 Unbounded,"Golos Text",sans-serif;text-shadow:0 2px 0 #03191c}
+.way{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:9px 40px 10px 14px;border-radius:20px;text-align:left;color:#fff;background:linear-gradient(var(--w1),var(--w2));box-shadow:inset 0 2px 0 var(--w3),0 5px 0 var(--w4),0 14px 26px #0008}
+.way:active{transform:translateY(4px);box-shadow:inset 0 2px 0 var(--w3),0 1px 0 var(--w4),0 6px 14px #0008}
+.way b{display:block;font:600 19px/1.2 Unbounded,"Golos Text",sans-serif;text-shadow:0 1px 3px #0007}.way small{display:block;margin-top:3px;font:500 15px/1.25 "Golos Text",sans-serif;color:#fff3e4}.way>span{flex:1 1 0}
+.way>i{flex:none;width:52px;height:52px;background:var(--i) center/50px no-repeat}.way>i.duo{background:var(--b) 0 0/36px no-repeat,var(--s) 100% 100%/36px no-repeat}
+.way>svg{flex:none;width:30px;height:30px;margin:0 4px}.way svg path,.way::before{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.way::before{content:"";position:absolute;right:19px;top:50%;width:10px;height:10px;margin-top:-6px;border:solid #fff;border-width:3px 3px 0 0;border-radius:2px;transform:rotate(45deg);opacity:.85}
+.red{--w1:#f3614a;--w2:#d23722;--w3:#ff9d8a;--w4:#8c1f12}.gold{--w1:#d9962f;--w2:#a4601a;--w3:#ffd98a;--w4:#52300c}.teal{--w1:#1f7a78;--w2:#0f4b50;--w3:#6cc9bb;--w4:#052a2e}
+#friends .way{min-height:68px}.short .way{min-height:66px}.short #hm,.short #friends{gap:11px}.short #friends .way{min-height:62px}
+#solo{display:flex;flex-direction:column;gap:8px}#solo label{margin:3px 0 -2px;font-size:15px;color:var(--dim)}#solo div{display:flex;gap:8px}#solo .soft{flex:1 1 0;padding:6px 8px;white-space:nowrap}#solo #bday{flex:none;background:linear-gradient(#d9962f,#a4601a);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 0 #52300c,0 10px 18px #0006;color:#fff8e6;text-shadow:0 1px 2px #5a3208}
+.short:not(.wide) [data-pane=solo] #hero{display:none}#menu[data-pane=home] #ph,#app:not(.wide) #menu:not([data-pane=home]) header{display:none}
+#bcup.on::after,#go2.on::after{content:"";position:absolute;right:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2.5px #fff8e6}#friends a{text-decoration:none}.wide #friends,.wide #hm,.wide #ph,.wide #solo{width:400px}
 #net .card{max-width:440px;text-align:left}#net header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#net h2{font-size:22px}
 #nb p{margin:0 0 12px;color:#dff3ea}#nb label{display:block;font-size:15px;color:var(--dim);margin:0 0 5px}#nb .err{color:#ffb9a8;font-weight:700;margin:10px 0 0;min-height:22px}
 #nb input{width:100%;height:48px;padding:0 14px;border:0;border-radius:13px;background:#04181c;box-shadow:inset 0 0 0 1.5px #3f938b;color:var(--ink);font:700 17px "Golos Text",sans-serif;-webkit-user-select:text;user-select:text}#nb input:focus{outline:3px solid var(--gold);outline-offset:1px}#nb input::placeholder{color:#7fa8a2;font-weight:400}
@@ -60,7 +70,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #nb .big2{font:800 34px/1.1 Unbounded,"Golos Text",sans-serif;color:var(--gold);text-align:center;margin:2px 0 4px}#nb .mid{text-align:center}
 #nb ul{list-style:none;margin:0;padding:0;border-radius:15px;background:#0003;overflow:hidden}#nb li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border-top:1px solid #ffffff12}#nb li:first-child{border:0}#nb li i{flex:0 0 22px;font-style:normal;color:var(--dim);font-weight:700}#nb li span{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nb li b{font-weight:700}#nb li.me{background:#e0a13a2e}#nb li em{font-style:normal;color:var(--dim);font-size:14px}
 #nb .seg{display:flex;gap:6px;margin:16px 0 8px}#nb .seg button{flex:1 1 0;min-height:38px;padding:3px 6px;border-radius:12px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}#nb .seg [aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink)}
-#nb .task{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:0 0 8px;padding:10px 14px 12px;border-radius:14px;background:#0003}#nb .task b{color:var(--gold)}#nb .task u{grid-column:1/3;height:7px;border-radius:4px;background:#0005;overflow:hidden;text-decoration:none}#nb .task s{display:block;height:100%;border-radius:4px;background:var(--gold)}#nb .task.ok span{color:var(--dim)}
+.task{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:0 0 8px;padding:10px 14px 12px;border-radius:14px;background:#0003}.task b{color:var(--gold)}.task u{grid-column:1/3;height:7px;border-radius:4px;background:#0005;overflow:hidden;text-decoration:none}.task s{display:block;height:100%;border-radius:4px;background:var(--gold)}.task.ok span{color:var(--dim)}
 #nb .pair{margin:0 0 7px;border-radius:13px;background:#0003;overflow:hidden}#nb .pair.me{box-shadow:inset 0 0 0 2px var(--gold)}#nb .pair div{display:flex;justify-content:space-between;gap:10px;padding:6px 12px}#nb .pair div+div{border-top:1px solid #ffffff12}#nb .pair span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nb .pair em{font-style:normal;font-size:14px;color:var(--dim);white-space:nowrap}#nb .won{font-weight:700;color:var(--gold)}#nb .lost{opacity:.6}#nb li .x{flex:none;width:40px;height:34px;margin:-4px -6px -4px 0;border-radius:11px;background:#0004;font-size:20px;line-height:1}#nb select{width:100%;height:46px;margin-top:4px;padding:0 12px;border:0;border-radius:13px;background:#04181c;box-shadow:inset 0 0 0 1.5px #3f938b;color:var(--ink);font:500 15px "Golos Text",sans-serif}
 #nb .two .soft{padding:8px 10px}#nb button:disabled{opacity:.5;cursor:default}
 #hb{display:flex;flex-wrap:wrap;gap:8px;width:96px;justify-content:flex-end}
@@ -74,16 +84,15 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #tstar{cursor:pointer}#tot>span{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}#tot svg{width:18px;height:18px}
 #tot div{display:flex;gap:8px}
 #tot #tcoin i{margin:0}#bhelp{width:46px}#tot .soft{min-height:44px;padding:6px 12px;font-size:15px;white-space:nowrap}
-.wide #menu{max-width:1080px;justify-content:center;align-items:flex-end;padding:26px 32px}.wide #lv,.wide #row{width:400px}
-.wide #menu header{position:absolute;left:32px;right:32px;top:26px}.wide #hero{position:absolute;left:32px;right:470px;top:120px;bottom:36px}.wide #lv{margin-top:70px}
+.wide #menu{max-width:1080px;justify-content:safe center;align-items:flex-end;padding:26px 32px}.wide #lv,.wide #row{width:400px}
+.wide #menu header{position:absolute;left:32px;right:32px;top:26px}.wide #hero{position:absolute;left:32px;right:470px;top:120px;bottom:36px}
 .wide #levels button{height:56px}.wide h1{font-size:50px}
 .wide #hb{right:0;top:0}
-.short #tabs{margin-bottom:5px}.short #tabs button{min-height:36px}.short #tot{margin-top:7px!important}.short #hero{min-height:84px}.short #menu{gap:8px;padding-block:12px 14px}.short h1{font-size:31px}.short #levels button{height:47px}.short #levels{padding-block:9px 11px}
+.short #tabs{margin-bottom:5px}.short #tabs button{min-height:36px}.short #hero{min-height:84px}.short #menu{gap:8px;padding-block:12px 14px}.short h1{font-size:31px}.short #levels button{height:47px}.short #levels{padding-block:9px 11px}
 #tabs{display:flex;gap:6px;margin-bottom:7px}#tabs button{flex:1 1 0;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
 #tabs button[aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink);box-shadow:inset 0 1px 0 #7fd6c8,0 3px 0 #052a2e}
-#lv #tot{margin-top:10px}
 .tiny #hero{min-height:64px}.tiny #menu header p{display:none}
-.wide.short #lv{margin-top:0}.wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
+.wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
 
 #hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0410148c,#04101400 128px)}
 #bar{display:flex;align-items:center;gap:8px;padding:12px 12px 0;max-width:720px;margin:0 auto}
@@ -120,8 +129,8 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 #poses,#dyes{display:flex;gap:6px;margin-top:8px;text-align:center}#poses div{flex:1 1 0}
 #poses canvas,#dyes canvas{width:100%;max-width:92px;display:block;margin:0 auto -4px;filter:drop-shadow(3px 6px 4px #0007)}
 #poses b,#dyes b{display:block;font-size:15px}#poses span,#dyes span{display:block;font-size:13px;line-height:1.25;color:var(--dim)}
-#dyes b{font-size:13px}#dyes{flex-wrap:wrap;justify-content:center;gap:10px}
-#dyes h3{flex:1 0 100%;display:flex;justify-content:space-between;margin:8px 0 -2px;font:600 16px/1.3 Unbounded,"Golos Text",sans-serif;text-align:left}#dyes em{font-style:normal;color:var(--gold)}#dyes .cost{color:var(--gold);font-weight:700}#dyes #dnote{margin:-4px 0 0}#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes p{flex:1 0 100%;margin-top:4px;text-align:left;color:#cfe9e0;font-size:15px}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
+#dyes b{font-size:13px}#dyes h3{margin:8px 0 -2px}#dyes{flex-wrap:wrap;justify-content:center;gap:10px}
+#today p{margin:0 0 9px;color:#cfe9e0;font-size:15px}#today{margin-bottom:14px}#today em{font-style:normal;color:var(--gold)}#today h3{margin:0 0 6px}#dyes h3,#today h3{flex:1 0 100%;display:flex;justify-content:space-between;font:600 16px/1.3 Unbounded,"Golos Text",sans-serif;text-align:left}#dyes em{font-style:normal;color:var(--gold)}#dyes .cost{color:var(--gold);font-weight:700}#dyes #dnote{margin:-4px 0 0}#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes p{flex:1 0 100%;margin-top:4px;text-align:left;color:#cfe9e0;font-size:15px}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
 @keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}.card{animation:none}#say{transition:none}}
@@ -130,12 +139,16 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
   <div id="menu" hidden>
     <header><div><h1>Асық ату</h1><p id="sub">Выбейте асыки из круга</p></div><div id="hb"><button class="ic" id="bme" aria-label="Моя статистика и кабинет" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.200 3.700-6.300 7.500-6.300s6.700 2.100 7.500 6.300"/></svg></button><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="lang" aria-label="Тіл, язык"><span>ҚАЗ</span><span>РУС</span></button></div></header>
+    <div id="ph"><button class="ic" id="up" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pt"></h2></div>
     <div id="hero"></div>
-    <div id="lv"><div id="tabs"><button data-p="0" id="tab0" aria-label="Уровни 1–12">1–12</button><button data-p="1" id="tab1" aria-label="Уровни 13–24">13–24</button><button data-p="2" id="tab2" aria-label="Уровни 25–36">25–36</button></div><div id="levels"></div><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><span id="tcoin" hidden><i class="coin" aria-hidden="true"></i><span id="coins">0</span></span><div><button class="soft" id="bdye">Коллекция</button><button class="soft" id="bhelp" aria-label="Как играть">?</button></div></div></div>
-    <div id="friends" hidden><div><button class="soft" id="bduel">Дуэль</button><button class="soft" id="bcup">Турнир</button><button class="soft" id="bsea">Сезон</button></div><div><button class="soft" id="bday">Уровень дня</button><button class="soft" id="bq"><span>Задания</span> <b id="qn"></b></button></div></div><div id="row"><button class="big" id="play">Играть</button></div>
+    <div id="lv"><div id="tabs"><button data-p="0" id="tab0" aria-label="Уровни 1–12">1–12</button><button data-p="1" id="tab1" aria-label="Уровни 13–24">13–24</button><button data-p="2" id="tab2" aria-label="Уровни 25–36">25–36</button></div><div id="levels"></div></div>
+    <div id="row"><button class="big" id="play">Играть</button></div>
+    <div id="solo" hidden><button class="soft" id="bday">Уровень дня</button><label>Сильные соперники</label><div><button class="soft" id="bbat">Батыр</button><button class="soft" id="bmer">Мерген-ата</button></div></div>
+    <div id="friends"><button class="way gold" id="bduel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/></svg><span><b>Дуэль</b><small>Один на один, по ссылке или коду</small></span></button><button class="way gold" id="bcup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M12 14v5M8 20h8"/></svg><span><b>Турнир</b><small id="scup">От 3 до 8 друзей, проигравший выбывает</small></span></button><button class="way teal" id="btab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span><b>Таблица друзей</b><small>Кто больше выбил на уровне дня</small></span></button><button class="way teal" id="bsea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12z"/></svg><span><b>Сезон</b><small>Звания и лучшие игроки месяца</small></span></button></div>
+    <div id="hm"><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><span id="tcoin" hidden><i class="coin" aria-hidden="true"></i><span id="coins">0</span></span><div><button class="soft" id="bhelp" aria-label="Как играть">?</button></div></div><button class="way red" id="go1"><i style="--i:var(--b)"></i><span><b>Играть одному</b><small id="sm1"></small></span></button><button class="way gold" id="go2"><i class="duo"></i><span><b>С друзьями</b><small id="sm2">Дуэль, турнир, таблица и сезон</small></span></button><button class="way teal" id="bdye"><i style="--i:var(--k)"></i><span><b>Коллекция</b><small id="sm3"></small></span></button></div>
   </div>
   <div id="hud" hidden>
-    <div id="bar"><button class="ic" id="home" aria-label="К уровням"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+    <div id="bar"><button class="ic" id="home" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
     <div id="goal"></div>
     <div id="air" hidden><div id="wind" role="img"></div><b id="tick" class="off"></b></div>
   </div>
@@ -145,6 +158,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24 и 36.</p></div>
+    <div id="today"></div>
     <div id="dyes"></div></div></div>
   <div id="net" class="veil" hidden><div class="card"><header><h2 id="nt"></h2><button class="ic" id="nx" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nb"></div></div></div>
   <div id="toast" role="status"></div>
@@ -999,6 +1013,7 @@ const KK = Object.assign(Object.create(null), {
   "Дождитесь, пока перекати-поле откатится. Игра до 8 асыков": "Қаңбақ домалап кеткенше күтіңіз. Ойын 8 асыққа дейін",
   "Ночь": "Түн", "Лужи тормозят бросок. Игра до 8 асыков": "Шалшық сақаны баяулатады. Ойын 8 асыққа дейін",
   "Хан в середине стоит 3 очка. Следите за ветром": "Ортадағы хан 3 ұпай береді. Желге назар аударыңыз",
+  "Играть одному": "Жеке ойнау", "С друзьями": "Достармен", "Дуэль, турнир, таблица и сезон": "Жекпе-жек, турнир, кесте және маусым", "Дальше: {0}": "Келесі: {0}", "36 уровней, соперники, уровень дня": "36 деңгей, қарсыластар, күн деңгейі", "Сильные соперники": "Мықты қарсыластар", "Соперник: {0}": "Қарсылас: {0}", "Один на один, по ссылке или коду": "Екеуара, сілтеме немесе код арқылы", "От 3 до 8 друзей, проигравший выбывает": "3–8 дос, жеңілген шығады", "Таблица друзей": "Достар кестесі", "Кто больше выбил на уровне дня": "Күн деңгейінде кім көп шығарды", "Звания и лучшие игроки месяца": "Атақтар және айдың үздіктері", "Вас ждёт матч": "Матч сізді күтіп тұр", "Вас ждёт матч турнира": "Турнир матчы сізді күтіп тұр", "Задания дня: {0} из {1}": "Күн тапсырмалары: {0} / {1}", "Сақа, асыки и задания дня": "Сақа, асықтар және күн тапсырмалары", "Сақа разных цветов": "Түрлі түсті сақалар", "На сайте игры": "Ойын сайтында", "Играть уровень дня": "Күн деңгейін ойнау", "Закончить": "Аяқтау", "Нажмите «назад» ещё раз, чтобы выйти": "Шығу үшін «артқа» түймесін тағы басыңыз",
   "Уровень дня": "Күн деңгейі", "5 бросков. Выбейте как можно больше": "5 рет лақтырасыз. Мүмкіндігінше көп шығарыңыз", "5 бросков. Выбейте как можно больше, за хана двойные очки": "5 рет лақтырасыз. Мүмкіндігінше көп шығарыңыз, ханға екі есе ұпай беріледі",
 
   "Красный": "Қызыл", "Бирюзовый": "Көгілдір", "Зелёный": "Жасыл", "Фиолетовый": "Күлгін", "Золотой": "Алтын", "Серебряный": "Күміс", "Зарево": "Шапақ", "Сияние": "Шұғыла", "Обычные": "Кәдімгі", "Ирек": "Ирек", "Жайлау": "Жайлау", "Хан сақасы": "Хан сақасы",
@@ -1021,8 +1036,8 @@ const KK = Object.assign(Object.create(null), {
 
   "Имя или прозвище": "Атыңыз немесе лақап атыңыз", "Как вас зовут в игре": "Ойындағы атыңыз", "Напишите имя, чтобы друг вас узнал": "Досыңыз танысын, атыңызды жазыңыз", "Скопировать ссылку": "Сілтемені көшіру", "Ссылка скопирована": "Сілтеме көшірілді", "Отправить": "Жіберу", "Асық ату": "Асық ату",
   "Без линии прицела, 15 секунд на бросок, ветер и хан за 3 очка.": "Көздеу сызығы жоқ, бір лақтыруға 15 секунд, жел бар, хан 3 ұпай береді.", "Партия идёт в таблицу сезона, ваше имя увидят все игроки.": "Ойын маусым кестесіне түседі, атыңызды барлық ойыншы көреді.",
-  "Обычная": "Кәдімгі", "Сложная": "Күрделі", "С другом партия идёт в таблицу сезона, ваше имя увидят все игроки.": "Доспен ойнасаңыз, ойын маусым кестесіне түседі, атыңызды барлық ойыншы көреді.", "Видна линия прицела, думать можно сколько угодно.": "Көздеу сызығы көрінеді, ойлануға уақыт шектеусіз.",
-  "Код": "Код", "Код игры": "Ойын коды", "Дуэль": "Жекпе-жек", "Арена": "Алаң", "Позвать друга": "Досты шақыру", "Друга нет в сети? Сразитесь с сильным соперником:": "Досыңыз желіде жоқ па? Мықты қарсыласпен ойнаңыз:", "Друг уже прислал код?": "Досыңыз код жіберді ме?", "Войти": "Кіру",
+  "Обычная": "Кәдімгі", "Сложная": "Күрделі", "Видна линия прицела, думать можно сколько угодно.": "Көздеу сызығы көрінеді, ойлануға уақыт шектеусіз.",
+  "Код": "Код", "Код игры": "Ойын коды", "Дуэль": "Жекпе-жек", "Арена": "Алаң", "Позвать друга": "Досты шақыру", "Друг уже прислал код?": "Досыңыз код жіберді ме?", "Войти": "Кіру",
   "Сложная дуэль": "Күрделі жекпе-жек", "Кто первым наберёт 8 очков, тот победил.": "8 ұпайды бірінші жинаған жеңеді.", "Не сейчас": "Қазір емес", "Сложная дуэль: {0}": "Күрделі: {0}", "Первым бросает {0}.": "Бірінші лақтыратын: {0}.", "Вы бросаете первым.": "Бірінші сіз лақтырасыз.",
   "Победил {0}": "{0} жеңді", "Время вышло три раза подряд.": "Уақыт қатарынан үш рет бітті.", "Счёт партий: {0}:{1}": "Ойындар есебі: {0}:{1}", "Арена для новой партии": "Жаңа ойынның алаңы", "Ещё партию": "Тағы бір ойын",
   "Новичок": "Жаңа ойыншы", "ученик": "шәкірт", "Ойыншы": "Ойыншы", "игрок": "ойыншы", "Шебер": "Шебер", "мастер": "шебер", "Мерген": "Мерген", "меткий стрелок": "мерген",
@@ -1053,8 +1068,7 @@ const KK = Object.assign(Object.create(null), {
   "Ещё письмо": "Тағы хат", "Отправили новый код, прежний больше не действует": "Жаңа код жібердік, бұрынғысы енді жарамсыз", "Другая почта": "Басқа пошта", "Удалить кабинет?": "Кабинетті жоясыз ба?", "Почта, дуэли, уровень дня, монеты, коллекция и места в таблицах друзей удалятся насовсем. Звёзды на этом телефоне останутся.": "Пошта, жекпе-жек, күн деңгейі, тиын, жинақ және достар кестесіндегі орын біржола жойылады. Осы телефондағы жұлдыздар қалады.", "Удалить насовсем": "Біржола жою", "Кабинет удалён.": "Кабинет жойылды.", "Оставить": "Қалдыру",
 
   "Сыграйте уровень дня": "Күн деңгейін ойнаңыз", "Сыграйте дуэль: с другом, ботом или чемпионом уровней": "Жекпе-жек ойнаңыз: доспен, ботпен немесе деңгей чемпионымен", "Выбейте 20 асыков": "20 асық шығарыңыз", "Победите 3 раза": "3 рет жеңіңіз", "Возьмите три звезды на двух уровнях": "Екі деңгейде үш жұлдыз алыңыз", "Выбейте два асыка одним броском, два раза": "Бір лақтырғанда екі асық шығарыңыз, екі рет", "Выбейте хана: он есть на уровне 6 и в сложной дуэли": "Ханды шығарыңыз: ол 6-деңгейде және күрделі жекпе-жекте бар", "Сделайте три метких броска подряд": "Қатарынан үш рет дәл атыңыз",
-  "Задание выполнено! Монет: +{0}": "Тапсырма орындалды! Тиын: +{0}", "Задания дня": "Күн тапсырмалары", "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые.": "Әр тапсырмаға 20 тиын, үшеуіне тағы 20. Ертең жаңалары болады.", "У вас монет: {0}": "Тиыныңыз: {0}", "Задания": "Тапсырма",
-  "Считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь.": "Соңына дейін ойналған деңгей, жекпе-жек және күн деңгейі есептеледі. Интернет болмаса, ойын есте сақтап, байланыс болғанда есептейді.",
+  "Задание выполнено! Монет: +{0}": "Тапсырма орындалды! Тиын: +{0}", "Задания дня": "Күн тапсырмалары", "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые.": "Әр тапсырмаға 20 тиын, үшеуіне тағы 20. Ертең жаңалары болады.",   "В задания дня считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь.": "Күн тапсырмаларына соңына дейін ойналған деңгей, жекпе-жек және күн деңгейі есептеледі. Интернет болмаса, ойын есте сақтап, байланыс болғанда есептейді.",
 
   "Играют от 3 до 8 друзей, проигравший выбывает. Если вас не 4 и не 8, кто-то проходит первый круг без игры. На каждый матч есть сутки.": "3–8 дос ойнайды, жеңілген адам шығады. Ойыншы саны 4 не 8 болмаса, біреу бірінші кезеңнен ойынсыз өтеді. Әр матчқа бір тәулік беріледі.", "нет соперника": "қарсылас жоқ", "Код турнира": "Турнир коды", "Турнир": "Турнир",
   "В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона.": "Кәдімгі турнирде кезекпен ойнауға болады: лақтырдыңыз да, кете бердіңіз. Күрделісінде қарсыластар бір уақытта ойнайды, ойындар маусым кестесіне түседі.", "Создать турнир": "Турнир құру", "Сложный турнир": "Күрделі турнир", "Соперники играют матч одновременно, поэтому договоритесь о времени.": "Қарсыластар матчты бір уақытта ойнайды, сондықтан уақытын келісіп алыңыздар.",
@@ -1119,7 +1133,7 @@ const KK = Object.assign(Object.create(null), {
   function paint() {
     if (mode === "menu") {
       const b = $("hero").getBoundingClientRect(), a = app.getBoundingClientRect(), box = { x: (b.left - a.left) * D, y: (b.top - a.top) * D, w: b.width * D, h: b.height * D };
-      const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 };
+      const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = Art.ground("felt", V, 34, [], 0); V.box = box;
     } else {
       const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
@@ -1135,16 +1149,37 @@ const KK = Object.assign(Object.create(null), {
   }
 
   /* ---------- screens ---------- */
-  const show = (id, on) => { $(id).hidden = !on; };
+  /* The main screen has three ways: alone, with friends, the collection. Each step down is one entry in the browser's history,
+     so the phone's own "back" goes up one step and leaves the page only from the main screen */
+  const PANES = { solo: "Играть одному", pals: "С друзьями" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
+  const show = (id, on) => { $(id).hidden = !on; settle(); };
+  function depth() {
+    const d = pane === "home" ? 0 : 1; if (mode === "game") return d + 1; if (!$("net").hidden) return d + (up ? 2 : 1); return $("sheet").hidden ? d : d + 1;
+  }
+  function settle() {
+    if (!Online || due || going) return; due = setTimeout(() => {
+      due = 0; if (going) return; const d = depth();
+      try { if (d < at) { going = setTimeout(() => { going = 0; }, 700); history.go(d - at); } else while (at < d) history.pushState({ asyk: ++at }, ""); } catch (e) {}
+    });
+  }
+  function rise() {                                    // one step up; false: the player has to ask twice
+    if (!$("sheet").hidden) return show("sheet", false);
+    if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
+    if (mode === "game") { if (!net && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500) { asked = Date.now(); say(tr("Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); return menu(); }
+    if (pane !== "home") menu("home");
+  }
+  const deeper = f => { up = f; settle(); };
+  addEventListener("popstate", e => { if (!Online) return; const own = going; clearTimeout(going); going = 0; at = e.state && e.state.asyk || 0; if (!own) for (let i = 0; depth() > at && i < 9; i++) if (rise() === false) break; settle(); });
   const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? "on" : ""}" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>`;
-  function menu() {
-    mode = "menu"; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
+  function menu(to) {
+    if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = null; M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); show("over", false); show("sheet", false); show("left", false); show("right", false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
     const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур" };
     if (page < 0) page = Math.floor(n / 12); document.querySelectorAll("#tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === page));
     $("play").innerHTML = `${tr("Играть")}<small>${n + 1}. ${tr(LEVELS[n].name)}</small>`; $("play").onclick = () => start(n);
-    $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); if (Online) Online.chips();
+    $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
+    $("sm1").textContent = tr(save.stars[n] ? "36 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
     $("levels").innerHTML = [["felt", "steppe", "ice"], ["jailau", "sand", "night"], ["charyn", "caspi", "baikonur"]][page].map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
       `<button data-l="${i}" ${i > n ? "disabled" : ""} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${i > n ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
     measure();
@@ -1155,7 +1190,7 @@ const KK = Object.assign(Object.create(null), {
     show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("air", !!M.L.hard); app.classList.toggle("hard", !!M.L.hard); shown = -1; $("name").textContent = title; dress(); measure(); say(tr(M.L.tip), 5200);
   }
   function start(i) {
-    net = day = bot = null; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
+    net = day = bot = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
   }
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : save.set; } }
   function hud() {
@@ -1284,16 +1319,16 @@ const KK = Object.assign(Object.create(null), {
   cv.addEventListener("contextmenu", e => e.preventDefault());
   function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8, pow); }
   addEventListener("keydown", e => {
-    if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape" && !$("sheet").hidden) show("sheet", false); return; }
+    if (!$("net").hidden || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
     const k = e.key.toLowerCase(), big = e.shiftKey ? 3 : 1; Snd.wake();
-    if (k === "escape") return menu(); if ((k === "r" || k === "к") && level >= 0) return start(level);
+    if (k === "escape") return rise(); if ((k === "r" || k === "к") && level >= 0) return start(level);
     if (state !== "aim") return;
     if (k === "a" || k === "ф") return shift(-1); if (k === "d" || k === "в") return shift(1);
     if (k.startsWith("arrow")) { if (!pow) pow = .6; if (k === "arrowleft") ang = Math.max(-lim, ang - .012 * big); if (k === "arrowright") ang = Math.min(lim, ang + .012 * big); if (k === "arrowup") pow = Math.min(1, pow + .03 * big); if (k === "arrowdown") pow = Math.max(.08, pow - .03 * big); ctrlKeys = true; dirty = true; e.preventDefault(); }
     if ((k === " " || k === "enter") && pow > 0 && ctrlKeys && !(document.activeElement && document.activeElement.closest("#hud"))) { e.preventDefault(); fire(); }
   });
   $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { Snd.wake(); Snd.tap(); start(+b.dataset.l); } });
-  $("play").addEventListener("pointerdown", () => Snd.wake());
+  $("play").addEventListener("pointerdown", () => Snd.wake()); [["go1", "solo"], ["go2", "pals"], ["up", "home"]].forEach(([id, p]) => { $(id).onclick = () => { Snd.wake(); Snd.tap(); menu(p); }; });
   $("home").onclick = () => { Snd.tap(); Snd.hush(); menu(); }; $("again").onclick = () => { Snd.tap(); start(level); }; $("oagain").onclick = () => { Snd.tap(); start(level); }; $("omenu").onclick = () => { Snd.tap(); menu(); };
   $("left").onclick = () => shift(-1); $("right").onclick = () => shift(1);
   const mutes = document.querySelectorAll(".mute"); function mute() { Snd.on = !save.mute; mutes.forEach(b => { b.classList.toggle("off", save.mute); b.setAttribute("aria-label", tr(save.mute ? "Включить звук" : "Выключить звук")); }); }
@@ -1312,17 +1347,17 @@ const KK = Object.assign(Object.create(null), {
   const note = t => { $("dnote").textContent = t; };
   function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
-    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = kind === "help"; show("sheet", true);
+    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : "Коллекция"); $("help").hidden = kind !== "help"; $("dyes").hidden = $("today").hidden = kind === "help"; show("sheet", true);
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
     if (kind !== "help") {
       const D = $("dyes"), head = (t, x) => { const h = document.createElement("h3"); h.textContent = t; if (x) h.insertAdjacentHTML("beforeend", x); D.append(h); }, open = l => l.filter(d => Online || !price(d[0])); D.textContent = "";
-      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); head(tr("Сақа"), Online ? `<em>${coin}${save.purse.coins}</em>` : ""); open(DYE).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
-      const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); $("sheet").scrollTop = top;
+      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.today($("today"), `<em>${coin}${save.purse.coins}</em>`); head(tr("Сақа")); open(DYE).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
+      const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); if (Online) { const q = document.createElement("p"); q.textContent = tr("В задания дня считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь."); D.append(q); } $("sheet").scrollTop = top;
       if (Online) note(tr(save.purse.day ? "Монеты дают за задания дня, купить их нельзя." : "Монеты появятся, когда будет связь."));
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
-  $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { Snd.wake(); Snd.tap(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
+  $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { Snd.wake(); Snd.tap(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { Snd.wake(); Snd.tap(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
   /* ---------- the loop ---------- */
@@ -1330,7 +1365,7 @@ const KK = Object.assign(Object.create(null), {
   function frame(now) {
     requestAnimationFrame(frame); let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return;
     if (slow > 0) { slow -= dt; dt *= .32; } clock += dt;
-    if (mode === "menu") { if (dirty) { Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); dirty = false; } return; }
+    if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
     const busy = !["aim", "done", "net", "hold"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || M.L.hard && state !== "done" || M.T.movers.length && (state === "aim" || state === "net"); if (!busy && !dirty) return; dirty = false;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick();
     if (state === "fly") fly(dt); else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "wait" && clock - t0 > .55) end();
@@ -1368,7 +1403,7 @@ const KK = Object.assign(Object.create(null), {
     /* small helper: elements are built from text, never from markup, because names come from other people */
     function el(tag, o, ...kids) { const e = document.createElement(tag); for (const k in o || {}) k === "on" ? e.onclick = o.on : k === "cls" ? e.className = o.cls : k === "text" ? e.textContent = tr(String(o.text)) : /^(placeholder|aria-label)$/.test(k) ? e.setAttribute(k, tr(o[k])) : k in e && typeof o[k] === "boolean" ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...kids.filter(Boolean)); return e; }
     let shut = null;
-    function card(title, kids, close) { delete $("nb").dataset.k; $("nt").textContent = tr(title); $("nb").replaceChildren(...kids.filter(Boolean), el("p", { cls: "err", id: "nerr", role: "alert" })); shut = close || (() => { show("net", false); }); show("net", true); $("net").scrollTop = 0; }
+    function card(title, kids, close) { up = null; delete $("nb").dataset.k; $("nt").textContent = tr(title); $("nb").replaceChildren(...kids.filter(Boolean), el("p", { cls: "err", id: "nerr", role: "alert" })); shut = close || (() => { show("net", false); }); show("net", true); $("net").scrollTop = 0; }
     const oops = t => { const e = $("nerr"); if (e) e.textContent = t ? tr(t) : ""; };
     const big = (text, on) => el("button", { cls: "big", text, on }), soft = (text, on) => el("button", { cls: "soft", text, on });
     async function press(b, f) { Snd.wake(); Snd.tap(); oops(""); b.disabled = true; try { await f(); } finally { b.disabled = false; } }
@@ -1385,31 +1420,31 @@ const KK = Object.assign(Object.create(null), {
 
     /* ----- duel ----- */
     const HARDTIP = "Без линии прицела, 15 секунд на бросок, ветер и хан за 3 очка.", OPEN = "Партия идёт в таблицу сезона, ваше имя увидят все игроки.";
-    function modes(tip) {
+    function modes(tip, alone) {
       const box = el("div", {}), draw = () => box.replaceChildren(...[el("div", { cls: "seg" }, ...["Обычная", "Сложная"].map((t, i) => el("button", { text: t, "aria-pressed": String(!!id.hard === !!i), on: () => { id.hard = !!i; keepId(); Snd.wake(); Snd.tap(); draw(); } }))),
-        el("p", { cls: "ask", text: id.hard ? tr(HARDTIP) + " " + tr("С другом партия идёт в таблицу сезона, ваше имя увидят все игроки.") : "Видна линия прицела, думать можно сколько угодно." }), tip && el("p", { cls: "ask", text: tip })].filter(Boolean)); draw(); return box;
+        el("p", { cls: "ask", text: id.hard ? tr(HARDTIP) + (alone ? "" : " " + tr(OPEN)) : "Видна линия прицела, думать можно сколько угодно." }), tip && el("p", { cls: "ask", text: tip })].filter(Boolean)); draw(); return box;
     }
     function duel() {
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
         act(big("Позвать друга"), async () => { if (!named()) return; const r = await call("create", { name: id.name, arena, hard: !!id.hard }); r.ok ? enter(r.view) : oops(r.error); }),
-        el("p", { cls: "or", text: "Друга нет в сети? Сразитесь с сильным соперником:" }), el("div", { cls: "two bots" }, ...Object.keys(BOTS).map(k => soft(BOTS[k].name, () => { Snd.wake(); Snd.tap(); fight(k); }))),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
     async function join(c, yes) { const r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) enter(r.view); else if (r.hard) agree(c); else oops(r.error); }
-    function agree(c) { card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Кто первым наберёт 8 очков, тот победил.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); }
+    function agree(c) { const own = $("nt").textContent === tr("Дуэль"); card("Сложная дуэль", [el("p", { text: tr(HARDTIP) + " " + tr("Кто первым наберёт 8 очков, тот победил.") }), el("p", { text: OPEN }), act(big("Играть"), () => join(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
     const BOTS = { batyr: { name: "Батыр", sd: 1.3, tries: 27 }, mergen: { name: "Мерген-ата", sd: .8, tries: 40 } };
+    function rival(k) { card(tr("Соперник: {0}", tr(BOTS[k].name)), [modes("", true), el("label", { text: "Арена" }), arenas(), el("p", { cls: "gap" }), big("Играть", () => { Snd.wake(); Snd.tap(); fight(k); })]); }
     function fight(k) {
-      show("net", false); net = day = null; const h = !!id.hard, n = bot && bot.k === k ? bot.n + 1 : 0, first = bot && bot.k === k ? 1 - bot.first : Math.random() < .5 ? 0 : 1, wins = bot && bot.k === k ? bot.wins : [0, 0]; bot = { k, n, first, wins };
+      show("net", false); net = day = null; pane = "solo"; const h = !!id.hard, n = bot && bot.k === k ? bot.n + 1 : 0, first = bot && bot.k === k ? 1 - bot.first : Math.random() < .5 ? 0 : 1, wins = bot && bot.k === k ? bot.wins : [0, 0]; bot = { k, n, first, wins };
       open(Object.assign({}, h ? Asyk.hard(arena) : ARENA[arena], BOTS[k]), tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + " " + tr(M.L.tip), 5200);
     }
     function botEnd(gift) {
       const win = M.over === "win", b = bot; b.wins[win ? 0 : 1]++; if (win) { save.stat.bots++; keep(); saved(); Snd.win(true); } else Snd.lose();
-      card(win ? "Жеңіс! Победа" : tr("Победил {0}", foeName()), [el("div", { cls: "big2", text: `${M.score[0]}:${M.score[1]}` }), el("p", { cls: "mid", text: (M.miss[0] > 2 ? tr("Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", ...b.wins) }), gift && el("p", { cls: "mid", text: gift }), modes(), el("label", { text: "Арена для новой партии" }), arenas(),
-        big("Ещё партию", () => { Snd.tap(); fight(b.k); }), el("div", { cls: "two" }, soft("К уровням", () => { Snd.tap(); menu(); show("net", false); }))], () => { menu(); show("net", false); });
+      card(win ? "Жеңіс! Победа" : tr("Победил {0}", foeName()), [el("div", { cls: "big2", text: `${M.score[0]}:${M.score[1]}` }), el("p", { cls: "mid", text: (M.miss[0] > 2 ? tr("Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", ...b.wins) }), gift && el("p", { cls: "mid", text: gift }), modes("", true), el("label", { text: "Арена для новой партии" }), arenas(),
+        big("Ещё партию", () => { Snd.tap(); fight(b.k); }), el("div", { cls: "two" }, soft("Закончить", () => { Snd.tap(); menu(); show("net", false); }))], () => { menu(); show("net", false); });
     }
 
     /* ----- the season: points of hard duels, a new table every month ----- */
@@ -1423,7 +1458,7 @@ const KK = Object.assign(Object.create(null), {
       card(tr("Сезон: {0}", name(q.month)), [el("div", { cls: "big2", text: me[1] }), el("p", { cls: "mid", text: `${points(q.points)}${q.duels ? ", " + tr("место {0}", q.place) : ""}. ${ahead(q.points)}` }),
         el("div", { cls: "seg" }, ...[name(q.month), name(q.was)].map((t, i) => el("button", { text: t[0].toUpperCase() + t.slice(1), "aria-pressed": String(was === !!i), on: () => { Snd.tap(); was = !!i; table(q); } }))),
         list.length ? el("ul", {}, ...list.map((p, i) => el("li", { cls: p.me ? "me" : "" }, el("i", { text: String(1 + list.filter(z => z.points > p.points).length) }), el("span", { text: p.name + (p.me ? ` (${tr("вы")})` : "") }), el("em", { text: RANKS[rank(p.points)][1] }), el("b", { text: String(p.points) })))) : el("p", { cls: "mid gap", text: was ? "В прошлом месяце партий не было." : "Пока никто не сыграл. Станьте первым!" }),
-        el("p", { cls: "gap" }), big("Сложная дуэль", () => { Snd.tap(); id.hard = true; keepId(); duel(); }),
+        el("p", { cls: "gap" }), big("Сложная дуэль", () => { Snd.tap(); id.hard = true; keepId(); duel(); deeper(season); }),
         el("p", { cls: "or ask", text: tr("Очки приносит победа над другом в сложной дуэли: чем сильнее соперник, тем больше. За поражение снимается вдвое меньше. С одним и тем же соперником считаются {0} партий в день, партии с ботами не считаются. Первого числа счёт начинается заново.", q.pair) }),
         el("p", { cls: "ask", text: tr("Звания: {0}.", RANKS.slice(1).map(x => save.lang === "kk" ? `${tr(x[1])} ${x[0]}+` : `${x[1]} (${x[2]}) от ${x[0]}`).join(", ")) })]);
     }
@@ -1436,7 +1471,7 @@ const KK = Object.assign(Object.create(null), {
       })(); return p;
     }
     async function back() { card("Дуэль", [el("p", { text: "Ищу вашу игру…" })]); const r = await call("state", { code: id.room }); if (r.ok && r.view.phase !== "left") return enter(r.view); if (r.lost) return oops(r.error); id.room = null; keepId(); duel(); }
-    function enter(v) { if (!v.cup) { id.room = v.code; keepId(); } net = { code: v.code, me: v.me, foe: "", round: 0, done: 0, v: -1, view: null, sending: false }; wire(); sync(v); }
+    function enter(v) { pane = "pals"; if (!v.cup) { id.room = v.code; keepId(); } net = { code: v.code, me: v.me, foe: "", round: 0, done: 0, v: -1, view: null, sending: false }; wire(); sync(v); }
     function forget() { const c = net ? net.code : id.room; id.room = null; keepId(); if (c) call("leave", { code: c }); }
     function close() { clearTimeout(timer); clearInterval(beat); if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch (e) {} } }
     function wire() {
@@ -1491,28 +1526,31 @@ const KK = Object.assign(Object.create(null), {
     /* ----- level of the day and the friends' table ----- */
     const MON = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"], date = d => `${+d.slice(8)} ${tr(MON[+d.slice(5, 7) - 1])}`;
     const tries = n => n === 1 ? "Осталась 1 попытка" : n ? tr("Осталось попыток: {0}", n) : "Попытки на сегодня кончились, завтра новый уровень";
-    async function daily() { card("Уровень дня", [el("p", { text: "Загружаю…" })]); await flush(); const r = await call("me", id.name ? { name: id.name } : {}); if ($("net").hidden) return; if (!r.ok) return oops(r.error); my = r.me; board(); }
+    let by = "solo";                                     // the same day seen from two sides: my attempts, or the friends' table
+    async function daily(side) { by = side; card(side === "pals" ? "Таблица друзей" : "Уровень дня", [el("p", { text: "Загружаю…" })]); await flush(); const r = await call("me", id.name ? { name: id.name } : {}); if ($("net").hidden) return; if (!r.ok) return oops(r.error); my = r.me; board(); }
     async function flush() { const p = id.wait; if (!p) return null; const r = await call("done", p); if (r.lost) return r; id.wait = null; keepId(); return r; }
     function rows() {
       const t = my.tables[Math.min(tab, my.tables.length - 1)], list = when === "today" ? t.today : t.before;
       return el("ul", {}, ...list.map((p, i) => el("li", { cls: p.me ? "me" : "" }, el("i", { text: p.best == null ? "" : String(1 + list.filter(q => q.best > p.best).length) }), el("span", { text: p.name + (p.me ? ` (${tr("вы")})` : "") }), p.best == null ? el("em", { text: when === "today" ? "ещё без результата" : "без результата" }) : el("b", { text: String(p.best) }))));
     }
     function board(res) {
-      const left = my.max - my.tries, play = left > 0 ? act(big(my.tries ? "Ещё попытка" : "Играть"), begin) : null, kids = [];
+      const left = my.max - my.tries, pals = by === "pals", play = left > 0 ? act(big(my.tries ? "Ещё попытка" : pals ? "Играть уровень дня" : "Играть"), begin) : null, kids = [];
       if (res) kids.push(el("div", { cls: "big2", text: String(res.points) }), el("p", { cls: "mid", text: tr("Выбито {0} из {1}.", res.out, Asyk.daily(res.day).set.length) + " " + tr("Ваш лучший результат сегодня: {0}", my.best || 0) }), res.gift && el("p", { cls: "mid", text: res.gift }));
+      else if (pals) kids.push(el("p", { text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }));
       else kids.push(el("p", { text: `${date(my.day)}. ${tr("У всех один и тот же уровень: 5 бросков, чем больше асыков, тем больше очков.")}${my.best != null ? " " + tr("Ваш лучший результат сегодня: {0}", my.best) : ""}` }));
-      kids.push(play, el("p", { cls: "mid gap", text: tries(left) }));
-      if (my.tables.length) {
-        const t = my.tables[tab = Math.min(tab, my.tables.length - 1)], seg = (items, cur, on) => el("div", { cls: "seg" }, ...items.map((x, i) => el("button", { text: x, "aria-pressed": String(i === cur), on: () => { Snd.tap(); on(i); board(res); } })));
+      if (!pals) kids.push(play, el("p", { cls: "mid gap", text: tries(left) }), soft("Таблица друзей", () => { Snd.tap(); by = "pals"; board(); deeper(() => { by = "solo"; board(res); }); }));
+      else if (my.tables.length) {
+        const t = my.tables[tab = Math.min(tab, my.tables.length - 1)], seg = (items, cur, on) => el("div", { cls: "seg" }, ...items.map((x, i) => el("button", { text: x, "aria-pressed": String(i === cur), on: () => { const f = up; Snd.tap(); on(i); board(res); if (f) deeper(f); } })));
         if (my.tables.length > 1) kids.push(seg(my.tables.map((x, i) => tr("Таблица {0}", i + 1)), tab, i => { tab = i; }));
         kids.push(seg(["Сегодня", "Вчера"], when === "today" ? 0 : 1, i => { when = i ? "before" : "today"; }), rows(), el("p", { cls: "mid gap", text: tr("Код таблицы: {0}. Кто откроет ссылку, попадёт в неё.", t.code) }), ...invite(link("t", t.code), "Заходи в нашу таблицу по асыкам, сравним, кто больше выбьет"));
       } else kids.push(el("p", { cls: "or", text: "Соревнуйтесь с друзьями: создайте таблицу и отправьте им ссылку." }));
-      if (!my.tables.length) kids.push(...nameBox(), el("div", { cls: "two" }, act(soft("Создать таблицу"), async () => { if (!named()) return; const r = await call("table", { name: id.name }); if (!r.ok) return oops(r.error); my = r.me; tab = my.tables.length - 1; board(res); })), el("p", { cls: "or", text: "Есть код от друга?" }), codeBox());
-      card(res ? "Результат" : "Уровень дня", kids, () => { show("net", false); if (mode !== "menu") menu(); });
+      if (pals && !my.tables.length) kids.push(...nameBox(), el("div", { cls: "two" }, act(soft("Создать таблицу"), async () => { if (!named()) return; const r = await call("table", { name: id.name }); if (!r.ok) return oops(r.error); my = r.me; tab = my.tables.length - 1; board(res); })), el("p", { cls: "or", text: "Есть код от друга?" }), codeBox());
+      if (pals) kids.push(el("p", { cls: "gap" }), play, el("p", { cls: "mid gap", text: tries(left) }));
+      card(res ? "Результат" : pals ? "Таблица друзей" : "Уровень дня", kids, () => { show("net", false); if (mode !== "menu") menu(); });
     }
     function codeBox() { const i = el("input", { id: "tcode", maxlength: "5", placeholder: "Код таблицы", autocomplete: "off", "aria-label": "Код таблицы" }); return el("div", { cls: "in" }, i, act(soft("Войти"), async () => { if (named()) await intoTable(i.value); })); }
-    async function intoTable(c) { c = String(c).trim().toUpperCase(); const r = await call("enter", { code: c, name: id.name }); if (!r.ok) return oops(r.error); my = r.me; tab = Math.max(0, my.tables.findIndex(t => t.code === r.code)); when = "today"; board(); }
-    async function begin() { const r = await call("begin"); if (!r.ok) { oops(r.error); return; } show("net", false); net = null; open(Asyk.daily(r.day), tr("Уровень дня, {0}", date(r.day))); day = { day: r.day, n: r.n, shots: [] }; hud(); turn(); say(tr(M.L.tip), 5200); }
+    async function intoTable(c) { c = String(c).trim().toUpperCase(); const r = await call("enter", { code: c, name: id.name }); if (!r.ok) return oops(r.error); my = r.me; by = pane = "pals"; if (mode === "menu") menu(); show("net", true); tab = Math.max(0, my.tables.findIndex(t => t.code === r.code)); when = "today"; board(); }
+    async function begin() { const r = await call("begin"); if (!r.ok) { oops(r.error); return; } show("net", false); net = null; pane = by; open(Asyk.daily(r.day), tr("Уровень дня, {0}", date(r.day))); day = { day: r.day, n: r.n, shots: [] }; hud(); turn(); say(tr(M.L.tip), 5200); }
     async function dayEnd(gift) {
       M.points ? Snd.win() : Snd.lose(); id.wait = { day: day.day, n: day.n, shots: day.shots.map(s => ({ x: s.x, ang: s.ang, pow: s.pow, clk: s.clk })) }; keepId(); const res = { day: day.day, points: M.points, out: M.score[0], gift };
       card("Результат", [el("div", { cls: "big2", text: String(res.points) }), el("p", { cls: "mid", text: "Сохраняю результат…" })], () => { menu(); show("net", false); }); store(res);
@@ -1526,7 +1564,7 @@ const KK = Object.assign(Object.create(null), {
     /* ----- my cabinet: statistics, and an e-mail for those who want the same progress on any phone ----- */
     let cab = null, later = 0;
     const pack = () => ({ save: { stars: save.stars, best: save.best, dye: save.dye, set: save.set, run: save.run }, solo: save.stat });
-    function took(c) { cab = c; if (c.purse) got(Object.assign({}, save.purse, c.purse), true); id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden; menu(); show("net", on); } }
+    function took(c) { cab = c; if (c.purse) got(Object.assign({}, save.purse, c.purse), true); id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden, two = !$("sheet").hidden, f = up; menu(); show("net", on); show("sheet", two); up = on ? f : null; } }
     async function pull() { if (!id.acc) return; const r = await call("cab", pack()); if (r.ok) took(r.cab); }
     function saved() { if (id.acc) { clearTimeout(later); later = setTimeout(pull, 1200); } }
     const tile = (v, t) => el("div", {}, el("b", { text: String(v) }), el("span", { text: t }));
@@ -1556,21 +1594,22 @@ const KK = Object.assign(Object.create(null), {
       const i = el("input", { id: "npin", inputmode: "numeric", maxlength: "7", placeholder: "6 цифр из письма", autocomplete: "one-time-code", "aria-label": "Код из письма" });
       const go = act(big("Войти"), async () => { if (i.value.replace(/\D/g, "").length !== 6) { oops("В коде 6 цифр"); return i.focus(); } await flush(); const r = await call("code", Object.assign({ code: i.value }, pack())); if (!r.ok) return oops(r.error); delete id.mail; took(r.cab); room("Готово, почта привязана."); });
       i.onkeydown = e => { if (e.key === "Enter") go.click(); };
-      card("Код из письма", [el("p", { text: tr("Мы отправили код на {0}. Он действует 10 минут. Если письма нет, загляните в спам.", m) }), i, el("p", { cls: "gap" }), go, el("div", { cls: "two" }, act(soft("Ещё письмо"), async () => { const r = await call("mail", { email: m, lang: save.lang }); oops(r.ok ? "Отправили новый код, прежний больше не действует" : r.error); }), soft("Другая почта", () => { Snd.tap(); room(); }))]); i.focus();
+      card("Код из письма", [el("p", { text: tr("Мы отправили код на {0}. Он действует 10 минут. Если письма нет, загляните в спам.", m) }), i, el("p", { cls: "gap" }), go, el("div", { cls: "two" }, act(soft("Ещё письмо"), async () => { const r = await call("mail", { email: m, lang: save.lang }); oops(r.ok ? "Отправили новый код, прежний больше не действует" : r.error); }), soft("Другая почта", () => { Snd.tap(); room(); }))]); deeper(() => room()); i.focus();
     }
     function wipe() {
-      card("Удалить кабинет?", [el("p", { text: "Почта, дуэли, уровень дня, монеты, коллекция и места в таблицах друзей удалятся насовсем. Звёзды на этом телефоне останутся." }), act(big("Удалить насовсем"), async () => { const r = await call("wipe"); if (!r.ok) return oops(r.error); id.acc = false; took(r.cab); room("Кабинет удалён."); }), el("div", { cls: "two" }, soft("Оставить", () => { Snd.tap(); room(); }))]);
+      card("Удалить кабинет?", [el("p", { text: "Почта, дуэли, уровень дня, монеты, коллекция и места в таблицах друзей удалятся насовсем. Звёзды на этом телефоне останутся." }), act(big("Удалить насовсем"), async () => { const r = await call("wipe"); if (!r.ok) return oops(r.error); id.acc = false; took(r.cab); room("Кабинет удалён."); }), el("div", { cls: "two" }, soft("Оставить", () => { Snd.tap(); room(); }))]); deeper(() => room());
     }
     show("bme", true); $("bme").onclick = $("tstar").onclick = () => { Snd.wake(); Snd.tap(); cabinet(); };
     /* ----- tasks of the day and coins. The server repeats every finished game itself, so a phone can't make coins up ----- */
     const TASK = { day: "Сыграйте уровень дня", duel: "Сыграйте дуэль: с другом, ботом или чемпионом уровней", out: "Выбейте 20 асыков", win: "Победите 3 раза", stars: "Возьмите три звезды на двух уровнях", pair: "Выбейте два асыка одним броском, два раза", khan: "Выбейте хана: он есть на уровне 6 и в сложной дуэли", chain: "Сделайте три метких броска подряд" };
     let looked = 0, busy = false, toastT = 0; const ready = () => save.purse.day === dayOf() ? save.purse.list.filter(q => q.got >= q.n).length : 0;
     function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3600); }
-    function chips() { $("coins").textContent = save.purse.coins; $("qn").textContent = save.purse.day === dayOf() ? `${ready()}/3` : ""; $("bcup").classList.toggle("on", !!id.turn); if (Date.now() - looked > 12e4) fresh(); }
+    function chips() { $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
+    function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "От 3 до 8 друзей, проигравший выбывает"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); }
     function got(p, quiet) {
       const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins; save.purse = p;
       if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; keep(); if (!quiet && old.day && n && plus > 0) { toast(tr("Задание выполнено! Монет: +{0}", plus)); Snd.bonus(); }
-      if (mode === "menu") { chips(); dirty = true; } if ($("nb").dataset.k === "tasks" && !$("net").hidden) tasks(true); else if (!$("sheet").hidden && !$("dyes").hidden && !wish) sheet("dyes");
+      if (mode === "menu") { chips(); dirty = true; } if (!$("sheet").hidden && !$("dyes").hidden && !wish) sheet("dyes");
     }
     async function fresh() {                             // what waited for the network goes first, then the purse and the tournament
       if (busy) return; busy = true; looked = Date.now();
@@ -1584,15 +1623,15 @@ const KK = Object.assign(Object.create(null), {
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
-    function tasks(again) {
-      const p = save.purse, on = p.day === dayOf(), kids = on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })];
-      card("Задания дня", [el("p", { text: "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые." }), ...kids, el("p", { cls: "mid gap", text: tr("У вас монет: {0}", p.coins) }), big("Коллекция", () => { Snd.tap(); show("net", false); $("bdye").click(); }), el("p", { cls: "ask gap", text: "Считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь." })]); $("nb").dataset.k = "tasks"; if (!again) fresh();
+    function today(box, sum) {                           // the three tasks at the top of the collection
+      const p = save.purse, on = p.day === dayOf(), h = el("h3", { text: "Задания дня" }); h.insertAdjacentHTML("beforeend", sum);
+      box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет, за все три ещё 20. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })]);
     }
 
     /* ----- tournament: 3 to 8 friends, one link, the loser is out ----- */
     let cup = null, cupT = 0; const CUPTIP = "Играют от 3 до 8 друзей, проигравший выбывает. Если вас не 4 и не 8, кто-то проходит первый круг без игры. На каждый матч есть сутки.";
     const mineNow = c => c && c.phase === "play" ? c.m.findIndex(m => m.room) : -1, nameOf = k => k == null ? "…" : k < 0 ? tr("нет соперника") : cup.p[k].name;
-    function heed(c) { cup = c; if (!c) id.cup = null; id.turn = mineNow(c) >= 0; keepId(); if (mode === "menu") $("bcup").classList.toggle("on", !!id.turn); }
+    function heed(c) { cup = c; if (!c) id.cup = null; id.turn = mineNow(c) >= 0; keepId(); if (mode === "menu") flag(); }
     async function tourney() { if (id.cup) return openCup(id.cup); newCup(); }
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
@@ -1600,10 +1639,10 @@ const KK = Object.assign(Object.create(null), {
         act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
-    function inCup(c) { id.cup = c.code; heed(c); drawCup(); }
+    function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error);
-      card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]);
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
     async function openCup(c, note) {
@@ -1612,7 +1651,7 @@ const KK = Object.assign(Object.create(null), {
     }
     function watch() { clearTimeout(cupT); const v = cup.v; cupT = setTimeout(async () => { if ($("net").hidden || $("nb").dataset.k !== "cup" || !id.cup) return; if (document.hidden) return watch(); const r = await call("cup", { code: id.cup }); if ($("net").hidden || $("nb").dataset.k !== "cup") return; if (r.ok) { heed(r.cup); if (r.cup.v !== v) return drawCup(); } watch(); }, 4000); }
     const quit = async o => { const r = await call("cupout", Object.assign({ code: cup.code }, o)); if (!r.ok) return oops(r.error); if (o) { heed(r.cup); return drawCup(); } heed(null); menu(); show("net", false); };
-    function sure2(title, text, yes, f) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); drawCup(); }))]); }
+    function sure2(title, text, yes, f) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); drawCup(); }))]); deeper(drawCup); }
     function drawCup() {
       const c = cup, me = c.p[c.me], kids = [], kind = `${tr(c.hard ? "Сложная" : "Обычная")}, ${tr("арена: {0}", tr(ARENA[c.arena].name))}`;
       if (c.phase === "wait") {
@@ -1643,12 +1682,12 @@ const KK = Object.assign(Object.create(null), {
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
       const st = /^#s=([0-3]{24,36})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
-      if (st || d || t || q) try { history.replaceState(null, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
+      if (st || d || t || q) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
       if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);
     }
-    show("friends", true); $("bduel").onclick = () => { Snd.wake(); Snd.tap(); duel(); }; $("bday").onclick = () => { Snd.wake(); Snd.tap(); daily(); }; $("bsea").onclick = () => { Snd.wake(); Snd.tap(); season(); }; $("nx").onclick = () => { Snd.tap(); shut(); }; $("bcup").onclick = () => { Snd.wake(); Snd.tap(); tourney(); }; $("bq").onclick = () => { Snd.wake(); Snd.tap(); tasks(); }; show("tcoin", true); $("tcoin").onclick = () => $("bq").click();
-    return { sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy };
+    $("bduel").onclick = () => { Snd.wake(); Snd.tap(); duel(); }; $("bday").onclick = () => { Snd.wake(); Snd.tap(); daily("solo"); }; $("btab").onclick = () => { Snd.wake(); Snd.tap(); daily("pals"); }; $("bbat").onclick = () => { Snd.wake(); Snd.tap(); rival("batyr"); }; $("bmer").onclick = () => { Snd.wake(); Snd.tap(); rival("mergen"); }; $("bsea").onclick = () => { Snd.wake(); Snd.tap(); season(); }; $("nx").onclick = () => { Snd.tap(); shut(); }; $("bcup").onclick = () => { Snd.wake(); Snd.tap(); tourney(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
+    return { sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
   })();
 
 
@@ -1661,7 +1700,7 @@ const KK = Object.assign(Object.create(null), {
     Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS);
     const icon = (dye, r, y) => { const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"); Art.bone(q, 32, 38, 4.6, y, r, 1, dye, 0); return `url(${c.toDataURL()})`; };
     app.style.setProperty("--b", icon("bone", 9, 1.2)); app.style.setProperty("--k", icon("gold", 9, 1.2)); app.style.setProperty("--s", icon("red", 0, .5));
-    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
+    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (Online) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save, level: mode === "game" ? level : -1 }));
     if (hot && hot.ready) hot.ready(go); else go(hot && hot.data);
     if (document.fonts && document.fonts.load) document.fonts.load("800 20px Unbounded", "Жақсы").then(() => { dirty = true; }).catch(() => {});
