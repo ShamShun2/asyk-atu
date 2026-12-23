@@ -2,10 +2,11 @@
 <html lang="ru"><head><meta charset="utf-8">
 <title>Асық ату</title>
 <meta name="claude:search" content="Асық ату, браузерная игра по мотивам казахской игры в асыки. Игрок тянет окрашенный сақа, бросает и выбивает асыки из круга на 48 уровнях, двенадцать из них дуэли с соперником. Объёмные косточки на войлоке с орнаментом, в степи, на льду, на жайлау, в песках, у ночного костра, в Чарыне, на Каспии, на Байконуре и в тумане Алтая. Knucklebone shooting arcade with physics, like marbles or billiards.">
-<meta name="description" content="Асық ату: выбивайте асыки из круга. 100 уровней, дуэль с другом по сети и уровень дня."><meta property="og:title" content="Асық ату"><meta property="og:description" content="Дуэль с другом, уровень дня и 100 уровней. Открывается сразу, ставить ничего не нужно.">
+<meta name="description" content="Асық ату: выбивайте асыки из круга. 100 уровней, дуэль с другом по сети и уровень дня."><meta property="og:title" content="Асық ату"><meta property="og:description" content="Дуэль с другом, уровень дня и 100 уровней. Открывается сразу, ставить ничего не нужно."><meta property="og:type" content="website"><meta property="og:url" content="https://shamshun2.github.io/asyk-atu/"><meta property="og:site_name" content="Асық ату"><meta property="og:locale" content="ru_RU"><meta property="og:locale:alternate" content="kk_KZ"><meta property="og:image" content="https://shamshun2.github.io/asyk-atu/icons/link.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Аташка и внук играют в асыки"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="apple-mobile-web-app-title" content="Асық ату"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06282c">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="icons/icon-32.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
 <style>
@@ -109,7 +110,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .side{min-width:0}.side.last{flex:none}.side.act b{color:var(--gold)}
 #say{position:absolute;left:16px;right:16px;top:126px;text-align:center;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none}
 #say span{display:inline-block;max-width:420px;padding:9px 16px;border-radius:14px;background:#04181ce6;box-shadow:inset 0 1px 0 #ffffff22,0 8px 20px #0007}
-#say.on{opacity:1;transform:none}
+#say.on{opacity:1;transform:none}#sayf{display:none}#say.ata{display:flex;align-items:center;justify-content:center;gap:9px}#say.ata #sayf{display:block;flex:none;width:52px;height:80px;margin:-18px 0;filter:drop-shadow(0 3px 5px #000a)}#say.ata span{max-width:360px;padding:9px 15px 10px;border-radius:16px 16px 16px 5px;text-align:left;font-size:15px;line-height:1.3;color:#d5ebe3}#say.ata b{display:block;color:#ffe2a0;font-size:16px;line-height:1.3}#oa{display:flex;align-items:center;gap:11px;margin:-6px 0 18px;text-align:left}#oaf{flex:none;width:52px;height:80px;filter:drop-shadow(0 3px 5px #0008)}#oat{padding:10px 14px;border-radius:15px 15px 15px 5px;background:#0003;color:#ffe2a0;font-weight:700;font-size:16px;line-height:1.3}#blearn,#binst{display:block;width:100%;margin-bottom:14px}
 .wide.short #bar,.wide.short #goal{max-width:none}.wide.short #name{flex:0 1 150px;margin-right:auto;text-align:left}.wide.short #bar span{display:none}.wide.short #hud{background:none}
 .wide.short #say{right:auto;width:190px;left:12px;text-align:left}
 #air{display:flex;justify-content:space-between;align-items:flex-start;max-width:520px;margin:6px auto 0;padding:0 12px}#wind,#tick{height:36px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f}
@@ -156,7 +157,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     <div id="row"><button class="big" id="play">Играть</button></div>
     <div id="solo" hidden><div><button class="soft" id="bday">Уровень дня</button><button class="soft" id="btrek" hidden>Бесконечный поход</button></div><label>Сильные соперники</label><div><button class="soft" id="bbat">Батыр</button><button class="soft" id="bmer">Мерген-ата</button></div></div>
     <div id="friends"><button class="way gold" id="bduel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"/></svg><span><b>Дуэль</b><small>Один на один, по ссылке или коду</small></span></button><button class="way gold" id="bcup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 5H4v2a3 3 0 003 3M17 5h3v2a3 3 0 01-3 3M12 14v5M8 20h8"/></svg><span><b>Турнир</b><small id="scup">От 3 до 8 друзей, проигравший выбывает</small></span></button><button class="way teal" id="btab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span><b>Таблица друзей</b><small>Кто больше выбил на уровне дня</small></span></button><button class="way teal" id="bsea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6M12 21a6 6 0 100-12 6 6 0 000 12z"/></svg><span><b>Сезон</b><small>Звания и лучшие игроки месяца</small></span></button></div>
-    <div id="hm"><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><span id="tcoin" hidden><i class="coin" aria-hidden="true"></i><span id="coins">0</span></span><div><button class="soft" id="bhelp" aria-label="Как играть">?</button></div></div><button class="way red" id="go1"><i style="--i:var(--b)"></i><span><b>Играть одному</b><small id="sm1"></small></span></button><button class="way gold" id="go2"><i class="duo"></i><span><b>С друзьями</b><small id="sm2">Дуэль, турнир, таблица и сезон</small></span></button><button class="way teal" id="bdye"><i style="--i:var(--k)"></i><span><b>Коллекция</b><small id="sm3"></small></span></button></div>
+    <div id="hm"><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><span id="tcoin" hidden><i class="coin" aria-hidden="true"></i><span id="coins">0</span></span><div><button class="soft" id="bapp" hidden>На телефон</button><button class="soft" id="bhelp" aria-label="Как играть">?</button></div></div><button class="way red" id="go1"><i style="--i:var(--b)"></i><span><b>Играть одному</b><small id="sm1"></small></span></button><button class="way gold" id="go2"><i class="duo"></i><span><b>С друзьями</b><small id="sm2">Дуэль, турнир, таблица и сезон</small></span></button><button class="way teal" id="bdye"><i style="--i:var(--k)"></i><span><b>Коллекция</b><small id="sm3"></small></span></button></div>
   </div>
   <div id="hud" hidden>
     <div id="bar"><button class="ic" id="home" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="again" aria-label="Начать уровень заново"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button><div id="name"></div><span style="flex:0 0 44px"></span><button class="ic mute" id="m2"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
@@ -169,10 +170,10 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <button class="soft" id="lob" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19C5 5 17 3 20 15M15.500 12l4.500 4 2.500-5.500"/></svg><span>Навес</span></button>
   <div id="lock" hidden><button class="soft" id="cno">Отмена</button><button class="soft" id="cgo">Бросить</button></div>
   <div id="goalc" role="status" hidden><h2 id="goalt"></h2><p id="goalp"></p></div>
-  <div id="say" role="status"><span id="sayt"></span></div>
-  <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><button class="big" id="onext"></button><button class="soft wide" id="orep" hidden>Повтор лучшего броска</button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
+  <div id="say" role="status"><canvas id="sayf" width="168" height="260" aria-hidden="true"></canvas><span id="sayt"></span></div>
+  <div id="over" class="veil" hidden><div class="card"><h2 id="ot"></h2><div id="os"></div><p id="op"></p><div id="oa"><canvas id="oaf" width="168" height="260" aria-hidden="true"></canvas><span id="oat"></span></div><button class="big" id="onext"></button><button class="soft wide" id="orep" hidden>Повтор лучшего броска</button><button class="soft" id="ohint" hidden>Показать, как бросить</button><div class="two"><button class="soft" id="oagain">Ещё раз</button><button class="soft" id="omenu">Уровни</button></div></div></div>
   <div id="sheet" class="veil" hidden><div class="card"><header><h2 id="st"></h2><button class="ic" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div id="help"><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li><li id="hmarch">«Бесконечный поход»: каждое поле новое и чуть труднее, а жизней три. Выйти можно когда угодно, поход подождёт.</li><li>Арена «Живое поле»: лёд ускоряет, песок тормозит, ветер сносит, а от барана всё отскакивает.</li><li>После игры можно посмотреть свой лучший бросок ещё раз, медленно, и отправить его другу ссылкой.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
+    <div id="help"><button class="soft" id="blearn">Первый урок с аташкой</button><button class="soft" id="binst" hidden>Поставить игру на телефон</button><ol><li>Потяните назад и отпустите. Чем дальше тянете, тем сильнее бросок, но тем он менее точный.</li><li>Асык вылетел за круг, значит, он ваш. Остался внутри, значит, вернётся на место.</li><li>За выбитый асык даётся ещё один бросок, с края круга.</li><li>На некоторых уровнях своя цель. «Один бросок»: справиться надо одним ударом, попыток сколько угодно. «Не тронь белого»: белый асык со щитом должен остаться в круге, задеть его можно. «По порядку»: засчитывается только следующий номер, чужой вернётся на место.</li><li>Стрелки по бокам сдвигают сақа вдоль линии.</li><li>Дуэль идёт до 8. Если 8 набирает тот, кто бросал первым, у второго есть последний ход: в круг снова ставят 11 асыков, и надо обогнать соперника. При равном счёте побеждает тот, кто набрал 8 первым.</li><li>Кнопка «Навес» появляется там, где лежат камни, и в дуэлях: сақа перелетит преграду и сядет в кольце, но ударит слабее.</li><li>Кнопка «Закрутка» есть в дуэлях и с 37 уровня: прицельтесь, отпустите, потом проведите пальцем вбок. Сақа полетит по дуге.</li><li id="hmarch">«Бесконечный поход»: каждое поле новое и чуть труднее, а жизней три. Выйти можно когда угодно, поход подождёт.</li><li>Арена «Живое поле»: лёд ускоряет, песок тормозит, ветер сносит, а от барана всё отскакивает.</li><li>После игры можно посмотреть свой лучший бросок ещё раз, медленно, и отправить его другу ссылкой.</li></ol><p>Как лёг сақа после броска:</p><div id="poses"></div><p>За основу взяты правила федерации «Асық ату»: асыки стоят в ряд по центру круга, побеждает тот, кто первым выбьет 8 из 15. Так проходят уровни 12, 24, 36 и 48.</p></div>
     <div id="kinds" hidden></div><div id="tales" hidden></div>
     <div id="today"></div>
     <div id="dyes"></div></div></div>
@@ -1596,7 +1597,29 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   ];
   /* what he says when a game with him is over */
   const SAYS = { 12: ["— Вот это да! В следующий раз возьму правую.", "— Пай-пай! Келесіде оң қолыммен ойнаймын."], 24: ["— Сидя много не навоюешь. В следующий раз встану.", "— Отырып көп ұтпайсың. Келесіде тұрамын."], 36: ["— И я ведь не поддавался. Честное слово.", "— Жол берген жоқпын ғой. Шын айтам."], 48: ["— Расскажем отцу. Пусть позавидует.", "— Әкеңе айтайық. Қызықсын."], 64: ["— Праздник удался, и шашу было на твоей стороне.", "— Той жақсы өтті, шашу да сенің жағыңда болды."], 76: ["— Тот стрелок пожал бы тебе руку.", "— Ол мерген қолыңды қысар еді."], 88: ["— Темнота тебе не помеха. Значит, смотришь внимательно.", "— Қараңғы саған кедергі емес. Демек, зейінің жақсы."], 100: ["— Всё. Учить тебя мне больше нечему.", "— Болды. Саған үйретерім қалмады."] };
-  const word = (l, win, kk) => (win && SAYS[l] || ["— Не вешай нос, балам. Я тоже начинал с проигрышей.", "— Мойыма, балам. Мен де ұтылудан бастағанмын."])[kk ? 1 : 0];
+  /* a short word on every level: LINES before the first throw where there is no tale, OPEN where the tale was heard before; WON, LOST and FAULT when the level is over */
+  const LINES = {
+    2: ["Не гляди на весь ряд. Выбери один асык.", "Қатарға түгел қарама. Бір асықты таңда."], 3: ["Не спеши: у тебя один удар, зато попыток сколько хочешь.", "Асықпа: соққың біреу, бірақ қанша рет байқасаң да болады."], 4: ["Айдос бросает быстро. А ты бросай с умом.", "Айдос тез лақтырады. Ал сен ойланып лақтыр."], 8: ["У Айжан верный глаз. Не давай ей лёгких асыков.", "Айжанның көзі қырағы. Оған оңай асық қалдырма."],
+    11: ["На льду один толкнёт другого. Ищи первого.", "Мұзда бірі екіншісін итереді. Біріншісін тап."], 14: ["Ягнёнок наш, его не обижай.", "Қозы өзіміздікі, оған тиме."], 15: ["Склон не враг. Пусть поработает за тебя.", "Беткей жау емес. Сен үшін жұмыс істесін."], 16: ["Ерлан вырос на склонах. Смотри, куда клонит.", "Ерлан беткейде өскен. Қай жаққа ауатынын байқа."],
+    19: ["Колючка уйдёт, а верблюжонок останется. Подожди.", "Қаңбақ кетеді, бота қалады. Күте тұр."], 20: ["Дана знает пески. В песке слабый бросок пропадает.", "Дана құмды біледі. Құмда әлсіз лақтырыс жоғалады."], 21: ["Найденная подкова к удаче. Обойди её кругом.", "Таға тапсаң, жолың болады. Айналасын шолып шық."], 23: ["По звёздам я находил дорогу. Считай и ты.", "Жұлдызға қарап жол табатынмын. Сен де сана."],
+    26: ["Крикни в ущелье, и вернётся эхо. Брось, и вернётся сақа.", "Шатқалда айқайласаң, жаңғырық қайтады. Лақтырсаң, сақа қайтады."], 27: ["Ворот трое, а верные одни. Сначала посмотри.", "Қақпа үшеу, дұрысы біреу. Әуелі қара."], 28: ["Сұңқар бьёт сверху. А ты не зевай.", "Сұңқар биіктен шүйіледі. Сен қапы қалма."], 30: ["Волна пришла, волна ушла. Лови миг.", "Толқын келді, толқын кетті. Сәтін ұста."],
+    31: ["Лебедя на озере не трогают. И ты не тронь.", "Көлдегі аққуға тимейді. Сен де тиме."], 32: ["Маржан выросла у моря. Проверь, привык ли глаз к качке.", "Маржан теңіз жағасында өскен. Көзің толқынға үйренді ме?"], 34: ["Спутник кружит, а центр молчит. Садись по краям.", "Серік айналады, ортасы тыныш. Шетіне қон."], 35: ["На стыковке не толкаются. Точнее, балам.", "Түйісерде итеріспейді. Дәлірек, балам."],
+    39: ["Архар прыгает там, где другим нет дороги.", "Арқар басқаға жол жоқ жерден секіреді."], 40: ["Алтынай помнит поле и в тумане. Запоминай и ты.", "Алтынай тұманда да алаңды ұмытпайды. Сен де есте сақта."], 43: ["Беркут берёт добычу, пока охотник думает.", "Аңшы ойланғанша, бүркіт олжасын алады."], 44: ["С беркутчи не спорят, у него учатся.", "Бүркітшімен таласпайды, одан үйренеді."],
+    46: ["Белая юрта для гостей. Береги её.", "Ақ үй қонаққа арналған. Оны сақта."], 51: ["В хороводе главное не сбить того, кто в середине.", "Айналма биде ең бастысы ортадағыны қақпау."], 52: ["Голова закружилась? Смотри на один асык.", "Басың айналды ма? Бір ғана асыққа қара."], 55: ["У каждой стены есть слабый кирпич.", "Әр қабырғаның әлсіз кірпіші болады."],
+    58: ["Через реку переправляются по очереди.", "Өзеннен кезекпен өтеді."], 59: ["В водовороте не гребут, в нём ждут своего мига.", "Иірімде ескек еспейді, сәтін күтеді."], 60: ["Рыбак терпелив. Будь терпеливее.", "Балықшы шыдамды. Сен одан да шыдамды бол."], 63: ["Одна искра, и всё небо твоё.", "Бір ұшқын, бүкіл аспан сенікі."],
+    67: ["Прямо не пускают? Зайди с другой стороны.", "Тура жібермей ме? Екінші жағынан кір."], 72: ["Құмбел знает каждую песчинку. А ты смотри под ноги.", "Құмбел әр құм түйірін біледі. Ал сен аяғыңның астына қара."], 75: ["Скала стоит давно и не подвинется. Обойди.", "Жартас ежелден тұр, жылжымайды. Айналып өт."], 78: ["Здесь всё ходит по кругу. Подгадай, балам.", "Мұнда бәрі айналып жүр. Сәтін тап, балам."],
+    79: ["Увидишь метеорит, загадай желание. А потом бросай.", "Метеорит көрсең, тілек айт. Сосын лақтыр."], 82: ["Снежную крепость строят полдня, а ломают вмиг. Осторожно.", "Қар қамалды жарты күн салады, бір сәтте бұзады. Абайла."], 83: ["На спуске думают заранее.", "Еңісте алдын ала ойлайды."], 84: ["Аяз любит, когда мёрзнут руки. Подыши на пальцы.", "Аяз қолың тоңғанын жақсы көреді. Саусағыңды үрлеп ал."],
+    91: ["Шапок пять, а глаз у тебя два. Не моргай.", "Тақия бесеу, ал көзің екеу. Жыпылықтама."], 92: ["Алып большой, да неповоротливый.", "Алып үлкен, бірақ қимылы ауыр."], 94: ["Пусть барабаны сделают работу за тебя.", "Сен үшін дабылдар жұмыс істесін."]
+  };
+  const OPEN = [["Помнишь, что я рассказывал? Покажи.", "Айтқаным есіңде ме? Көрсетші."], ["Садись, балам. Посмотрю, как ты бросаешь.", "Отыр, балам. Қалай лақтыратыныңды көрейін."], ["Не торопись, день длинный.", "Асықпа, күн ұзақ."], ["Сначала глаз, потом рука.", "Әуелі көз, сосын қол."], ["Я здесь, рядом. Бросай.", "Мен осындамын. Лақтыр."], ["Старая сақа помнит дорогу.", "Ескі сақа жолын біледі."]];
+  const WON = [["Вот это бросок, балам!", "Міне, лақтырыс деген осы, балам!"], ["Молодец. Я в твои годы так не умел.", "Жарайсың. Мен сенің жасыңда бұлай алмайтынмын."], ["Рука твёрдая, глаз верный.", "Қолың берік, көзің қырағы."], ["Вижу, ты меня слушаешь.", "Көріп тұрмын, айтқанымды тыңдайсың."], ["Хорошая игра. Идём дальше?", "Жақсы ойын. Әрі қарай кеттік пе?"], ["Расскажу соседям, не поверят.", "Көршілерге айтсам, сенбейді."], ["Чистая работа.", "Таза жұмыс."], ["Запомни, как стояла рука.", "Қолыңның қалай тұрғанын есте сақта."]];
+  const BEST = [["Три звезды! Пойду похвастаюсь.", "Үш жұлдыз! Барып мақтанайын."], ["Все три звезды твои. Чай пьём с баурсаками!", "Үш жұлдыз да сенікі. Шайды бауырсақпен ішеміз!"]], ONE = [["Есть! А три звезды возьмёшь?", "Болды! Ал үш жұлдызды аласың ба?"]];
+  const LOST = [["Ничего, балам. И я так учился.", "Оқасы жоқ, балам. Мен де осылай үйренгенмін."], ["Не торопись. Сначала посмотри, потом бросай.", "Асықпа. Әуелі қара, сосын лақтыр."], ["Отойди в сторону и посмотри оттуда.", "Шетке шығып, сол жерден қара."], ["Проигрыш тоже учитель.", "Жеңіліс те ұстаз."], ["Сила есть. Теперь добавь терпения.", "Күшің бар. Енді сабыр қос."], ["Глотни чаю, и ещё разок.", "Шай ұрттап ал да, тағы бір рет."]];
+  const FAULT = { white: ["Белого береги, как того ягнёнка.", "Ақты сол қозыдай күт."], many: ["Вовремя остановиться тоже мастерство.", "Дер кезінде тоқтау да шеберлік."], miss: ["Смотри на асык, а не на сақа.", "Сақаға емес, асыққа қара."], time: ["Спеши руками, а не головой.", "Басыңмен емес, қолыңмен асық."] };
+  const of = (q, kk) => q[kk ? 1 : 0], greet = (l, n, kk) => of(LINES[l] || OPEN[(l + n) % OPEN.length], kk);
+  const word = (l, how, n, kk) => of(how.win ? SAYS[l] && SAYS[l].map(t => t.slice(2)) || (how.stars === 3 ? (l + n) % 3 ? WON[(l * 3 + n) % WON.length] : BEST[l % BEST.length] : how.stars === 1 ? ONE[0] : WON[(l * 3 + n) % WON.length]) : FAULT[how.fault] || LOST[(l + n) % LOST.length], kk);
+  /* his face for the bubbles, cut out above the shoulders */
+  function face(c, look) { const g = c.getContext("2d"), k = c.width / 84; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, c.width / 2, 98 * k); g.beginPath(); g.rect(-42, -98, 84, c.height / k); g.clip(); ata(g, look); g.setTransform(1, 0, 0, 1, 0, 0); }
   const tale = l => { const t = TALES.find(q => q[0] === l); return t ? { l, look: t[1], ru: [t[2], t[3]], kk: [t[4], t[5]], verse: t[6], mean: t[7], from: t[8] } : null; };
 
   /* ---------- the two of them ---------- */
@@ -1649,7 +1672,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     else if (look === "end") { const e = g.createRadialGradient(w / 2, h - 34 * u, 2, w / 2, h - 34 * u, 44 * u); e.addColorStop(0, "rgba(255,226,140,.85)"); e.addColorStop(1, "rgba(255,226,140,0)"); g.fillStyle = e; g.fillRect(w / 2 - 50 * u, h - 84 * u, 100 * u, 84 * u); Art.bone(g, w / 2, h - 32 * u, 2.3 * u, .5, 0, 1, dye || "red", 0); }
     else { Art.bone(g, w / 2 - 6 * u, h - 13 * u, 1.35 * u, .4, 9, 1, "bone", 0); Art.bone(g, w / 2 + 11 * u, h - 9 * u, 1.35 * u, 2.1, 6, 1, "bone", 0); Art.bone(g, w / 2 + 2 * u, h - 24 * u, 1.55 * u, 1.1, 0, 1, dye || "red", 0); }
   }
-  root.Story = { TALES, tale, word, paint, ata, kid };
+  root.Story = { TALES, LINES, OPEN, WON, BEST, ONE, LOST, FAULT, tale, greet, word, face, paint, ata, kid };
 })(typeof module !== "undefined" ? module.exports : globalThis);
 </script>
 <script>
@@ -2240,6 +2263,32 @@ const KK = Object.assign(Object.create(null), {
   "15 асыков, до 8. Каждый круг что-то случается, но одинаково для обоих": "15 асық, 8-ге дейін. Ойын барысында бірдеңе болып тұрады, бірақ екеуіңізге де бірдей", "15 асыков, до 8, а в середине ряда шашу": "15 асық, 8-ге дейін, қатардың ортасында шашу",
   "Дуэль до 7 асыков, в середине великан. Ата бросает, как лучший стрелок Маңғыстау": "7 асыққа дейінгі жекпе-жек, ортада алып тұр. Ата Маңғыстаудың ең мергеніндей лақтырады", "Дуэль до 7 асыков в темноте. Ата помнит этот ряд наизусть": "Қараңғыда 7 асыққа дейінгі жекпе-жек. Ата бұл қатарды жатқа біледі",
   "Хан степи пять раз меняет защиту. Выбейте его пять раз": "Дала ханы қорғанысын бес рет өзгертеді. Оны бес рет шығарыңыз", "Сотый урок. 15 асыков, до 8, и Ата играет в полную силу": "Жүзінші сабақ. 15 асық, 8-ге дейін, ата бар күшімен ойнайды",
+  "Стрелки по бокам сдвигают сақа вдоль линии": "Екі жақтағы жебелер сақаны сызық бойымен жылжытады",
+  "Нажми на поле и потяни вниз, к себе": "Алаңды басып, өзіңе қарай төмен тарт",
+  "Смотри на палец, он показывает": "Саусаққа қара, ол көрсетіп тұр",
+  "Тяни дальше": "Тағы тарт",
+  "Чем дальше тянешь, тем сильнее бросок": "Неғұрлым алыс тартсаң, соғұрлым қатты ұшады",
+  "Веди прямо к себе": "Тура өзіңе қарай тарт",
+  "Линия должна смотреть на асыки": "Сызық асықтарға қарап тұруы керек",
+  "Хорошо! Теперь отпусти": "Жақсы! Енді жібер",
+  "Есть! Асык за кругом, он твой": "Болды! Асық шеңберден шықты, ол сенікі",
+  "За это ещё бросок, теперь с края круга": "Сол үшін тағы бір лақтырасың, енді шеңбер шетінен",
+  "Не вылетел, вернётся на место": "Шықпай қалды, орнына қайтады",
+  "Тяни сильнее, броски ещё есть": "Қаттырақ тарт, лақтырыс әлі бар",
+  "Ещё раз: потяни и отпусти": "Тағы бір рет: тарт та, жібер",
+  "Вот и весь секрет, балам. Дальше сам!": "Бар құпиясы осы, балам. Әрі қарай өзің!",
+  "На телефон": "Телефонға",
+  "Первый урок с аташкой": "Атамен бірінші сабақ",
+  "Поставить игру на телефон": "Ойынды телефонға орнату",
+  "Иконка на телефоне": "Телефондағы белгіше",
+  "Откройте игру в браузере Safari.": "Ойынды Safari браузерінде ашыңыз.",
+  "Нажмите кнопку «Поделиться»: квадрат со стрелкой вверх.": "«Бөлісу» батырмасын басыңыз: жоғары қараған жебесі бар шаршы.",
+  "Выберите «На экран „Домой“» и нажмите «Добавить».": "«Басты экранға» тармағын таңдап, «Қосу» дегенді басыңыз.",
+  "Откройте игру в браузере Chrome.": "Ойынды Chrome браузерінде ашыңыз.",
+  "Нажмите три точки вверху справа.": "Жоғарғы оң жақтағы үш нүктені басыңыз.",
+  "Выберите «Добавить на главный экран» или «Установить приложение».": "«Негізгі экранға қосу» немесе «Қолданбаны орнату» тармағын таңдаңыз.",
+  "На iPhone игра с иконки начинает с первого уровня, если вы не вошли в кабинет по почте.": "iPhone-да белгішеден ашылған ойын бірінші деңгейден басталады, егер кабинетке пошта арқылы кірмесеңіз.",
+  "Звёзды и монеты останутся на месте.": "Жұлдыздар мен тиындар орнында қалады."
 });
 </script>
 <script>
@@ -2357,7 +2406,7 @@ const KK = Object.assign(Object.create(null), {
   $("tabs").addEventListener("wheel", e => { const t = $("tabs"); if (t.scrollWidth > t.clientWidth && !e.deltaX) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });      // a mouse has no other way to move the row
   let shownTab = null; $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title, run) {                             // i: a level's number, or a whole level made for friends
-    Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); if (M.L.goal === "hat") { M.seed = Math.floor(Math.random() * 2e9); M.air(); } caps = null; M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
+    Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); if (M.L.goal === "hat") { M.seed = Math.floor(Math.random() * 2e9); M.air(); } caps = null; M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; teach = 0; $("say").classList.remove("on", "ata"); ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
     show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.wind || M.L.mix || M.L.side || M.L.goal || M.L.bag || M.L.boss); time = M.L.clock || 0; show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.wind); $("tick").hidden = !M.L.hard && !M.L.clock; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (!M.L.goal && !M.L.trek && !M.L.boss) say(tr(M.L.tip), 5200);
   }
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
@@ -2368,9 +2417,9 @@ const KK = Object.assign(Object.create(null), {
   function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
     const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
-  /* The story: before a level that brings something new the grandfather says a few words. Once for each player, never before a level that is already won */
+  /* The story: before a level that brings something new the grandfather says a few words. Once for each player, also when the level was won before the tales came. On every other start he only says a word in a bubble */
   function start(i, show1) {
-    pane = "solo"; const list = []; if (!save.quiet && !show1) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.stars[i] && !save.tales.includes(i + 1)) list.push(i + 1); }
+    pane = "solo"; const list = []; if (!save.quiet && !show1) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.tales.includes(i + 1)) list.push(i + 1); }
     const go = () => { const l = list.shift(); if (l) tell(l, go); else begin(i, show1); }; go();
   }
   function tell(l, then) {                             // then: what comes after it; without it the tale is only read again
@@ -2387,7 +2436,13 @@ const KK = Object.assign(Object.create(null), {
     const p = document.createElement("p"); p.textContent = tr("Открыто {0} из {1}. Новые рассказы ждут на следующих уровнях.", open.length, Story.TALES.length); if (open.length < Story.TALES.length) B.append(p);
   }
   function begin(i, show1) {
-    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
+    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); teach = lesson || learn && !i ? 1 : 0; lesson = !!teach; learn = false; turn(); if (teach) teacher(); else if (!save.quiet) voice(Story.greet(i + 1, ++visits, kaz()), M.L.goal === "hat" ? tr("Запомните, где золотой") : M.L.goal || M.L.boss ? "" : tr(i === 1 && !save.stars[1] ? "Стрелки по бокам сдвигают сақа вдоль линии" : M.L.tip), M.L.goal === "hat" ? 3000 : 5600);
+  }
+  /* the first lesson: he leads the hand through the first throws. Nothing is blocked, and a throw may go wrong like any other */
+  let teach = 0, learn = false, visits = 0, taughtAt = "";
+  function teacher(out) {
+    const L = { pull: ["Нажми на поле и потяни вниз, к себе", "Смотри на палец, он показывает"], more: ["Тяни дальше", "Чем дальше тянешь, тем сильнее бросок"], side: ["Веди прямо к себе", "Линия должна смотреть на асыки"], go: ["Хорошо! Теперь отпусти", ""], hit: ["Есть! Асык за кругом, он твой", "За это ещё бросок, теперь с края круга"], miss: ["Не вылетел, вернётся на место", "Тяни сильнее, броски ещё есть"], near: ["Ещё раз: потяни и отпусти", ""] };
+    const k = out || (!drag && !pow ? M.near ? "near" : "pull" : Math.abs(ang) > .32 ? "side" : pow < .45 ? "more" : "go"); if (k === taughtAt) return; taughtAt = k; voice(tr(L[k][0]), L[k][1] && tr(L[k][1]), 60000, k === "pull" ? "tell" : "talk");
   }
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : b.white ? "white" : b.boom ? "boom" : M.L.goal === "twins" ? "t" + b.num : save.set; } }
   function hud() {
@@ -2430,7 +2485,11 @@ const KK = Object.assign(Object.create(null), {
     drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say(tr("Время вышло, ход переходит")); return Online.late(); }
     M.log.push({ late: 1 }); M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say(tr("Время вышло, ход переходит")); }
   }
-  let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
+  let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; $("say").classList.remove("ata"); $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
+
+  /* the grandfather speaks: his face, what he says and, under it, what the level is about */
+  let faced = ""; const kaz = () => save.lang === "kk";
+  function voice(line, tip, ms, look) { say("", ms); const b = document.createElement("b"); b.textContent = line; $("sayt").append(b, tip || ""); $("say").classList.add("ata"); if (faced !== (look || "talk")) Story.face($("sayf"), faced = look || "talk"); }
 
   /* ---------- the turn ---------- */
   /* the сақа is chosen until the first throw of a game. The level of the day and tournaments are the same for everybody: the usual one */
@@ -2449,7 +2508,7 @@ const KK = Object.assign(Object.create(null), {
     saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
-    if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
+    if (teach && M.log.length) { lesson = true; taughtAt = ""; teacher(M.near ? "hit" : "miss"); } else if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
     if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
     else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
     if (M.L.goal === "hat" && mine) shuffle();
@@ -2457,7 +2516,7 @@ const KK = Object.assign(Object.create(null), {
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
     if (M.turn === me()) M.mine = true; goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
-    if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
+    if (locked || teach) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
     const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
@@ -2576,7 +2635,7 @@ const KK = Object.assign(Object.create(null), {
     const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.goal === "one" ? "Три звезды: решите с трёх попыток." : "Три звезды: останьтесь с двумя бросками.");
     $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr(FAULT[M.fault][1], M.score[0], M.need) : L.boss ? tr("Великан выбит: {0} из {1}.", M.score[0], M.need) : L.goal === "kazan" ? tr("В казане {0} из {1}.", M.score[0], M.need) : L.goal === "hat" ? tr("Золотой остался под шапкой.") : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
-    if (L.foe) $("op").textContent += "\n" + Story.word(level + 1, win, save.lang === "kk");
+    $("oa").hidden = save.quiet && !L.foe && !teach; $("oat").textContent = teach && win ? tr("Вот и весь секрет, балам. Дальше сам!") : Story.word(level + 1, { win, stars: n, fault: M.fault }, ++visits, kaz()); Story.face($("oaf"), win ? "talk" : "tell"); teach = 0;
     const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? save.tales.includes(101) ? menu() : tell(101, menu) : start(level + 1)) : start(level, help); };
     again.hidden = !win; $("orep").hidden = !best; show("over", true); main.focus({ preventScroll: true });
   }
@@ -2596,17 +2655,18 @@ const KK = Object.assign(Object.create(null), {
 
   /* ---------- controls: pull back like a slingshot, or push forward, both work ---------- */
   const full = () => Math.max(95, Math.min(165, H * .2)), lim = 1.2;
-  function setAim(x, y) {
+  function setAim(x, y) { aimAt(x, y); if (teach) teacher(); }
+  function aimAt(x, y) {
     if (locked) { cur = Math.max(-1, Math.min(1, Math.round((x - drag.x) / Math.max(56, Math.min(90, W * .2)) * 20) / 20)); dirty = true; return; }
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m, -dy * m || 1e-6))); if (pow > .15) warn(); dirty = true;
   }
   cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
-  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } dirty = true; });
+  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); dirty = true; });
   cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
   cv.addEventListener("contextmenu", e => e.preventDefault());
-  function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp * (lob ? 1.5 : 1), pow, cur, lob); }
+  function fire() { shoot(ang + (teach ? 0 : 1) * Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp * (lob ? 1.5 : 1), pow, cur, lob); }
   $("lob").onclick = () => { Snd.tap(); if (state === "aim" && !locked) setLob(!lob); };
   $("curl").onclick = () => { Snd.tap(); twist = wish2 = !twist; lob = wish3 = false; if (twist) say(tr("Прицельтесь и отпустите, как обычно. Потом закрутите"), 3200); else cur = 0; knob(); dirty = true; };
   $("cgo").onclick = () => { Snd.wake(); if (state === "aim" && locked && pow > 0) fire(); }; $("cno").onclick = () => { Snd.tap(); if (state === "aim") lock(false); };
@@ -2652,7 +2712,7 @@ const KK = Object.assign(Object.create(null), {
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
-  $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
+  $("blearn").onclick = () => { press1(); learn = true; start(0); }; $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
   /* ---------- fog, the eagle, the narrowing circle ---------- */
@@ -3102,6 +3162,17 @@ const KK = Object.assign(Object.create(null), {
     }
     function watchThrow(t) { let b = null; try { b = readThrow(t); } catch (e) {} if (!b) return card("Бросок друга", [el("p", { text: "Повтор не открылся: ссылка неполная или сделана в другой версии игры." }), big("Играть", () => { press1(); show("net", false); })]); replay(b, true); }
     function tryIt(b) { const r = b && b.r; if (!r) return; if (r.a) { arena = r.a; id.hard = !!r.h; if (!r.h) id.mix = !!r.x; keepId(); rival("batyr"); } else if (r.d) daily("solo"); else if (r.t) trekHome(); else { const i = save.stars.indexOf(0); if (i < 0 || r.l <= i) start(r.l); } }
+
+    /* ---------- the game as an app: its icon on the home screen, the whole screen, and the page itself is kept for a bad connection ---------- */
+    let offer = null; const alone = () => ["fullscreen", "standalone"].some(m => window.matchMedia && matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true, apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1;
+    if (navigator.serviceWorker && location.protocol === "https:" && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {});
+    function install() {
+      press1(); if (offer) { const o = offer; offer = null; o.prompt(); if (o.userChoice) o.userChoice.catch(() => {}).then(appBtn); return; }
+      show("sheet", false); const steps = apple() ? ["Откройте игру в браузере Safari.", "Нажмите кнопку «Поделиться»: квадрат со стрелкой вверх.", "Выберите «На экран „Домой“» и нажмите «Добавить»."] : ["Откройте игру в браузере Chrome.", "Нажмите три точки вверху справа.", "Выберите «Добавить на главный экран» или «Установить приложение»."];
+      card("Иконка на телефоне", [el("ol", {}, ...steps.map(t => el("li", { text: t }))), el("p", { text: tr(apple() ? "На iPhone игра с иконки начинает с первого уровня, если вы не вошли в кабинет по почте." : "Звёзды и монеты останутся на месте.") }), big("Понятно", () => { press1(); show("net", false); })]);
+    }
+    function appBtn() { $("bapp").hidden = !offer || alone(); $("binst").hidden = alone(); }
+    $("bapp").onclick = $("binst").onclick = install; addEventListener("beforeinstallprompt", e => { e.preventDefault(); offer = e; appBtn(); }); addEventListener("appinstalled", () => { offer = null; appBtn(); }); appBtn();
 
     /* ----- «Сандық»: a chest for coins that the game itself gives. The server draws the lot; the chances are on the card before anything is opened ----- */
     const RARE = [["Обычная", "#9fd8cf"], ["Редкая", "#5db4ff"], ["Очень редкая", "#c98bff"], ["Легендарная", "#ffc845"]], lot = i => Asyk.BOX.items[i];

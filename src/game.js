@@ -112,7 +112,7 @@
   $("tabs").addEventListener("wheel", e => { const t = $("tabs"); if (t.scrollWidth > t.clientWidth && !e.deltaX) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });      // a mouse has no other way to move the row
   let shownTab = null; $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title, run) {                             // i: a level's number, or a whole level made for friends
-    Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); if (M.L.goal === "hat") { M.seed = Math.floor(Math.random() * 2e9); M.air(); } caps = null; M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
+    Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); if (M.L.goal === "hat") { M.seed = Math.floor(Math.random() * 2e9); M.air(); } caps = null; M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; teach = 0; $("say").classList.remove("on", "ata"); ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
     show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); { const on = !!(M.L.hard || M.L.wind || M.L.mix || M.L.side || M.L.goal || M.L.bag || M.L.boss); time = M.L.clock || 0; show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.wind); $("tick").hidden = !M.L.hard && !M.L.clock; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (!M.L.goal && !M.L.trek && !M.L.boss) say(tr(M.L.tip), 5200);
   }
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
@@ -123,9 +123,9 @@
   function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
     const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
-  /* The story: before a level that brings something new the grandfather says a few words. Once for each player, never before a level that is already won */
+  /* The story: before a level that brings something new the grandfather says a few words. Once for each player, also when the level was won before the tales came. On every other start he only says a word in a bubble */
   function start(i, show1) {
-    pane = "solo"; const list = []; if (!save.quiet && !show1) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.stars[i] && !save.tales.includes(i + 1)) list.push(i + 1); }
+    pane = "solo"; const list = []; if (!save.quiet && !show1) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.tales.includes(i + 1)) list.push(i + 1); }
     const go = () => { const l = list.shift(); if (l) tell(l, go); else begin(i, show1); }; go();
   }
   function tell(l, then) {                             // then: what comes after it; without it the tale is only read again
@@ -142,7 +142,13 @@
     const p = document.createElement("p"); p.textContent = tr("Открыто {0} из {1}. Новые рассказы ждут на следующих уровнях.", open.length, Story.TALES.length); if (open.length < Story.TALES.length) B.append(p);
   }
   function begin(i, show1) {
-    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); turn();
+    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); teach = lesson || learn && !i ? 1 : 0; lesson = !!teach; learn = false; turn(); if (teach) teacher(); else if (!save.quiet) voice(Story.greet(i + 1, ++visits, kaz()), M.L.goal === "hat" ? tr("Запомните, где золотой") : M.L.goal || M.L.boss ? "" : tr(i === 1 && !save.stars[1] ? "Стрелки по бокам сдвигают сақа вдоль линии" : M.L.tip), M.L.goal === "hat" ? 3000 : 5600);
+  }
+  /* the first lesson: he leads the hand through the first throws. Nothing is blocked, and a throw may go wrong like any other */
+  let teach = 0, learn = false, visits = 0, taughtAt = "";
+  function teacher(out) {
+    const L = { pull: ["Нажми на поле и потяни вниз, к себе", "Смотри на палец, он показывает"], more: ["Тяни дальше", "Чем дальше тянешь, тем сильнее бросок"], side: ["Веди прямо к себе", "Линия должна смотреть на асыки"], go: ["Хорошо! Теперь отпусти", ""], hit: ["Есть! Асык за кругом, он твой", "За это ещё бросок, теперь с края круга"], miss: ["Не вылетел, вернётся на место", "Тяни сильнее, броски ещё есть"], near: ["Ещё раз: потяни и отпусти", ""] };
+    const k = out || (!drag && !pow ? M.near ? "near" : "pull" : Math.abs(ang) > .32 ? "side" : pow < .45 ? "more" : "go"); if (k === taughtAt) return; taughtAt = k; voice(tr(L[k][0]), L[k][1] && tr(L[k][1]), 60000, k === "pull" ? "tell" : "talk");
   }
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : b.white ? "white" : b.boom ? "boom" : M.L.goal === "twins" ? "t" + b.num : save.set; } }
   function hud() {
@@ -185,7 +191,11 @@
     drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say(tr("Время вышло, ход переходит")); return Online.late(); }
     M.log.push({ late: 1 }); M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say(tr("Время вышло, ход переходит")); }
   }
-  let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
+  let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; $("say").classList.remove("ata"); $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
+
+  /* the grandfather speaks: his face, what he says and, under it, what the level is about */
+  let faced = ""; const kaz = () => save.lang === "kk";
+  function voice(line, tip, ms, look) { say("", ms); const b = document.createElement("b"); b.textContent = line; $("sayt").append(b, tip || ""); $("say").classList.add("ata"); if (faced !== (look || "talk")) Story.face($("sayf"), faced = look || "talk"); }
 
   /* ---------- the turn ---------- */
   /* the сақа is chosen until the first throw of a game. The level of the day and tournaments are the same for everybody: the usual one */
@@ -204,7 +214,7 @@
     saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
-    if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
+    if (teach && M.log.length) { lesson = true; taughtAt = ""; teacher(M.near ? "hit" : "miss"); } else if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
     if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
     else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
     if (M.L.goal === "hat" && mine) shuffle();
@@ -212,7 +222,7 @@
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
     if (M.turn === me()) M.mine = true; goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
-    if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
+    if (locked || teach) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
     const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
@@ -331,7 +341,7 @@
     const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.goal === "one" ? "Три звезды: решите с трёх попыток." : "Три звезды: останьтесь с двумя бросками.");
     $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr(FAULT[M.fault][1], M.score[0], M.need) : L.boss ? tr("Великан выбит: {0} из {1}.", M.score[0], M.need) : L.goal === "kazan" ? tr("В казане {0} из {1}.", M.score[0], M.need) : L.goal === "hat" ? tr("Золотой остался под шапкой.") : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
-    if (L.foe) $("op").textContent += "\n" + Story.word(level + 1, win, save.lang === "kk");
+    $("oa").hidden = save.quiet && !L.foe && !teach; $("oat").textContent = teach && win ? tr("Вот и весь секрет, балам. Дальше сам!") : Story.word(level + 1, { win, stars: n, fault: M.fault }, ++visits, kaz()); Story.face($("oaf"), win ? "talk" : "tell"); teach = 0;
     const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? save.tales.includes(101) ? menu() : tell(101, menu) : start(level + 1)) : start(level, help); };
     again.hidden = !win; $("orep").hidden = !best; show("over", true); main.focus({ preventScroll: true });
   }
@@ -351,17 +361,18 @@
 
   /* ---------- controls: pull back like a slingshot, or push forward, both work ---------- */
   const full = () => Math.max(95, Math.min(165, H * .2)), lim = 1.2;
-  function setAim(x, y) {
+  function setAim(x, y) { aimAt(x, y); if (teach) teacher(); }
+  function aimAt(x, y) {
     if (locked) { cur = Math.max(-1, Math.min(1, Math.round((x - drag.x) / Math.max(56, Math.min(90, W * .2)) * 20) / 20)); dirty = true; return; }
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m, -dy * m || 1e-6))); if (pow > .15) warn(); dirty = true;
   }
   cv.addEventListener("pointerdown", e => { Snd.wake(); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
-  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } dirty = true; });
+  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); dirty = true; });
   cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
   cv.addEventListener("contextmenu", e => e.preventDefault());
-  function fire() { shoot(ang + Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp * (lob ? 1.5 : 1), pow, cur, lob); }
+  function fire() { shoot(ang + (teach ? 0 : 1) * Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp * (lob ? 1.5 : 1), pow, cur, lob); }
   $("lob").onclick = () => { Snd.tap(); if (state === "aim" && !locked) setLob(!lob); };
   $("curl").onclick = () => { Snd.tap(); twist = wish2 = !twist; lob = wish3 = false; if (twist) say(tr("Прицельтесь и отпустите, как обычно. Потом закрутите"), 3200); else cur = 0; knob(); dirty = true; };
   $("cgo").onclick = () => { Snd.wake(); if (state === "aim" && locked && pow > 0) fire(); }; $("cno").onclick = () => { Snd.tap(); if (state === "aim") lock(false); };
@@ -407,7 +418,7 @@
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
-  $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
+  $("blearn").onclick = () => { press1(); learn = true; start(0); }; $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
   /* ---------- fog, the eagle, the narrowing circle ---------- */

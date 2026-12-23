@@ -196,6 +196,7 @@
 /*cabinet.js*/
 /*trek.js*/
 /*share.js*/
+/*app.js*/
 /*box.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
