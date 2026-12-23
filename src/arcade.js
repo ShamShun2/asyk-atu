@@ -21,7 +21,7 @@
         if (Math.abs(p.x) > HX - 9 * p.k || Math.abs(p.y) > HY - 9 * p.k) for (let k = -1; k < 2; k += 2) {      // the fence: a round stone behind the nearest point of it
           const x = p.x + p.c * k, y = p.y + p.s * k; if (Math.abs(x) > HX - m) this.hit(p, null, { x: Math.sign(x) * (HX + 3), y, r: 3, e: .8 }); if (Math.abs(y) > HY - m) this.hit(p, null, { x, y: Math.sign(y) * (HY + 3), r: 3, e: .8 });
         }
-        for (const r of this.bricks) Table.prototype.smash.call(this, p, r);
+        for (const r of this.bricks) if (!p.saka || p.who !== r.who) Table.prototype.smash.call(this, p, r);
         for (let j = i + 1; j < B.length; j++) {
           const q = B[j]; if (q.sunk || q.gone || q.z > 0) continue; const R = (ARM + LOBE) * (p.k + q.k) + .5, dx = p.x - q.x, dy = p.y - q.y; if (dx * dx + dy * dy > R * R) continue;
           p.touched = q.touched = false; const vp = p.vx * p.vx + p.vy * p.vy, vq = q.vx * q.vx + q.vy * q.vy; this.hit(p, q, null); if (!q.touched) continue;
@@ -32,6 +32,7 @@
     moving() { return this.B.some(b => !b.sunk && !b.gone && (b.vx || b.vy || Math.abs(b.w) > .5)); }
     run(t = 6) { for (let i = 0; i < t / DT * .6 && this.moving(); i++) this.step(1 / 144); this.events.length = 0; return this; }
   }
+  const lay = (ang, p) => { let q = ang - (p ? Math.PI : 0); q -= Math.round(q / 6.283185) * 6.283185; return q * .6 + .5; };      // how the сақа lies when it leaves the hand, the same for both
   const fwd = p => p ? 1 : -1;                          // which way a player looks: up the screen is less
 
   /* Көкпар: three asyks each push the серке into the cauldron on the other side. A turn is one flick of one of one's own asyks. Two goals win */
@@ -62,10 +63,10 @@
   const YARD = 16, FY = 37;
   class Qamal {
     constructor(first) { this.W = new World(); this.score = [0, 0]; this.need = 6; this.turn = this.first = first || 0; this.count = 0; this.over = null; this.saka = null; const B = [], K = [];
-      for (const p of [0, 1]) { const y = -FY * fwd(p); B.push(bone(0, y, { who: p, khan: 1, k: 1.12, m: 1.5 })); for (const [a, b] of [[-9.5, -4], [9.5, -4], [-6.5, 8.5], [6.5, 8.5]]) B.push(bone(a, y - b * fwd(p), { who: p })); for (let i = 0; i < 5; i++) { const t = (i - 2) * .40; K.push({ id: p * 5 + i, who: p, x: Math.sin(t) * 21.5, y: y + Math.cos(t) * 21.5 * fwd(p), r: 3.5, e: .2 }); } }
+      for (const p of [0, 1]) { const y = -FY * fwd(p); B.push(bone(0, y, { who: p, khan: 1, k: 1.12, m: 1.5 })); for (const [a, b] of [[-9.5, -4], [9.5, -4], [-6.5, 8.5], [6.5, 8.5]]) B.push(bone(a, y - b * fwd(p), { who: p })); for (let i = 0; i < 5; i++) { const t = (i - 2) * .40; K.push({ id: p * 5 + i, who: p, x: Math.sin(t) * 20.6, y: y + Math.cos(t) * 20.6 * fwd(p), r: 3.5, e: .2 }); } }
       this.W.B = B; this.W.bricks = K; for (const b of B) { b.hx = b.x; b.hy = b.y; b.ha = b.a; } this.W.step(DT); }
-    lineY(p) { return -9 * fwd(p); }
-    shoot(x, ang, pow) { const p = this.turn, v = 45 + 160 * pow; this.saka = bone(x, this.lineY(p), { saka: true, who: p, m: 2.3, k: 1.2, mu: 80, a: ang * .6 + .5, vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, w: 9 }); this.W.B.push(this.saka); this.count++; }
+    lineY(p) { return -7.5 * fwd(p); }
+    shoot(x, ang, pow) { const p = this.turn, v = 45 + 160 * pow; this.saka = bone(x, this.lineY(p), { saka: true, who: p, m: 2.3, k: 1.2, mu: 80, a: lay(ang, p), vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, w: 9 }); this.W.B.push(this.saka); this.count++; }
     tick() {
       if (!this.W.moving()) return false; this.W.step(DT); for (const b of this.W.B) if (!b.saka && !b.gone && len(b.x, b.y - -FY * fwd(b.who)) > YARD + 2.5) { b.gone = true; const n = b.khan ? 2 : 1; this.score[1 - b.who] += n; this.W.events.push({ t: "out", b, n }); } return true;
     }
@@ -87,7 +88,7 @@
       this.W.B = H.map((h, i) => bone(h[0], h[1], i ? { home: i, a: i * 2.4 % 3.1 } : { home: 0, khan: 1, k: 1.12, m: 1.5 })); this.W.step(DT); }
     lineY(p) { return -46 * fwd(p); }
     ready(p) { return !this.over && this.over !== 0 && !this.hand[p] && this.wait[p] <= 0; }
-    shoot(p, x, ang, pow) { if (!this.ready(p)) return false; const v = 45 + 165 * pow, b = bone(x, this.lineY(p), { saka: true, who: p, m: 2.1, k: 1.2, mu: 84, a: ang * .6 + .5, vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, w: 9, born: this.t }); this.hand[p] = b; this.W.B.push(b); return true; }
+    shoot(p, x, ang, pow) { if (!this.ready(p)) return false; const v = 45 + 165 * pow, b = bone(x, this.lineY(p), { saka: true, who: p, m: 2.1, k: 1.2, mu: 84, a: lay(ang, p), vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, w: 9, born: this.t }); this.hand[p] = b; this.W.B.push(b); return true; }
     tick() {
       if (this.over !== null) return false; const W = this.W; this.t += DT; this.left -= DT; W.step(DT); for (const p of [0, 1]) { if (this.wait[p] > 0) this.wait[p] -= DT; const b = this.hand[p]; if (b && (!b.vx && !b.vy || this.t - b.born > 2.6)) { b.gone = true; this.hand[p] = null; this.wait[p] = .35; W.events.push({ t: "lift", b }); } }
       for (const b of W.B) if (!b.saka && !b.gone && len(b.x, b.y) > RING + 2.5) { b.gone = true; const w = b.by == null ? -1 : b.by, n = b.khan ? 3 : 1; if (w >= 0) this.score[w] += n; W.events.push({ t: "out", b, n, w }); this.sky.push([b.home, this.t + (b.khan ? 7 : 3.2)]); }
