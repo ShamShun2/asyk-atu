@@ -249,7 +249,7 @@
   mutes.forEach(b => b.onclick = () => { save.mute = !save.mute; keep(); mute(); press1(); });
 
   /* ---------- help and the choice of сақа ---------- */
-  function pic(name, dye, size) { const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(Art.big(name, dye), 0, 0, size, size); return c; }
+  function pic(name, dye, size) { const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(Art.big(name, dye, size), 0, 0, size, size); return c; }
   const coin = '<i class="coin" aria-hidden="true"></i>'; let wish = "";
   function thing(d, kind) {                            // one сақа or one set in the collection
     const [id, need, name, run] = d, cost = price(id), ok = has(d), on = save[kind] === id, b = document.createElement("button"), t = document.createElement("b"), n = document.createElement("span"), rich = save.purse.coins >= cost;

@@ -35,6 +35,7 @@
 
   async function handle(b, store, now = Date.now(), ip = "") {
     if (!b || typeof b !== "object" || typeof b.key !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(b.key)) return err("Нет ключа игрока", 400);
+    const at = ["state", "shot", "late"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
     const raw = (await store.hash("asyk:" + b.key)).slice(0, 16), pid = await store.who(raw) || raw, own = p => p === pid || p === raw, a = b.a;
 
     const today = day(now), seat = async () => { const r = await store.season(month(today), pid); return { pid, name: clean(b.name), pts: r ? r.points : 0 }; };
@@ -125,7 +126,7 @@
     if (["join", "state", "shot", "late", "again", "leave"].includes(a)) {
       const c = String(b.code || "").toUpperCase(); if (!isCode(c)) return err("Код состоит из 5 букв и цифр");
       for (let n = 0; n < 5; n++) {
-        const row = await store.room(c); if (!row) return err("Игра с таким кодом не найдена", 404);
+        const row = at && !n ? await at : await store.room(c); if (!row) return err("Игра с таким кодом не найдена", 404);
         const s = row.state, me = s.p.findIndex(p => own(p.pid)), sid = me < 0 ? pid : s.p[me].pid; let end = null;
         if (a === "state") { if (me < 0) return err("Вы не в этой игре"); if (now - ((row.seen || {})[sid] || 0) > 8000) { await store.seen(c, sid, now); (row.seen = row.seen || {})[sid] = now; } return ok({ view: view(row, own, now) }); }
         if (a === "join") {

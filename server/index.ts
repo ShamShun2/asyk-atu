@@ -67,7 +67,7 @@ const store = {
     const d = must(await db.from("asyk_rooms").update({ state, seen, version: v + 1, updated_at: new Date().toISOString() }).eq("code", code).eq("version", v).select("code"));
     return d.length === 1;
   },
-  async seen(code: string, pid: string, now: number) { await db.rpc("asyk_seen", { c: code, p: pid, t: now }); },
+  async seen(code: string, pid: string, now: number) { later((async () => { await db.rpc("asyk_seen", { c: code, p: pid, t: now }); })()); },
   async notify(code: string, v: number) {              // the phones also ask by themselves, so nobody waits for this
     later(fetch(`${URL_}/realtime/v1/api/broadcast`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messages: [{ topic: `asyk-${code}`, event: "v", payload: { v } }] }) }).then((r) => r.body?.cancel()));

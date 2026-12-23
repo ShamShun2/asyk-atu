@@ -46,7 +46,12 @@
     const w = m.width / meta.yaw, h = m.height / 3 / meta.roll; return l[k] = painted(src, cut(m, yaw * w, d.m * m.height / 3 + roll * h, w, h), d, c);
   }
   const trim = () => { if (made > 400) { cells = {}; made = 0; } };
-  const bigs = {}; const big = (name, dye) => { if (dye === "bone") return img[name]; const k = name + dye, d = DYES[dye], m = img["m_" + name]; return bigs[k] || (bigs[k] = d.o ? painted(img[name], cut(m, 0, d.m * m.height / 3, m.width, m.height / 3), d) : dyed(img[name], d)); };
+  /* a large picture of one bone; with a size it is coloured already small, which is six times less work for the collection */
+  const bigs = {}, big = (name, dye, size) => {
+    const i = img[name]; if (dye === "bone") return i; const k = name + dye + (size || ""), d = DYES[dye], m = img["m_" + name]; if (bigs[k]) return bigs[k];
+    let src = i; if (size && size < i.width) { src = mk(size, size); const g = src.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, size, size); }
+    return bigs[k] = d.o ? painted(src, cut(m, 0, d.m * m.height / 3, m.width, m.height / 3), d) : dyed(src, d);
+  };
 
   /* One bone. x,y in screen px, s = px per field unit. */
   function bone(g, x, y, s, a, roll, k, dye, z) {
