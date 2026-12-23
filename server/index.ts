@@ -2,8 +2,8 @@
 // The function itself checks the secret key each phone keeps, so JWT checking is off. Supabase Auth is not used: its settings are
 // shared with another game in this project. Letters with a code go through a Gmail box whose address and app password are the
 // secrets ASYK_MAIL_USER and ASYK_MAIL_PASS; without them everything works except binding an e-mail.
-// the rules come from this repository at one fixed commit and are packed into the function when it is deployed
-import "https://raw.githubusercontent.com/ShamShun2/asyk-atu/20c9e46647f77c259c4d4a60f59e3d91bc2c7c16/server/rules.js";
+// what is deployed is one line, server/entry.ts: it imports this file from the repository at one fixed commit
+import "./rules.js";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // deno-lint-ignore-file no-explicit-any
