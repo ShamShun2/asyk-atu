@@ -117,8 +117,8 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #tick{min-width:48px;text-align:center;font:800 19px/36px Unbounded,"Golos Text",sans-serif}#tick.low{background:#b52a18;color:#fff}#tick.off{visibility:hidden}
 .hard #say{top:172px}.wide.short.hard #say{top:126px}
 #mood{display:flex;align-items:center;gap:7px;height:36px;margin-right:auto;padding:0 12px 0 10px;border-radius:12px;background:#04181cb8;box-shadow:inset 0 1px 0 #ffffff1f;font-weight:700;font-size:15px;white-space:nowrap}#wind:not([hidden])+#mood{margin-left:8px}#mood::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--m,#8fa7a5)}#mood[data-k=fog]{--m:#d5ebf2}#mood[data-k=eagle],#mood[data-k=ring]{--m:#ffc845}#mood[data-k=alshy]{--m:#ff6a4a}#mood[data-k=buk]{--m:#5fe0cf}#tick{margin-left:auto}
-#curl{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 15px 7px 12px;font-size:15px}#curl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#curl svg path,.arr.spin svg path{fill:none}#curl[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}#curl.hint{animation:call 1.3s ease-in-out infinite}
-#lock{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;max-width:520px;margin:0 auto;pointer-events:none}#lock button{pointer-events:auto;min-height:46px;font-size:15px}#cgo{background:linear-gradient(#f3614a,#d93a25);box-shadow:inset 0 1px 0 #ff9d8a,0 4px 0 #8c1f12,0 10px 18px #0006}.arr.spin{background:linear-gradient(#ffd564,#e59a22);color:#3d2203}
+#curl{position:absolute;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:var(--lh,46px);padding:0 15px 1px 12px;font-size:15px}#curl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#curl svg path,.arr.spin svg path{fill:none}#curl[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff2c0,0 4px 0 #7c4a09,0 10px 18px #0006}#curl.hint{animation:call 1.3s ease-in-out infinite}
+#lock{position:absolute;left:12px;right:12px;bottom:max(var(--lb,12px),env(safe-area-inset-bottom));display:flex;justify-content:space-between;max-width:520px;margin:0 auto;pointer-events:none}#lock button{pointer-events:auto;min-height:var(--lh,46px);padding-block:0;font-size:15px}#cgo{background:linear-gradient(#f3614a,#d93a25);box-shadow:inset 0 1px 0 #ff9d8a,0 4px 0 #8c1f12,0 10px 18px #0006}.arr.spin{background:linear-gradient(#ffd564,#e59a22);color:#3d2203}
 @keyframes call{50%{transform:translateY(-3px);box-shadow:0 0 0 4px #ffc845cc,0 12px 22px #0008}}
 .arr{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;opacity:.9}
 
@@ -1364,7 +1364,7 @@ const KK = Object.assign(Object.create(null), {
   }
   const px = (x, y) => [(V.cx + x * V.s) / D, (V.cy + y * V.s * K) / D];
   function place() {                                   // arrows beside the сақа
-    if (!M) return; const y = M.T.lineY(M.near);
+    if (!M) return; const y = M.T.lineY(M.near), room = H - px(0, M.L.line)[1] - 28, tall = Math.max(32, Math.min(46, room - 6)); app.style.setProperty("--lh", tall + "px"); app.style.setProperty("--lb", Math.max(3, Math.min(12, room - tall)) + "px");      // the buttons at the bottom keep clear of the arrows
     [["left", -1], ["right", 1]].forEach(([id, m]) => { const p = px(m * Math.min(33, (W / 2 - 30) * D / V.s), y); $(id).style.transform = `translate(${p[0] - 24}px,${p[1] - 24}px)`; });
   }
 
@@ -1455,7 +1455,7 @@ const KK = Object.assign(Object.create(null), {
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c) {
-    lesson = locked = false; show("left", false); show("right", false); knob();
+    if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); knob();
     const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     state = "fly"; t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}

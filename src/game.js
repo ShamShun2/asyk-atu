@@ -58,7 +58,7 @@
   }
   const px = (x, y) => [(V.cx + x * V.s) / D, (V.cy + y * V.s * K) / D];
   function place() {                                   // arrows beside the сақа
-    if (!M) return; const y = M.T.lineY(M.near);
+    if (!M) return; const y = M.T.lineY(M.near), room = H - px(0, M.L.line)[1] - 28, tall = Math.max(32, Math.min(46, room - 6)); app.style.setProperty("--lh", tall + "px"); app.style.setProperty("--lb", Math.max(3, Math.min(12, room - tall)) + "px");      // the buttons at the bottom keep clear of the arrows
     [["left", -1], ["right", 1]].forEach(([id, m]) => { const p = px(m * Math.min(33, (W / 2 - 30) * D / V.s), y); $(id).style.transform = `translate(${p[0] - 24}px,${p[1] - 24}px)`; });
   }
 
@@ -149,7 +149,7 @@
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c) {
-    lesson = locked = false; show("left", false); show("right", false); knob();
+    if (locked) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); knob();
     const roll = saka.roll, dye = saka.dye; M.T.launch(sx, M.near, a, p, c); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     state = "fly"; t0 = clock; acc = 0; Snd.throw(p); M.log.push(M.T.last); if (day) day.shots.push(M.T.last); if (net && M.turn === me() && !ai) Online.sent(M.T.last);
     if (navigator.vibrate && M.turn === me()) try { navigator.vibrate(12); } catch (e) {}
