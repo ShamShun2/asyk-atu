@@ -34,3 +34,11 @@
     python3 coin.py; cp out/coin.png out/t/; python3 pack.py out/t ../../gfx
 
 Страница открывается с маленьким листом асыков внутри, чёткий лист `gfx/atlas.webp` и лист предметов `gfx/things.webp` догружаются сразу после. Насколько асыки видны на каждом поле, считает `node tools/seen.js`.
+
+## Пробная страница
+
+`trial.html` показывает то, чего в игре ещё нет: 12 уровней (`src/trial-levels.js`, места в `src/trial-lands.js`), три аркады (`src/arcade.js`) и анимации за асыки. Игра на неё не ссылается, к серверу она не обращается, а своё сохранение держит отдельно.
+
+- Собрать: `python3 tools/build.py trial.html trial`
+- Проверить: `node tools/trial-test.js trial.html [levels|games|shop]`, честность аркад `node tools/arcade-sim.js 100 kokpar|qamal|eki`
+- Картинки: `tools/gfx/trialart.py`, лист `gfx/things_t.webp`

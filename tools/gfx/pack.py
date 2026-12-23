@@ -7,18 +7,29 @@ for i in range(10): S[f"flame{i}"]=(17,0,7.05,150)
 for i in range(3): S[f"brick{i}"]=(24,0,2.387,130); S[f"planet{i}"]=(30,0,6.51,190)
 for i in range(2): S[f"snow{i}"]=(24,0,2.387,130); S[f"spruce{i}"]=S[f"spruceS{i}"]=S[f"larch{i}"]=(22,0,11.1,150)
 for i in range(4): S[f"ram{i}"]=(28,1.4,5.6,190); S[f"rider{i}"]=(34,-.2,8.6,230)
+if len(sys.argv)>3:                                        # pack.py DIR OUT trial: the sheet of the trial page
+    S={"fir":(25,0,11.6,220),"snowman":(18,0,7,150),"mill":(32,0,0,300),"bell":(19,0,5.8,170),"chain":(8,0,1.2,64),"bollard":(8,0,1.9,64),"anchor":(23,0,4,190),"ship":(58,0,11,400),"kazan":(29,0,.6,300),"jug0":(16,.4,4.8,130),"jug1":(16,.4,4.8,130),"rail0":(12,0,2.4,100),"rail1":(12*90/132,0,1.9,68)}
+    for i in range(3): S[f"gift{i}"]=(18,0,3,140)
+    for i in range(8): S[f"ata{i}"]=(21,0,9.8,180)
+    for i in range(3): S[f"petal{i}"]=(5.6,0,0,44)
+    for i in range(2): S[f"flake{i}"]=(6.4,0,0,52)
+    S["goldhorn"]=(15,0,0,130)
+    for i in range(12): S[f"serke{i}"]=(23,0,2.2,170)
+NAME="things_t" if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])
 for n in I:                                                # what stands far from the lamp of the field would drown in its dark edges
     if n.startswith("spruceS"): I[n]=gain(I[n],1.35,.38)
     elif n.startswith(("spruce","larch")): I[n]=gain(I[n],1.25,.28)
+    elif n in("fir","ship","bell"): I[n]=gain(I[n],1.2,.25)
     elif n in("apple","loco","wagon","rocket") or n.startswith(("ram","rider")): I[n]=gain(I[n],1.1,.15)
 x=y=h=0; M={}
 for n in sorted(I,key=lambda n:-I[n].height):
     i=I[n]
     if x+i.width+2>W: x=0; y+=h+2; h=0
     M[n]=[x,y,i.width,i.height,*S[n][:3]]; x+=i.width+2; h=max(h,i.height)
-A=Image.new("RGBA",(W,y+h)); [A.paste(I[n],tuple(M[n][:2])) for n in I]; A.save(f"{OUT}/things.webp",quality=80,method=6,alpha_quality=85); json.dump(M,open(f"{OUT}/things.json","w"),separators=(",",":"))
+A=Image.new("RGBA",(W,y+h)); [A.paste(I[n],tuple(M[n][:2])) for n in I]; A.save(f"{OUT}/{NAME}.webp",quality=80,method=6,alpha_quality=85); json.dump(M,open(f"{OUT}/{NAME}.json","w"),separators=(",",":"))
+if NAME!="things": print(A.size); sys.exit()
 c=Image.open(f"{SRC}/coin.png").resize((66,66),Image.LANCZOS); c.save(f"{OUT}/coin.webp",quality=86,method=6)
 for i in range(3): Image.open(f"{SRC}/rock{i}.png").save(f"{OUT}/rock{i}.webp",quality=80,method=6)
 print(A.size)

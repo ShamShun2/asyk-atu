@@ -1,0 +1,10 @@
+// The three quick games, played by the computer against itself: does the one who begins win more often, how long does a game last, does a better hand win.
+// usage: node arcade-sim.js games [kokpar|qamal|eki] [hand of player 0, degrees] [hand of player 1] [ideas] [seed]
+const { Kokpar, Qamal, Eki, gauss } = require("../src/arcade.js").Arcade; let s = +process.argv[7] || 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const [, , N = 60, kind = "kokpar", s0 = 3, s1 = 3, tries = 24] = process.argv, sd = [+s0, +s1], st = Math.PI / 180, T0 = Date.now(); let win = [0, 0, 0], first = 0, dec = 0, turns = 0, sc = [0, 0], long = 0, n = 0;
+for (; n < +N && Date.now() - T0 < 80000; n++) {
+  if (kind === "eki") { const G = new Eki(), at = [.6, .6]; while (G.over === null) { G.tick(); G.W.events.length = 0; for (const p of [0, 1]) if (G.ready(p) && (at[p] -= 1 / 240) < 0) { const a = G.idea(p, rnd); if (a) G.shoot(p, a.x, a.ang + gauss(rnd) * sd[p] * st, a.pow); at[p] = .35 + rnd() * .6; } } win[G.over]++; sc[0] += G.score[0]; sc[1] += G.score[1]; continue; }
+  const f = n & 1, G = kind === "qamal" ? new Qamal(f) : new Kokpar(f); while (G.over === null && G.count < 200) { let b = null; const p = G.turn; for (let i = 0; i < +tries; i++) { const a = G.idea(rnd); if (!b || a.v > b.v) b = a; } const ang = b.ang + gauss(rnd) * sd[p] * st, pow = Math.max(.1, Math.min(1, b.pow + gauss(rnd) * .04)); kind === "qamal" ? G.shoot(b.x, ang, pow) : G.shoot(b.b, ang, pow); let k = 0; while (G.tick() && k++ < 4000); G.W.events.length = 0; G.settle(); }
+  if (G.over === null) { long++; continue; } win[G.over]++; turns += G.count; sc[0] += G.score[0]; sc[1] += G.score[1]; if (G.over < 2) { dec++; if (G.over === f) first++; }
+}
+console.log(kind, "games", n, "wins 0/1/draw", win.join("/"), "| who begins wins", dec ? Math.round(first / dec * 100) + "%" : "-", "| throws a game", (turns / n).toFixed(1), "| score", (sc[0] / n).toFixed(1), (sc[1] / n).toFixed(1), "| endless", long, "|", ((Date.now() - T0) / 1000).toFixed(0) + "s");

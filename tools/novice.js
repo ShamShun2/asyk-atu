@@ -5,11 +5,12 @@ const { Asyk: A } = require(process.env.ENGINE || "../src/engine.js"); let s = 1
 const seg = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, q = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - ax - q * dx, py - ay - q * dy); };
 function room(T, x, y, b, fly) {                          // free width along the straight line, less than 0 = a stone is in the way
   const D = Math.hypot(b.x - x, b.y - y), h = Math.min(1, fly / D), sx = x + (b.x - x) * h, sy = y + (b.y - y) * h; let r = 9; if (h >= 1) return -1;
-  for (const q of T.rocks) if (!T.near || q.y < y) r = Math.min(r, seg(q.x, q.y, sx, sy, b.x, b.y) - q.r - R); for (const w of T.walls) for (let k = 0; k <= 1; k += .1) r = Math.min(r, seg(w.x + w.dx * k, w.y + w.dy * k, sx, sy, b.x, b.y) - 2.2 - R); return r;
+  for (const q of T.rocks) if (!T.near || q.y < y) r = Math.min(r, seg(q.x, q.y, sx, sy, b.x, b.y) - q.r - R); if (T.L && T.L.goal === "keep") for (const q of T.bricks) r = Math.min(r, seg(q.x, q.y, sx, sy, b.x, b.y) - q.r - R); for (const w of T.walls) for (let k = 0; k <= 1; k += .1) r = Math.min(r, seg(w.x + w.dx * k, w.y + w.dy * k, sx, sy, b.x, b.y) - 2.2 - R); return r;
 }
 const XS = [0, 8, -8, 16, -16, 24, -24];
 function pick(m, way) {
   const T = m.T, y = T.lineY(m.near), kings = m.L.khan && !m.khan ? T.bones.filter(b => b.khan) : [], list0 = kings.length && rnd() < .5 ? kings : T.bones, pow = .6 + rnd() * .38, ways = [];
+  if (m.L.bell && !T.rung && !m.near) { const q = m.L.bell; return { x: Math.max(-24, Math.min(24, Math.round(q[0] / 8) * 8)), b: { x: q[0], y: q[1] }, pow, open: 1 }; }
   const goal = m.L.goal, W = T.bones.find(b => b.white), list = goal === "order" ? T.bones.filter(b => b.num === m.score[0] + 1) : list0.filter(b => !b.white);
   // with a white asyk or numbers people look at what else stands on the line
   const clean = (x, b) => { const D = Math.hypot(b.x - x, b.y - y), ex = b.x + (b.x - x) / D * 45, ey = b.y + (b.y - y) / D * 45; if (goal === "white" && W && seg(W.x, W.y, x, y, ex, ey) < 9) return false; if (goal === "order") for (const o of T.bones) if (o !== b && seg(o.x, o.y, x, y, b.x, b.y) < 9) return false; return true; };
@@ -42,6 +43,7 @@ function game(L, sd, way) {
     if (m.turn === 1) { a = A.think(m.T, m.near, m.L.sd * (m.fog ? 1.35 : 1), rnd, m.L.tries || 27); }
     else { t++; const p = pick(m, way); if (p.b.ride) { const T = m.T, v = T.speed(p.pow), D = T.lineY(m.near) - p.b.y, q = T.copy(); q.drift(D / (v * .86) * (.75 + rnd() * .5)); const o = q.bones.find(b => b.id === p.b.id); p.b = { x: o.x, y: o.y }; } for (let w = 0; w < 9 && m.T.movers.some(q => (q.orb || q.run) && (!m.near || q.y < m.T.R)) && rnd() < .85; w++) { const T = m.T, y0 = T.lineY(m.near), v = T.speed(p.pow) * .85, hot = T.movers.some(q => { const c = T.copy(), t = (y0 - q.y) / v; c.drift(t); const o = c.movers[T.movers.indexOf(q)], x = p.x + (p.b.x - p.x) * (y0 - o.y) / (y0 - p.b.y); return Math.abs(o.x - x) < o.r + 6; }); if (!hot) break; T.drift(.3); } const y = m.T.lineY(m.near) - p.b.y; o += p.open; const err = sd * (m.near ? .75 : 1) * (m.fog ? 1.4 : m.L.lamp ? 1.25 : 1) * (p.cur ? 1.3 : p.lob ? 1.2 : 1) * Math.PI / 180;
       a = { x: p.x, pow: p.pow, cur: p.cur || 0, lob: p.lob, ang: Math.atan2(p.b.x - p.x - m.T.gx * .003 * y - (p.cur ? m.T.bend(y, p.pow, p.cur) * (.9 + rnd() * .2) : 0), y) + A.gauss(rnd) * err + A.gauss(rnd) * A.spread(p.pow) * .8 * (m.sharp == null ? 1 : m.sharp) * (p.lob ? 1.5 : 1) }; }
+    if (m.T.mills.length && !m.turn && !m.near) { const T = m.T.copy(), y = T.lineY(false); T.bones = []; T.rocks = []; T.bricks = []; T.walls = []; T.launch(a.x, false, a.ang, a.pow, a.cur, a.lob); const p = T.saka, y1 = Math.max(0, m.T.mills[0][1] - 30); let g2 = 0; while (T.tick() && p.y > y1 && g2++ < 900); const D = y - p.y; if (D > 10) a.ang -= (Math.atan2(p.x - a.x, D) - a.ang) * (.45 + rnd() * .6); }
     const me = !m.turn; m.T.launch(a.x, m.near, a.ang, a.pow, a.cur, a.lob); while (m.T.tick()); if (m.finish().n && me) h++;
   }
   return { w: m.over === "win", t, o, h, got: m.score[0], left: m.throws };
