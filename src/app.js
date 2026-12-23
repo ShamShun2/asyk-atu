@@ -4,7 +4,7 @@
     function install() {
       press1(); if (offer) { const o = offer; offer = null; o.prompt(); if (o.userChoice) o.userChoice.catch(() => {}).then(appBtn); return; }
       show("sheet", false); const steps = apple() ? ["Откройте игру в браузере Safari.", "Нажмите кнопку «Поделиться»: квадрат со стрелкой вверх.", "Выберите «На экран „Домой“» и нажмите «Добавить»."] : ["Откройте игру в браузере Chrome.", "Нажмите три точки вверху справа.", "Выберите «Добавить на главный экран» или «Установить приложение»."];
-      card("Иконка на телефоне", [el("ol", {}, ...steps.map(t => el("li", { text: t }))), el("p", { text: tr(apple() ? "На iPhone игра с иконки начинает с первого уровня, если вы не вошли в кабинет по почте." : "Звёзды и монеты останутся на месте.") }), big("Понятно", () => { press1(); show("net", false); })]);
+      card("Иконка на телефоне", [el("ol", {}, ...steps.map((t, i) => el("li", { text: `${i + 1}. ${tr(t)}` }))), el("p", { text: tr(apple() ? "На iPhone игра с иконки начинает с первого уровня, если вы не вошли в кабинет по почте." : "Звёзды и монеты останутся на месте.") }), big("Понятно", () => { press1(); show("net", false); })]);
     }
     function appBtn() { $("bapp").hidden = !offer || alone(); $("binst").hidden = alone(); }
     $("bapp").onclick = $("binst").onclick = install; addEventListener("beforeinstallprompt", e => { e.preventDefault(); offer = e; appBtn(); }); addEventListener("appinstalled", () => { offer = null; appBtn(); }); appBtn();
