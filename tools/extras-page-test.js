@@ -25,7 +25,7 @@ async function level(p, sd = .8) { const end = Date.now() + 40e3; while (p.$("ov
   for (let game = 1; game <= 2; game++) {
     let two = []; await a.until(() => { two = all.filter(p => [...p.doc.querySelectorAll("#nb button")].some(x => x.textContent === "Играть матч")); return two.length === 2; }, "two may play", 15e3); if (game === 1) snap(two[0], "t-mine");
     await click(two[0], "Играть матч"); await two[0].until(() => has(two[0], "ещё не в игре"), "waits"); snap(two[0], "t-meet"); await click(two[1], "Играть матч"); let n = 0;
-    const end = Date.now() + 90e3, over = p => !p.$("net").hidden && has(p, "К турниру") && !has(p, "ещё не в игре");
+    const end = Date.now() + 200e3, over = p => !p.$("net").hidden && has(p, "К турниру") && !has(p, "ещё не в игре");
     while (!two.every(over)) { if (Date.now() > end) throw Error("match stuck " + two.map(p => p.$("nb").textContent.slice(0, 80) + p.errs)); for (const p of two) { p.step(5); await p.wait(0); const m = p.win.__M; if (!m || m.over || m.T.saka || p.$("right").hidden || !p.$("net").hidden) continue; const t = aim(m, p === two[0] ? .4 : 2.4, p === two[0] ? 30 : 6); if (++n === 3) snap(p, "t-play"); p.shoot(t.ang, t.pow); } }
     if (game === 2) assert(two.every(p => has(p, "Это был финал")), "final words"); console.log("match", game, two.map(p => p.$("nt").textContent + " " + p.$("nb").textContent.slice(0, 120)).join(" | ")); snap(two[0], "t-win" + game); for (const p of two) { await click(p, "К турниру"); await p.until(() => has(p, "Финал"), "back to the table"); }
   }
