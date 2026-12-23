@@ -36,4 +36,4 @@
     function wipe() {
       card("Удалить кабинет?", [el("p", { text: "Почта, дуэли, уровень дня, монеты, коллекция и места в таблицах друзей удалятся насовсем. Звёзды на этом телефоне останутся." }), act(big("Удалить насовсем"), async () => { const r = await call("wipe"); if (!r.ok) return oops(r.error); id.acc = false; took(r.cab); room("Кабинет удалён."); }), el("div", { cls: "two" }, soft("Оставить", () => { Snd.tap(); room(); }))]); deeper(() => room());
     }
-    show("bme", true); $("bme").onclick = $("tstar").onclick = () => { Snd.wake(); Snd.tap(); cabinet(); };
+    show("bme", true); $("bme").onclick = $("tstar").onclick = () => { press1(); cabinet(); };

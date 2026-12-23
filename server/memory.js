@@ -2,7 +2,7 @@
 const crypto = require("crypto");
 module.exports = () => {
   const W = {}, QS = {}, CU = {}, R = {}, P = {}, T = {}, Q = {}, sent = [], ST = {}, AC = {}, DV = {}, CD = {}, ML = [], SE = {}, PR = {}, letters = [], st = p => ST[p] || (ST[p] = { duels: 0, wins: 0, streak: 0, top: 0, days: 0, last_day: "", day_top: 0 }), copy = x => JSON.parse(JSON.stringify(x));
-  return { W, QS, CU, R, P, ST, SE, PR, AC, DV, letters, sent, box: true,
+  return { W, QS, Q, CU, R, P, ST, SE, PR, AC, DV, letters, sent, box: true,
     wallet: async p => W[p] ? copy(W[p]) : null, quests: async (d, p) => QS[d + p] ? copy(QS[d + p].got) : null,
     quest: async (d, p, tag, add, need, coin) => { const q = QS[d + p] || (QS[d + p] = { day: d, pid: p, got: {}, tags: [] }); if (q.tags.includes(tag) || q.tags.length >= 300) return 0; q.tags.push(tag); let e = 0, all = true, had = true; for (const k in need) { const o = q.got[k] || 0, v = Math.min(need[k], o + (add[k] || 0)); if (o < need[k]) had = false; if (o < need[k] && v >= need[k]) e += coin; if (v < need[k]) all = false; q.got[k] = v; } if (all && !had) e += coin; if (e) { W[p] = W[p] || { coins: 0, owned: [] }; W[p].coins += e; } return e; },
     buy: async (p, item, cost) => { const w = W[p]; if (!w || w.coins < cost || w.owned.includes(item)) return false; w.coins -= cost; w.owned.push(item); return true; },

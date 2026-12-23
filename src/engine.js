@@ -140,7 +140,7 @@
     wet(b) { for (const p of this.pools) { const dx = b.x - p[0], dy = b.y - p[1]; if (dx * dx + dy * dy < p[2] * p[2]) return 2.6; } return 1; }
     lineY(near) { return near ? this.R + 9 : this.L.line; }
     launch(x, near, ang, pow) {                      // ang 0 = straight up the field
-      ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); this.last = { x, ang, pow, clk: this.clk }; this.n = 0;
+      ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); this.last = { x, ang, pow, clk: this.clk }; this.n = 0; this.close = near;
       const v = VMAX * (.22 + .78 * pow);
       this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3, k: 1.22, saka: true });
       this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = 9 * (x >= 0 ? 1 : -1);
@@ -169,7 +169,7 @@
           const x = p.x + p.c * k - w.x, y = p.y + p.s * k - w.y, q = Math.max(0, Math.min(1, (x * w.dx + y * w.dy) / w.n)); this.hit(p, null, { x: w.x + q * w.dx, y: w.y + q * w.dy, r: 2.2, e: .9 });
         }
         for (const r of this.rocks) this.hit(p, null, r);
-        for (const r of this.movers) this.hit(p, null, r);
+        for (const r of this.movers) if (!this.close || r.y < this.R) this.hit(p, null, r);      // the bonus throw starts from the circle, whatever rolls outside it is behind
         for (let j = i + 1; j < A.length; j++) {
           const q = A[j]; if (q.fly > 0) continue; const dx = p.x - q.x, dy = p.y - q.y;
           if (dx * dx + dy * dy < 320) this.hit(p, q, null);

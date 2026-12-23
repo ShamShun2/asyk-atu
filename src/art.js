@@ -9,13 +9,13 @@
     irek: { c: "#dc3122", o: "#ffd35a", m: 0 }, muiiz: { c: "#14948c", o: "#fff0cf", m: 1 }, jailaus: { c: "#4f9f3a", o: "#fff3c4", m: 0 }, juldyz: { c: "#3a3f9e", o: "#e8efff", m: 2 }, qyran: { c: "#33302f", o: "#ffc845", m: 1 }, hansaqa: { c: "#ffc02c", o: "#a5121f", m: 1 },
     sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 } };      // the last three are rare: light runs over them from top to bottom
   const IVORY = "#f8ecd0";
-  let mk, img, atlas = {}, meta, shadow;
+  let mk, img, meta, shadow, more;
 
   function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
   /* mkCanvas(w,h) and loaded images come from outside, so node can paint too */
-  function init(mkCanvas, images, atlasMeta) {
-    mk = mkCanvas; img = images; meta = atlasMeta; atlas = { bone: img.atlas };
+  function init(mkCanvas, images, atlasMeta, ornaments) {      // ornaments: loads the sheet of ornaments when it isn't among the images
+    mk = mkCanvas; img = images; meta = atlasMeta; more = ornaments;
     shadow = mk(128, 128); const g = shadow.getContext("2d"), r = g.createRadialGradient(64, 64, 6, 64, 64, 62);
     r.addColorStop(0, "rgba(0,0,0,.85)"); r.addColorStop(.45, "rgba(0,0,0,.5)"); r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
@@ -28,22 +28,32 @@
     g.globalCompositeOperation = "screen"; g.globalAlpha = Array.isArray(color) ? .3 : .16; g.drawImage(src, 0, 0); g.globalAlpha = 1;
     g.globalCompositeOperation = "destination-in"; g.drawImage(src, 0, 0); return c;
   }
-  /* an ornament: the same bone in the ornament's colour, cut out by the painted mask and laid over the body */
+  /* an ornament: the same bone in the ornament's colour, cut out by the painted mask and laid over the body. mask: just this ornament */
   function painted(src, mask, d, cell) {
-    const w = mask.width, h = mask.height / 3, m = mk(w, h), g = m.getContext("2d"); g.drawImage(mask, 0, -d.m * h); const p = g.getImageData(0, 0, w, h), a = p.data; for (let i = 0; i < a.length; i += 4) { a[i + 3] = a[i]; a[i] = a[i + 1] = a[i + 2] = 255; } g.putImageData(p, 0, 0);
-    const top = dyed(src, d.o, cell), q = top.getContext("2d"); q.globalCompositeOperation = "destination-in"; q.imageSmoothingQuality = "high"; q.drawImage(m, 0, 0, src.width, src.height);
+    const w = mask.width, h = mask.height, g = mask.getContext("2d"), p = g.getImageData(0, 0, w, h), a = p.data; for (let i = 0; i < a.length; i += 4) { a[i + 3] = a[i]; a[i] = a[i + 1] = a[i + 2] = 255; } g.putImageData(p, 0, 0);
+    const top = dyed(src, d.o, cell), q = top.getContext("2d"); q.globalCompositeOperation = "destination-in"; q.imageSmoothingQuality = "high"; q.drawImage(mask, 0, 0, src.width, src.height);
     const c = mk(src.width, src.height), f = c.getContext("2d"); f.drawImage(d.c ? dyed(src, d.c, cell) : src, 0, 0); f.drawImage(top, 0, 0); return c;
   }
-  const make = (src, mask, d, cell) => d && d.o ? painted(src, mask, d, cell) : dyed(src, d, cell);
-  const sheet = dye => atlas[dye] || (atlas[dye] = make(img.atlas, img.m_atlas, DYES[dye], meta.cell));
-  const bigs = {}; const big = (name, dye) => dye === "bone" ? img[name] : bigs[name + dye] || (bigs[name + dye] = make(img[name], img["m_" + name], DYES[dye]));
+  const cut = (i, x, y, w, h) => { const c = mk(w, h); c.getContext("2d", { willReadFrequently: true }).drawImage(i, x, y, w, h, 0, 0, w, h); return c; };
+  /* one coloured cell of the sheet, made when a bone first lies that way. The whole sheet took half a second and 22 MB for every colour.
+     The sheet with ornaments is heavy, so the site loads it only for those who have one; until it comes the bone is plain */
+  let cells = {}, made = 0, asked = 0;
+  function cell(dye, yaw, roll) {
+    const l = cells[dye] || (cells[dye] = []), k = roll * meta.yaw + yaw; if (l[k]) return l[k];
+    const c = meta.cell, d = DYES[dye], src = cut(img.atlas, yaw * c, roll * c, c, c), m = img.m_atlas; made++;
+    if (!d || !d.o) return l[k] = dyed(src, d, c);
+    if (!m) { if (!asked && more) { asked = 1; more().then(i => { img.m_atlas = i; cells = {}; made = 0; }, () => { setTimeout(() => { asked = 0; cells = {}; }, 8000); }); } return l[k] = d.c ? dyed(src, d.c, c) : src; }
+    const w = m.width / meta.yaw, h = m.height / 3 / meta.roll; return l[k] = painted(src, cut(m, yaw * w, d.m * m.height / 3 + roll * h, w, h), d, c);
+  }
+  const trim = () => { if (made > 400) { cells = {}; made = 0; } };
+  const bigs = {}; const big = (name, dye) => { if (dye === "bone") return img[name]; const k = name + dye, d = DYES[dye], m = img["m_" + name]; return bigs[k] || (bigs[k] = d.o ? painted(img[name], cut(m, 0, d.m * m.height / 3, m.width, m.height / 3), d) : dyed(img[name], d)); };
 
   /* One bone. x,y in screen px, s = px per field unit. */
   function bone(g, x, y, s, a, roll, k, dye, z) {
     const n = meta.yaw, st = TAU / n, yi = Math.round(a / st), rem = a - yi * st, yy = ((yi % n) + n) % n;
     const rr = ((Math.round(roll) % meta.roll) + meta.roll) % meta.roll, w = meta.span * UNIT * k * s, c = meta.cell;
     g.save(); g.translate(x, y - (z || 0) * s * .7); g.scale(1, K); g.rotate(rem); g.scale(1, 1 / K);
-    g.drawImage(sheet(dye), yy * c, rr * c, c, c, -w / 2, -w / 2, w, w); g.restore();
+    if (dye === "bone" || !dye) g.drawImage(img.atlas, yy * c, rr * c, c, c, -w / 2, -w / 2, w, w); else g.drawImage(cell(dye, yy, rr), -w / 2, -w / 2, w, w); g.restore();
   }
   function boneShadow(g, x, y, s, a, k, z) {
     const h = z || 0;
@@ -344,5 +354,5 @@
     };
     put(set ? "alshy" : "shik", set || "bone", -66, -28, 150, .22); put("alshy", set || "bone", 74, -34, 142, .75); put("buk", dye, 4, 30, 196, .06);
   }
-  root.Art = { init, ground, scene, hero, bone, boneShadow, big, K, DYES, rng };
+  root.Art = { trim, init, ground, scene, hero, bone, boneShadow, big, K, DYES, rng };
 })(typeof module !== "undefined" ? module.exports : globalThis);

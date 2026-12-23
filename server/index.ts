@@ -11,6 +11,8 @@ const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE
 const db = createClient(URL_, KEY, { auth: { persistSession: false } });
 const must = (r: any) => { if (r.error) throw r.error; return r.data; };
 
+// work that may finish after the answer has gone out
+const later = (p: Promise<any>) => { const q = p.catch(() => {}); (globalThis as any).EdgeRuntime?.waitUntil?.(q); };
 const BOX = () => ({ user: (Deno.env.get("ASYK_MAIL_USER") || "").trim(), pass: (Deno.env.get("ASYK_MAIL_PASS") || "").replace(/\s+/g, "") });
 
 const store = {
@@ -66,11 +68,9 @@ const store = {
     return d.length === 1;
   },
   async seen(code: string, pid: string, now: number) { await db.rpc("asyk_seen", { c: code, p: pid, t: now }); },
-  async notify(code: string, v: number) {
-    try {
-      await fetch(`${URL_}/realtime/v1/api/broadcast`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ topic: `asyk-${code}`, event: "v", payload: { v } }] }) });
-    } catch (_) { /* the phones also ask by themselves */ }
+  async notify(code: string, v: number) {              // the phones also ask by themselves, so nobody waits for this
+    later(fetch(`${URL_}/realtime/v1/api/broadcast`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ topic: `asyk-${code}`, event: "v", payload: { v } }] }) }).then((r) => r.body?.cancel()));
   },
   async name(pid: string, name: string) { must(await db.from("asyk_players").upsert({ pid, name, updated_at: new Date().toISOString() })); },
   async tables(pid: string) {

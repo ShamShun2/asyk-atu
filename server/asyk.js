@@ -26,7 +26,7 @@
   function view(row, own, now) {
     const s = row.state, me = s.p.findIndex(p => own(p.pid));
     return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, wait: s.until ? s.until - now : null, gone: !!s.gone, cup: s.cup || null,
-      p: s.p.map(p => ({ name: p.name, pts: p.pts, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 20000 })) };
+      p: s.p.map(p => ({ name: p.name, pts: p.pts, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
   }
   function deal(s, now) { const M = fresh(s); M.turn = s.first; M.seed = s.hard ? Math.floor(Math.random() * 2e9) : 0; s.m = M.dump(); s.shots = []; s.phase = "play"; s.round++; s.gone = false; s.q = [A.tally(), A.tally()]; s.until = s.hard ? now + THINK + 6000 : null; }
   const real = s => s.shots.filter(q => !q.late).length, month = d => d.slice(0, 7), before = m => { const [y, k] = m.split("-").map(Number); return k > 1 ? `${y}-${String(k - 1).padStart(2, "0")}` : `${y - 1}-12`; };
@@ -41,7 +41,7 @@
 
     /* ---- coins: only for games that were repeated here throw by throw ---- */
     const earn = async (who, d, tag, t) => { const add = {}, need = {}; for (const q of A.quests(d)) { need[q.id] = q.n; add[q.id] = Math.min(999, t[q.id] | 0); } return await store.quest(d, who, tag, add, need, A.COIN); };
-    const purse = async () => { const [q, w] = await Promise.all([store.quests(today, pid), store.wallet(pid)]); return { day: today, list: A.quests(today).map(t => ({ id: t.id, n: t.n, got: Math.min(t.n, (q || {})[t.id] | 0) })), coins: w ? w.coins : 0, owned: w ? w.owned : [] }; };
+    const purse = async () => { const [q, w] = await Promise.all([store.quests(today, pid), store.wallet(pid)]); return { day: today, now, list: A.quests(today).map(t => ({ id: t.id, n: t.n, got: Math.min(t.n, (q || {})[t.id] | 0) })), coins: w ? w.coins : 0, owned: w ? w.owned : [] }; };
     if (a === "purse") return ok({ purse: await purse() });
     if (a === "buy") {
       const cost = Object.prototype.hasOwnProperty.call(A.SHOP, b.item) ? A.SHOP[b.item] : 0; if (!cost) return err("Такого в коллекции нет");
@@ -130,7 +130,7 @@
         if (a === "state") { if (me < 0) return err("Вы не в этой игре"); if (now - ((row.seen || {})[sid] || 0) > 8000) { await store.seen(c, sid, now); (row.seen = row.seen || {})[sid] = now; } return ok({ view: view(row, own, now) }); }
         if (a === "join") {
           if (me >= 0 && s.cup && s.phase === "wait" && s.p.length > 1) {      // a hard match of a tournament begins when both are here
-            s.here = s.here || [0, 0]; const met = s.here[1 - me] && now - ((row.seen || {})[s.p[1 - me].pid] || 0) < 20000; if (s.here[me] && !met) { await store.seen(c, sid, now); return ok({ view: view(row, own, now) }); }
+            s.here = s.here || [0, 0]; const met = s.here[1 - me] && now - ((row.seen || {})[s.p[1 - me].pid] || 0) < 45000; if (s.here[me] && !met) { await store.seen(c, sid, now); return ok({ view: view(row, own, now) }); }
             s.here[me] = 1; if (met) deal(s, now);
           } else if (me >= 0) return ok({ view: view(row, own, now) });
           else if (s.p.length > 1) return err("В этой игре уже двое");
