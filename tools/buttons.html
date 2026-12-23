@@ -27,7 +27,7 @@ const SIZES = Q.get("w") ? [[+Q.get("w"), +Q.get("h")]] : [[320, 568], [360, 640
       for (let p = 0; p < 9; p++) { ui(`page = ${p}; menu("solo")`); await look("levels"); }
       for (const [id, n] of [["bduel", "duel"], ["bcup", "cup"], ["bme", "cabinet"], ["bbat", "bot"], ["btrek", "march"], ["bday", "day"]]) { const b = d.getElementById(id); if (!b) continue; ui(`menu("${id === "bme" ? "home" : /bday|btrek|bbat/.test(id) ? "solo" : "pals"}")`); try { b.click(); } catch (e) { out("! " + n + " " + e.message); } await wait(60); await look(n, 1); ui('show("net", false); up = null'); }
       ui('menu("home")'); for (let l = 0; l < 100; l += W > 900 ? 3 : 1) { ui(`fails[${l}] = 5; start(${l})`); await look("game"); ui('drag = null; if (!M.near && !$("curl").hidden) { twist = true; pow = .7; ang = .1; lock(true) }'); await look("twist"); }
-      ui('start(3); goalCard(false); M.score[0] = M.need; M.over = "win"; best = null; end()'); await look("won"); ui('start(3); M.over = "lose"; fails[3] = 5; end()'); await look("lost"); ui('start(20); kindBtn(); $("kind").click()'); await look("kinds"); ui('show("sheet", false); menu("home")');
+      ui('save.quiet = false; save.tales = Story.TALES.map(t => t[0]); $("binst").hidden = $("bapp").hidden = false'); ui("menu('home')"); await look("home with the icon"); ui('sheet("help")'); await look("help with the icon"); ui('show("sheet", false)'); ui('start(3); goalCard(false); M.score[0] = M.need; M.over = "win"; best = null; end()'); await look("won"); ui('start(3); M.over = "lose"; fails[3] = 5; end()'); await look("lost"); ui('start(20); kindBtn(); $("kind").click()'); await look("kinds"); ui('show("sheet", false); menu("home"); save.quiet = true');
     }
     f.remove(); out(`${W}x${H} done`);
   }
