@@ -130,7 +130,7 @@
   function tell(l, then) {                             // then: what comes after it; without it the tale is only read again
     const t = Story.tale(l), [name, text] = t[save.lang === "kk" ? "kk" : "ru"], v = $("tv"), last = l > LEVELS.length; if (then) { Snd.hush(); show("over", false); for (const b of ["left", "right", "lob", "curl", "lock", "kind"]) show(b, false); goalCard(false); }
     $("tt").textContent = name; $("tx").textContent = text; v.hidden = !t.verse; if (t.verse) { v.children[0].textContent = t.verse.join("\n"); v.children[1].textContent = t.mean; v.children[1].hidden = save.lang === "kk"; v.children[2].textContent = tr("Абай Құнанбайұлы") + (t.from === "Абай" ? "" : ", " + (typeof t.from === "number" ? tr("«Слова назидания», слово {0}", t.from) : t.from)); }
-    const c = $("tpic"); Story.paint(c, l, t.look, Art, save.dye); $("tgo").textContent = tr(!then ? "Закрыть" : last ? "Спасибо, Ата" : t.look === "play" ? "Сыграть с Ата" : "Дальше"); $("tno").hidden = !then || last;
+    const c = $("tpic"); Story.paint(c, l, t.look, Art, save.dye); $("tgo").textContent = tr(!then ? "Закрыть" : last ? "Спасибо, аташка" : t.look === "play" ? "Сыграть с аташкой" : "Дальше"); $("tno").hidden = !then || last;
     const done = quiet => { Snd.tap(); show("tale", false); if (!save.tales.includes(l)) save.tales.push(l); if (quiet) save.quiet = true; keep(); if (then) then(); }; $("tgo").onclick = () => done(); $("tno").onclick = () => { done(true); };
     show("tale", true); $("tale").scrollTop = 0; $("tgo").focus({ preventScroll: true }); if (then) Snd.tap();
   }
@@ -396,7 +396,7 @@
   const note = t => { $("dnote").textContent = t; };
   function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
-    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : kind === "tales" ? "Рассказы Ата" : "Коллекция"); $("tales").hidden = kind !== "tales"; $("help").hidden = kind !== "help"; $("hmarch").hidden = !save.purse.march; $("dyes").hidden = $("today").hidden = kind === "help" || kind === "tales"; $("kinds").hidden = true; show("sheet", true); if (kind === "tales") { tales(); $("sheet").scrollTop = 0; }
+    const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : kind === "tales" ? "Рассказы аташки" : "Коллекция"); $("tales").hidden = kind !== "tales"; $("help").hidden = kind !== "help"; $("hmarch").hidden = !save.purse.march; $("dyes").hidden = $("today").hidden = kind === "help" || kind === "tales"; $("kinds").hidden = true; show("sheet", true); if (kind === "tales") { tales(); $("sheet").scrollTop = 0; }
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
     if (kind !== "help" && kind !== "tales") {
       const D = $("dyes"), head = (t, x) => { const h = document.createElement("h3"); h.textContent = t; if (x) h.insertAdjacentHTML("beforeend", x); D.append(h); }, open = l => l.filter(d => Online || !price(d[0])); D.textContent = "";
