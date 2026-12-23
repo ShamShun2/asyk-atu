@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><title>live play</title><meta name="robots" content="noindex"><body style="font:15px monospace;background:#fff;color:#111">
+<script>
+// opens chosen levels of the test player w9 on the live page: it only writes the test player's own save on this device. ?l=100 opens level 100, ?lang=kk in Kazakh
+const q = new URLSearchParams(location.search), l = Math.min(100, Math.max(1, +q.get("l") || 1)), stars = Array.from({ length: 100 }, (_, i) => i < l - 1 ? 1 : 0);
+localStorage.setItem("asyk-atu-1-w9", JSON.stringify({ stars, best: [], lang: q.get("lang") === "kk" ? "kk" : "ru", tales: [1] })); location.replace("../?me=w9&v=" + Date.now());
+</script>
