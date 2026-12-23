@@ -44,7 +44,7 @@ async function main() {
       win.localStorage.getItem("asyk-atu-1"); if (tryNo === 1) $("tab" + Math.floor((lv - 1) / 12)).click(); const btn = doc.querySelector(`[data-l="${lv - 1}"]`); if (tryNo === 1) { if (btn.disabled) throw new Error("locked " + lv); btn.click(); } else $("onext").click();
       let shots = 0, sx = 0; const M = win.__M; step(4); if (tryNo === 1) { win.__shoot = "l" + lv + "-aim"; }
       while (!M.over) {
-        until(() => M.over || (!M.turn && !M.T.saka)); if (M.over) break; step(70); if (M.T.saka || M.turn) continue;
+        until(() => M.over || (!M.turn && !M.T.saka)); if (M.over) break; step(M.L.wave ? 84 : 70); if (M.T.saka || M.turn) continue;
         let best = null; for (let i = 0; i < 40; i++) { const a = A().tryAim(M.T, M.near, Math.random); if (lv === 1 && a.x) continue; if (!best || a.v > best.v) best = a; }
         if (M.near) sx = 0; while (sx !== best.x) { $(best.x > sx ? 'right' : 'left').click(); sx += best.x > sx ? 8 : -8; } tryShoot(best.ang, best.pow); shots++; if (!M.T.saka) throw new Error("throw did not start, level " + lv);
         step(22); if (shots === 1 && tryNo === 1) shot("l" + lv + "-fly");
