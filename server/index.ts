@@ -1,5 +1,7 @@
 // Supabase Edge Function "asyk": duels with a friend and the level of the day for «Асық ату».
-// Players have no accounts: the function itself checks the secret key each phone keeps, so JWT checking is off.
+// The function itself checks the secret key each phone keeps, so JWT checking is off. Supabase Auth is not used: its settings are
+// shared with another game in this project. Letters with a code go through a Gmail box whose address and app password are the
+// secrets ASYK_MAIL_USER and ASYK_MAIL_PASS; without them everything works except binding an e-mail.
 import "./rules.js";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -9,7 +11,33 @@ const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE
 const db = createClient(URL_, KEY, { auth: { persistSession: false } });
 const must = (r: any) => { if (r.error) throw r.error; return r.data; };
 
+const BOX = () => ({ user: (Deno.env.get("ASYK_MAIL_USER") || "").trim(), pass: (Deno.env.get("ASYK_MAIL_PASS") || "").replace(/\s+/g, "") });
+
 const store = {
+  async who(raw: string) { return must(await db.from("asyk_devices").select("pid").eq("raw", raw).maybeSingle())?.pid ?? null; },
+  async stat(pid: string) { return must(await db.from("asyk_stats").select("duels,wins,top,days,day_top").eq("pid", pid).maybeSingle()); },
+  async account(pid: string) { return must(await db.from("asyk_accounts").select("mail,save,solo").eq("pid", pid).maybeSingle()); },
+  async accountSet(pid: string, save: any, solo: any) { must(await db.from("asyk_accounts").update({ save, solo }).eq("pid", pid)); },
+  async duel(win: string, lose: string) { const r = await db.rpc("asyk_duel", { w: win, l: lose }); if (r.error) console.error("asyk duel stat", r.error.code); },
+  async dayStat(pid: string, d: string, pts: number) { const r = await db.rpc("asyk_day", { p: pid, d, pts }); if (r.error) console.error("asyk day stat", r.error.code); },
+  mailOn() { const b = BOX(); return !!(b.user && b.pass); },
+  async mailSlot(mail: string, ip: string, _now: number) { return must(await db.rpc("asyk_mail_slot", { m: mail, i: ip })); },
+  digits() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0"); },
+  async codeSet(raw: string, mail: string, hash: string, until: number) { must(await db.from("asyk_codes").upsert({ raw, mail, hash, tries: 0, until: new Date(until).toISOString() })); },
+  async codeTry(raw: string, _now: number) { return must(await db.rpc("asyk_code_try", { r: raw }))[0] ?? null; },
+  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; return [r.who, r.old]; },
+  async unlink(raw: string) { must(await db.from("asyk_devices").delete().eq("raw", raw)); },
+  async wipe(pid: string) { must(await db.rpc("asyk_wipe", { p: pid })); },
+  async send(to: string, code: string) {
+    const b = BOX();
+    try {
+      const { default: mailer } = await import("npm:nodemailer@6.9.16");
+      await mailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: b, connectionTimeout: 9000, greetingTimeout: 9000, socketTimeout: 12000 }).sendMail({
+        from: { name: "Асық ату", address: b.user }, to, subject: `${code}: код для входа в «Асық ату»`,
+        text: `Ваш код: ${code}\n\nВведите его в игре «Асық ату». Код действует 10 минут.\n\nЕсли вы не просили код, просто удалите это письмо и никому не сообщайте цифры.\n` });
+      return true;
+    } catch (e) { console.error("asyk mail not sent", (e as any)?.code, (e as any)?.responseCode); return false; }     // no address in the log
+  },
   async hash(s: string) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""); },
   async cleanup(now: number) {
     await db.from("asyk_rooms").delete().lt("updated_at", new Date(now - 2 * 864e5).toISOString());
@@ -51,7 +79,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return new Response("Asyk atu", { status: 405, headers: CORS });
   const text = await req.text(); let body;
-  try { if (text.length > 6000) throw 0; body = JSON.parse(text); } catch { return Response.json({ ok: false, error: "Неверный запрос" }, { status: 400, headers: CORS }); }
-  try { const r = await S.handle(body, store); return Response.json(r.json, { status: r.status, headers: CORS }); }
+  try { if (text.length > 8000) throw 0; body = JSON.parse(text); } catch { return Response.json({ ok: false, error: "Неверный запрос" }, { status: 400, headers: CORS }); }
+  try { const r = await S.handle(body, store, Date.now(), (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()); return Response.json(r.json, { status: r.status, headers: CORS }); }
   catch (e) { console.error("asyk error", e); return Response.json({ ok: false, error: "Ошибка сервера, попробуйте ещё раз" }, { status: 500, headers: CORS }); }
 });

@@ -3,8 +3,8 @@
   const { LEVELS, Match, spread, tryAim, shake } = Asyk, K = Art.K, $ = id => document.getElementById(id);
   const app = $("app"), cv = $("c"), g = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DYE = [["red", 0, "Красный"], ["blue", 6, "Бирюзовый"], ["green", 12, "Зелёный"], ["violet", 20, "Фиолетовый"], ["gold", 28, "Золотой"]];
-  const KEY = "asyk-atu-1", save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", mute: false };
-  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; save.mute = !!d.mute; } };
+  const WHO = new URLSearchParams(location.search).get("me"), KEY = "asyk-atu-1" + (WHO ? "-" + WHO : ""), save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", mute: false, stat: { throws: 0, out: 0, top: 0, alshy: 0 } };
+  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; save.mute = !!d.mute; for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); } };
   try { load(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
   const total = () => save.stars.reduce((a, b) => a + b, 0), next = () => { const i = save.stars.indexOf(0); return i < 0 ? LEVELS.length - 1 : i; };
@@ -120,6 +120,7 @@
     const r = M.finish(); ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of T.bones) { const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
     if (who === me()) {
+      const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
       if (r.n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (r.n > 2 ? "Керемет!" : "Жақсы!") + " ×" + r.n, c: "#ffd76a" });
       if (pose === 9 && level >= 0) { M.points += 50; floats.push({ x: last.x, y: last.y, l: 1.2, text: "Алшы! +50", c: "#ffd76a" }); Snd.bonus(); } else if (r.bonus) Snd.bonus();
     }
@@ -134,7 +135,7 @@
   function end() {
     state = "done"; if (net) return Online.duelEnd(); if (day) return Online.dayEnd();
     const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(d => d[1] <= total()).length, before = dyes();
-    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose();
+    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose();
     const last = level === LEVELS.length - 1;
     $("ot").textContent = win ? (last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? `${L.name} впереди` : "Броски кончились";
     $("os").innerHTML = [1, 2, 3].map(k => star(n >= k)).join(""); $("os").hidden = !win;
@@ -227,7 +228,7 @@
     Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS);
     const icon = (dye, r, y) => { const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"); Art.bone(q, 32, 38, 4.6, y, r, 1, dye, 0); return `url(${c.toDataURL()})`; };
     app.style.setProperty("--b", icon("bone", 9, 1.2)); app.style.setProperty("--k", icon("gold", 9, 1.2)); app.style.setProperty("--s", icon("red", 0, .5));
-    mute(); const go = d => { if (d && d.save) load(d.save); $("load").remove(); if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) Online.arrive(); new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
+    mute(); const go = d => { if (d && d.save) load(d.save); $("load").remove(); if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save, level: mode === "game" ? level : -1 }));
     if (hot && hot.ready) hot.ready(go); else go(hot && hot.data);
     if (document.fonts && document.fonts.load) document.fonts.load("800 20px Unbounded", "Жақсы").then(() => { dirty = true; }).catch(() => {});

@@ -1,5 +1,5 @@
 // Runs the real page in jsdom with a painted canvas: plays levels through pointer events, loses one, restarts. usage: node play.js page.html W H levels(1-based,comma) [shotdir]
-const NM = "../node_modules/", { JSDOM, VirtualConsole } = require(NM + "jsdom"), C = require(NM + "@napi-rs/canvas"), fs = require("fs");
+const NM = "/home/user/asyk/node_modules/", { JSDOM, VirtualConsole } = require(NM + "jsdom"), C = require(NM + "@napi-rs/canvas"), fs = require("fs");
 const [, , page, W, H, list, dir] = process.argv; let html = fs.readFileSync(page, "utf8"); const errs = [];
 const vc = new VirtualConsole(); vc.on("jsdomError", e => errs.push(String(e.detail || e.message || e).slice(0, 600))); vc.on("error", (...a) => errs.push(a.map(x => x && x.stack || x).join(" ")));
 const w = +W, h = +H; let q = [], now = 0, draw = true;

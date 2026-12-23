@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #menu>*{pointer-events:auto}
 #menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #menu header p{color:var(--dim);margin-top:8px;font-size:16px;text-shadow:0 1px 6px #000a}
-#m1{position:absolute;right:16px;top:16px}
+#hb{position:absolute;right:16px;top:16px}
 #hero{pointer-events:none;flex:1 1 0;min-height:110px}
 #levels{padding:12px 12px 13px;border-radius:22px;background:linear-gradient(#0a3a3fee,#062a2eee);box-shadow:inset 0 1px 0 #3f938b88,0 16px 34px #0009}
 #levels section+section{margin-top:8px}
@@ -60,22 +60,24 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 #nb ul{list-style:none;margin:0;padding:0;border-radius:15px;background:#0003;overflow:hidden}#nb li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border-top:1px solid #ffffff12}#nb li:first-child{border:0}#nb li i{flex:0 0 22px;font-style:normal;color:var(--dim);font-weight:700}#nb li span{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nb li b{font-weight:700}#nb li.me{background:#e0a13a2e}#nb li em{font-style:normal;color:var(--dim);font-size:14px}
 #nb .seg{display:flex;gap:6px;margin:16px 0 8px}#nb .seg button{flex:1 1 0;min-height:38px;padding:3px 6px;border-radius:12px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}#nb .seg [aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink)}
 #nb .two .soft{padding:8px 10px}#nb button:disabled{opacity:.5;cursor:default}
+#hb{display:flex;gap:8px;width:96px;justify-content:flex-end}
+#nb .st{display:grid;grid-template-columns:1fr 1fr;gap:8px}#nb .st div{padding:9px 12px 10px;border-radius:14px;background:#0003}#nb .st b{display:block;font:600 19px/1.25 Unbounded,"Golos Text",sans-serif;color:var(--gold)}#nb .st span{display:block;font-size:14px;line-height:1.25;color:#cfe9e0}
 #row{display:flex;gap:10px;align-items:center}
 #row .big{flex:1}
 #tot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:var(--dim)}
-#tot>span{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}#tot svg{width:18px;height:18px}
+#tstar{cursor:pointer}#tot>span{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}#tot svg{width:18px;height:18px}
 #tot div{display:flex;gap:8px}
 #tot .soft{min-height:44px;padding:6px 14px;font-size:15px;white-space:nowrap}
 .wide #menu{max-width:1080px;justify-content:center;align-items:flex-end;padding:26px 32px}.wide #lv,.wide #row{width:400px}
 .wide #menu header{position:absolute;left:32px;right:32px;top:26px}.wide #hero{position:absolute;left:32px;right:470px;top:120px;bottom:36px}.wide #lv{margin-top:70px}
 .wide #levels button{height:56px}.wide h1{font-size:50px}
-.wide #m1{right:0;top:0}
+.wide #hb{right:0;top:0}
 .short #tabs{margin-bottom:5px}.short #tabs button{min-height:36px}.short #tot{margin-top:7px!important}.short #hero{min-height:84px}.short #menu{gap:8px;padding-block:12px 14px}.short h1{font-size:31px}.short #levels button{height:47px}.short #levels{padding-block:9px 11px}
 #tabs{display:flex;gap:6px;margin-bottom:7px}#tabs button{flex:1 1 0;min-height:40px;padding:4px 6px;border-radius:13px;background:#062a2ed9;color:var(--dim);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px #3f938b66}
 #tabs button[aria-pressed=true]{background:linear-gradient(#1f7a78,#125558);color:var(--ink);box-shadow:inset 0 1px 0 #7fd6c8,0 3px 0 #052a2e}
 #lv #tot{margin-top:10px}
 .tiny #hero{min-height:64px}.tiny #menu header p{display:none}
-.wide.short #lv{margin-top:0}.wide.short #levels button{height:42px}.wide.short #m1{right:416px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
+.wide.short #lv{margin-top:0}.wide.short #levels button{height:42px}.wide.short #hb{right:408px;top:-10px}.wide.short #hero{top:90px;bottom:14px}.wide.short #menu header{top:22px}
 
 #hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0410148c,#04101400 128px)}
 #bar{display:flex;align-items:center;gap:8px;padding:12px 12px 0;max-width:720px;margin:0 auto}
@@ -117,9 +119,9 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 <div id="app">
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
   <div id="menu" hidden>
-    <header><div><h1>Асық ату</h1><p>Выбейте асыки из круга</p></div><div><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></header>
+    <header><div><h1>Асық ату</h1><p>Выбейте асыки из круга</p></div><div id="hb"><button class="ic" id="bme" aria-label="Моя статистика и кабинет" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.200 3.700-6.300 7.500-6.300s6.700 2.100 7.500 6.300"/></svg></button><button class="ic mute" id="m1"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></header>
     <div id="hero"></div>
-    <div id="lv"><div id="tabs"><button data-p="0" id="tab0">Уровни 1–12</button><button data-p="1" id="tab1">Уровни 13–24</button></div><div id="levels"></div><div id="tot"><span><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><div><button class="soft" id="bdye">Мой сақа</button><button class="soft" id="bhelp">Правила</button></div></div></div>
+    <div id="lv"><div id="tabs"><button data-p="0" id="tab0">Уровни 1–12</button><button data-p="1" id="tab1">Уровни 13–24</button></div><div id="levels"></div><div id="tot"><span id="tstar"><svg viewBox="0 0 24 24"><path class="on" d="M12 2.200l2.9 6.2 6.8.8-5 4.7 1.3 6.700L12 17.300l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg><span id="total" style="white-space:nowrap"></span></span><div><button class="soft" id="bdye">Мой сақа</button><button class="soft" id="bhelp">Правила</button></div></div></div>
     <div id="friends" hidden><button class="soft" id="bduel">Дуэль с другом</button><button class="soft" id="bday">Уровень дня</button></div><div id="row"><button class="big" id="play">Играть</button></div>
   </div>
   <div id="hud" hidden>

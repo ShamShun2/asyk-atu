@@ -126,6 +126,7 @@
       const m = await call("me", {}); if (m.ok) { my = m.me; board(); if (r) oops(r.error); } else oops(m.error);
     }
 
+/*cabinet.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
       const st = /^#s=([0-3]{24})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); menu(); }
@@ -134,5 +135,5 @@
       else if (d) duel(); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);
     }
     show("friends", true); $("bduel").onclick = () => { Snd.wake(); Snd.tap(); duel(); }; $("bday").onclick = () => { Snd.wake(); Snd.tap(); daily(); }; $("nx").onclick = () => { Snd.tap(); shut(); };
-    return { sent, next, duelEnd, dayEnd, close, arrive };
+    return { sent, next, duelEnd, dayEnd, close, arrive, saved, pull };
   })();
