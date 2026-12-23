@@ -107,7 +107,7 @@
     nauryz: { a: "#a03c7a", b: "#5c1d56", c: "#1d0820", grain: "#ffd9ee" },
   };
 
-  const hearth = (v, R) => [Math.max(12 * v.s, v.cx - (R + 1) * v.s), v.cy - R * .84 * v.s * K];      // where the fire burns
+  const hearth = (v, R) => [Math.max(11 * v.s, v.cx - 27.5 * v.s), v.cy + (R + 14) * v.s * K];      // where the fire burns: below the circle and aside, clear of the counters and of the way of the сақа
   /* view: {w,h,s,cx,cy} in px (already multiplied by the pixel ratio) */
   function ground(place, view, R, rocks, lineY, extra) {
     const X = extra || {};
@@ -319,7 +319,7 @@
     }
 
     if (place === "baikonur" && has("rocket")) {     // a rocket waits at the edge of the field, low enough to be seen whole
-      const u = s * .76, x = Math.min(w - 9.2 * s, cx + (R - 4) * s), y = cy - R * .6 * s * K; put(g, "rocketsh", x, y, u); put(g, "rocket", x, y, u); put(g, "steam", x, y, u);
+      const u = s * .68, x = Math.min(w - 7.8 * s, cx + 28.5 * s), y = cy + (R + 17) * s * K; put(g, "rocketsh", x, y, u); put(g, "rocket", x, y, u); put(g, "steam", x, y, u);
     } else if (place === "baikonur") {
       const u = s * .95, x = Math.min(w - 13 * s, cx + (R + 3) * s), y = cy - R * .7 * s * K; g.lineJoin = "round"; g.globalAlpha = .7; g.drawImage(shadow, x - 11 * u, y - 4 * u, 26 * u, 11 * u); g.globalAlpha = 1;
       g.strokeStyle = "#c2412c"; g.lineWidth = .7 * u; g.beginPath(); for (let k = 0; k < 6; k++) { g.moveTo(x + 6 * u, y - k * 5 * u); g.lineTo(x + 10 * u, y - (k + 1) * 5 * u); g.moveTo(x + 10 * u, y - k * 5 * u); g.lineTo(x + 6 * u, y - (k + 1) * 5 * u); } g.moveTo(x + 6 * u, y); g.lineTo(x + 6 * u, y - 30 * u); g.moveTo(x + 10 * u, y); g.lineTo(x + 10 * u, y - 30 * u); g.moveTo(x + 6 * u, y - 24 * u); g.lineTo(x + 2 * u, y - 24 * u); g.stroke();
