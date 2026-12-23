@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Асық ату: измерение</title><meta name="robots" content="noindex"><body style="font:14px monospace;white-space:pre-wrap;background:#fff;color:#111"><div id="o">…</div>
+<script>
+// how long the game's own work takes, scene by scene, with every frame really painted. perf.html?page=../index.html . Nothing goes to the server
+const Q = new URLSearchParams(location.search), page = Q.get("page") || "../index.html", W = +Q.get("w") || 390, H = +Q.get("h") || 790, out = t => { o.textContent += "\n" + t; }, wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const src = await (await fetch(page + "?" + Date.now())).text(); o.textContent = page + " " + Math.round(src.length / 1024) + " KB";
+  const html = src.replace("<head>", `<head><base href="${new URL(page, location.href)}"><script>window.__t0=performance.now();window.__q=[];window.requestAnimationFrame=f=>__q.push(f);window.fetch=()=>Promise.reject(Error("off"));Object.defineProperty(window,"devicePixelRatio",{get:()=>2});localStorage.removeItem("asyk-atu-1");<\/script>`).replace("/* ---------- begin ---------- */", "window.__ui = t => eval(t);");
+  const f = document.createElement("iframe"); f.style.cssText = `width:${W}px;height:${H}px;border:0;float:right`; f.srcdoc = html; document.body.prepend(f); const w = () => f.contentWindow;
+  for (let i = 0; i < 1200 && !(w() && w().__ui && !w().document.getElementById("load")); i++) await wait(10); const ui = t => w().__ui(t); out("ready after " + Math.round(w().performance.now() - w().__t0) + " ms");
+  ui("save.stars.fill(3); save.purse.owned = Object.keys(Asyk.SHOP); W"); let now = 1000; const grab = () => ui("g.getImageData(0,0,1,1)");
+  const frame = () => { const q = w().__q; w().__q = []; now += 16.7; const a = performance.now(); q.forEach(x => x(now)); if (!Q.has("nograb")) grab(); return performance.now() - a; };
+  const sum = l => { const s = [...l].sort((a, b) => a - b); return `avg ${(l.reduce((a, b) => a + b, 0) / l.length).toFixed(1)}  p95 ${s[Math.floor(s.length * .95)].toFixed(1)}  max ${s[s.length - 1].toFixed(1)}`; };
+  const time = t => { const a = performance.now(); ui(t); grab(); return Math.round(performance.now() - a); }; frame();
+  out("menu again (language, tab): " + [0, 0, 0].map(() => time("menu()")).join(", ") + " ms"); out("first collection: " + time('sheet("dyes")') + " ms, again " + time('sheet("dyes")')); ui('show("sheet", false)');
+  const scene = async (name, open) => { const a = time(open); frame(); const idle = [], fly = []; for (let i = 0; i < 20; i++) idle.push(frame()); ui('state = "aim"; M.turn = 0; saka || turn(); shoot(.12, 1)'); for (let i = 0; i < 400 && ui("state") === "fly"; i++) fly.push(frame()); for (let i = 0; i < 60; i++) fly.push(frame()); out(`${name.padEnd(18)} open ${a} ms | still ${sum(idle)} | throw ${sum(fly)}`); await wait(0); };
+  for (const i of [0, 4, 8, 12, 17, 18, 21, 22, 23, 24, 29, 31, 34, 35]) await scene("level " + (i + 1), `start(${i})`);
+  for (const k of ["felt", "ice", "jailau", "sand", "night"]) await scene("hard " + k, `net = day = null; bot = { k: "mergen", wins: [0, 0], first: 0 }; open(Object.assign({}, Asyk.hard("${k}"), { name: "x", sd: .8, tries: 40 }), "x"); M.turn = 0; hud(); turn()`);
+  { ui(`start(35); M.turn = 1; turn()`); const l = []; for (let i = 0; i < 200 && ui("state") === "think"; i++) l.push(frame()); out("the rival thinks: " + l.length + " frames, " + sum(l)); }
+  for (const d of ["qyran", "hansaqa"]) { ui(`save.dye = "${d}"; start(0)`); out("first frame with a new сақа " + d + ": " + Math.round(frame()) + " ms"); }
+  { const m = () => w().performance.memory ? Math.round(w().performance.memory.usedJSHeapSize / 1048576) : 0, a = m(); let n = 0; const t = performance.now(); while (performance.now() - t < 9000) { ui(`start(${n % 36})`); ui('state = "aim"; M.turn = 0; saka || turn(); shoot(.1, .9)'); for (let i = 0; i < 25; i++) frame(); n++; if (n % 8 === 0) await wait(0); } out(`${n} games in a row: heap ${a} -> ${m()} MB, dust ${ui("dust.length")}, canvases on the page ${w().document.querySelectorAll("canvas").length}`); }
+  out("DONE");
+})().catch(e => out("FAIL " + e.stack));
+</script>
