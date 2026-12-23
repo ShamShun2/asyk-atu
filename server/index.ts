@@ -2,7 +2,8 @@
 // The function itself checks the secret key each phone keeps, so JWT checking is off. Supabase Auth is not used: its settings are
 // shared with another game in this project. Letters with a code go through a Gmail box whose address and app password are the
 // secrets ASYK_MAIL_USER and ASYK_MAIL_PASS; without them everything works except binding an e-mail.
-import "./rules.js";
+// the rules come from this repository at one fixed commit and are packed into the function when it is deployed
+import "https://raw.githubusercontent.com/ShamShun2/asyk-atu/64fc4f3ebb7f3ace596fae26003e115252d3583c/server/rules.js";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 // deno-lint-ignore-file no-explicit-any
@@ -53,14 +54,14 @@ const store = {
     } catch (e) { console.error("asyk mail not sent", (e as any)?.code, (e as any)?.responseCode); return false; }     // no address in the log
   },
   async hash(s: string) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""); },
-  async cleanup(now: number) {
+  async cleanup(now: number) { later((async () => {      // old rooms go away while somebody makes a new one
     await db.from("asyk_rooms").delete().lt("updated_at", new Date(now - 2 * 864e5).toISOString());
     await db.from("asyk_runs").delete().lt("day", new Date(now - 30 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_pairs").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_quests").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_cups").delete().lt("updated_at", new Date(now - 14 * 864e5).toISOString());
     await db.from("asyk_season").delete().lt("season", new Date(now - 100 * 864e5).toISOString().slice(0, 7));
-  },
+  })()); },
   async roomNew(code: string, state: any, seen: any) { return !(await db.from("asyk_rooms").insert({ code, state, seen })).error; },
   async room(code: string) { return must(await db.from("asyk_rooms").select("code,state,version,seen").eq("code", code).maybeSingle()); },
   async roomSet(code: string, state: any, v: number, seen: any) {
