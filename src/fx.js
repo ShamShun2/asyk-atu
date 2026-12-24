@@ -51,7 +51,7 @@
       q.save(); q.globalCompositeOperation = "lighter"; q.lineJoin = q.lineCap = "round"; for (const [c, w, a] of [["#5a7bff", 6, .22], ["#9fc4ff", 2.6, .55], ["#ffffff", 1, 1]]) { q.strokeStyle = c; q.globalAlpha = a * al; for (const [L, k] of [[P, 1], [br, .55]]) { q.lineWidth = w * k * V.s; q.beginPath(); L.forEach((p, i) => i ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1])); q.stroke(); } } glow(q, x, y, 17 * V.s, "150,190,255", .8 * al); q.restore(); q.globalAlpha = 1;
     }
     function over() {
-      g.setTransform(1, 0, 0, 1, 0, 0); if (car()) blink(); if (zaps.length) flashes(); if (M && M.L && M.L.beat) throb();
+      g.setTransform(1, 0, 0, 1, 0, 0); if (car()) blink(); if (zaps.length) flashes(); if (calls.length) ringing(); if (M && M.L && M.L.beat) throb();
       const G = mode === "game" && M && Array.isArray(M.gold) && ["aim", "net", "think", "foe"].includes(state) && M.T.bones.find(b => b.gold); if (G) { const [x, y] = at(G.x + 4.6, G.y - 4.8); g.beginPath(); g.arc(x, y, 3.1 * V.s, 0, 6.2832); g.fillStyle = "#ffd23f"; g.fill(); g.lineWidth = .7 * V.s; g.strokeStyle = "#5a3300"; g.stroke(); g.fillStyle = "#2b1600"; g.font = `800 ${3.7 * V.s}px Unbounded,"Golos Text",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("+" + Asyk.GOLD, x, y + .2 * V.s); }
       for (const f of sparks) if (f.id === "naizagai") { const t = clock - f.t, a = calm ? (t < .3 ? .8 : 0) : t < .07 ? 1 : t < .12 ? .25 : t < .24 ? .9 : Math.max(0, 1 - (t - .24) / .22); if (a > .01) { const [x, y] = at(f.x, f.y); bolt(g, x, y, f.s + (t > .12 ? 7 : 0), a); } }
       for (const f of sparks) if (f.id === "qoshqar" || f.id === "muzdaq") struck(f, (clock - f.t) / .95);
@@ -125,6 +125,7 @@
       if (L.skin) for (const b of T.bricks) o.push(SKIN[L.skin] ? { n: SKIN[L.skin][0] + b.id % 2, x: b.x, y: b.y + SKIN[L.skin][1] * b.r, u: b.r * SKIN[L.skin][2], sh: b.r * 3 } : L.skin === "jug" ? { n: "jug" + b.id % 2, x: b.x, y: b.y + 2.2, u: .80, sh: 10 } : { n: "snowman", x: b.x, y: b.y + 3, u: 1.04, sh: 13 });
       if (L.goal === "aim") for (const m of T.marks) o.push({ n: "target", flat: 1, x: m.x, y: m.y, u: m.r / 9.6 });
       if (T.rim) wall(o, T);
+      if (L.goal === "kosh") o.push({ n: "feather", x: 0, y: -99, u: .01, sh: 0, draw: sides });
       for (const q of T.floes) { const w = q.at >= 0, t = calm ? 0 : Math.sin(clock * .9 + q.id * 1.9), up = w ? 0 : t * .5; o.push({ n: w ? "floe1" : "floe0", flat: 1, x: q.x, y: q.y + up, u: q.r / 9.2 * (w ? .98 + .02 * t : 1), turn: q.id * 1.3 + (calm ? 0 : t * .04), al: w ? .72 : 1 }); }
       for (const q of T.whirls) o.push({ n: "feather", x: T.eye(q), y: q[1] + 2, u: .01, sh: q[2] * 3.2, draw: (g, V, X, Y) => twister(g, V, X({ x: T.eye(q) }), Y({ y: q[1] }), q) });
       if (L.set.some(p => p[2] === 12)) for (const b of T.bones.concat(spare1())) if (b.guard !== undefined && !b.sunk) o.push({ n: "feather", x: b.x, y: b.y + (Math.cos(b.touched && b.guard0 !== undefined ? b.guard0 : T.look(b)) > 0 ? 3 : -3), u: .01, sh: 0, draw: (g, V, X, Y) => shield(g, V, X(b), Y(b) - (b.z || 0) * V.s, b.k, b.touched && b.guard0 !== undefined ? b.guard0 : T.look(b), 1 - (b.fade || 0)) });
@@ -153,6 +154,13 @@
       G.forEach(([a, h], i) => { const n = G[(i + 1) % G.length], a0 = a + h, a1 = n[0] - n[1] + (i === G.length - 1 ? 6.28319 : 0), k = Math.max(1, Math.round((a1 - a0) * R0 / 5)), u = (a1 - a0) * R0 / k / 8.6 * 1.25;
         for (let j = 0; j <= k; j++) { const b = a0 + (a1 - a0) * j / k, end = !j || j === k; o.push({ n: "clay" + (j & 1), x: Math.cos(b) * R0, y: Math.sin(b) * R0 + 1.6, u: end ? .86 : u, sh: 11 }); } });
     }
+    /* which side is whose: half of the ring in its colour, and an arrow on the ground outside */
+    function sides(g, V, X, Y) {
+      const R = M.T.R, t = calm ? .5 : .5 + .5 * Math.sin(clock * 2.4); g.save(); g.translate(X({ x: 0 }), Y({ y: 0 })); g.scale(1, K); g.lineCap = g.lineJoin = "round"; for (const [m, c] of [[-1, "255,154,53"], [1, "53,199,214"]]) { const a0 = m < 0 ? Math.PI * .56 : -Math.PI * .44, a1 = m < 0 ? Math.PI * 1.44 : Math.PI * .44; g.strokeStyle = `rgba(${c},.28)`; g.lineWidth = 6 * V.s; g.beginPath(); g.arc(0, 0, (R + 3) * V.s, a0, a1); g.stroke(); g.strokeStyle = `rgba(${c},.95)`; g.lineWidth = 1.7 * V.s; g.beginPath(); g.arc(0, 0, (R + 1) * V.s, a0, a1); g.stroke();
+        for (const y of [-14, 0, 14]) { const x = m * (R - 7 + t * 2.4) * Math.sqrt(1 - y * y / R / R); for (const [cc, w] of [["rgba(0,0,0,.35)", 2.2], [`rgba(${c},.95)`, 1.2]]) { g.strokeStyle = cc; g.lineWidth = w * V.s; g.beginPath(); g.moveTo((x - m * 2) * V.s, (y - 2.4) * V.s); g.lineTo((x + m * .8) * V.s, y * V.s); g.lineTo((x - m * 2) * V.s, (y + 2.4) * V.s); g.stroke(); } } } g.restore();
+    }
+    /* the сақа has called out: rings that run away from it */
+    let calls = []; function ringing() { calls = calls.filter(c => clock - c.t < .7); for (const c of calls) { const u = (clock - c.t) / .7, [x, y] = at(c.x, c.y), D = M.L.shout ? M.L.shout[0] : 18; g.save(); g.translate(x, y); g.scale(1, K); for (let i = 0; i < 3; i++) { const k = u - i * .16; if (k <= 0 || k > 1) continue; g.globalAlpha = (1 - k) * .9; g.strokeStyle = i & 1 ? "#ffd76a" : "#fff6dc"; g.lineWidth = (2.6 - i * .6) * V.s; g.beginPath(); g.arc(0, 0, (4 + D * 1.15 * k) * V.s, 0, 6.2832); g.stroke(); } g.restore(); } }
     const spare1 = () => spare().concat([]);
     /* a twister of dust and dry leaves, and which way it throws */
     function twister(g, V, x, y, q) {
@@ -179,6 +187,7 @@
     }
     const CONF = ["#ffd23f", "#ff4a2a", "#35c7d6", "#ffffff", "#7ad06a"];
     function event(e) {
+      if (e.t === "shout") { calls.push({ x: e.x, y: e.y, t: clock }); Snd.call(); puff(e.x, e.y, 14, 44); floats.push({ x: e.x, y: e.y - 9, l: 1.1, text: tr("Ау!"), c: "#ffd76a" }); if (!calm) jolt = .5; return; }
       if (e.t === "whirl") { Snd.throw(1); puff(e.x, e.y, 14, 34); floats.push({ x: e.x, y: e.y - 14, l: 1, text: tr("Подхватил!"), c: "#ffe9b8" }); return; }
       if (e.t === "shield") { Snd.rock(e.v); if (e.v > 34) floats.push({ x: e.x, y: e.y - 5, l: .9, text: tr("Щит!"), c: "#ffd98a" }); return; }
       if (e.t === "stick") { Snd.rock(30); puff(e.x, e.y, 9, 18); floats.push({ x: e.x, y: e.y - 6, l: 1.1, text: tr("Прилип!"), c: "#ffd76a" }); return; }
