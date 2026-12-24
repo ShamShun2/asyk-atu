@@ -77,6 +77,66 @@ def sled():
     fs=[run,seat]; D=lambda p:np.minimum(run(p),seat(p))*.85
     def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(.5,2,2),4); a=np.where((i==0)[:,None],mixc(W((.62,.12,.08)),W((.85,.22,.14)),f),mixc(W((.52,.30,.13)),W((.86,.60,.32)),f)); c=(i==1)&(p[:,2]>3.75)&(np.abs(p[:,0]+1.6)<3.3); u=np.abs(((p[:,0]+1.6)%1.6)-.8); b=np.where((u<.35)[:,None],W((.98,.90,.70)),W((.08,.44,.50))); a=np.where(c[:,None],b,a); return a,.25,24,0*a
     return render(D,mat,150,110,18.,off=(.5,1.4),**SK)
-JOBS={"baursak0":lambda:baursak(0),"baursak1":lambda:baursak(1),"kese0":lambda:kese(0),"kese1":lambda:kese(1),"icecube0":lambda:icecube(0),"icecube1":lambda:icecube(1),"ears":ears,"tramp":tramp,"stump":stump,"snowball":snowball,"balbal0":lambda:balbal(0),"balbal1":lambda:balbal(1),"leaf":leaf,"ant0":lambda:ant(0),"ant1":lambda:ant(1),"sled":sled}
+def ball():
+    P=np.array([[0,1,1.618],[0,-1,1.618],[0,1,-1.618],[0,-1,-1.618],[1,1.618,0],[-1,1.618,0],[1,-1.618,0],[-1,-1.618,0],[1.618,0,1],[-1.618,0,1],[1.618,0,-1],[-1.618,0,-1]],F); P=norm(P)@rotx(.35)@rotz(.5); R=5.2; C=V(0,0,R)
+    D=lambda p:np.linalg.norm(p-C,axis=1)-R
+    def cell(p): d=norm(p-C)@P.T; s=np.sort(d,1); return s[:,-1],s[:,-2]
+    bump=lambda p:-.16*ss(.035,.0,np.abs(cell(p)[0]-.928))-.10*ss(.02,.0,cell(p)[0]-cell(p)[1])*(cell(p)[0]<.928)
+    def mat(p,N,ao): a1,a2=cell(p); k=a1>.928; a=np.where(k[:,None],W((.08,.10,.16)),W((.97,.96,.92))); a=mixc(a,W((.30,.30,.32)),ss(.015,.0,a1-a2)*(~k)*.8+0.); a=a*(1-.12*fbm(p*.8,3))[:,None]; return a,.45,34,0*a
+    return render(D,mat,130,130,12.5,off=(0,2.9),bump=bump,**SK)
+def post():
+    D=lambda p:np.minimum(np.maximum(R2(p)-.95,np.maximum(-p[:,2],p[:,2]-13)),np.linalg.norm(p-V(0,0,13),axis=1)-1.0)*.9
+    def mat(p,N,ao): a=np.where(((p[:,2]%3.4)<1.7)[:,None],W((.96,.95,.92)),W((.82,.16,.12))); return a,.5,40,a*.12
+    return render(D,mat,60,170,5.,se=.60,off=(0,5.4),**SK)
+def glove():
+    """the keeper: two padded gloves and a cap over a round shield"""
+    G=lambda p,s:np.minimum.reduce([ell(p,(s*4.3,1.2,4.2),(2.1,1.5,2.5))]+[capsule(p,(s*4.3+d,1.3,5.6),(s*4.3+d*1.7,1.6,8.0),.62) for d in (-1.2,-.4,.4,1.2)]+[capsule(p,(s*2.9,1.3,3.8),(s*1.9,1.6,5.4),.62)])
+    body=lambda p:smin(ell(p,(0,0,3.6),(3.6,2.6,3.8)),ell(p,(0,0,8.2),(2.3,2.2,2.4)),.6); cap=lambda p:np.maximum(ell(p,(0,-.3,9.6),(2.4,2.3,1.7)),9.7-p[:,2]); visor=lambda p:rbox(p,(0,-2.6,9.9),(1.7,1.0,.22),.2)
+    fs=[lambda p:np.minimum(G(p,1),G(p,-1)),body,cap,visor]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8
+    def mat(p,N,ao): i=pick(fs,p); a=np.stack([V(.95,.70,.12),V(.10,.46,.30),V(.80,.12,.10),V(.62,.08,.07)])[i]; h=(i==1)&(p[:,2]>6.4); a=np.where(h[:,None],W((.86,.62,.44)),a); e=h&(np.minimum(np.hypot(p[:,0]-.85,p[:,2]-8.4),np.hypot(p[:,0]+.85,p[:,2]-8.4))<.34)&(p[:,1]>0); a=np.where(e[:,None],W((.05,.04,.04)),a); s=(i==1)&(p[:,2]<=6.4)&(np.abs(p[:,0])<.8); a=np.where(s[:,None],W((.96,.94,.88)),a); return a,.12,16,a*.08
+    return render(D,mat,150,140,15.5,se=.66,off=(0,3.6),**SK)
+def gear(k):
+    n=[12,9][k]; R=[13.,8.5][k]
+    def D(p): r=R2(p); a=ang(p); t=.5+.5*np.cos(a*n); o=r-(R-1.5+1.9*ss(.35,.65,t)); m=np.maximum(o,np.abs(p[:,2])-1.1); sp=((a/(2*np.pi)*5)%1)-.5; hole=np.maximum(np.maximum(r-(R-4.0),3.6*.9-r),.55-np.abs(sp)*r*2*np.pi/5*.6+.0); return np.minimum(np.maximum(m,-hole),np.maximum(r-2.4,np.abs(p[:,2])-1.9))*.6
+    bump=lambda p:.10*(fbm(p*1.4,4)-.5)+.05*np.sin(R2(p)*9)
+    def mat(p,N,ao): f=fbm(p*.7+5*k,4); a=mixc(W((.55,.34,.12)),W((.92,.68,.30)),ss(.3,.7,f)); a=mixc(a,W((.20,.40,.34)),ss(.60,.76,fbm(p*.9+11,3))*.6); return a,.8,30,a*.10
+    return render(D,mat,[300,200][k],[300,200][k],[28.5,19.5][k],se=1.,sun=norm(V(-.25,.35,.9)),bump=bump,relax=.7,sky=(.5,.5,.54),ground=(.3,.28,.25))
+def hand():
+    """the hand of a clock, it points to the right, 16 long"""
+    D=lambda p:np.maximum(np.minimum.reduce([rbox(p,(6.2,0,0),(6.4,.75,.6),.2),np.maximum(np.abs(p[:,0]-13)*.62+np.abs(p[:,1])*.9-2.3,np.abs(p[:,2])-.6),np.hypot(np.hypot(p[:,0]-9.4,p[:,1])-1.35,p[:,2])-.55,np.maximum(R2(p)-2.2,np.abs(p[:,2])-1.0),capsule(p,(-1,0,0),(-4.2,0,0),.7,1.3)]),np.abs(p[:,2])-1.1)*.7
+    def mat(p,N,ao): f=fbm(p*1.1,4); a=mixc(W((.10,.16,.24)),W((.28,.40,.52)),f); a=np.where((R2(p)<1.5)[:,None],W((.93,.68,.28)),a); return a,.9,44,a*.10
+    return render(D,mat,240,90,23.5,se=1.,off=(5.2,0),sun=norm(V(-.25,.35,.9)),relax=.75,sky=(.5,.52,.6),ground=(.3,.28,.25))
+def head(k):
+    """a head of the dragon: from the front, half from above; k=1 is a joint of the body with a crest"""
+    if k==0:
+        sk=lambda p:smin(ell(p,(0,0,4.4),(4.0,4.4,3.7)),smin(ell(p,(0,4.0,3.2),(2.9,3.4,2.2)),ell(p,(0,6.4,3.4),(2.3,1.6,1.6)),.8),1.2)
+        horn=lambda p:np.minimum.reduce([capsm(p,[(V(s*2.0,-1.4,7.2),V(s*3.6,-3.6,9.6),.85),(V(s*3.6,-3.6,9.6),V(s*3.2,-6.0,11.4),.55)]) for s in (1,-1)]); eye=lambda p:np.minimum(np.linalg.norm(p-V(2.0,2.4,6.4),axis=1),np.linalg.norm(p-V(-2.0,2.4,6.4),axis=1))-1.0; tooth=lambda p:np.minimum.reduce([capsule(p,(x,7.0,2.6),(x*1.05,7.4,1.0),.42,.08) for x in (-1.6,-.6,.6,1.6)]); crest=lambda p:np.minimum.reduce([ell(p,(0,y,z),(.45,1.1,1.6)) for y,z in ((-3.4,7.2),(-1.2,8.2),(1.0,7.8))])
+        fs=[sk,horn,eye,tooth,crest]
+    else:
+        sk=lambda p:ell(p,(0,0,4.2),(5.4,5.0,4.4)); crest=lambda p:np.minimum.reduce([ell(p,(x,0,z),(1.1,.5,1.9)) for x,z in ((-2.6,7.6),(0,8.6),(2.6,7.6))]); fs=[sk,crest]
+    D=lambda p:np.minimum.reduce([f(p) for f in fs])*.78
+    def sc(p): u=p[:,0]*1.1; v=(p[:,1]*.7-p[:,2]*.7)*1.1; r=np.floor(v); x=(u+.5*(r%2))%1-.5; y=v-r; return np.hypot(x,y-.2)
+    bump=lambda p:np.where(pick(fs,p)==0,.24*ss(.6,.2,sc(p)),.05*(vnoise(p*3)-.5))
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*.5,3); a=mixc(W((.05,.34,.24)),W((.22,.70,.38)),ss(.6,.2,sc(p))*.8+.2*f); a=mixc(a,W((.95,.80,.36)),ss(3.0,1.4,p[:,2])*(i==0))
+        if k==0: a=np.where((i==1)[:,None],W((.96,.90,.76)),a); a=np.where((i==3)[:,None],W((1,.98,.92)),a); a=np.where((i==4)[:,None],W((.86,.20,.10)),a); e=i==2; q=np.minimum(np.hypot(p[:,0]-2.0,(p[:,2]-6.8)*.5),np.hypot(p[:,0]+2.0,(p[:,2]-6.8)*.5))<.30; a=np.where(e[:,None],np.where(q[:,None],W((.05,.02,.02)),W((1,.84,.16))),a)
+        else: a=np.where((i==1)[:,None],W((.86,.20,.10)),a)
+        return a,.55,34,a*.10
+    return render(D,mat,[160,140][k],[196,140][k],[14.,13.][k],se=.62,off=(0,[4.9,3.6][k]),bump=bump,relax=.8,**SKY)
+def egg():
+    D=lambda p:ell(p,(0,0,6.4),(4.7,4.7,6.3))*.95; bump=lambda p:.10*ss(.12,.02,np.abs(np.sin(p[:,2]*1.25+.9*np.sin(ang(p)*5))))
+    def mat(p,N,ao): t=np.abs(np.sin(p[:,2]*1.25+.9*np.sin(ang(p)*5))); a=mixc(W((.92,.58,.12)),W((1,.86,.42)),fbm(p*.6,3)); a=mixc(a,W((1,.97,.80)),ss(.16,.05,t)); return a,1.1,46,a*.14
+    return render(D,mat,120,150,11.5,off=(0,4.3),bump=bump,**SK)
+def feather():
+    def vane(p): y=np.clip((p[:,1]+7.4)/15.6,0,1); w=2.3*np.clip(np.sin(np.pi*np.clip(y,1e-4,1)**.8),0,1)**.7+.05; return np.maximum(np.maximum(np.abs(p[:,0])-w,np.abs(p[:,2])-.3),np.abs(p[:,1]-.4)-7.8)
+    D=lambda p:np.minimum(vane(p)*.8,capsule(p,(0,9.4,.1),(0,-6.4,.1),.26,.10))*.8
+    def mat(p,N,ao): a=mixc(W((.96,.55,.12)),W((1,.88,.42)),ss(-7,6,p[:,1])); a=a*(1-.25*ss(.6,.9,np.sin((np.abs(p[:,0])*1.2+p[:,1])*4.2)))[:,None]; a=np.nan_to_num(a); a=np.where((p[:,1]<-4.6)[:,None],W((.75,.10,.10)),a); return a,.4,24,a*.15
+    return render(D,mat,80,240,6.4,se=1.,off=(0,0),sun=norm(V(-.25,.35,.9)),**SK)
+def plate(k):
+    """a sounding plate on the ground; k=1: lit"""
+    D=lambda p:np.minimum(np.maximum(R2(p)-6.4,np.abs(p[:,2]-.55)-.55),np.hypot(R2(p)-6.4,p[:,2]-.7)-.65)*.9; bump=lambda p:.10*np.sin(R2(p)*4.)
+    def mat(p,N,ao): r=R2(p); an=ang(p); s=np.abs(((an/(2*np.pi)*8)%1)-.5)*2; a=np.where((r<1.6+2.6*s)[:,None],W((.98,.86,.52)),W((.52,.20,.12)) if not k else W((.95,.60,.12))); a=np.where((r>5.4)[:,None],W((.88,.62,.24)),a); return a,.7,36,a*(.55 if k else .06)
+    return render(D,mat,150,140,15.,off=(0,.5),bump=bump,**SK)
+JOBS={"baursak0":lambda:baursak(0),"baursak1":lambda:baursak(1),"kese0":lambda:kese(0),"kese1":lambda:kese(1),"icecube0":lambda:icecube(0),"icecube1":lambda:icecube(1),"ears":ears,"tramp":tramp,"stump":stump,"snowball":snowball,"balbal0":lambda:balbal(0),"balbal1":lambda:balbal(1),"leaf":leaf,"ant0":lambda:ant(0),"ant1":lambda:ant(1),"sled":sled,"ball":ball,"post":post,"keeper":glove,"gear0":lambda:gear(0),"gear1":lambda:gear(1),"hand":hand,"drake":lambda:head(0),"joint":lambda:head(1),"egg":egg,"feather":feather,"plate0":lambda:plate(0),"plate1":lambda:plate(1)}
 if __name__=="__main__":
     for n in sys.argv[2:]: a=JOBS[n](); img(a).save(f"{sys.argv[1]}/{n}.png"); print(n,flush=True)
