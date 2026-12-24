@@ -106,17 +106,25 @@
     const enter = (id, y, dye, name) => { if (id) ents.push({ id, t: clock, y, dye, name: name || "", len: { tulpar: 1.9, barys: 1.7, quiyn: 2.3 }[id] || 1.7 }); };
 
     /* ---------- what the levels ask of the page ---------- */
+    /* what stands in place of the stones or the bricks: the picture, how far down its foot is, its size for one unit of the radius, how many there are */
+    const SKIN = { baursak: ["baursak", .75, .172, 2], kese: ["kese", .8, .15, 2], stump: ["stump", .7, .2, 0] }; const sprung = {};
     let rang = -9, fall = null; function props() {
-      if (!M || !M.T) return null; const L = M.L, T = M.T, o = []; if (!L.gifts && !L.mills && !L.bell && !L.fir && !L.anchors && !L.skin) return null;
+      if (!M || !M.T) return null; const L = M.L, T = M.T, o = []; if (!L.gifts && !L.mills && !L.bell && !L.fir && !L.anchors && !L.skin && !L.rs && !T.jumps.length && !L.set.some(p => p[2] > 3)) return null;
       for (const q of T.mills) o.push({ n: "mill", flat: 1, x: q[0], y: q[1], u: q[2] / 15, turn: T.clk * q[3], sh: q[2] * 2.2 });
       for (const q of T.gifts) o.push({ n: "gift" + (q.kind - 1), x: q.x, y: q.y + 2.6, u: .80, sh: 13, z: calm ? 0 : Math.max(0, Math.sin(clock * 3 + q.id * 2) - .9) * 9 });
-      if (L.skin) for (const b of T.bricks) o.push(L.skin === "jug" ? { n: "jug" + b.id % 2, x: b.x, y: b.y + 2.2, u: .80, sh: 10 } : { n: "snowman", x: b.x, y: b.y + 3, u: 1.04, sh: 13 });
+      if (L.skin) for (const b of T.bricks) o.push(SKIN[L.skin] ? { n: SKIN[L.skin][0] + b.id % 2, x: b.x, y: b.y + SKIN[L.skin][1] * b.r, u: b.r * SKIN[L.skin][2], sh: b.r * 3 } : L.skin === "jug" ? { n: "jug" + b.id % 2, x: b.x, y: b.y + 2.2, u: .80, sh: 10 } : { n: "snowman", x: b.x, y: b.y + 3, u: 1.04, sh: 13 });
+      if (L.rs) T.rocks.forEach((r, i) => { if (r.bell || r.drum) return; const q = SKIN[L.rs]; o.push({ n: q[0] + (q[3] ? i % q[3] : ""), x: r.x, y: r.y + r.r * q[1], u: r.r * q[2], sh: r.r * 3 }); });
+      T.jumps.forEach((q, i) => { const w = clock - (sprung[i] || -9); o.push({ n: "tramp", flat: 1, x: q[0], y: q[1] + .6, u: q[2] * .118 * (calm || w > .6 ? 1 : 1 + Math.sin(w * 26) * .1 * (1 - w / .6)), sh: q[2] * 2.9 }); });
+      for (const b of T.bones) { if (b.ice && !b.out) o.push({ n: "icecube" + b.id % 2, x: b.x, y: b.y + 3.2 * b.k, u: b.k * .98, z: b.z }); if (b.shy && !b.sunk && !(b.fade > .3)) o.push({ n: "ears", x: b.x, y: b.y + .2, z: (b.z || 0) + 3.4 * b.k, u: b.k * .92, turn: calm ? 0 : Math.sin(clock * 2.3 + b.id * 1.9) * .07 }); }
       if (L.fir) o.push({ n: "fir", x: L.fir[0], y: L.fir[1] + 5, u: 1.02, sh: 26 }); if (L.anchors) for (const r of T.rocks) if (!r.bell) o.push({ n: "anchor", x: r.x, y: r.y + 4, u: .74, sh: 15 });
       if (L.bell) { const w = clock - rang; o.push({ n: "bell", x: L.bell[0], y: L.bell[1] + 3, u: 1, sh: 17, turn: calm || w > 1.4 ? 0 : Math.sin(w * 22) * .09 * (1 - w / 1.4) }); if (!T.rung || w < .5) { const al = T.rung ? 1 - w / .5 : 1; for (const [x1, y1, x2] of L.doors) { const n = Math.round((x2 - x1) / 8), u = (x2 - x1) / n / 8; for (let i = 0; i < n; i++) o.push({ n: "chain", flat: 1, x: x1 + (i + .5) * 8 * u, y: y1 + 1 + (T.rung ? w * 5 : 0), u, al }); for (const x of [x1, x2]) o.push({ n: "bollard", x: x, y: y1 + 2.4, u: .85, sh: 9 }); } } else for (const [x1, y1, x2] of L.doors) for (const x of [x1, x2]) o.push({ n: "bollard", x, y: y1 + 2.4, u: .85, sh: 9 }); }
       return o;
     }
     const CONF = ["#ffd23f", "#ff4a2a", "#35c7d6", "#ffffff", "#7ad06a"];
     function event(e) {
+      if (e.t === "jump") { sprung[M.T.jumps.findIndex(q => q[0] === e.x && q[1] === e.y)] = clock; Snd.gate(); if (e.b.saka) { saka.way = saka.fly; saka.air = 1; } else e.b.way = e.b.fly; puff(e.x, e.y, 8, 22); return; }
+      if (e.t === "hare") { Snd.throw(.5); puff(e.x, e.y, 7, 20); if (!e.b.said) { e.b.said = 1; floats.push({ x: e.x, y: e.y - 5, l: .9, text: tr("Прыг!"), c: "#fff3cf" }); } return; }
+      if (e.t === "crack") { Snd.bonus(); shards("ice", e.x, e.y, 16, 34); if (!calm) jolt = .4; floats.push({ x: e.x, y: e.y - 5, l: 1, text: tr("Лёд разбит!"), c: "#bff0ff" }); return; }
       if (e.t === "bell") { rang = clock; Snd.gate(); setTimeout(() => Snd.rock(110), 160); floats.push({ x: e.x, y: e.y - 14, l: 1.5, text: tr("Путь открыт!"), c: "#ffd76a" }); puff(0, M.L.doors[0][1], 14, 40); if (!calm) jolt = .6; return; }
       if (e.kind === 3) Snd.boom(); else Snd.bonus(); if (!calm) { if (e.kind === 3) jolt = .8; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28, s = 10 + Math.random() * (e.kind === 3 ? 44 : 24); dust.push({ x: e.x, y: e.y, z: 4, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 24 + Math.random() * 36, q: .5 + Math.random() * .7, a: Math.random() * 6, w: (Math.random() - .5) * 24, s: Math.random() * 6, o: 1.5, l: 1.2, c: CONF[i % 5], d: "#7a1a14" }); } }
       floats.push({ x: e.x, y: e.y - 6, l: 1.4, text: tr(e.kind === 1 ? M.L.duel ? "Пусто!" : "+1 бросок" : e.kind === 2 ? "Сақа выросла!" : "Хлопушка!"), c: "#ffd76a" });

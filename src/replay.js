@@ -11,7 +11,7 @@
   }
   function again1() {                                    // from the beginning
     const b = rep.b; M = new Match(ground0(b.r)); M.log = []; M.load(b.m); if (b.s.tr) M.trick(b.s.tr); ghosts = []; dust = []; floats = []; bird = null; prey = null; mist = 0; slow = jolt = flash = 0; rep.path = []; rep.done = false; rep.hot = 0; rim = M.T.R; dress(); for (const q of M.T.bones) { q.roll = 9; q.z = 0; }
-    sx = b.s.x; ang = pow = cur = 0; lob = !!b.s.lob; twist = locked = false; guide = null; drag = null; outs = gain = 0; saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22 * (b.s.tr === "dau" ? 1.4 : 1), roll: M.T.lie || 0, ph: 0, z: 0, dye: b.c || "red" }; M.T.clk = Math.max(0, b.s.clk - 1); state = "show"; t0 = clock; knob(); show("left", false); show("right", false); show("lock", false); $("say").classList.remove("on");
+    sx = b.s.x; ang = pow = cur = 0; lob = !!b.s.lob; twist = locked = false; guide = null; drag = null; outs = gain = 0; saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22 * (M.L.saka || 1) * (b.s.tr === "dau" ? 1.4 : 1), roll: M.T.lie || 0, ph: 0, z: 0, dye: b.c || "red" }; M.T.clk = Math.max(0, b.s.clk - 1); state = "show"; t0 = clock; knob(); show("left", false); show("right", false); show("lock", false); $("say").classList.remove("on");
     $("rept").textContent = tr(rep.friend ? "Бросок друга" : "Лучший бросок"); $("reps").textContent = rep.friend && b.w ? b.w : ""; $("ragain").hidden = true; $("rsend").hidden = !!rep.friend || !Online; $("rclose").textContent = tr(rep.friend ? "Играть" : "Закрыть"); show("rep", true); measure();
   }
   function showing() {

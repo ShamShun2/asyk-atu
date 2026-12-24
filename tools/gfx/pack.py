@@ -21,6 +21,8 @@ if sys.argv[3:]==["show"]:                                 # the sheet of the se
     for i in range(4): S[f"yurt{i}"]=(33,0,6.3,370)
     for i in range(2): S[f"ice{i}"]=(17,0,3.9,130)
     for i in range(3): S[f"puff{i}"]=(8,0,0,72)
+if sys.argv[3:]==["more"]:                                 # the things of the second hundred
+    S={"baursak0":(17,0,3.4,110),"baursak1":(17,0,3.4,110),"kese0":(18,0,2.4,130),"kese1":(18,0,2.4,130),"icecube0":(20,0,3.9,140),"icecube1":(20,0,3.9,140),"ears":(11.5,0,4.6,90),"tramp":(20,0,1.6,170),"stump":(16,0,2.6,120)}
 NAME=sys.argv[3] if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])

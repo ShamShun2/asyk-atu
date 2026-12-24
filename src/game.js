@@ -36,7 +36,7 @@
   function total() { return save.stars.reduce((a, b) => a + b, 0); } const next = () => { const i = save.stars.indexOf(0); return i < 0 ? LEVELS.length - 1 : i; };
   /* levels are shown by twelve; the places after the hundredth have a page of their own and wait for nobody's stars */
   const PAGES = []; for (let i = 0; i < WAY; i += 12) PAGES.push([i, Math.min(WAY, i + 12)]); for (let i = WAY; i < LEVELS.length; i += 12) PAGES.push([i, Math.min(LEVELS.length, i + 12)]);
-  const pageOf = i => PAGES.findIndex(p => i < p[1]), opened = i => i <= next() || i >= WAY;
+  const pageOf = i => PAGES.findIndex(p => i < p[1]), BOOK2 = PAGES.findIndex(p => p[0] >= WAY), opened = i => i <= next() || i >= WAY && (i < WAY + 12 || !((i - WAY) % 4) || save.stars[i - 1] > 0 || save.stars[i] > 0);      // past the hundred every land has its first level open
 
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
@@ -77,7 +77,7 @@
     } else {
       const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
-      bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !L.fir && !L.anchors), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
+      bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
     }
     dirty = true;
   }
@@ -124,12 +124,12 @@
     if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = trek = best = null; if (rep) repStop(); M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); goalCard(false); show("over", false); show("sheet", false); show("tale", false); show("btale", pane === "solo"); for (const b of ["left", "right", "lob", "curl", "lock", "kind", "emob", "emos", "tr0", "tr1"]) show(b, false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
-    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз", burabay: "Бурабай", otrar: "Отырар", ile: "Река Иле", toi: "Той", tamgaly: "Тамгалы", altyn: "Алтын-Эмель", garysh: "Космос", mangy: "Мангистау", balqash: "Балхаш", shym: "Шымбулак", almaty: "Алматы", astana: "Астана", uly: "Великая степь", jana: "Новый год", bazar: "Базар", aral: "Арал" };
-    if (page < 0) page = pageOf(n); const tabs = $("tabs"), [p0, p1] = PAGES[page], lands = [...new Set(LEVELS.slice(p0, p1).map(L => L.place))]; if (!tabs.children.length) PAGES.forEach((q, i) => { const b = document.createElement("button"); b.dataset.p = i; b.id = "tab" + i; b.dataset.t = b.textContent = `${q[0] + 1}–${q[1]}`; if (q[0] >= WAY) b.className = "fresh"; tabs.append(b); });
-    [...tabs.children].forEach((b, i) => { b.setAttribute("aria-pressed", i === page); b.setAttribute("aria-label", tr("Уровни {0}", b.dataset.t)); if (b.className) b.textContent = tr("Новые"); if (i === page) shownTab = b; });
+    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз", burabay: "Бурабай", otrar: "Отырар", ile: "Река Иле", toi: "Той", tamgaly: "Тамгалы", altyn: "Алтын-Эмель", garysh: "Космос", mangy: "Мангистау", balqash: "Балхаш", shym: "Шымбулак", almaty: "Алматы", astana: "Астана", uly: "Великая степь", jana: "Новый год", bazar: "Базар", aral: "Арал", dastar: "Дастархан", qora: "Загон", medeu: "Медеу", jerasty: "Подземный мир", altyb: "Алтыбакан", qoyan: "Заячье поле", /*names*/ };
+    if (page < 0) page = pageOf(n); const tabs = $("tabs"), [p0, p1] = PAGES[page], lands = [...new Set(LEVELS.slice(p0, p1).map(L => L.place))]; const book = page < BOOK2 ? 0 : 1, sum = (a, b) => save.stars.slice(a, b).reduce((x, y) => x + y, 0); if (!tabs.children.length) { PAGES.forEach((q, i) => { const b = document.createElement("button"); b.dataset.p = i; b.id = "tab" + i; b.dataset.t = b.textContent = `${q[0] + 1}–${q[1]}`; tabs.append(b); }); const b = document.createElement("button"); b.id = "tabx"; b.className = "fresh"; tabs.append(b); }
+    [...tabs.children].forEach((b, i) => { if (b.id === "tabx") { const [q0, q1] = book ? [0, WAY] : [WAY, LEVELS.length]; b.dataset.p = book ? pageOf(Math.min(WAY - 1, n)) : PAGES.findIndex((q, k) => k >= BOOK2 && (k === PAGES.length - 1 || sum(q[0], q[1]) === 0 || save.stars.slice(q[0], q[1]).some(v => !v))); b.innerHTML = `<b>${q0 + 1}–${q1}</b><small>★ ${sum(q0, q1)}/${(q1 - q0) * 3}</small>`; b.setAttribute("aria-label", tr("Уровни {0}", `${q0 + 1}–${q1}`)); return; } b.hidden = (i < BOOK2 ? 0 : 1) !== book; b.setAttribute("aria-pressed", i === page); b.setAttribute("aria-label", tr("Уровни {0}", b.dataset.t)); if (i === page) shownTab = b; });
     $("play").innerHTML = `${tr("Играть")}<small>${n + 1}. ${tr(LEVELS[n].name)}</small>`; $("play").onclick = () => start(n);
     $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"], ["arcs", "arc"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
-    $("first").hidden = !fresh9(); $("hm").classList.toggle("first", fresh9()); $("sm1").textContent = tr(save.stars[n] ? "112 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
+    $("first").hidden = !fresh9(); $("hm").classList.toggle("first", fresh9()); $("sm1").textContent = save.stars[n] ? tr("{0} уровней, соперники, уровень дня", LEVELS.length) : tr("Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
     $("levels").innerHTML = lands.map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
       `<button data-l="${i}" ${opened(i) ? "" : "disabled"} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${!opened(i) ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
     Fx.menu(); Arc.stop(); if (pane === "arc") Arc.list(); measure(); { const t = $("tabs"), b = shownTab; if (b && t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; }
@@ -141,7 +141,7 @@
     show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("emob", !!net && !net.watch); show("emos", false); { const on = !!(M.L.hard || M.L.wind || M.L.mix || M.L.gold || M.L.side || M.L.goal || M.L.bag || M.L.boss); time = M.L.clock || 0; show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.wind); $("tick").hidden = !M.L.hard && !M.L.clock; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); Fx.opened(); stones = false; if (!M.L.goal && !M.L.trek && !M.L.boss && !M.L.rule) say(tr(M.L.tip), 5200);
   }
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
-  const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
+  const GOAL = { fold: "Загнать в круг", one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
   /* what the chip says while such a level is played */
   const ASK = { twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
   /* the card of a rule stands above the buttons with the tricks */
@@ -152,7 +152,7 @@
   }
   /* The story: before a level that brings something new the grandfather says a few words. Once for each player, also when the level was won before the tales came. On every other start he only says a word in a bubble */
   function start(i, show1) {
-    pane = "solo"; const list = []; if (!save.quiet && !show1 && i < WAY) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.tales.includes(i + 1)) list.push(i + 1); }
+    pane = "solo"; const list = []; if (!save.quiet && !show1) { if (i < WAY && !save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.tales.includes(i + 1)) list.push(i + 1); }
     const go = () => { const l = list.shift(); if (l) tell(l, go); else begin(i, show1); }; go();
   }
   function tell(l, then) {                             // then: what comes after it; without it the tale is only read again
@@ -186,7 +186,7 @@
     else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else if (L.boss) $("goal").innerHTML = `<div class="side"><b>${tr("Великан: {0} из {1}", M.score[0], M.need)}</b><p>${pip(M.score[0], M.need, "b khan")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
-    else $("goal").innerHTML = `<div class="side"><b>${tr(L.goal === "kazan" ? "В казане {0} из {1}" : "Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
+    else $("goal").innerHTML = `<div class="side"><b>${tr(L.goal === "fold" ? "В загоне {0} из {1}" : L.goal === "kazan" ? "В казане {0} из {1}" : "Выбить {0} из {1}", Math.min(M.score[0], M.need), M.need)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
   }
   const wing = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg>';
   /* what is special about this throw: its name stays at the top, a longer line says it once when it begins */
@@ -239,7 +239,7 @@
   /* Приёмы: the two a player has brought stand at the edges of the field; a press arms one for the coming throw */
   let stones = false; const tricky = () => !!M && !!M.L.gold && M.fair && mode === "game" && !rep && (!!bot || !!net && !net.watch), brought = () => net && net.view && net.view.tk && M.mine ? net.view.tk : Asyk.picked(save.tk);
   function trickBtns() { const on = state === "aim" && M && M.turn === me() && tricky() && !locked, l = on ? brought() : []; for (let i = 0; i < 2; i++) { const b = $("tr" + i), k = l[i]; show("tr" + i, on); if (!on) continue; const gone = M.used[me()].includes(k); b.innerHTML = trickPic(k) + `<span>${tr(TRICK[k][0])}</span>`; b.classList.toggle("gone", gone); b.setAttribute("aria-pressed", M.tk === k); b.setAttribute("aria-label", tr("Приём: {0}. {1}", tr(TRICK[k][0]), tr(gone ? "Уже был в этой партии" : TRICK[k][1]))); } }
-  function arm(k) { M.arm(k); if (saka) saka.k = 1.22 * (k === "dau" ? 1.4 : 1); air(); dirty = true; }
+  function arm(k) { M.arm(k); if (saka) saka.k = 1.22 * (M.L.saka || 1) * (k === "dau" ? 1.4 : 1); air(); dirty = true; }
   for (const i of [0, 1]) $("tr" + i).onclick = () => { Snd.tap(); if (state !== "aim" || !tricky()) return; const k = brought()[i]; if (M.used[me()].includes(k)) return say(tr("Этот приём уже был. В следующей партии он вернётся"), 2600); const on = M.tk !== k; arm(on ? k : ""); say(tr(on ? TRICK[k][1] : "Приём убран, бросок обычный"), 2600); knob(); };
   /* which two of the six to bring; the same list stands on the cards before a game and in a sheet over the field */
   function picker(then) {
@@ -253,7 +253,7 @@
     if (Array.isArray(M.gold) && !M.shone) { M.shone = true; dress(); const [x, y] = M.gold; word = word || tr("Золотой асык! Он стоит 3 очка и не стоит на месте"); floats.push({ x, y: y - 9, l: 1.6, text: tr("Золотой асык!"), c: "#ffd76a" }); puff(x, y, 26, 40); Snd.bonus(); }
     if (net) Online.seat4(); take(); { const s = M.T.rocks.some(q => q.put); if (s !== stones) { stones = s; paint(); if (s) { for (const q of M.T.rocks) if (q.put) puff(q.x, q.y, 14, 30); Snd.rock(120); if (!calm) jolt = .6; } } }
     ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; lob = wish3 && !M.near; guide = help && M.turn === me() ? { n: 0, best: null } : null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
-    saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: net && M.turn !== me() ? Online.dyeOf(M.turn) : M.turn !== me() ? foeDye() : save.dye };
+    saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22 * (M.L.saka || 1), roll: M.T.lie || 0, ph: 0, z: 0, dye: net && M.turn !== me() ? Online.dyeOf(M.turn) : M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (teach && M.log.length) { lesson = true; taughtAt = ""; teacher(M.near ? "hit" : "miss"); } else if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
@@ -317,7 +317,7 @@
     if (dust.length > 160) dust.splice(0, dust.length - 160);
   }
   /* splinters: what was hit throws off pieces of its own; they fly on where the blow went */
-  const SHARD = { brick: ["#cf9560", "#7d5230"], snow: ["#ffffff", "#9fc0e2"], rock: ["#a9a196", "#57514b"], bone: ["#f6e8c6", "#a88a5c"], jug: ["#c97a4a", "#6d3318"] };
+  const SHARD = { brick: ["#cf9560", "#7d5230"], snow: ["#ffffff", "#9fc0e2"], rock: ["#a9a196", "#57514b"], bone: ["#f6e8c6", "#a88a5c"], jug: ["#c97a4a", "#6d3318"], baursak: ["#e9b25c", "#a8651f"], ice: ["#eafcff", "#7fc4e6"] };
   function shards(kind, x, y, n, v) {
     if (calm) return; const c = SHARD[kind], w = saka ? Math.atan2(saka.vy, saka.vx) : 0; for (let i = 0; i < n; i++) { const a = i % 3 ? w + (Math.random() - .5) * 1.9 : Math.random() * 6.28, s = v * (.35 + Math.random() * .8); dust.push({ x: x + (Math.random() - .5) * 3, y: y + (Math.random() - .5) * 2.4, z: 1 + Math.random() * 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 14 + Math.random() * 30, q: (kind === "bone" ? .35 : .55) + Math.random() * Math.random() * (kind === "brick" || kind === "snow" ? 1.5 : .6), a: Math.random() * 6.28, w: (Math.random() - .5) * 22, s: Math.random() * 6, o: 1.6, l: 1 + Math.random() * .5, c: c[0], d: c[1] }); }
   }
@@ -341,8 +341,8 @@
         else if (e.t === "out" && wait) { Snd.out(outs++); flash = .6; puff(e.b.x, e.b.y, 8, 26); }
         else if (e.t === "pit") { Snd.rock(38); puff(e.x, e.y, 7, 16); if (e.b.saka) floats.push({ x: e.x, y: e.y, l: 1.1, text: tr("Провалился!"), c: "#ff8a70" }); }
         else if (e.t === "gate") { Snd.gate(); puff(e.x, e.y, 9, 22); puff(e.to[0], e.to[1], 9, 22); }
-        else if (e.t === "brick") { Snd.rock(e.v); puff(e.x, e.y, 14, 34); shards(M.L.skin === "jug" ? "jug" : M.L.skin || M.L.place === "shym" ? "snow" : "brick", e.x, e.y, 13, 34); if (!calm) jolt = .5; }
-        else if (e.t === "gift" || e.t === "bell") Fx.event(e);
+        else if (e.t === "brick") { Snd.rock(e.v); puff(e.x, e.y, 14, 34); shards(SHARD[M.L.skin] ? M.L.skin : M.L.skin || M.L.place === "shym" ? "snow" : "brick", e.x, e.y, 13, 34); if (!calm) jolt = .5; }
+        else if (["gift", "bell", "jump", "hare", "crack"].includes(e.t)) Fx.event(e);
         else if (e.t === "boom") { Snd.boom(); flash = .8; if (!calm) { jolt = 1; const C = ["#ffd23f", "#ff4a2a", "#35c7d6", "#ffffff", "#ff7ac2"]; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.28, s = 16 + Math.random() * 34; dust.push({ x: e.x, y: e.y, z: 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 22 + Math.random() * 40, r: .35 + Math.random() * .7, o: 1, l: 1.2, c: C[i % 5] }); } } }
         else if (e.t === "drum") { Snd.drum(e.v); puff(e.x, e.y, 8, 26); jolt = calm ? 0 : .5; }
         else if (e.t === "out") {
@@ -356,6 +356,7 @@
     for (const b of T.all()) roll(b, dt);
     if (T.n >= 2160 || !T.moving() && T.all().every(b => Math.abs(b.roll - Math.round(b.roll / 3) * 3) < .12)) land();
   }
+  const strings = () => { const l = []; for (const [i, j, d] of M.T.ropes) { const a = M.T.bones.find(b => b.id === i), b = M.T.bones.find(b => b.id === j); if (a && b && !a.sunk && !b.sunk) l.push([a, b, d]); } return l; };
   function trail() {
     if (Fx.trail()) return;
     const c = saka && !calm && TRAIL[saka.dye]; if (!c || state !== "fly" || Math.hypot(saka.vx, saka.vy) < 22 || dust.length > 120) return;
@@ -369,6 +370,7 @@
     for (const b of M.T.bones) { b.sink = 0; if (b.fx === undefined) { b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = 9; } const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
     if (r.wrong && !M.over) word = M.L.goal === "order" ? tr(r.n ? "Ещё бросок. Дальше номер {0}" : "Сейчас очередь номера {0}, остальные вернулись", M.score[0] + 1) : tr({ twins: "Асык без пары вернулся в круг", pairs: "Один не считается, он вернулся", kazan: "Мимо казана: асык вернулся в круг", rico: "Золотого тронул сақа, он вернулся", hat: "Под этой шапкой был не золотой" }[M.L.goal] || "");
     if ((M.L.goal === "twins" || M.L.goal === "pairs") && who === me()) for (const b of r.got) floats.push({ x: b.x, y: b.y, l: 1, text: "+100", c: undefined });
+    if (M.L.goal === "fold") for (const b of r.got) { Snd.out(outs++); if (who === me()) floats.push({ x: b.x, y: b.y, l: 1.1, text: "+100", c: undefined }); puff(b.x, b.y, 10, 24); }
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
     if (who === me() && !Fx.look()) {
       noteBest(r); const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
@@ -383,17 +385,17 @@
     for (const b of ghosts) { b.fade = e; b.z = e * 9; }
     if (p === 1) { for (const b of M.T.bones) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.roll = 9; b.z = 0; } ghosts = []; if (net) Online.next(); else if (M.over) { state = "wait"; t0 = clock; } else turn(); }
   }
-  const FAULT = { white: ["Белый за кругом", "Выбито {0} из {1}, но белый должен остаться в круге."], many: ["Перебор", "Вылетело {0}, а нужно было ровно {1}."], miss: ["Промах", "Выбито {0} из {1}. Здесь каждый бросок с линии должен кого-то выбить."], time: ["Время вышло", "Выбито {0} из {1}."], jug: ["Кувшин разбит", "Выбито {0} из {1}, но кувшины здесь чужие."] };
+  const FAULT = { white: ["Белый за кругом", "Выбито {0} из {1}, но белый должен остаться в круге."], many: ["Перебор", "Вылетело {0}, а нужно было ровно {1}."], miss: ["Промах", "Выбито {0} из {1}. Здесь каждый бросок с линии должен кого-то выбить."], time: ["Время вышло", "Выбито {0} из {1}."], wolf: ["Волк в загоне", "Загнано {0} из {1}, но волк прошёл в круг."], jug: ["Кувшин разбит", "Выбито {0} из {1}, но кувшины здесь чужие."] };
   function end() {
     if (M.L.goal === "one" && M.over === "lose" && !net && !bot && !day) { fails[level] = (fails[level] || 0) + 1; word = tr(fails[level] === 3 ? "Нужна подсказка? Кнопка справа вверху" : "Выбито {0} из {1}. Попробуйте ещё раз", M.score[0], M.need); return retry(); }
     state = "done"; if (Online && !net && !day && !trek && M.fault !== "time") Online.tell(); const gift = net && net.watch ? "" : played(); if (trek) return Online.trekEnd(gift); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
     const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(has).length, before = dyes();
     if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === WAY - 1 || level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3 || L.goal === "one";
     const last = level === WAY - 1 || level === LEVELS.length - 1; $("omenu").textContent = tr("Уровни");
-    $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.foe || L.name)) : M.fault ? tr(FAULT[M.fault][0]) : tr("Броски кончились");
+    $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.foe || L.name)) : M.fault ? tr(FAULT[L.goal === "fold" && M.fault === "white" ? "wolf" : M.fault][0]) : tr("Броски кончились");
     $("os").innerHTML = [1, 2, 3].map(k => star(n >= k)).join(""); $("os").hidden = !win;
     const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.goal === "one" ? "Три звезды: решите с трёх попыток." : "Три звезды: останьтесь с двумя бросками.");
-    $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr(FAULT[M.fault][1], M.score[0], M.need) : L.boss ? tr("Великан выбит: {0} из {1}.", M.score[0], M.need) : L.goal === "kazan" ? tr("В казане {0} из {1}.", M.score[0], M.need) : L.goal === "hat" ? tr("Золотой остался под шапкой.") : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
+    $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr(FAULT[L.goal === "fold" && M.fault === "white" ? "wolf" : M.fault][1], M.score[0], M.need) : L.boss ? tr("Великан выбит: {0} из {1}.", M.score[0], M.need) : L.goal === "fold" ? tr("В загоне {0} из {1}.", M.score[0], M.need) : L.goal === "kazan" ? tr("В казане {0} из {1}.", M.score[0], M.need) : L.goal === "hat" ? tr("Золотой остался под шапкой.") : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
     $("oa").hidden = save.quiet && !L.foe && !teach; $("oat").textContent = teach && win ? tr("Вот и весь секрет, балам. Дальше сам!") : Story.word(level + 1, { win, stars: n, fault: M.fault }, ++visits, kaz()); Story.face($("oaf"), win ? "talk" : "tell"); teach = 0;
     const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? level !== WAY - 1 ? menu() : (page = pageOf(WAY), save.tales.includes(END)) ? menu() : tell(END, menu) : start(level + 1)) : start(level, help); };
@@ -405,7 +407,7 @@
   const alive = () => !!M.L.ride || M.T.movers.some(m => m.orb || m.run);
   /* a bot has two tricks as well and saves them for a tight place */
   function wile() { if (!bot || !bot.tk || !tricky() || M.near) return; const me1 = M.score[1], he = M.score[0], hot = M.last || he > me1 + 1 || he >= M.need - 3, k = bot.tk.find(q => !M.used[1].includes(q) && (q !== "qar" || he > 0)); if (k && Math.random() < (hot ? .6 : .2)) wield(k); }
-  function wield(k) { if (!M.trick(k)) return; air(); if (saka) saka.k = 1.22 * (k === "dau" ? 1.4 : 1); say(tr("{0} берёт приём: {1}", foeName(), tr(TRICK[k][0]).toLowerCase()), 2600); Snd.gate(); dirty = true; }
+  function wield(k) { if (!M.trick(k)) return; air(); if (saka) saka.k = 1.22 * (M.L.saka || 1) * (k === "dau" ? 1.4 : 1); say(tr("{0} берёт приём: {1}", foeName(), tr(TRICK[k][0]).toLowerCase()), 2600); Snd.gate(); dirty = true; }
   function think() {                                  // a few milliseconds a frame, so that a slow phone doesn't stumble
     if (!ai) { ai = { n: 0, best: null }; wile(); if (alive()) M.T.at = ai.at = M.T.clk + 2.2; } ai.t = 0;
     for (const t = performance.now(); ai.n < (M.L.tries || 27) && (!ai.t || performance.now() - t < 5); ai.n++, ai.t = 1) { const a = tryAim(M.T, M.near, Math.random); if (!ai.best || a.v > ai.best.v) ai.best = a; }
@@ -541,7 +543,7 @@
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
       aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : (M.L.goal === "one" || M.tk === "dal" ? 1.7 : 1) * (24 + 34 * p)) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard && M.tk !== "dal" };
     }
-    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { fire: M.L.place === "night", kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, spot: M.L.ride ? guide.spot : null, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : M.L.rule === "ret" ? M.next : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : Object.assign({}, m, { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), off: aside })), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: (M.L.wind || M.breeze) && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, bricks: M.L.skin ? null : M.T.bricks, props: Fx.props(), under: Fx.under, snow: M.L.place === "shym", flow: calm ? null : M.L.flow, lamp: M.L.lamp ? state === "back" || state === "done" || state === "wait" || rep ? .35 : 1 : 0, caps: !rep && caps, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 }); Fx.over();
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { fire: M.L.place === "night", kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, spot: M.L.ride ? guide.spot : null, x: guide.best.x, y: M.T.lineY(M.near) } : null, ropes: M.T.ropes.length ? strings() : null, next: M.L.goal === "order" ? M.score[0] + 1 : M.L.rule === "ret" ? M.next : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : Object.assign({}, m, { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), off: aside })), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: (M.L.wind || M.breeze) && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, bricks: M.L.skin ? null : M.T.bricks, props: Fx.props(), under: Fx.under, snow: M.L.place === "shym", flow: calm ? null : M.L.flow, lamp: M.L.lamp ? state === "back" || state === "done" || state === "wait" || rep ? .35 : 1 : 0, caps: !rep && caps, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 }); Fx.over();
   }
 
   /*replay.js*/
@@ -559,7 +561,7 @@
   let newLook;
   /* The page opens with small pictures inside it. The sharp sheet of asyks and the sheet of things come right after; if they don't, the game goes on with what it has and asks again later */
   async function fine(n) {
-    try { const [a, t] = await Promise.all([loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i.decode ? i.decode().catch(() => {}) : 0)); Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); Art.things(await loadImg(GFX.show), SHOW, 1); }
+    try { const [a, t] = await Promise.all([loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i.decode ? i.decode().catch(() => {}) : 0)); Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); Art.things(await loadImg(GFX.show), SHOW, 1); Art.things(await loadImg(GFX.more), MORE, 1); newLook(); }
     catch (e) { if ((n || 0) < 6) setTimeout(() => fine((n || 0) + 1), 4000 * ((n || 0) + 1)); }
   }
   const names = Object.keys(ASSETS);

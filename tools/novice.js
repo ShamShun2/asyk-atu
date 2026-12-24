@@ -1,7 +1,7 @@
 // A beginner on a phone, and nothing more than that: looks where a straight line to an asyk is open, aims at its middle, the hand shakes.
 // It never tries a throw out in its head, unlike plain.js: that one said "passable" about levels where people got stuck (27, 37).
 // usage: node novice.js [games] [levels 1-based or all] [ways: straight,lob,curl] ; ENGINE=path takes another engine
-const { Asyk: A } = require(process.env.ENGINE || "../src/engine.js"); let s = 17; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, R = 5.6;
+const { Asyk: A } = require(process.env.ENGINE || "../src/engine.js"); let s = 17, R = 5.6; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
 const seg = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, q = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - ax - q * dx, py - ay - q * dy); };
 function room(T, x, y, b, fly) {                          // free width along the straight line, less than 0 = a stone is in the way
   const D = Math.hypot(b.x - x, b.y - y), h = Math.min(1, fly / D), sx = x + (b.x - x) * h, sy = y + (b.y - y) * h; let r = 9; if (h >= 1) return -1;
@@ -21,6 +21,8 @@ function pick(m, way) {
   // the burrows: one end lies on this side of the circle, somebody who cannot get through otherwise aims at it, or just tries it
   const G = T.gates.filter(q => q[1] > m.T.R && !m.near); if (G.length && (!ways.length || rnd() < .35)) { const q = G[Math.floor(rnd() * G.length)], x = Math.max(-24, Math.min(24, Math.round(q[0] / 8) * 8)); return { x: goal === "kazan" || q[5] ? x : XS[Math.floor(rnd() * 5)], b: { x: q[0], y: q[1] }, pow: .75 + rnd() * .25, open: 1 }; }
   const king = T.bones.find(b => b.khan); let c1 = null;
+  // the pen: a sheep goes straight on from the сақа, so one is chosen whose way leads into the circle, and it must not be hit too hard
+  if (goal === "fold") { const c = best((x, b) => beyond(x, b, 0, 0) + Math.abs(x) * .02), W = T.bones.find(b => b.white); if (c) { const l = ways.filter(w => !W || seg(W.x, W.y, w[0], y, w[1].x, w[1].y) > 9).map(w => [beyond(w[0], w[1], 0, 0), w]).sort((p, q) => p[0] - q[0]).slice(0, 4), w = l.length ? l[Math.floor(rnd() * Math.min(3, l.length))][1] : [c.x, c.b]; return { x: w[0], b: w[1], pow: .3 + rnd() * .5, open: 1 }; } }
   if (goal === "hat") { const b = rnd() < .8 ? king : T.bones[Math.floor(rnd() * T.bones.length)]; return { x: 0, b, pow, open: 1 }; }
   if (goal === "rico" && king) c1 = best((x, b) => b === king ? 99 : beyond(x, b, king.x, king.y) + Math.abs(x) * .05);
   if (goal === "kazan") { c1 = best((x, b) => Math.min(...T.pits.map(q => beyond(x, b, q[0], q[1]))) + Math.abs(x) * .03); if (c1) c1.pow = .45 + rnd() * .35; }
@@ -36,6 +38,7 @@ function pick(m, way) {
   const w = from.length ? from[Math.floor(rnd() * from.length)] : any(); return { x: w[0], b: w[1], pow, open: from.length ? 1 : 0 };
 }
 function game(L, sd, way) {
+  R = 5.6 * (L.saka || 1);
   if (L.goal === "one") { const t = puzzle(L, sd); return { w: t <= 8, t, o: t, h: 1 }; }
   const m = new A.Match(L); if (L.kinds) { m.kinds = L.kinds; m.air(); } let g = 0, t = 0, o = 0, h = 0;
   while (!m.over && g++ < 160) {
