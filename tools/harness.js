@@ -1,3 +1,4 @@
+// aim: a plain throw from the middle, the way a hand on the screen can do it
 // one copy of the real page in jsdom with a painted canvas and a hand-driven clock
 const NM = "/home/user/asyk/node_modules/", { JSDOM, VirtualConsole } = require(NM + "jsdom"), C = require(NM + "@napi-rs/canvas"), fs = require("fs");
 module.exports = async (page, w, h, url, opt = {}) => {
@@ -22,3 +23,4 @@ module.exports = async (page, w, h, url, opt = {}) => {
     async ready() { for (let i = 0; i < 400 && $("load"); i++) await P.wait(10); if ($("load")) throw Error("did not load " + errs); if (!opt.tales && win.__ui) win.__ui("save.quiet = true"); P.step(3); return P; } });
   return P.ready();
 };
+module.exports.aim = (A, m, sd = .8, tries = 40) => { let b = null; for (let i = 0; i < tries * 12 && tries; i++) { const a = A.tryAim(m.T, m.near, Math.random); if (a.x || a.cur || a.lob) continue; tries--; if (!b || a.v > b.v) b = a; } return A.shake(b, m.near, sd, Math.random); };

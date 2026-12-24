@@ -73,7 +73,7 @@
   const px = (x, y) => [(V.cx + x * V.s) / D, (V.cy + y * V.s * K) / D];
   function place() {                                   // arrows beside the сақа
     if (!M) return; const y = M.T.lineY(M.near), room = H - px(0, M.L.line)[1] - 28, side = W / 2 - 33 * V.s / D - 24 > 170, tall = side ? 46 : Math.max(32, Math.min(46, room - 6)); app.style.setProperty("--lh", tall + "px"); app.style.setProperty("--lb", (side ? 12 : Math.max(3, Math.min(12, room - tall))) + "px");      // the buttons at the bottom keep clear of the arrows
-    if (M.L.gold) { const q = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1]; for (const [id, m] of [["tr0", -1], ["tr1", 1]]) { const p = px(m * Math.min(41, (W / 2 - 34) * D / V.s), 0)[0]; $(id).style.transform = `translate(${p - 34}px,${q - 34}px)`; } }
+    if (M.L.gold) { const q = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1]; for (const [id, m] of [["tr0", -1], ["tr1", 1]]) { const p = px(m * Math.min(41, (W / 2 - 42) * D / V.s), 0)[0]; $(id).style.transform = `translate(${p - 34}px,${q - 34}px)`; } }
     [["left", -1], ["right", 1]].forEach(([id, m]) => { const p = px(m * Math.min(33, (W / 2 - 30) * D / V.s), y); $(id).style.transform = `translate(${p[0] - 24}px,${p[1] - 24}px)`; });
   }
 
@@ -133,7 +133,7 @@
   const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
   /* what the chip says while such a level is played */
   const ASK = { twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
-  function goalCard(on) { const R = on && M && M.L.rule; if (R) { show("goalc", true); $("goalt").textContent = tr(RULE[R]); $("goalp").textContent = tr(M.L.tip); return; } const k = on && M && (M.L.goal || M.L.boss && "boss" || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
+  function goalCard(on) { const R = on && M && M.L.rule; if (R) { show("goalc", true); $("goalt").textContent = tr(RULE[R]); $("goalp").textContent = tr(M.L.tip).replace(/ (\S+)$/, "\u00a0$1"); return; } const k = on && M && (M.L.goal || M.L.boss && "boss" || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
   function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
     const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
@@ -237,6 +237,7 @@
     B.append(p, picker(() => { if (state === "aim") { arm(""); knob(); } }), ok); save.tips.tk = 1; keep(); show("sheet", true); $("close").focus({ preventScroll: true });
   }
   function turn() {
+    if (Array.isArray(M.gold) && !M.shone) { M.shone = true; dress(); const [x, y] = M.gold; word = word || tr("Золотой асык! Он стоит 3 очка и не стоит на месте"); floats.push({ x, y: y - 9, l: 1.6, text: tr("Золотой асык!"), c: "#ffd76a" }); puff(x, y, 26, 40); Snd.bonus(); }
     if (net) Online.seat4(); take(); { const s = M.T.rocks.some(q => q.put); if (s !== stones) { stones = s; paint(); if (s) { for (const q of M.T.rocks) if (q.put) puff(q.x, q.y, 14, 30); Snd.rock(120); if (!calm) jolt = .6; } } }
     ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; lob = wish3 && !M.near; guide = help && M.turn === me() ? { n: 0, best: null } : null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
     saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: net && M.turn !== me() ? Online.dyeOf(M.turn) : M.turn !== me() ? foeDye() : save.dye };
@@ -308,6 +309,7 @@
     if (calm) return; const c = SHARD[kind], w = saka ? Math.atan2(saka.vy, saka.vx) : 0; for (let i = 0; i < n; i++) { const a = i % 3 ? w + (Math.random() - .5) * 1.9 : Math.random() * 6.28, s = v * (.35 + Math.random() * .8); dust.push({ x: x + (Math.random() - .5) * 3, y: y + (Math.random() - .5) * 2.4, z: 1 + Math.random() * 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 14 + Math.random() * 30, q: (kind === "bone" ? .35 : .55) + Math.random() * Math.random() * (kind === "brick" || kind === "snow" ? 1.5 : .6), a: Math.random() * 6.28, w: (Math.random() - .5) * 22, s: Math.random() * 6, o: 1.6, l: 1 + Math.random() * .5, c: c[0], d: c[1] }); }
   }
   function roll(b, dt) {
+    if (!(b.roll > -1e9)) { b.roll = 9; b.ph = b.ph || 0; b.z = b.z || 0; }      // never a throw that cannot end
     if (b.sunk) { b.sink = Math.min(1, (b.sink || 0) + dt * 4); if (b.pit) { b.x += (b.pit[0] - b.x) * Math.min(1, dt * 14); b.y += (b.pit[1] - b.y) * Math.min(1, dt * 14); } b.z = 0; b.a += dt * 9; b.roll = Math.round(b.roll / 3) * 3; return; }
     const v = Math.hypot(b.vx, b.vy), per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a);
     if (b.saka) { b.roll = v > 26 || b.fly > 0 ? b.rol : b.roll + (Math.round(b.rol / 3) * 3 - b.roll) * Math.min(1, dt * 16); if (b.fly > 0) { const u = 1 - b.fly / b.way; b.z = 1 + 4 * u * (1 - u) * b.way * .24; } else if (v > 26) { b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); } else b.z *= Math.max(0, 1 - dt * 12); }      // the rules decide how it turns over
@@ -349,7 +351,7 @@
   function land() {
     if (rep) return shown1(); const T = M.T, who = M.turn, pose = T.pose(), last = saka, hunted = T.bones.find(b => b.id === T.mark);
     for (const b of T.bones) { b.roll = Math.round(b.roll / 3) * 3; b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = b.roll; }
-    const born = M.gold, r = M.finish(); drop = r.set; if (!born && M.gold) { dress(); const [x, y] = M.gold; word = tr("Золотой асык! Он стоит 3 очка и не стоит на месте"); floats.push({ x, y: y - 9, l: 1.6, text: tr("Золотой асык!"), c: "#ffd76a" }); puff(x, y, 26, 40); setTimeout(() => Snd.bonus(), 260); }
+    const r = M.finish(); drop = r.set; dress();
     if (r.spoilt) word = tr("Белый вылетел, бросок не в счёт"); else if (r.again) word = tr("Приём сработал: ещё один бросок"); else if (M.L.rule === "ret" && r.wrong && !r.n && !M.over) word = tr("Сейчас очередь номера {0}, остальные вернулись", M.next); if (r.steal) floats.push({ x: 0, y: 8, l: 1.5, text: tr(who === me() ? "Очко соперника ваше!" : "Соперник забрал ваше очко!"), c: "#ffd76a" }); if (drop) { dress(); if (M.L.boss) { paint(); word = tr("Попал! Он меняет защиту. Осталось выбить: {0}", M.need - M.score[0]); } for (const b of M.T.bones) { b.fx = b.hx; b.fy = b.hy; b.fa = b.ha; b.fr = 9; } } ghosts = r.got.concat(last).map(b => Object.assign(b, { fade: 0 })); saka = null;
     for (const b of M.T.bones) { b.sink = 0; if (b.fx === undefined) { b.fx = b.x; b.fy = b.y; b.fa = b.a; b.fr = 9; } const tw = Math.PI * 2; b.fa = b.ha + ((((b.fa - b.ha) % tw) + tw * 1.5) % tw) - Math.PI; b.fr = 9 + ((((b.fr - 9) % 12) + 18) % 12) - 6; }
     if (r.wrong && !M.over) word = M.L.goal === "order" ? tr(r.n ? "Ещё бросок. Дальше номер {0}" : "Сейчас очередь номера {0}, остальные вернулись", M.score[0] + 1) : tr({ twins: "Асык без пары вернулся в круг", pairs: "Один не считается, он вернулся", kazan: "Мимо казана: асык вернулся в круг", rico: "Золотого тронул сақа, он вернулся", hat: "Под этой шапкой был не золотой" }[M.L.goal] || "");
