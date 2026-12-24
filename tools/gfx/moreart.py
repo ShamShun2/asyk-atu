@@ -137,6 +137,94 @@ def plate(k):
     D=lambda p:np.minimum(np.maximum(R2(p)-6.4,np.abs(p[:,2]-.55)-.55),np.hypot(R2(p)-6.4,p[:,2]-.7)-.65)*.9; bump=lambda p:.10*np.sin(R2(p)*4.)
     def mat(p,N,ao): r=R2(p); an=ang(p); s=np.abs(((an/(2*np.pi)*8)%1)-.5)*2; a=np.where((r<1.6+2.6*s)[:,None],W((.98,.86,.52)),W((.52,.20,.12)) if not k else W((.95,.60,.12))); a=np.where((r>5.4)[:,None],W((.88,.62,.24)),a); return a,.7,36,a*(.55 if k else .06)
     return render(D,mat,150,140,15.,off=(0,.5),bump=bump,**SK)
-JOBS={"baursak0":lambda:baursak(0),"baursak1":lambda:baursak(1),"kese0":lambda:kese(0),"kese1":lambda:kese(1),"icecube0":lambda:icecube(0),"icecube1":lambda:icecube(1),"ears":ears,"tramp":tramp,"stump":stump,"snowball":snowball,"balbal0":lambda:balbal(0),"balbal1":lambda:balbal(1),"leaf":leaf,"ant0":lambda:ant(0),"ant1":lambda:ant(1),"sled":sled,"ball":ball,"post":post,"keeper":glove,"gear0":lambda:gear(0),"gear1":lambda:gear(1),"hand":hand,"drake":lambda:head(0),"joint":lambda:head(1),"egg":egg,"feather":feather,"plate0":lambda:plate(0),"plate1":lambda:plate(1)}
+def star5(x,y,r):
+    """how far inside a five-pointed star: below 1 is in"""
+    a=np.arctan2(x,y); t=np.abs(((a/(2*np.pi)*5+.5)%1)-.5)*2; return np.hypot(x,y)/(r*(1-.58*t**.75))
+def cannon():
+    """a circus cannon from above, it looks up the picture"""
+    pr=lambda t:np.interp(t,[0,.1,.2,.78,.84,.9,1],[1.6,2.9,3.5,2.7,2.75,3.5,3.5]); u=lambda p:(4.8-p[:,1])/16.5
+    bar=lambda p:np.maximum(np.maximum((np.hypot(p[:,0],p[:,2]-2.6)-pr(np.clip(u(p),0,1)))*.8,np.maximum(-u(p),u(p)-1)*16.5),-np.maximum(np.hypot(p[:,0],p[:,2]-2.6)-2.1,9.4+p[:,1])); base=lambda p:np.maximum(R2(p)-6.2,np.abs(p[:,2]+1.2)-1.0); rim=lambda p:np.hypot(R2(p)-6.2,p[:,2]+.3)-.75
+    fs=[bar,base,rim]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8
+    def mat(p,N,ao):
+        i=pick(fs,p); t=u(p); a=np.tile(W((.80,.12,.12)),(len(p),1)); b=np.floor(t*7)%2; a=np.where((b==0)[:,None],W((.97,.93,.84)),a); a=np.where(((t<.21)|(t>.80))[:,None],W((.96,.70,.20)),a); a=np.where(((np.hypot(p[:,0],p[:,2]-2.6)<2.2)&(t>.9))[:,None],W((.05,.04,.05)),a)
+        an=ang(p); c=np.where((np.floor(an/(2*np.pi)*12)%2==0)[:,None],W((.10,.28,.62)),W((.98,.86,.46))); a=np.where((i==1)[:,None],c,a); a=np.where((i==2)[:,None],W((.96,.70,.20)),a); return a,.7,36,a*.08
+    return render(D,mat,150,220,15.,se=1.,off=(0,2.6),sun=norm(V(-.25,.35,.9)),relax=.7,sky=(.5,.5,.54),ground=(.3,.28,.25))
+def podium():
+    H=5.4; r1=lambda z:5.4-.16*z; D=lambda p:np.minimum(np.maximum((R2(p)-r1(p[:,2]))*.97,np.maximum(-p[:,2],p[:,2]-H)),np.minimum(np.hypot(R2(p)-r1(H),p[:,2]-H)-.5,np.hypot(R2(p)-r1(.4),p[:,2]-.4)-.5))*.85
+    def mat(p,N,ao):
+        an=ang(p); k=an/(2*np.pi)*8; c=np.floor(k)%2; a=np.where((c==0)[:,None],W((.84,.13,.12)),W((.98,.93,.82))); x=((k%1)-.5)*4.0; st=star5(x,p[:,2]-2.8,1.45)<1; a=np.where(st[:,None],np.where((c==0)[:,None],W((1,.80,.26)),W((.10,.30,.66))),a); top=p[:,2]>H-.15; r=R2(p); a=np.where((top&(r<4.3))[:,None],np.where((star5(p[:,0],-p[:,1],3.6)<1)[:,None],W((1,.80,.26)),W((.10,.30,.66))),a); g=(np.hypot(r-r1(H),p[:,2]-H)<.62)|(np.hypot(r-r1(.4),p[:,2]-.4)<.62); a=np.where(g[:,None],W((.96,.70,.20)),a); return a,.4,30,a*.05
+    return render(D,mat,130,130,13.5,off=(0,2.2),**SK)
+def jball(k):
+    R=4.6; C=V(0,0,R); M=rotx(.5+.3*k)@rotz(.6*k); D=lambda p:np.linalg.norm(p-C,axis=1)-R; A=[(.90,.16,.14),(.10,.42,.80),(.12,.62,.32)][k]
+    def mat(p,N,ao): q=(p-C)@M; an=np.arctan2(q[:,1],q[:,0]); c=np.floor(an/(2*np.pi)*6+3)%2; a=np.where((c==0)[:,None],W(A),W((.98,.95,.88))); cap=np.abs(q[:,2])>3.7; a=np.where(cap[:,None],W((1,.80,.24)),a); return a,.9,46,a*.06
+    return render(D,mat,120,120,11.,off=(0,2.6),**SK)
+def clam(k):
+    """a pearl shell; 0: open, its lid stands behind, 1: shut"""
+    def rib(p,c): a=np.arctan2(p[:,0],-(p[:,1]-c)); return np.cos(a*17)
+    low=lambda p:np.maximum(np.maximum(ell(p,(0,0,2.2),(8.2,7.2,3.4)),p[:,2]-2.6),-ell(p,(0,.2,3.4),(7.3,6.4,2.6)))
+    if k==0:
+        T=np.array([[1,0,0],[0,-.42,.907],[0,-.907,-.42]],F); lid=lambda p:(lambda q:np.maximum(np.maximum(ell(q,(0,4.8,0),(8.0,5.4,3.0)),-q[:,2]),-ell(q,(0,5.0,-.7),(7.2,4.7,2.8))))((p-V(0,-6.0,2.2))@T.T)
+    else: lid=lambda p:np.maximum(ell(p,(0,0,2.4),(8.3,7.3,5.0)),2.4-p[:,2])
+    fs=[low,lid]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.72; bump=lambda p:.30*rib(p,-7.)*(1 if k else (pick(fs,p)==0))+.12*(fbm(p*1.2,3)-.5)
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*.7,4); s=.5+.5*rib(p,-7.); a=mixc(W((.86,.44,.46)),W((1,.80,.70)),s*.6+.4*f); r=np.hypot(p[:,0],(p[:,1]+7)*.8); a=mixc(a,W((.62,.24,.42)),(.5+.5*np.sin(r*1.7))*.5)
+        if k==0: ins=((i==0)&(p[:,2]>.9)&(N[:,2]>.2)&(np.hypot(p[:,0]/7.6,p[:,1]/6.7)<1))|((i==1)&(N[:,1]>.1)); a=np.where(ins[:,None],mixc(W((.93,.86,.92)),W((1,.98,.94)),f),a)
+        e=a*.08
+        if k==0: e=np.where((ins&(i==1))[:,None],a*.55,e)
+        return a,.6,34,e
+    return render(D,mat,[190,180][k],[230,150][k],[20.,19.][k],off=(0,[7.0,2.6][k]),bump=bump,relax=.7,**SKY)
+def fish():
+    """swims to the right"""
+    body=lambda p:ell(p,(0,0,4.6),(5.6,2.0,2.9)); tail=lambda p:np.maximum(np.maximum(np.abs(p[:,1])-.35,np.abs(p[:,2]-4.6)-(-4.4-p[:,0])*.95),np.maximum(p[:,0]+4.4,-8.2-p[:,0]+.9*np.cos((p[:,2]-4.6)*1.0))); fin=lambda p:np.minimum(ell(p,(-.4,0,7.4),(2.8,.35,1.5)),ell(p,(.8,2.1,4.0),(1.5,.35,.9))); fs=[body,tail,fin]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.6
+    def mat(p,N,ao): i=pick(fs,p); s=ss(-.25,.25,np.sin(p[:,0]*1.25+.6)); a=mixc(W((1,.52,.10)),W((1,.97,.92)),s); a=np.where((i>0)[:,None],W((1,.66,.18)),a); e=np.hypot(p[:,0]-3.7,p[:,2]-5.2); a=np.where((e<.85)[:,None],W((1,1,1)),a); a=np.where((e<.48)[:,None],W((.03,.03,.05)),a); return a,.7,40,a*.12
+    return render(D,mat,170,120,17.,se=.55,off=(-1.2,3.9),relax=.7,**SKY)
+def coral():
+    rs=np.random.RandomState(3); L=[]
+    def grow(a,d,r,n):
+        b=a+d; L.append((tuple(a),tuple(b),r))
+        if n:
+            for _ in range(2 if n<3 else 3): e=norm(norm(d)+V(*(rs.rand(3)*2-1))*V(1.,.5,.3))*np.linalg.norm(d)*.82; e[2]=abs(e[2])*.9+.4; grow(b,e,r*.78,n-1)
+    grow(V(0,0,0),V(0,0,2.6),1.0,3); D=lambda p:smin(np.minimum.reduce([capsule(p,a,b,r,r*.8) for a,b,r in L]),ell(p,(0,0,0),(3.,2.4,1.4)),.6)*.8; bump=lambda p:.2*(vnoise(p*3)-.5)
+    def mat(p,N,ao): f=fbm(p*1.1,3); a=mixc(W((.78,.10,.22)),W((1,.46,.42)),f); a=mixc(a,W((1,.86,.76)),ss(6.5,10,p[:,2])*.7); return a,.2,18,a*.10
+    return render(D,mat,150,160,11.,se=.6,off=(0,3.6),bump=bump,**SKY)
+def whirl():
+    """no body, only water that turns: paint"""
+    n=260; y,x=np.mgrid[0:n,0:n]; x=(x-n/2+.5)/(n/2); y=(y-n/2+.5)/(n/2); r=np.hypot(x,y); a=np.arctan2(y,x); w=.5+.5*np.cos(3*(a+3.2*np.log(np.maximum(r,.03)))); w=w**1.6; ed=ss(1.,.72,r); im=np.zeros((n,n,4)); c=(1-r)[...,None]; im[...,:3]=np.array([.05,.24,.36])*(1-w[...,None])+np.array([.80,.98,1.])*w[...,None]; im[...,:3]*=(1-.75*ss(.34,.05,r))[...,None]; im[...,3]=ed*np.clip(.30+.55*w+.6*ss(.4,.1,r),0,.95); return im
+def doll(k):
+    """three dolls, one inside the other: ата, әже and the little one"""
+    H=[13.6,13.0,11.4][k]; pr=lambda t:np.interp(t,[0,.04,.2,.38,.52,.60,.72,.84,.94,1],[3.6,4.3,4.9,4.6,3.5,3.15,3.4,3.1,1.8,.05]); z=lambda p:p[:,2]/H; body=lambda p:np.maximum((R2(p)-pr(np.clip(z(p),0,1)))*.72,np.maximum(-p[:,2],p[:,2]-H))
+    hat=(lambda p:np.minimum(np.maximum(ell(p,(0,0,H*.86),(3.9,3.8,3.2)),H*.83-p[:,2]),np.hypot(R2(p)-3.45,p[:,2]-H*.84)-.85)) if k==0 else (lambda p:np.maximum(R2(p)-3.0,np.abs(p[:,2]-H*.91)-1.0)) if k==2 else (lambda p:np.hypot(R2(p)-3.25,p[:,2]-H*.88)-.72)
+    fs=[body,hat]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.85; seam=lambda p:np.abs(p[:,2]-H*.47)
+    bump=lambda p:-.12*ss(.16,.04,seam(p))+(np.where(pick(fs,p)==1,.35*(fbm(p*1.3,4)-.5),0) if k==0 else 0)
+    def mat(p,N,ao):
+        i=pick(fs,p); t=z(p); an=np.arctan2(p[:,0],p[:,1]); u=an*pr(np.clip(t,0,1)); h=p[:,2]; C=[(.12,.30,.56),(.70,.10,.16),(.10,.50,.34)][k]; a=np.tile(W(C),(len(p),1)); q=((an/(2*np.pi)*7)%1-.5)*3.6; o=np.hypot(q,(h-H*.24)); a=np.where(((np.abs(o-1.15)<.24)|(o<.42))[:,None],W((1,.82,.34)),a); a=np.where(((np.abs(h-H*.095)<.30)|(np.abs(h-H*.385)<.30))[:,None],W((1,.82,.34)),a)
+        a=np.where((np.abs(an)<.16)[:,None]&((t<.52)[:,None]),W((1,.90,.70)),a); hd=t>.56; face=hd&(np.hypot(u/2.15,(h-H*.715)/2.25)<1); sk=W((.93,.68,.48)); kim=hd&~face
+        if k==1: a=np.where((t>.50)[:,None],W((.98,.97,.94)),a)
+        if k!=1: a=np.where(kim[:,None],W((.86,.62,.44)) if k==0 else W((.12,.08,.06)),a)
+        a=np.where(face[:,None],sk,a); e=np.hypot((np.abs(u)-.88)/1.1,(h-H*.735)*1.05); a=np.where((face&(e<.34))[:,None],W((.05,.03,.03)),a); br=np.abs(h-(H*.735+.85-.18*np.abs(np.abs(u)-.9)))<.15; a=np.where((face&br&(np.abs(np.abs(u)-.9)<.62))[:,None],W((.92,.92,.90)) if k<2 else W((.10,.06,.05)),a)
+        ch=np.hypot(np.abs(u)-1.45,h-H*.675)<.42; a=np.where((face&ch)[:,None],W((.96,.46,.36)),a); m=np.abs(h-(H*.645+.16*u*u))<.15; a=np.where((face&m&(np.abs(u)<.72))[:,None],W((.68,.14,.12)),a)
+        if k==0: bd=(np.abs(u)<1.9-.0*h)&(h<H*.665)&(h>H*.50+.45*u*u)&(np.hypot(u,(h-H*.655)*1.6)>.42); a=np.where(bd[:,None],W((.97,.97,.95)),a)
+        if k==0: a=np.where((i==1)[:,None],mixc(W((.30,.17,.09)),W((.56,.35,.19)),fbm(p*1.5,3)),a)
+        if k==1: a=np.where((i==1)[:,None],W((.99,.98,.95)),a)
+        if k==2: a=np.where((i==1)[:,None],np.where((np.abs(((an/(2*np.pi)*8)%1)-.5)*2+np.abs(h-H*.91)*.9<.75)[:,None],W((1,.84,.36)),W((.64,.08,.12))),a)
+        return a,.55 if k!=0 else .4,38,a*.06
+    return render(D,mat,120,180,12.5,se=.5,off=(0,5.6),bump=bump,**SK)
+def loco():
+    """a toy engine, it goes to the right"""
+    wh=lambda p:np.minimum.reduce([np.maximum(np.hypot(p[:,0]-x,p[:,2]-1.5)-1.5,np.abs(np.abs(p[:,1])-2.7)-.45) for x in (-3.2,.2,3.4)]); base=lambda p:rbox(p,(0,0,2.5),(5.4,2.4,.7),.25); boil=lambda p:np.maximum(np.hypot(p[:,1],p[:,2]-4.9)-2.0,np.abs(p[:,0]-1.9)-3.3); cab=lambda p:rbox(p,(-3.4,0,5.4),(1.9,2.4,2.8),.25); roof=lambda p:rbox(p,(-3.4,0,8.5),(2.5,2.9,.4),.3); chim=lambda p:np.maximum(np.hypot(p[:,0]-3.7,p[:,1])-(.65+.45*ss(7.6,8.6,p[:,2])),np.abs(p[:,2]-7.5)-1.4); nose=lambda p:np.maximum(np.hypot(p[:,1],p[:,2]-4.9)-1.5,np.abs(p[:,0]-5.4)-.4)
+    fs=[wh,base,boil,cab,roof,chim,nose]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.85
+    def mat(p,N,ao): i=pick(fs,p); a=np.stack([W((1,.78,.22)),W((.12,.26,.56)),W((.86,.14,.12)),W((.14,.44,.76)),W((.86,.14,.12)),W((.16,.18,.24)),W((1,.80,.30))]).reshape(-1,3)[i]; b=(i==2)&(np.abs((p[:,0]-.4)%2.6-1.3)<.22); a=np.where(b[:,None],W((1,.80,.30)),a); w=(i==3)&(np.abs(p[:,0]+3.4)<1.05)&(np.abs(p[:,2]-6.3)<1.05); a=np.where(w[:,None],W((1,.95,.72)),a); c=(i==0)&(np.minimum.reduce([np.hypot(p[:,0]-x,p[:,2]-1.5) for x in (-3.2,.2,3.4)])<.55); a=np.where(c[:,None],W((.80,.12,.10)),a); return a,.6,36,a*.08
+    return render(D,mat,150,130,14.,se=.6,off=(0,3.6),relax=.75,**SKY)
+def wagon(k):
+    wh=lambda p:np.minimum.reduce([np.maximum(np.hypot(p[:,0]-x,p[:,2]-1.5)-1.5,np.abs(np.abs(p[:,1])-2.7)-.45) for x in (-2.6,2.6)]); box=lambda p:np.maximum(rbox(p,(0,0,4.0),(4.7,2.6,2.0),.25),-rbox(p,(0,0,5.6),(4.2,2.1,2.2),.2)); load=lambda p:np.minimum.reduce([ell(p,(x,y,5.6),(1.6,1.4,1.4)) for x,y in ((-2.6,.5),(0,-.5),(2.5,.6))]); fs=[wh,box,load]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.85
+    def mat(p,N,ao): i=pick(fs,p); C=[(.14,.60,.34),(.96,.62,.14)][k]; a=np.stack([W((.86,.14,.12)),W(C),W((.96,.88,.72))]).reshape(-1,3)[i]; b=(i==1)&(np.abs(p[:,2]-4.0)<.5); a=np.where(b[:,None],W((1,.95,.82)),a); return a,.5,32,a*.08
+    return render(D,mat,140,110,13.,se=.6,off=(0,3.0),relax=.75,**SKY)
+def cube(k):
+    """a wooden block of a child"""
+    M=rotz([.42,-.36][k]); q=lambda p:(p-V(0,0,4.2))@M; D=lambda p:rbox(q(p),(0,0,0),(4.2,4.2,4.2),.7)*.95; bump=lambda p:.10*(fbm(q(p)*V(.4,2.5,2.5),4)-.5)
+    def mat(p,N,ao):
+        c=q(p); n=N@M; A=np.abs(n); f=np.argmax(A,1); u=np.where(f==0,c[:,1],c[:,0]); v=np.where(f==2,c[:,1],c[:,2]); wood=mixc(W((.80,.56,.30)),W((.97,.80,.54)),fbm(c*V(.5,2.4,2.4),4)); e=np.maximum(np.abs(u),np.abs(v)); col=np.stack([W((.86,.16,.14)),W((.12,.42,.76)),W((.98,.76,.20))]).reshape(-1,3)[(f+k)%3]; a=np.where((e>3.1)[:,None],col,wood); s=np.where(f==0,np.abs(np.hypot(u,v)-1.5)<.42,np.where(f==1,star5(u,v,2.3)<1,(np.abs(np.abs(u)-np.abs(v))<.62)&(e<2.1))); a=np.where((s&(e<=2.9))[:,None],col,a); return a,.25,22,a*.05
+    return render(D,mat,140,150,15.,off=(0,3.2),bump=bump,**SK)
+JOBS={"cannon":cannon,"podium":podium,"jball0":lambda:jball(0),"jball1":lambda:jball(1),"jball2":lambda:jball(2),"clam0":lambda:clam(0),"clam1":lambda:clam(1),"fish":fish,"coral":coral,"whirl":whirl,"doll0":lambda:doll(0),"doll1":lambda:doll(1),"doll2":lambda:doll(2),"tloco":loco,"twagon1":lambda:wagon(0),"twagon2":lambda:wagon(1),"cube0":lambda:cube(0),"cube1":lambda:cube(1),"baursak0":lambda:baursak(0),"baursak1":lambda:baursak(1),"kese0":lambda:kese(0),"kese1":lambda:kese(1),"icecube0":lambda:icecube(0),"icecube1":lambda:icecube(1),"ears":ears,"tramp":tramp,"stump":stump,"snowball":snowball,"balbal0":lambda:balbal(0),"balbal1":lambda:balbal(1),"leaf":leaf,"ant0":lambda:ant(0),"ant1":lambda:ant(1),"sled":sled,"ball":ball,"post":post,"keeper":glove,"gear0":lambda:gear(0),"gear1":lambda:gear(1),"hand":hand,"drake":lambda:head(0),"joint":lambda:head(1),"egg":egg,"feather":feather,"plate0":lambda:plate(0),"plate1":lambda:plate(1)}
 if __name__=="__main__":
     for n in sys.argv[2:]: a=JOBS[n](); img(a).save(f"{sys.argv[1]}/{n}.png"); print(n,flush=True)

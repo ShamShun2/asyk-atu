@@ -124,13 +124,13 @@
     const LA = LANDS[place], cloth = place === "felt" || place === "nauryz" || !!(LA && LA.cloth), { w, h, s, cx, cy } = view, c = mk(w, h), g = c.getContext("2d"), P = LA ? LA.sky : SKY[place], rnd = rng(77);
     const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
     let q = g.createRadialGradient(cx, cy + 8 * s, 5 * s, cx, cy + 8 * s, far * 1.02);
-    q.addColorStop(0, P.a); q.addColorStop(.42, P.b); q.addColorStop(1, P.c); g.fillStyle = q; g.fillRect(0, 0, w, h);
+    q.addColorStop(0, P.a); q.addColorStop(.42, P.b); q.addColorStop(1, P.c); if (!X.only) { g.fillStyle = q; g.fillRect(0, 0, w, h); }
     const X0 = -cx / s, X1 = (w - cx) / s, Y0 = -cy / s / K, Y1 = (h - cy) / s / K;
     const at = f => { g.save(); g.translate(cx, cy); g.scale(s, s * K); f(); g.restore(); };
     const area = (X1 - X0) * (Y1 - Y0);
 
     const env = { X0, X1, Y0, Y1, R, area, rnd, has, pic: (n, x, y, u, sh, flip) => { if (!has(n)) return false; if (sh) env.shade(x + sh * .1, y, sh); g.globalAlpha = 1; put(g, n, x, y, u, K, flip); return true; }, shade: (x, y, q) => { g.globalAlpha = .85; g.drawImage(shadow, x - q * .85, y - q * .4, q * 2.1, q * .95); g.globalAlpha = 1; }, tree: (n, x, y, h) => { const two = has(n + 0); if (!two && !has(n)) return false; env.shade(x + h * .14, y, h * .5); put(g, n + (two ? rnd() < .5 ? 1 : 0 : ""), x, y, h / 25, K); return true; }, clay: (x, y, u) => has("brick0") && (put(g, "bricksh", x, y, u, K), put(g, "brick" + some(x * 9, y * 9, 3), x, y, u, K), true) }, T = LA && brush(g, env);
-    at(() => {                                       // surface texture
+    if (X.only) { if (LA && LA.isle) at(() => LA.isle(g, env, T)); } else at(() => {                                       // surface texture
       g.lineCap = "round";
       if (cloth) {
         for (let i = 0; i < area * .55; i++) {
@@ -255,17 +255,19 @@
       if (place === "baikonur") {                      // the launch pad: stripes round the circle
         g.lineWidth = 1.6; g.setLineDash([3.2, 3.2]); g.strokeStyle = "rgba(255,200,69,.9)"; g.beginPath(); g.arc(0, 0, R + 2.6, 0, TAU); g.stroke(); g.lineDashOffset = 3.2; g.strokeStyle = "rgba(10,13,24,.85)"; g.beginPath(); g.arc(0, 0, R + 2.6, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
       }
-      if (lineY) {                                     // where you throw from
+      if (lineY) line(lineY);
+    });
+    function line(lineY) {                             // where you throw from
         const L = 34, lg = g.createLinearGradient(-L, 0, L, 0), col = place === "ice" ? "255,120,100" : "248,236,208";
         lg.addColorStop(0, `rgba(${col},0)`); lg.addColorStop(.25, `rgba(${col},.75)`); lg.addColorStop(.75, `rgba(${col},.75)`); lg.addColorStop(1, `rgba(${col},0)`);
         g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = .8; g.beginPath(); g.moveTo(-L * .7, lineY + .5); g.lineTo(L * .7, lineY + .5); g.stroke();
         g.strokeStyle = lg; g.lineWidth = .7; g.beginPath(); g.moveTo(-L, lineY); g.lineTo(L, lineY); g.stroke();
-      }
-    });
+    }
+    if (X.only) return c; if (X.isles && lineY) at(() => { g.lineCap = "round"; line(lineY); });
 
     at(() => {
       for (const [y0, y1, push] of X.flow || []) if (place === "qumyr") trodden(g, X0, X1, y0, y1); else river(g, X0, X1, y0, y1, push, rng(17));
-      for (const [x, y, r] of X.pits || []) pit(g, x, y, r, X.pot);
+      for (const [x, y, r] of X.pits || []) (LA && LA.pit ? LA.pit(g, x, y, r, T, env) : pit(g, x, y, r, X.pot));
       (X.gates || []).forEach((q, i) => { hole(g, q[0], q[1], q[4], GATE[i % 3]); hole(g, q[2], q[3], q[4], GATE[i % 3]); });
       for (const [x, y, r, sort] of X.pools || []) {   // puddles, sheets of ice, sand
         const edge = (k, dy) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60 * TAU, q = r * k * (1 + .09 * Math.sin(t * 2 + x) + .07 * Math.sin(t * 3 + y) + .04 * Math.sin(t * 5)); g.lineTo(x + Math.cos(t) * q * 1.12, y + dy + Math.sin(t) * q * .9); } g.closePath(); };
@@ -538,11 +540,27 @@
     g.fillStyle = "rgba(255,255,255,.32)"; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fill(); g.restore();
   }
 
+  /* circles that lie apart or float: each one is painted once, with the cloud under it, and then only moved */
+  let isles = {}, isleKey = ""; function isle(place, r, V) {
+    const key = place + V.s + "." + V.w; if (key !== isleKey) { isleKey = key; isles = {}; } if (isles[r]) return isles[r]; const m = (r + 26) * V.s, w = Math.ceil(m * 2), h = Math.ceil(m * 2 * K);
+    return isles[r] = ground(place, { w, h, s: V.s, cx: w / 2, cy: h / 2 }, r, [], 0, { only: 1 });
+  }
+  /* what moves over a field and has a picture of its own: balls of a juggler, fish, a toy train; a falling star draws its tail behind it */
+  const PIC = { fish: 4.1, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
+    const s = V.s, way = m.run ? Math.sign(m.run) : m.orb ? (-Math.sin(D.clk * m.w + m.ph) * m.w >= 0 ? 1 : -1) : 1;
+    if (m.pic === "meteor") {
+      const a = m.run ? [way, 0] : [-Math.sin(D.clk * m.w + m.ph) * Math.sign(m.w), Math.cos(D.clk * m.w + m.ph) * Math.sign(m.w) * K], n = 13; g.save(); g.globalCompositeOperation = "lighter"; for (let i = n; i >= 0; i--) { const d = i * m.r * .62 * s, px = x - a[0] * d, py = y - a[1] * d - 1.5 * s, q = m.r * (1.5 - i * .085) * s, e = g.createRadialGradient(px, py, 0, px, py, q); e.addColorStop(0, i < 2 ? "rgba(255,250,220,.75)" : `rgba(255,${190 - i * 7},90,${.42 - i * .028})`); e.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = e; g.beginPath(); g.arc(px, py, q, 0, TAU); g.fill(); } g.restore();
+      if (has("star")) turn(g, "star", x, y - 1.5 * s, m.r / 2.7 * s, D.calm ? 0 : D.clk * 3 * way); return;
+    }
+    if (!has(m.pic)) return; const hop = D.calm ? 0 : m.pic === "fish" ? Math.sin(D.clk * 5 + m.ph) * .7 * s : m.pic[0] === "j" ? Math.abs(Math.sin(D.clk * 4 + m.ph)) * 3 * s : 0;
+    g.globalAlpha = .75; g.drawImage(shadow, x - m.r * 1.4 * s, y - m.r * .55 * s, m.r * 3.2 * s, m.r * 1.8 * s); g.globalAlpha = 1; put(g, m.pic, x, y + m.r * .75 * s - hop, m.r / (PIC[m.pic] || 4.6) * s, 1, way < 0);
+  }
+
   function scene(g, V, bg, D) {
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, D.shake || 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, D.shake || 0, 0); if (D.isles) for (const [x, y, r] of D.isles) { const c = isle(D.place, r, V); g.drawImage(c, V.cx + x * V.s - c.width / 2 + (D.shake || 0), V.cy + y * V.s * K - c.height / 2); }
     const X = b => V.cx + b.x * V.s + (D.shake || 0), Y = b => V.cy + b.y * V.s * K;
     if (D.fire && has("flame0")) { const [fx, fy] = hearth(V, D.R); put(g, "flame" + (D.calm ? 4 : Math.floor(D.time * 9) % 10), fx + (D.shake || 0), fy, V.s); }
-    if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; g.beginPath(); g.arc(0, 0, (D.rim || D.R) * V.s, 0, TAU); g.stroke(); g.restore(); g.globalAlpha = 1; }
+    if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; for (const [x, y, r] of D.isles || [[0, 0, D.rim || D.R]]) { g.beginPath(); g.arc(x * V.s, y * V.s, r * V.s, 0, TAU); g.stroke(); } g.restore(); g.globalAlpha = 1; }
     if (D.rim && D.rim < D.R - .1) {                   // the circle has become narrower: the outer part is dark now
       g.save(); g.translate(V.cx + (D.shake || 0), V.cy); g.scale(1, K); g.fillStyle = "rgba(12,4,18,.5)"; g.beginPath(); g.arc(0, 0, D.R * V.s, 0, TAU); g.arc(0, 0, D.rim * V.s, 0, TAU, true); g.fill();
       g.lineWidth = 3.4 * V.s; g.strokeStyle = "rgba(255,200,69,.28)"; g.beginPath(); g.arc(0, 0, D.rim * V.s, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = "#ffd76a"; g.stroke(); g.restore();
@@ -563,9 +581,9 @@
     if (D.bricks && D.bricks.length) { const l = D.bricks.slice().sort((a, b) => a.y - b.y); for (const part of [1, 0]) for (const r of l) brick(g, V.cx + r.x * V.s, Y(r), r.r * V.s, D.snow, part); }
     const P = D.props || [], blob = p => { g.globalAlpha = .8 * (p.al == null ? 1 : p.al); g.drawImage(shadow, X(p) - p.sh * .46 * V.s, Y(p) - p.sh * .30 * V.s, p.sh * 1.16 * V.s, p.sh * .68 * V.s); g.globalAlpha = 1; }; for (const p of P) if (p.flat && has(p.n)) { if (p.sh) blob(p); g.globalAlpha = p.al == null ? 1 : p.al; if (p.turn == null) put(g, p.n, X(p), Y(p), p.u * V.s, 1, p.flip); else turn(g, p.n, X(p), Y(p), p.u * V.s, p.turn, K); g.globalAlpha = 1; }
     if (D.under) D.under(g); for (const p of P) if (!p.flat && p.sh) blob(p);
-    for (const b of L) { if (b.sunk && !b.pit || b.dumb && !b.help || b.ball || D.egg && b.white) continue; g.globalAlpha = 1; if ((b.fade || 0) < .99 && !b.sink) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
+    for (const b of L) { if (b.sunk && !b.pit || b.dumb && !b.help || b.ball || b.nest !== undefined || D.egg && b.white) continue; g.globalAlpha = 1; if ((b.fade || 0) < .99 && !b.sink) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     const tall = P.filter(p => !p.flat && has(p.n)).sort((a, b) => a.y - b.y); let nt = 0; const stand = y => { while (nt < tall.length && tall[nt].y <= y) { const p = tall[nt++]; if (p.draw) { p.draw(g, V, X, Y); continue; } g.globalAlpha = p.al == null ? 1 : p.al; if (p.turn) turn(g, p.n, X(p), Y(p) - (p.z || 0) * V.s, p.u * V.s, p.turn); else put(g, p.n, X(p), Y(p) - (p.z || 0) * V.s, p.u * V.s, 1, p.flip); g.globalAlpha = 1; } };
-    for (const b of L) { stand(b.y); if (b.sunk && !b.pit || b.dumb && !b.help || b.ball || D.egg && b.white) continue; const q = b.sink || 0; g.globalAlpha = (1 - (b.fade || 0)) * (1 - q * q); if (g.globalAlpha < .01) continue; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k * (1 - q * .55), b.dye, b.z); if (b.boom && !b.fade) fuse(g, X(b), Y(b) - (b.z || 0) * V.s * .7, V.s, D.calm ? 0 : D.time + b.id); }
+    for (const b of L) { stand(b.y); if (b.sunk && !b.pit || b.dumb && !b.help || b.ball || b.nest !== undefined || D.egg && b.white) continue; const q = b.sink || 0; g.globalAlpha = (1 - (b.fade || 0)) * (1 - q * q); if (g.globalAlpha < .01) continue; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k * (1 - q * .55), b.dye, b.z); if (b.boom && !b.fade) fuse(g, X(b), Y(b) - (b.z || 0) * V.s * .7, V.s, D.calm ? 0 : D.time + b.id); }
     stand(1e9); g.globalAlpha = 1;
     if (D.ropes) for (const [a, b, l] of D.ropes) {   // a rope between two asyks: the looser, the more it bends
       const ax = X(a), ay = Y(a) - (a.z || 0) * V.s * .8, bx = X(b), by = Y(b) - (b.z || 0) * V.s * .8, d = Math.hypot(a.x - b.x, a.y - b.y), w = Math.sqrt(Math.max(0, l * l - d * d)) * .42 * (a.id & 1 ? 1 : -1) * V.s, n = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / n * w, ny = (bx - ax) / n * w * K, way = (o = 0) => { g.beginPath(); g.moveTo(ax + o, ay + o); g.bezierCurveTo(ax + (bx - ax) * .3 + nx + o, ay + (by - ay) * .3 + ny + o, ax + (bx - ax) * .7 - nx * .7 + o, ay + (by - ay) * .7 - ny * .7 + o, bx + o, by + o); g.stroke(); };
@@ -581,7 +599,7 @@
     if (D.caps && D.caps.down > 0) for (const b of L) if (b.home && !b.fade && !b.out && !b.touched) { g.globalAlpha = Math.min(1, D.caps.down * 3); cap(g, X(b), Y(b), V.s, (1 - D.caps.down) * 26); g.globalAlpha = 1; }
     if (D.lamp) lamp(g, V, D.R, 1.05 + Math.sin(D.clk * (D.calm ? .35 : .8)) * .62, D.lamp);
     if (D.mist > 0) { fog(g, V, D.R, D.mist); if (D.faint) for (const b of D.bones) if (b.home) { g.globalAlpha = .3 * D.mist; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k, b.dye, 0); } g.globalAlpha = 1; }
-    for (const m of (D.movers || []).some(m => m.coil) ? D.movers.slice().sort((a, b) => a.y - b.y) : D.movers || []) if (m.coil) { const q = m.head ? "drake" : "joint", u = m.r * (m.head ? .30 : .21) * V.s; if (!has(q)) continue; g.globalAlpha = .75; g.drawImage(shadow, X(m) - m.r * 1.5 * V.s, Y(m) - m.r * .7 * V.s, m.r * 3.4 * V.s, m.r * 2 * V.s); g.globalAlpha = 1; put(g, q, X(m), Y(m) + m.r * .8 * V.s - (D.calm ? 0 : Math.abs(Math.sin(D.clk * 5 + m.ph)) * .8 * V.s), u, 1); } else if (m.keeper && has("keeper")) { g.globalAlpha = .75; g.drawImage(shadow, X(m) - m.r * 1.5 * V.s, Y(m) - m.r * .5 * V.s, m.r * 3.4 * V.s, m.r * 1.8 * V.s); g.globalAlpha = 1; put(g, "keeper", X(m), Y(m) + m.r * .7 * V.s - (D.calm ? 0 : Math.abs(Math.sin(D.clk * 7)) * 1.1 * V.s), m.r * .235 * V.s, 1); } else if (m.pend && has("gear1")) { const px = V.cx, py = V.cy + (m.y - 46) * V.s * K; g.lineCap = "round"; for (const [c, w] of [["rgba(0,0,0,.35)", 2.6], ["#7a4d1c", 1.9], ["#ffd98a", .7]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); g.moveTo(px, py); g.lineTo(X(m), Y(m)); g.stroke(); } g.globalAlpha = .8; g.drawImage(shadow, X(m) - m.r * 1.3 * V.s, Y(m) - m.r * .8 * V.s, m.r * 3 * V.s, m.r * 2.4 * V.s); g.globalAlpha = 1; turn(g, "gear1", X(m), Y(m), m.r / 8.5 * V.s, D.calm ? 0 : m.x * .1, K); } else if (m.orb || m.run) mover(g, X(m), Y(m), m.r * V.s, m, m.run ? Math.sign(m.run) : m.y > m.orb[1] ? -1 : 1, D.clk, D.calm, m.orb && !m.off ? [X({ x: m.orb[0] }), Y({ y: m.orb[1] })] : null, m.wagon && !D.movers.some(q => q.wagon && (q.ph - m.ph) * m.run > 0)); else if (m.ram) ram(g, X(m), Y(m), m.r * V.s, Math.cos(D.clk * m.w + m.ph) < 0 ? -1 : 1, m.x * .62, D.calm); else tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
+    for (const m of (D.movers || []).some(m => m.coil) ? D.movers.slice().sort((a, b) => a.y - b.y) : D.movers || []) if (m.pic) moved(g, V, m, X(m), Y(m), D); else if (m.coil) { const q = m.head ? "drake" : "joint", u = m.r * (m.head ? .30 : .21) * V.s; if (!has(q)) continue; g.globalAlpha = .75; g.drawImage(shadow, X(m) - m.r * 1.5 * V.s, Y(m) - m.r * .7 * V.s, m.r * 3.4 * V.s, m.r * 2 * V.s); g.globalAlpha = 1; put(g, q, X(m), Y(m) + m.r * .8 * V.s - (D.calm ? 0 : Math.abs(Math.sin(D.clk * 5 + m.ph)) * .8 * V.s), u, 1); } else if (m.keeper && has("keeper")) { g.globalAlpha = .75; g.drawImage(shadow, X(m) - m.r * 1.5 * V.s, Y(m) - m.r * .5 * V.s, m.r * 3.4 * V.s, m.r * 1.8 * V.s); g.globalAlpha = 1; put(g, "keeper", X(m), Y(m) + m.r * .7 * V.s - (D.calm ? 0 : Math.abs(Math.sin(D.clk * 7)) * 1.1 * V.s), m.r * .235 * V.s, 1); } else if (m.pend && has("gear1")) { const px = V.cx, py = V.cy + (m.y - 46) * V.s * K; g.lineCap = "round"; for (const [c, w] of [["rgba(0,0,0,.35)", 2.6], ["#7a4d1c", 1.9], ["#ffd98a", .7]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); g.moveTo(px, py); g.lineTo(X(m), Y(m)); g.stroke(); } g.globalAlpha = .8; g.drawImage(shadow, X(m) - m.r * 1.3 * V.s, Y(m) - m.r * .8 * V.s, m.r * 3 * V.s, m.r * 2.4 * V.s); g.globalAlpha = 1; turn(g, "gear1", X(m), Y(m), m.r / 8.5 * V.s, D.calm ? 0 : m.x * .1, K); } else if (m.orb || m.run) mover(g, X(m), Y(m), m.r * V.s, m, m.run ? Math.sign(m.run) : m.y > m.orb[1] ? -1 : 1, D.clk, D.calm, m.orb && !m.off ? [X({ x: m.orb[0] }), Y({ y: m.orb[1] })] : null, m.wagon && !D.movers.some(q => q.wagon && (q.ph - m.ph) * m.run > 0)); else if (m.ram) ram(g, X(m), Y(m), m.r * V.s, Math.cos(D.clk * m.w + m.ph) < 0 ? -1 : 1, m.x * .62, D.calm); else tumble(g, X(m), Y(m), m.r * V.s, m.x / m.r, Math.abs(Math.sin(m.x * .22)) * 1.6 * V.s);
     for (const p of D.dust || []) { g.globalAlpha = Math.min(1, p.l * p.o); if (p.n) { if (has(p.n)) turn(g, p.n, V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, p.a); continue; } if (p.q) { chip(g, V.cx + p.x * V.s, V.cy + p.y * V.s * K, p.z * V.s, p); continue; } g.fillStyle = p.c; g.beginPath(); g.arc(V.cx + p.x * V.s, V.cy + p.y * V.s * K - p.z * V.s, p.r * V.s, 0, TAU); g.fill(); }
     if (D.wave > 0 && D.wave < 1) {                    // the Caspian runs over the field and draws back
       const e = Math.sin(D.wave * Math.PI), y0 = V.cy + (-D.R - 8 + e * (2 * D.R + 14)) * V.s * K, path = (d, al, col) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, y0 + d); for (let x = 0; x <= V.w + 12; x += 12) { const u = x / V.s; g.lineTo(x, y0 + d + (Math.sin(u * .12 + D.time * 3) * 2 + Math.sin(u * .31 - D.time * 2) * .8) * V.s); } g.lineTo(V.w, 0); g.fill(); };
