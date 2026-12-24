@@ -6,14 +6,14 @@
     const dyesOf = p => DYE.filter(d => price(d[0]) || d[4] || d[5] ? p.owned.includes(d[0]) : d[3] ? p.run >= d[3] : d[1] <= p.stars), KINDS5 = { duel: "Дуэль", team: "Двое на двое", cup: "Турнир" }, kindName = k => tr(KINDS5[k] || Arc.names[k] && Arc.names[k][0] || "Дуэль");
     /* a card that comes back exactly as it was */
     const stash = () => { if ($("net").hidden) return null; const t = $("nt").textContent, k = $("nb").dataset.k, kids = [...$("nb").childNodes], f = shut, u = up, y = $("net").scrollTop; return () => { cards++; $("nt").textContent = t; $("nb").replaceChildren(...kids); if (k) $("nb").dataset.k = k; else delete $("nb").dataset.k; shut = f; up = u; show("net", true); $("net").scrollTop = y; if (k === "cup" && cup) watch(); if (net && net.view) wantPal(net.view); }; };
-    const under = (back, kids) => back ? [...kids, el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); back(); }))] : kids, closing = back => { if (back) deeper(back); };
+    const under = (back, kids) => back ? [...kids, backTo(back)] : kids, closing = back => { if (back) deeper(back); };
     const nameBtn = (name, ref, cls) => el("button", { cls: "nm " + (cls || ""), "aria-label": tr("Профиль: {0}", name), on: () => { Snd.tap(); profile(ref, stash()); } }, name);
 
     /* what others will see, before anything is shown */
     function intro(then, back) {
-      let open1 = id.open || 1; const seg = el("div", { cls: "seg" }), tip = el("p", { cls: "ask" }), pick = n => { open1 = n; seg.replaceChildren(...["Все, с кем играю", "Только друзья"].map((t, i) => el("button", { text: t, "aria-pressed": String(n === i + 1), on: () => { press1(); pick(i + 1); } }))); tip.textContent = tr(n === 1 ? "Профиль откроет тот, с кем вы играли, и тот, у кого есть ваша ссылка или код." : "Остальные увидят только имя и смогут отправить заявку."); }; pick(open1);
+      let open1 = id.open || 1; const tip = el("p", { cls: "ask" }), pick = n => { open1 = n; tip.textContent = tr(n === 1 ? "Профиль откроет тот, с кем вы играли, и тот, у кого есть ваша ссылка или код." : "Остальные увидят только имя и смогут отправить заявку."); }; pick(open1);
       card("Что увидят другие", under(back, [el("ul", { cls: "sees" }, ...[["Видно", "Имя, сақа, звёзды и уровни, победы, звание и коллекция."], ["Видно друзьям", "Что вы сейчас в игре и ваш счёт друг с другом."], ["Видит автор игры", "Кто заходил и во что играл, без почты."], ["Не видит никто", "Почту, монеты и сколько асыков в мешочке."]].map(([a, b]) => el("li", {}, el("p", {}, el("b", { text: a }), el("span", { text: b }))))),
-        ...nameBox(), el("p", { cls: "ask", text: "Имя видят все, с кем вы играете. Лучше прозвище, без фамилии, телефона и школы." }), el("label", { text: "Кто видит профиль" }), seg, tip, act(big(id.open ? "Сохранить" : "Открыть профиль"), async () => { if (!named()) return; const r = await call("profset", { name: id.name, open: open1, me: brief() }); if (!r.ok) return oops(r.error); mineIs(r.prof); then ? then() : cabinet(); }), id.open && el("p", { cls: "gap" }), id.open && soft("Удалить профиль и друзей", () => { Snd.tap(); dropAll(); })])); closing(back);
+        ...nameBox(), el("p", { cls: "ask", text: "Имя видят все, с кем вы играете. Лучше прозвище, без фамилии, телефона и школы." }), el("label", { text: "Кто видит профиль" }), choice(["Все, с кем играю", "Только друзья"], open1 - 1, i => pick(i + 1)), tip, act(big(id.open ? "Сохранить" : "Открыть профиль"), async () => { if (!named()) return; const r = await call("profset", { name: id.name, open: open1, me: brief() }); if (!r.ok) return oops(r.error); mineIs(r.prof); then ? then() : cabinet(); }), id.open && el("p", { cls: "gap" }), id.open && soft("Удалить профиль и друзей", () => { Snd.tap(); dropAll(); })])); closing(back);
     }
     function mineIs(p) { prof = p; id.open = p.open; if (p.name && p.name !== "Игрок" && !p.blank) id.name = p.name; keepId(); }
     function dropAll() { card("Удалить профиль?", [el("p", { text: "Профиль, друзья, заявки и список заблокированных удалятся насовсем. Звёзды, монеты и коллекция останутся." }), act(big("Удалить насовсем"), async () => { const r = await call("profdel"); if (!r.ok) return oops(r.error); prof = pals4 = null; delete id.open; delete id.pn; delete id.asks; keepId(); cabinet(); }), el("div", { cls: "two" }, soft("Оставить", () => { Snd.tap(); cabinet(); }))]); deeper(cabinet); }
@@ -55,7 +55,7 @@
     async function ask4(ref, back, then) {
       const r = await call("palask", Object.assign({ me: brief() }, ref)); if (r.need) return intro(() => { back ? back() : show("net", false); ask4(ref, back, then); }, back); if (!r.ok) return oops(r.error); if (r.prof.rel === "yes") { Snd.bonus(); id.pn = (id.pn || 0) + 1; keepId(); } then(r.prof);
     }
-    function sure4(title, text, yes, f, back) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); back(); }))]); deeper(back); }
+    function sure4(title, text, yes, f, back) { card(title, [el("p", { text }), act(big(yes), f), backTo(back)]); deeper(back); }
     const block4 = (ref, name, back) => sure4("Заблокировать?", tr("{0} не увидит ваш профиль, не сможет звать вас и отправлять заявки, и «Найти игру» вас не сведёт. Разблокировать можно в «Друзьях».", name), "Заблокировать", async () => { const r = await call("block", ref); if (!r.ok) return oops(r.error); heard4(r.pals); friends(); }, back);
 
     /* the list of friends */
@@ -78,15 +78,15 @@
 
     /* playing together: a game is made, the friend is called into it */
     function play4(f, back) {
-      const go = k => act(soft(kindName(k)), () => make4(f, k, back)); card(tr("Играть: {0}", f.name), [el("p", { text: "Во что? Друг увидит приглашение в игре. Если его сейчас нет, отправьте ему ссылку из следующего окна." }), el("div", { cls: "grid2" }, ...["duel", "kokpar", "qamal", "eki", "team", "cup"].map(go)), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); back(); }))]); deeper(back);
+      const go = k => act(soft(kindName(k)), () => make4(f, k, back)); card(tr("Играть: {0}", f.name), [el("p", { text: "Во что? Друг увидит приглашение в игре. Если его сейчас нет, отправьте ему ссылку из следующего окна." }), el("div", { cls: "grid2" }, ...["duel", "kokpar", "qamal", "eki", "team", "cup"].map(go)), backTo(back)]); deeper(back);
     }
     async function make4(f, k, back) {
       if (k === "cup") {
-        let c = id.cup && cup && cup.code === id.cup ? cup : null; if (id.cup && !c) { const r = await call("cup", { code: id.cup }); if (r.ok) c = r.cup; else if (r.lost) return oops(r.error); } if (c && c.phase === "play") return oops("Ваш турнир ещё идёт, доиграйте его или выйдите"); if (!c || c.phase === "over") { const r = await call("cupnew", { name: id.name, arena, game: "", hard: false, mix: id.mix !== false, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }); if (!r.ok) return oops(r.error); c = r.cup; }
+        let c = id.cup && cup && cup.code === id.cup ? cup : null; if (id.cup && !c) { const r = await call("cup", { code: id.cup }); if (r.ok) c = r.cup; else if (r.lost) return oops(r.error); } if (c && c.phase === "play") return oops("Ваш турнир ещё идёт, доиграйте его или выйдите"); if (!c || c.phase === "over") { const r = await call("cupnew", { ...myself(), arena, game: "", hard: false, mix: id.mix !== false }); if (!r.ok) return oops(r.error); c = r.cup; }
         await send4(f, c.code, "cup"); return inCup(c);
       }
       if (id.room) { const r = await call("state", { code: id.room }); if (r.lost) return oops(r.error); const v = r.ok && r.view; if (v && v.phase === "play") return sure4("У вас идёт игра", tr("Чтобы позвать: {0}, нужно выйти из начатой игры.", f.name), "Выйти и позвать", async () => { forget(); await make4(f, k, back); }, back); forget(); }
-      const o = { name: id.name, arena, mix: id.mix !== false, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }, r = await (k === "team" ? call("team", o) : call("create", Object.assign(o, { hard: false, stake: 0 }, k === "duel" ? { nw: 1, ser: serial() ? 1 : 0, rn: id.rn | 0 } : { game: k, arena: "felt" }))); if (!r.ok) return oops(r.error); await send4(f, r.view.code, k); enter(r.view);
+      const o = { ...myself(), arena, mix: id.mix !== false }, r = await (k === "team" ? call("team", o) : call("create", Object.assign(o, { hard: false, stake: 0 }, k === "duel" ? { nw: 1, ser: serial() ? 1 : 0, rn: id.rn | 0 } : { game: k, arena: "felt" }))); if (!r.ok) return oops(r.error); await send4(f, r.view.code, k); enter(r.view);
     }
     async function send4(f, code, k) { const r = await call("call", { who: f.code, code, kind: k === "cup" ? "cup" : "" }); if (r.ok) (called4[code] = called4[code] || new Set()).add(f.name); else toast(tr(r.error)); return r.ok; }
     /* in every waiting room: one more friend can be called without a link */

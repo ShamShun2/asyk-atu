@@ -73,7 +73,7 @@
   const px = (x, y) => [(V.cx + x * V.s) / D, (V.cy + y * V.s * K) / D];
   function place() {                                   // arrows beside the сақа
     if (!M) return; const y = M.T.lineY(M.near), room = H - px(0, M.L.line)[1] - 28, side = W / 2 - 33 * V.s / D - 24 > 170, tall = side ? 46 : Math.max(32, Math.min(46, room - 6)); app.style.setProperty("--lh", tall + "px"); app.style.setProperty("--lb", (side ? 12 : Math.max(3, Math.min(12, room - tall))) + "px");      // the buttons at the bottom keep clear of the arrows
-    if (M.L.gold) { const q = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1]; for (const [id, m] of [["tr0", -1], ["tr1", 1]]) { const p = px(m * Math.min(41, (W / 2 - 42) * D / V.s), 0)[0]; $(id).style.transform = `translate(${p - 34}px,${q - 34}px)`; } }
+    if (M.L.gold) { let q = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1]; const a = px(0, y)[1]; if (Math.abs(a - q) < 62) q = M.near ? Math.min(a + 62, H - (side ? 58 : 50) - 38) : a - 62; for (const [id, m] of [["tr0", -1], ["tr1", 1]]) { const p = px(m * Math.min(41, (W / 2 - 42) * D / V.s), 0)[0]; $(id).style.transform = `translate(${p - 34}px,${q - 34}px)`; } }
     [["left", -1], ["right", 1]].forEach(([id, m]) => { const p = px(m * Math.min(33, (W / 2 - 30) * D / V.s), y); $(id).style.transform = `translate(${p[0] - 24}px,${p[1] - 24}px)`; });
   }
 
@@ -133,7 +133,9 @@
   const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
   /* what the chip says while such a level is played */
   const ASK = { twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
-  function goalCard(on) { const R = on && M && M.L.rule; if (R) { show("goalc", true); $("goalt").textContent = tr(RULE[R]); $("goalp").textContent = tr(M.L.tip).replace(/ (\S+)$/, "\u00a0$1"); return; } const k = on && M && (M.L.goal || M.L.boss && "boss" || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
+  /* the card of a rule stands above the buttons with the tricks */
+  function clearCard() { const c = $("goalc"); c.style.top = ""; if (c.hidden || !V || app.classList.contains("wide")) return; const top = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1] - 46 - c.offsetHeight; if (M.L.gold && top < H / 2) c.style.top = Math.max(118, top) + "px"; }
+  function goalCard(on) { const R = on && M && M.L.rule; if (R) { show("goalc", true); $("goalt").textContent = tr(RULE[R]); $("goalp").textContent = tr(M.L.tip).replace(/ (\S+)$/, "\u00a0$1"); clearCard(); return; } const k = on && M && (M.L.goal || M.L.boss && "boss" || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
   function retry() {                                   // «Один бросок»: the next try begins at once, from the same place
     const n = (M.tries || 1) + 1; M = new Match(level); M.tries = n; M.log = []; ghosts = []; saka = null; rim = M.T.R; dress(); hud(); turn(); dirty = true;
   }
@@ -205,7 +207,7 @@
     drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say(tr("Время вышло, ход переходит")); return Online.late(); }
     M.log.push({ late: 1 }); M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say(tr("Время вышло, ход переходит")); }
   }
-  let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; $("say").classList.remove("ata"); $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
+  let sayT = 0; function say(text, ms = 2600) { $("sayt").textContent = text; if (mode === "game" && !app.classList.contains("wide")) { const e = $("air").hidden ? $("goal") : $("air"), b = Math.round(e.getBoundingClientRect().bottom - app.getBoundingClientRect().top) + 8; $("say").style.top = b > ($("air").hidden ? 126 : 172) && b < H / 2 ? b + "px" : ""; } else $("say").style.top = ""; $("say").classList.remove("ata"); $("say").classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => $("say").classList.remove("on"), ms); }
 
   /* the grandfather speaks: his face, what he says and, under it, what the level is about */
   let faced = ""; const kaz = () => save.lang === "kk";

@@ -31,10 +31,16 @@
     /* small helper: elements are built from text, never from markup, because names come from other people */
     function el(tag, o, ...kids) { const e = document.createElement(tag); for (const k in o || {}) k === "on" ? e.onclick = o.on : k === "cls" ? e.className = o.cls : k === "text" ? e.textContent = tr(String(o.text)) : /^(placeholder|aria-label)$/.test(k) ? e.setAttribute(k, tr(o[k])) : k in e && typeof o[k] === "boolean" ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...kids.filter(Boolean)); return e; }
     let shut = null, cards = 0; const now = () => { const k = cards; return () => k === cards && !$("net").hidden; };
-    function card(title, kids, close) { cards++; up = null; delete $("nb").dataset.k; $("nt").textContent = tr(title); $("nb").replaceChildren(...kids.filter(Boolean), el("p", { cls: "err", id: "nerr", role: "alert" })); shut = close || (() => { show("net", false); }); show("net", true); $("net").scrollTop = 0; }
+    function card(title, kids, close) { cards++; up = null; delete $("nb").dataset.k; $("nt").textContent = tr(title); $("nt").classList.toggle("l", tr(title).split(/[ -]/).some(w => w.length > 11)); $("nb").replaceChildren(...kids.filter(Boolean), el("p", { cls: "err", id: "nerr", role: "alert" })); shut = close || (() => { show("net", false); }); show("net", true); $("net").scrollTop = 0; }
     const oops = t => { const e = $("nerr"); if (e) e.textContent = t ? tr(t) : ""; };
     const leave = () => { menu(); show("net", false); };
     const big = (text, on) => el("button", { cls: "big", text, on }), soft = (text, on) => el("button", { cls: "soft", text, on });
+    const backTo = f => el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); f(); }));
+    /* a row of choices, one of them pressed */
+    function choice(names, at, pick) { const box = el("div", { cls: "seg" }), draw = n => box.replaceChildren(...names.map((t, i) => el("button", { text: t, "aria-pressed": String(i === n), on: () => { press1(); draw(i); pick(i); } }))); draw(at); return box; }
+    /* what the server is told about me before any game, and the field for a code that a friend has sent */
+    const myself = () => ({ name: id.name, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx });
+    function haveCode(go, name = "ncode", label = "Код игры") { const i = el("input", { id: name, maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": label }); return [el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, i, act(soft("Войти"), async () => { if (named()) await go(i.value); }))]; }
     async function press(b, f) { press1(); oops(""); b.disabled = true; try { await f(); } finally { b.disabled = false; } }
     const act = (b, f) => { b.onclick = () => press(b, f); return b; };
     function nameBox() { const i = el("input", { id: "nname", maxlength: "14", placeholder: "Имя или прозвище", autocomplete: "off" }); i.value = id.name || ""; return [el("label", { for: "nname", text: "Как вас зовут в игре" }), i]; }
@@ -58,9 +64,9 @@
     const level1 = who => el("p", { cls: "mid", text: who ? tr("Счёт равный, но {0} набрал его первым.", who) : "Счёт равный, но вы набрали его первым." });
     const versus = v => v.pair && v.pair[0] + v.pair[1] > 0 ? tr("За всё время: вы {0}, {1} {2}.", v.pair[0], net ? net.foe : "", v.pair[1]) + streak1(v.pair[2]) : "";
     function modes(tip, alone) {
-      const box = el("div", {}), draw = () => box.replaceChildren(...[!tip && el("div", { cls: "seg" }, ...["Серия до двух побед", "Одна партия"].map((t, i) => el("button", { text: t, "aria-pressed": String(serial() === !i), on: () => { id.ser = !i; keepId(); press1(); draw(); } }))), !tip && el("p", { cls: "ask", text: serial() ? "В каждой партии новое правило: шашу, мельница, белый асык, по порядку." : "Обычные правила, игра до 8." }), el("div", { cls: "seg" }, ...["Обычная", "Сложная"].map((t, i) => el("button", { text: t, "aria-pressed": String(!!id.hard === !!i), on: () => { id.hard = !!i; keepId(); press1(); draw(); } }))),
+      const box = el("div", {}), draw = () => box.replaceChildren(...[!tip && choice(["Серия до двух побед", "Одна партия"], serial() ? 0 : 1, i => { id.ser = !i; keepId(); draw(); }), !tip && el("p", { cls: "ask", text: serial() ? "В каждой партии новое правило: шашу, мельница, белый асык, по порядку." : "Обычные правила, игра до 8." }), choice(["Обычная", "Сложная"], id.hard ? 1 : 0, i => { id.hard = !!i; keepId(); draw(); }),
         el("p", { cls: "ask", text: id.hard ? tr(HARDTIP) + (alone ? "" : " " + tr(OPEN)) : "Видна линия прицела, думать можно сколько угодно." }),
-        !id.hard && el("div", { cls: "seg" }, ...["С событиями", "Без событий"].map((t, i) => el("button", { text: t, "aria-pressed": String(mixing() === !i), on: () => { id.mix = !i; keepId(); press1(); draw(); } }))), !id.hard && mixing() && el("p", { cls: "ask", text: EVTIP }), tip && el("p", { cls: "ask", text: tip })].filter(Boolean)); draw(); return box;
+        !id.hard && choice(["С событиями", "Без событий"], mixing() ? 0 : 1, i => { id.mix = !i; keepId(); draw(); }), !id.hard && mixing() && el("p", { cls: "ask", text: EVTIP }), tip && el("p", { cls: "ask", text: tip })].filter(Boolean)); draw(); return box;
     }
     const LOSE = h => tr(h ? "Кто три раза не успеет бросить, отдаёт ставку." : "Кто пропадёт на своём ходу больше чем на 5 минут, отдаёт ставку.");
     function stakes() {                                  // what the two play for: asyks from their bags, nothing else
@@ -74,13 +80,12 @@
     }
     function duel() {
       if (id.room) return back();
-      const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       const met = !!id.name;                          // his name is asked for once, later it waits among the settings
       card("Дуэль", [...(met ? [] : [...nameBox(), el("p", { cls: "gap" })]),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), nw: 1, ser: serial() ? 1 : 0, rn: id.rn | 0, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }), el("p", { cls: "gap" }),
-        ...folded("Настройки партии", chosen, [modes(), stakes(), el("label", { text: "Арена" }), arenas(), ...(met ? nameBox() : [])]), el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { ...myself(), arena, hard: !!id.hard, mix: mixing(), nw: 1, ser: serial() ? 1 : 0, rn: id.rn | 0, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }), el("p", { cls: "gap" }),
+        ...folded("Настройки партии", chosen, [modes(), stakes(), el("label", { text: "Арена" }), arenas(), ...(met ? nameBox() : [])]), ...haveCode(join)]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, tm: 1, nw: 1, dye: save.dye, fx: save.fx }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, arc: 1, tm: 1, nw: 1, ...myself() }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
     function agree(c, r) { const own = $("nt").textContent === tr("Дуэль"); card(r.hard ? "Сложная дуэль" : "Асыки на кону", [r.stake && el("div", { cls: "big2", text: asyks(r.stake) }), r.stake && el("p", { text: tr("Друг зовёт сыграть на асыки: каждый ставит {0}, победитель забирает всё. В вашем мешочке {1}.", asyks(r.stake), save.purse.bag) + " " + LOSE(r.hard) }), r.hard && el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), r.hard && el("p", { text: OPEN }), act(big(r.stake ? "Поставить и играть" : "Играть"), () => join(c, r)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
@@ -168,10 +173,10 @@
     const shot3 = (n, shot) => { const q = net; return sure("shot", { code: q.code, round: q.round, n, shot, dye: save.dye }, () => net === q); }, sure3 = (a, round) => { const q = net; return sure(a, { code: q.code, round }, () => net === q); };
     async function late3(round) { if (net.watch) return ask(); const q = net, r = await call("late", { code: q.code, round }); if (net === q && r.ok) sync(r.view); }
     function arcade(k) {                                 // a duel in one of them
-      if (id.room) return back(); const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
+      if (id.room) return back();
       card(tr("Дуэль: {0}", tr(Arc.names[k][0])), [...Arc.names[k][2].map(t => el("p", { text: t })), stakes(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena: "felt", game: k, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
-        el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { ...myself(), arena: "felt", game: k, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        ...haveCode(join)]);
     }
     async function late() {                              // the 15 seconds are over: ask the server to pass the turn
       const n = net; if (!n || n.sending || Date.now() - (n.lateAt || 0) < 2500) return; n.lateAt = Date.now(); if (n.watch) return ask(); const r = await call("late", { code: n.code, round: n.round, n: n.done }); if (net === n && r.ok) sync(r.view);
@@ -188,7 +193,7 @@
     function duelEnd(gift) {
       show("emos", false); if (net.watch) return lookEnd(net.view); const v = net.view, w = v.wins, even = M.over === "draw", win = !even && (M.over === "win" ? 0 : 1) === net.me; if (v.round !== net.round && v.phase === "play") return deal(v); win || even ? Snd.win() : Snd.lose(); setTimeout(fresh, 700, true); if (v.team) return teamEnd(v, win, gift); if (v.cup) return cupEnd(v, win, gift);
       const S = v.ser, fin = !S || S.end, up1 = versus(v); card(!even && S && fin ? win ? "Жеңіс! Серия ваша" : tr("Серию выиграл {0}", net.foe) : even ? "Ничья" : win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), S && dots(S.sw[net.me], S.sw[1 - net.me], "Вы", net.foe), !even && !v.game && M.score[0] === M.score[1] && M.miss.every(x => x < 3) && level1(win ? "" : net.foe), el("p", { cls: "mid", text: (M.miss.some(x => x > 2) ? tr(win ? "Соперник три раза подряд не успел бросить." : "Время вышло три раза подряд.") + " " : "") + (up1 || tr("Счёт партий: {0}:{1}", w[net.me], w[1 - net.me])) }), v.pot > 0 && !fin && el("p", { cls: "mid", text: tr("На кону {0}, их заберёт тот, кто первым выиграет две партии.", asyks(v.pot * 2)) }), v.pot > 0 && fin && (even ? el("p", { cls: "mid", text: "Ставки остаются у своих." }) : pot(win, v.pot)), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), emoRow(), !fin && nextBox(S.nx), !v.game && !v.open && fin && el("label", { text: S ? "Арена для новой серии" : "Арена для новой партии" }), !v.game && !v.open && fin && arenas(), ...(v.nw ? [...bring(), el("p", { cls: "gap" })] : []),
-        act(big(!fin ? "Следующая партия" : win || even ? S ? "Новая серия" : "Ещё партию" : "Отыграться"), async () => { const n = net, r = await call("again", { code: n.code, arena: v.open || !fin ? "" : arena, round: v.round, fair: 1, fx: save.fx }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && fin && el("p", { cls: "mid gap", id: "want", role: "status" }), !v.game && repBtn(), el("p", { cls: "gap" }), v.open ? palBox(v) : foeBtn(v), el("p", { cls: "gap" }), el("div", { cls: "two" }, v.open && soft("Найти другого", () => { Snd.tap(); forget(); find(v.game); }), soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
+        act(big(!fin ? "Следующая партия" : win || even ? S ? "Новая серия" : "Ещё партию" : "Отыграться"), askGame("again", () => ({ arena: v.open || !fin ? "" : arena, round: v.round, fair: 1, fx: save.fx }))), v.stake > 0 && fin && el("p", { cls: "mid gap", id: "want", role: "status" }), !v.game && repBtn(), el("p", { cls: "gap" }), v.open ? palBox(v) : foeBtn(v), el("p", { cls: "gap" }), el("div", { cls: "two" }, v.open && soft("Найти другого", () => { Snd.tap(); forget(); find(v.game); }), soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
       wanted(v); arena = v.arena; $("nb").querySelectorAll(".ar button").forEach(b => b.setAttribute("aria-pressed", String(b.className === arena)));
     }
 

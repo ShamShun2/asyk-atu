@@ -30,7 +30,7 @@
     }
     if (a === "shot") {
       if (b.round !== s.round || b.n < s.shots.length) return "same"; if (b.n !== s.shots.length || !Team.may(row, me, now)) return "Сейчас не ваш ход"; if (!H.good(b.shot)) return "Неверный бросок";
-      const w = me.side, q = { x: b.shot.x, ang: b.shot.ang, pow: b.shot.pow, clk: b.shot.clk, cur: b.shot.cur || 0, lob: b.shot.lob ? 1 : 0 }; if (b.dye) me.dye = H.dye(b.dye); if (H.kind(b.kind)) (s.m.kinds = s.m.kinds || ["usual", "usual"])[w] = b.kind;
+      const w = me.side, q = H.plain(b.shot); if (b.dye) me.dye = H.dye(b.dye); if (H.kind(b.kind)) (s.m.kinds = s.m.kinds || ["usual", "usual"])[w] = b.kind;
       const M = H.fresh(s).load(s.m), r = M.play(q); H.count(me.q, r); s.shots.push(Object.assign({ w, u: me.u }, q, { k: M.kinds[w] })); s.m = M.dump(); s.at = now; if (M.turn !== w) s.turns[w]++; if (s.m.over) { s.phase = "over"; s.wins[s.m.over === "win" ? 0 : 1]++; } return null;
     }
     if (a === "leave") {

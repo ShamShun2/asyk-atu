@@ -40,14 +40,13 @@
     function newCup() {
       const what = el("div", { cls: "seg s4", role: "group", "aria-label": "Во что играть" }), rest1 = el("div", {}, modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas()), tip = el("p", { cls: "ask" });
       const pick = k => { cupGame = k; what.replaceChildren(...["", ...Object.keys(Arc.names)].map(q => el("button", { "aria-pressed": String(q === k), text: q ? Arc.names[q][0] : "Асық ату", on: () => { Snd.tap(); pick(q); } }))); rest1.hidden = !!k; tip.textContent = k ? tr(Arc.names[k][1]) + ". " + tr(k === "eki" ? "Заходите на матч вместе, в одно время." : "Ходить можно по очереди: сделали ход и ушли.") : ""; }; pick(cupGame);
-      const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), el("label", { text: "Во что играть" }), what, tip, rest1, ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, game: cupGame, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }); r.ok ? inCup(r.cup) : oops(r.error); }),
-        el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { ...myself(), arena, game: cupGame, hard: !!id.hard, mix: mixing() }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        ...haveCode(joinCup, "ccode", "Код турнира")]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, dye: save.dye, fx: save.fx }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), hard: !!yes, ev: 1, arc: 1, ...myself() }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }
@@ -57,7 +56,6 @@
     }
     function watch() { clearTimeout(cupT); const v = cup.v, lives = c => JSON.stringify(c.m.map(m => m.live)), old = lives(cup); cupT = setTimeout(async () => { if ($("net").hidden || $("nb").dataset.k !== "cup" || !id.cup) return; if (document.hidden) return watch(); const r = await call("cup", { code: id.cup }); if ($("net").hidden || $("nb").dataset.k !== "cup") return; if (r.ok) { heed(r.cup); if (r.cup.v !== v || lives(r.cup) !== old) { const y = $("net").scrollTop; drawCup(); $("net").scrollTop = y; return; } } watch(); }, 8000); }
     const quit = async o => { const r = await call("cupout", Object.assign({ code: cup.code }, o)); if (!r.ok) return oops(r.error); if (o) { heed(r.cup); return drawCup(); } heed(null); leave(); };
-    function sure2(title, text, yes, f) { card(title, [el("p", { text }), act(big(yes), f), el("div", { cls: "two" }, soft("Назад", () => { Snd.tap(); drawCup(); }))]); deeper(drawCup); }
     function drawCup() {
       const c = cup, me = c.p[c.me], kids = [], kind = c.game ? tr(Arc.names[c.game][0]) : `${tr(c.hard ? "Сложная" : c.mix ? "С событиями" : "Обычная")}, ${tr("арена: {0}", tr(ARENA[c.arena].name))}`;
       if (c.phase === "wait") {
@@ -74,15 +72,15 @@
         kids.push(el("p", { cls: "ask gap", text: `${kind}. ${tr("Код: {0}", c.code)}` }));
         const live = c.p.map((p, i) => i).filter(i => i !== c.me && !c.p[i].out && c.m.some(m => m.w == null && (m.a === i || m.b === i)));
         if (c.phase === "over") kids.push(big("Новый турнир", () => { Snd.tap(); heed(null); newCup(); }));
-        else if (c.boss && live.length) { const s = el("select", { "aria-label": "Кого убрать" }, el("option", { value: "", text: "Убрать пропавшего игрока" }), ...live.map(i => el("option", { value: String(i), text: c.p[i].name }))); s.onchange = () => { const i = +s.value; if (s.value !== "") sure2("Убрать игрока?", tr("{0} проиграет свой матч, соперник пройдёт дальше.", c.p[i].name), "Убрать", () => quit({ i, name: c.p[i].name })); }; kids.push(s); }
-        if (c.phase === "play" && !me.out && !c.m.some(m => m.mine && m.w != null && m.w !== c.me)) kids.push(el("div", { cls: "two" }, soft("Выйти из турнира", () => { Snd.tap(); sure2("Выйти из турнира?", "Ваш матч будет проигран, вернуться нельзя.", "Выйти", () => quit()); })));
+        else if (c.boss && live.length) { const s = el("select", { "aria-label": "Кого убрать" }, el("option", { value: "", text: "Убрать пропавшего игрока" }), ...live.map(i => el("option", { value: String(i), text: c.p[i].name }))); s.onchange = () => { const i = +s.value; if (s.value !== "") sure4("Убрать игрока?", tr("{0} проиграет свой матч, соперник пройдёт дальше.", c.p[i].name), "Убрать", () => quit({ i, name: c.p[i].name }), drawCup); }; kids.push(s); }
+        if (c.phase === "play" && !me.out && !c.m.some(m => m.mine && m.w != null && m.w !== c.me)) kids.push(el("div", { cls: "two" }, soft("Выйти из турнира", () => { Snd.tap(); sure4("Выйти из турнира?", "Ваш матч будет проигран, вернуться нельзя.", "Выйти", () => quit(), drawCup); })));
       }
       card("Турнир", kids, () => { clearTimeout(cupT); show("net", false); if (mode !== "menu") menu(); }); $("nb").dataset.k = "cup"; if (c.phase !== "over") watch();
     }
     const toCup = (kind, v) => kind("К турниру", () => { Snd.tap(); menu(); openCup(v.cup); });
     function meet(v) { const foe = v.p[1 - v.me].name; card("Ждём соперника", [el("p", { cls: "mid", text: tr("{0} ещё не в игре. В сложном турнире часы идут, поэтому играют вместе. Матч начнётся сам, как только соперник зайдёт.", foe) }), toCup(soft, v)], leave); }
     function cupEnd(v, win, gift) {
-      if (M.over === "draw") return card("Ничья", [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: "Дальше проходит один, поэтому матч играют ещё раз." }), emoRow(), act(big("Сыграть ещё раз"), async () => { const n = net, r = await call("again", { code: n.code, fair: 1, fx: save.fx }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), toCup(soft, v)], leave);
+      if (M.over === "draw") return card("Ничья", [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: "Дальше проходит один, поэтому матч играют ещё раз." }), emoRow(), act(big("Сыграть ещё раз"), askGame("again", { fair: 1, fx: save.fx })), toCup(soft, v)], leave);
       const last = cup && cup.size && cup.m.findIndex(m => m.room === v.code) === cup.size - 2; if (win) Snd.bonus(); card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: last ? win ? "Это был финал, турнир ваш!" : "Это был финал, у вас второе место." : win ? "Вы проходите дальше." : "На этом турнир для вас закончен, но можно посмотреть, кто победит." }), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), emoRow(), toCup(big, v), !v.game && repBtn(), foeBtn(v)], leave);
     }
 
