@@ -102,6 +102,9 @@
     zap(rod) { if (!ready()) return; for (let i = 0; i < 6; i++) ping(2400 - i * 330 + Math.random() * 300, .05, .05, i * .018, "sawtooth"); ping(rod ? 70 : 88, .5, .16, .05, "triangle"); ping(rod ? 52 : 61, .7, .12, .09, "sine"); },
     /* the low string of the qobyz, soft: it only keeps time */
     beat() { if (!ready()) return; ping(98, .34, .10, 0, "triangle"); ping(147, .22, .05, .01); },
+    bass(k = 1) { if (!ready()) return; ping(54, .30, .34 * k, 0, "sine"); ping(82, .16, .2 * k, 0, "triangle"); burst(120, 1, .09, .3 * k); },
+    hum(push) { if (!ready()) return; ping(push ? 220 : 165, .22, .10, 0, "triangle"); ping(push ? 330 : 247, .18, .06, .03, "sine"); },
+    alarm() { if (!ready()) return; for (let i = 0; i < 4; i++) ping(i & 1 ? 660 : 880, .16, .10, i * .17, "triangle"); },
     /* a call: two voices that open up */
     /* the night city begins: a soft chord that opens upwards */
     city() { if (!ready()) return; [131, 196, 233, 294, 392].forEach((f, i) => ping(f, 1.5 - i * .12, .07 - i * .006, i * .09, i ? "triangle" : "sine")); },

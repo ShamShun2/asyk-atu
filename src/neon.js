@@ -59,16 +59,17 @@
         "~tyre"(g, x, y, r) { const a = calm ? 0 : x / r / 6; g.save(); g.translate(x, y - r * .3); el2(g, 0, 0, r, r, "#120e26"); el2(g, 0, 0, r * .92, r * .92, "#3a3560"); el2(g, 0, 0, r * .6, r * .6, "#120e26"); el2(g, 0, 0, r * .5, r * .5, "#c8c4ec"); g.rotate(a); g.fillStyle = "#5a5488"; for (let i = 0; i < 5; i++) { g.rotate(1.2566); g.fillRect(-r * .06, 0, r * .12, r * .48); } g.restore(); g.strokeStyle = "#ffb25a"; g.lineWidth = r * .08; g.beginPath(); g.arc(x, y - r * .3, r * .95, 3.6, 5.2); g.stroke(); },
       };
       const thing = (x, y, sh, draw) => ({ n: "feather", x, y, u: .01, sh, draw });
+/*neon2.js*/
       function props(o, L, T) {
         if (own(L)) T.rocks.forEach((r, i) => { if (r.bell || r.drum || r.put) return; o.push(thing(r.x, r.y, r.r * 2.8, (g, V, X, Y) => STONE[L.place](g, X(r), Y(r), r.r * V.s, V.s, i))); });
         for (const m of T.movers) if (MOVE[m.pic] && !m.off) o.push(thing(m.x, m.y, m.r * 3, (g, V, X, Y) => MOVE[m.pic](g, X(m), Y(m), m.r * V.s, m, V.s)));
-        if (L.stop) o.push(thing(-T.R - 1, T.R * .72, 9, light));
+        if (L.stop) o.push(thing(-T.R - 1, T.R * .72, 9, light)); if (live2(L)) props2(o, L, T);
       }
       /* the traffic light: which colour, and how much of it is left */
       const phase = () => { const S1 = M.L.stop, t = M.T.clk / S1[0], f = t - Math.floor(t); return f < S1[1] ? [1, 1 - f / S1[1]] : [0, 1 - (f - S1[1]) / (1 - S1[1])]; };
       let lit = -1; function light(g, V, X, Y) { const [go, k] = phase(), x = Math.max(9 * V.s, X({ x: -M.T.R + 1 })), y = Y({ y: M.T.R * .82 }), s = V.s; g.fillStyle = "#0a0718"; g.fillRect(x - .7 * s, y - 15 * s, 1.4 * s, 15 * s); el2(g, x, y, 3.4 * s, 1.8 * s, "#0a0718"); g.beginPath(); g.roundRect(x - 4.6 * s, y - 31 * s, 9.2 * s, 17.4 * s, 3 * s); g.fillStyle = "#17123a"; g.fill(); g.lineWidth = .7 * s; g.strokeStyle = "#8a84cc"; g.stroke(); for (const [i, c, dim, yy] of [[0, "#ff3f4e", "#4a1626", -26.6], [1, "#4dff9a", "#12402e", -18]]) { const o = go === i; if (o) { g.save(); g.globalCompositeOperation = "lighter"; const r = 10 * s, l = g.createRadialGradient(x, y + yy * s, 0, x, y + yy * s, r); l.addColorStop(0, i ? "rgba(77,255,154,.75)" : "rgba(255,63,78,.75)"); l.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = l; g.fillRect(x - r, y + yy * s - r, 2 * r, 2 * r); g.restore(); } el2(g, x, y + yy * s, 3 * s, 3 * s, o ? c : dim); if (o) { g.strokeStyle = "#ffffff"; g.lineWidth = .8 * s; g.beginPath(); g.arc(x, y + yy * s, 3.7 * s, -1.5708, -1.5708 + 6.2832 * k); g.stroke(); } } }
       function under1(g) {
-        const T = M && M.T; if (mode !== "game" || !T) return; if (T.tiles) paintOn(g, T); if (M.L.goal === "bank" && state === "aim" && !calm) { const a = .35 + .35 * Math.sin(clock * 4); g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = "#ff9a2e"; g.lineCap = "round"; for (const w of T.walls) { g.globalAlpha = a; g.lineWidth = 5 * V.s; g.beginPath(); g.moveTo(...at(w.x - Math.sign(w.x) * 2.6, w.y)); g.lineTo(...at(w.x + w.dx - Math.sign(w.x) * 2.6, w.y + w.dy)); g.stroke(); } g.restore(); g.globalAlpha = 1; }
+        const T = M && M.T; if (mode !== "game" || !T) return; if (T.tiles) paintOn(g, T); if (live2(M.L)) under2(g, T); if (M.L.goal === "bank" && state === "aim" && !calm) { const a = .35 + .35 * Math.sin(clock * 4); g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = "#ff9a2e"; g.lineCap = "round"; for (const w of T.walls) { g.globalAlpha = a; g.lineWidth = 5 * V.s; g.beginPath(); g.moveTo(...at(w.x - Math.sign(w.x) * 2.6, w.y)); g.lineTo(...at(w.x + w.dx - Math.sign(w.x) * 2.6, w.y + w.dy)); g.stroke(); } g.restore(); g.globalAlpha = 1; }
         if (M.L.pipe && state === "aim") { g.save(); g.lineCap = "round"; for (const m of [-1, 1]) for (let i = 0; i < 4; i++) { const y = M.T.R + 12 + i * 11, t = calm ? .5 : (clock * .7 + i * .25) % 1, [x, yy] = at(m * (39 - t * 7), y); g.globalAlpha = Math.sin(t * 3.14) * .7; g.strokeStyle = "#d0b0ff"; g.lineWidth = 1.1 * V.s; g.beginPath(); g.moveTo(x + m * 1.8 * V.s, yy - 2 * V.s); g.lineTo(x, yy); g.lineTo(x + m * 1.8 * V.s, yy + 2 * V.s); g.stroke(); } g.restore(); g.globalAlpha = 1; }
       }
       /* paint on the ground: one spot for every tile, a little different each */
@@ -81,10 +82,10 @@
       /* the chip under the score */
       const TRICKN = { bank: "От стены", lob: "Навес", curl: "Закрутка" };
       function chip1(e) {
-        const L = M.L, G = L.goal; let k = "", t = ""; if (G === "style") { k = "style"; t = M.flair ? tr("Не повторяйте: {0}", tr(TRICKN[M.flair]).toLowerCase()) : tr("Трюк даёт вдвое больше"); } else if (G === "bank") { k = "bank"; t = tr("Сначала от стены"); } else if (G === "stay") { k = "stay"; t = tr("Сақа остаётся в круге"); } else if (G === "paint") { k = "paint"; t = L.duel ? tr("Бросков осталось: {0}", Math.ceil((2 * L.duel - M.shots) / 2)) : tr("Красьте круг"); } else if (L.stop) { k = phase()[0] ? "go" : "halt"; t = tr(k === "go" ? "Зелёный: всё едет" : "Красный: бросайте!"); } else if (L.pipe) { k = "pipe"; t = tr("Сақа идёт змейкой"); } else return false;
+        const L = M.L, G = L.goal; let k = "", t = ""; if (G === "style") { k = "style"; t = M.flair ? tr("Не повторяйте: {0}", tr(TRICKN[M.flair]).toLowerCase()) : tr("Трюк даёт вдвое больше"); } else if (G === "bank") { k = "bank"; t = tr("Сначала от стены"); } else if (G === "stay") { k = "stay"; t = tr("Сақа остаётся в круге"); } else if (G === "paint") { k = "paint"; t = L.duel ? tr("Бросков осталось: {0}", Math.ceil((2 * L.duel - M.shots) / 2)) : tr("Красьте круг"); } else if (L.stop) { k = phase()[0] ? "go" : "halt"; t = tr(k === "go" ? "Зелёный: всё едет" : "Красный: бросайте!"); } else if (L.pipe) { k = "pipe"; t = tr("Сақа идёт змейкой"); } else return chip2(e);
         e.hidden = false; e.dataset.k = k; e.textContent = t; return true;
       }
-      function over1() { if (mode !== "game" || !M || !M.T || !M.L.stop) return; const p = phase()[0]; if (p !== lit) { lit = p; chip(); if (state === "aim" && !p) Snd.beat(); } }
+      function over1() { if (mode !== "game" || !M || !M.T) return; if (live2(M.L)) over2(); if (!M.L.stop) return; const p = phase()[0]; if (p !== lit) { lit = p; chip(); if (state === "aim" && !p) Snd.beat(); } }
       const bar = (k, c) => `<span class="br"><span style="width:${Math.max(2, Math.min(100, k * 100))}%;background:${c}"></span></span>`;
       function hud1() {
         const L = M.L, G = L.goal; if (G !== "paint" && G !== "style" || G === "style" && L.duel) return false; const pc = k => Math.round(M.score[k] / M.T.tiles.length * 100), pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
@@ -97,12 +98,12 @@
         if (G === "style" && r.n) floats.push({ x: 0, y: 12, l: 1.4, text: r.style ? tr(TRICKN[r.style]) + "! ×2" : tr("Без трюка"), c: r.style ? "#ffd76a" : "#cfc8ff" });
         if (G === "stay" && last) { const out = Math.hypot(last.x, last.y) > L.R + 2.5; if (out && r.wrong) floats.push({ x: last.x, y: last.y - 6, l: 1.4, text: tr("Сақа за краем!"), c: "#ff8a70" }); else if (mine) for (const b of r.got) floats.push({ x: b.x, y: b.y, l: 1, text: L.duel ? "+1" : "+100" }); }
       }
-      const WRONG = { bank: "Сначала от стены, асык вернулся", stay: "Сақа не осталась в круге, асыки вернулись" };
+      const WRONG = Object.assign(WRONG2, { bank: "Сначала от стены, асык вернулся", stay: "Сақа не осталась в круге, асыки вернулись" });
       /* the row of the map that leads here */
       const row = (page1, cur) => BOOKS[3] ? `<button class="neo${save.tips.city ? "" : " new"}" aria-pressed="${cur}" data-p="${page1}" aria-label="${tr("Ночной Алматы")}, ${tr("Уровни {0}", `${CITY + 1}–${LEVELS.length}`)}"><span><b>${tr("Ночной Алматы")}</b><small>${tr("Новая история, сезон {0}", seasonOf(cur ? page1 : 0) || 1)}</small></span><em>${CITY + 1}–${LEVELS.length}</em></button>` : "";
       const seasonOf = p => { const q = PAGES[p]; return !q || q[0] < CITY ? 0 : Math.min(4, 1 + Math.floor((q[0] - CITY) / 24)); };
       const seasonLine = p => { const n = seasonOf(p); return n ? `<p class="ssn"><b>${tr("Сезон {0}", n)}</b> ${S.SEASONS[n - 1][kk()]}</p>` : ""; };
       const list = () => Object.keys(S.S).map(Number).sort((a, b) => key(a) - key(b)), key = l => { for (const a in AFTER) if (AFTER[a] === l) return +a + .5; return l; };
       const heard = l => save.tales.includes(l) || (l > 900 ? !!save.stars[Math.floor(key(l)) - 1] : !!save.stars[l - 1]);
-      return { speaker, face, greet, word, foe, play, open: () => !!on, quit() { on = null; raf++; show("scene", false); }, props, own, under: under1, over: over1, swing, chip: chip1, hud: hud1, landed, WRONG, row, seasonLine, list, heard, S, name: l => S.S[l].t[kk()] };
+      return { speaker, face, greet, word, foe, play, open: () => !!on, quit() { on = null; raf++; show("scene", false); }, props, own, event: event2, out: out2, live: live2, under: under1, over: over1, swing, chip: chip1, hud: hud1, landed, WRONG, row, seasonLine, list, heard, S, name: l => S.S[l].t[kk()] };
     })();
