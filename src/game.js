@@ -590,10 +590,10 @@
     Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS, n => loadImg(GFX[n]).then(i => { dirty = true; if (n === "skins") setTimeout(() => { redye(); if (Fx.again) Fx.again(); }); return i; }));
     const icon = (dye, r, y) => { const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"); Art.bone(q, 32, 38, 4.6, y, r, 1, dye, 0); return `url(${c.toDataURL()})`; };
     app.style.setProperty("--b", icon("bone", 9, 1.2)); app.style.setProperty("--k", icon("gold", 9, 1.2)); app.style.setProperty("--s", icon("red", 0, .5));
-    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (Online || TRIAL) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && opened(d.level)) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
+    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); LOK(); if (Online || TRIAL) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && opened(d.level)) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save, level: mode === "game" ? level : -1 }));
     if (hot && hot.ready) hot.ready(go); else go(hot && hot.data);
     fine();
     if (document.fonts && document.fonts.load) document.fonts.load("800 20px Unbounded", "Жақсы").then(() => { dirty = true; }).catch(() => {});
-  }).catch(e => { console.error(e); $("load").textContent = "Не удалось загрузить игру. Обновите страницу."; });
+  }).catch(e => { console.error(e); LNO(); });
 }

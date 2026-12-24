@@ -7,6 +7,8 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+<style>/*load.css*/</style></head><body>
+/*load.html*/
 <style>
 :root{color-scheme:dark;--ink:#f8ecd0;--dim:#b9dcd2;--deep:#06282c;--red:#e5432d;--gold:#ffc845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -153,7 +155,6 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 #poses b,#dyes b{display:block;font-size:15px}#poses span,#dyes span{display:block;font-size:13px;line-height:1.25;color:var(--dim)}
 #dyes b{font-size:13px}#dyes h3{margin:8px 0 -2px}#dyes{flex-wrap:wrap;justify-content:center;gap:10px}
 #today p{margin:0 0 9px;color:#cfe9e0;font-size:15px}#today{margin-bottom:14px}#today em{font-style:normal;color:var(--gold)}#today h3{margin:0 0 6px}#dyes h3,#today h3{flex:1 0 100%;display:flex;justify-content:space-between;font:600 16px/1.3 Unbounded,"Golos Text",sans-serif;text-align:left}#dyes em{font-style:normal;color:var(--gold)}#dyes .cost{color:var(--gold);font-weight:700}#dyes #dnote{margin:-4px 0 0}#dyes button{flex:0 0 auto;width:calc(33.3% - 7px);padding:4px 2px 10px;border-radius:16px;background:#0003;box-shadow:inset 0 0 0 1px #ffffff1c}#dyes p{flex:1 0 100%;margin-top:4px;text-align:left;color:#cfe9e0;font-size:15px}#dyes .sel{box-shadow:inset 0 0 0 2.5px var(--gold)}#dyes button:disabled{cursor:default}#dyes button:disabled canvas{opacity:.35}
-#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
 @keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
 @media(prefers-reduced-motion:reduce){#lob.hint,#curl.hint,#kind.hint{animation:none;box-shadow:0 0 0 4px #ffc845cc}#toast{transition:none}.chest.shake,.prize{animation:none}.card{animation:none}#say{transition:none}}
 /* nothing lies on anything else, whatever the name and the phone: long names break or end with dots, a finger finds every button */
@@ -173,7 +174,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 .ware .eye{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#062a2ed9;box-shadow:inset 0 0 0 1.500px #5fb8ac}.ware .eye svg{width:24px;height:24px;display:block;margin:auto}.ware .eye svg path{fill:var(--ink)}#trn{margin:14px 0 0!important;font-size:15px}
 @media(max-width:350px){.ware{padding-left:10px;gap:6px}.ware .soft{min-width:74px;font-size:14px}.ware small{font-size:13px}}
 #dyes .fxb{background:linear-gradient(#5a4bb0,#33256f);box-shadow:inset 0 1px 0 #b7a8ff,0 4px 0 #1a1140}.fxb .fxi{flex:none;width:64px;height:52px;background:var(--b) 50% 60%/46px no-repeat;filter:drop-shadow(0 0 7px #ffb02e) drop-shadow(0 0 3px #ffe08a)}
-</style></head><body>
+</style>
 <div id="app">
   <canvas id="c" aria-label="Игровое поле. Стрелки меняют направление и силу, пробел бросает, A и D сдвигают сақа" role="img"></canvas>
   <div id="menu" hidden>
@@ -218,7 +219,6 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   <div id="scene" role="dialog" aria-labelledby="scn" hidden><canvas id="scv" aria-hidden="true"></canvas><b id="sce"></b><button class="soft" id="scx">Пропустить</button><div id="scb"><b id="scn"></b><p id="sct"></p><div id="scd" aria-hidden="true"></div><button class="big" id="scg"></button></div></div>
   <div id="rep" hidden><div><b id="rept"></b><span id="reps" role="status"></span></div><p><button class="soft" id="ragain" hidden>Ещё раз</button><button class="soft" id="rsend">Отправить другу</button><button class="soft gold" id="rclose">Закрыть</button></p></div>
   <div id="emo0" class="emo" role="status"></div><div id="emo1" class="emo foe1" role="status"></div><div id="toast" role="status"></div>
-  <div id="load">Раскладываем асыки…</div>
 </div>
 <script>/*ASSETS*/</script>
 <script>/*engine.js*/</script>
