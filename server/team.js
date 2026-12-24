@@ -24,8 +24,8 @@
     }
     if (!me) return "Вы не в этой игре";
     if (a === "side") { if (s.phase === "play") return "Сейчас нельзя"; if (Team.of(s, 1 - me.side).length > 1) return "В другой команде уже двое"; me.side = 1 - me.side; return null; }
-    if (a === "begin" || a === "again") {
-      if (s.phase === "play") return "same"; if (a === "begin" && s.t[0] !== me) return "Начать может только тот, кто создал игру"; if (s.t.length < 3 || !Team.of(s, 0).length || !Team.of(s, 1).length) return "Нужно хотя бы трое, и в каждой команде кто-то есть";
+    if (a === "teamgo" || a === "again") {
+      if (s.phase === "play") return "same"; if (a === "teamgo" && s.t[0] !== me) return "Начать может только тот, кто создал игру"; if (s.t.length < 3 || !Team.of(s, 0).length || !Team.of(s, 1).length) return "Нужно хотя бы трое, и в каждой команде кто-то есть";
       if (s.round) s.first = 1 - s.first; s.note = ""; s.turns = [0, 0]; for (const p of s.t) p.q = H.tally(); H.deal(s, now); return null;
     }
     if (a === "shot") {

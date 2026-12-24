@@ -197,7 +197,7 @@
       if (me < 0) return err("Вы не в этой игре"); if (!Number.isInteger(b.e) || b.e < 0 || b.e > 49 || s.phase !== "play" && s.phase !== "over" || s.open && !KIND_EMO.includes(b.e)) return err("Сейчас нельзя", 400);
       if (now - Math.floor(((row.seen || {})["e" + me] || 0) / 100) < 2000) return ok({ x: 0 }); const x = now * 100 + b.e; if (mate) await store.seen(c, "u" + me, mate.u); await store.seen(c, "e" + me, x); await store.notify(c, row.version, mate ? { w: me, x, u: mate.u } : { w: me, x }); return ok({ x });
     }
-    if (["join", "state", "shot", "late", "again", "leave", "go", "side", "begin"].includes(a)) {
+    if (["join", "state", "shot", "late", "again", "leave", "go", "side", "teamgo"].includes(a)) {
       const c = String(b.code || "").toUpperCase(); if (!isCode(c)) return err("Код состоит из 5 букв и цифр");
       for (let n = 0; n < 5; n++) {
         const row = at && !n ? await at : await store.room(c); if (!row) return err("Игра с таким кодом не найдена", 404);
