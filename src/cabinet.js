@@ -4,7 +4,7 @@
     function took(c) { cab = c; if (c.purse) got(Object.assign({}, save.purse, c.purse), true); id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden, two = !$("sheet").hidden, f = up; menu(); show("net", on); show("sheet", two); up = on ? f : null; } }
     async function pull() { if (!id.acc) return; const r = await call("cab", pack()); if (r.ok) took(r.cab); }
     function saved() { if (id.acc) { clearTimeout(later); later = setTimeout(pull, 1200); } }
-    const tile = (v, t) => el("div", {}, el("b", { text: String(v) }), el("span", { text: t }));
+    const tile = (v, t) => el("div", {}, el("b", { cls: String(v).length > 7 ? "l" : "", text: String(v) }), el("span", { text: t }));
     const day5 = n => plural(n, "день", "дня", "дней"), nums5 = groups => groups.flatMap(([h, l]) => [el("h3", { text: h }), el("div", { cls: "st" }, ...l.filter(Boolean))]);
     /* four numbers in the profile, the rest on a page of its own */
     const four = p => el("div", { cls: "st four" }, tile(tr("{0} из {1}", p.stars, LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", p.levels, LEVELS.length), "уровней"), tile(p.wins || 0, plural(p.wins || 0, "победа в дуэлях", "победы в дуэлях", "побед в дуэлях")), tile(p.arcs || 0, plural(p.arcs || 0, "победа в аркадах", "победы в аркадах", "побед в аркадах")));
