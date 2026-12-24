@@ -428,10 +428,10 @@
     const [id, need, name, run] = d, cost = price(id), ok = has(d), on = save[kind] === id, b = document.createElement("button"), t = document.createElement("b"), n = document.createElement("span"), rich = save.purse.coins >= cost;
     b.disabled = !ok && !cost && !d[4] && !d[5]; b.className = on ? "sel" : ""; b.setAttribute("aria-pressed", on); b.append(pic(kind === "set" ? "alshy" : "buk", id, 184)); t.textContent = tr(name);
     if (cost && !ok) { n.className = "cost"; n.innerHTML = wish === id && rich ? tr("Купить за {0}?", cost) : coin + cost; } else if (d[4] && !ok) n.textContent = tr("В сундуке"); else if (d[5] && !ok) n.textContent = tr("Новогодний подарок"); else n.textContent = ok ? tr(on ? "Выбран" : "Выбрать") : run ? tr("Дней подряд: {0}", run) : tr("Нужно звёзд: {0}", need);
-    if ((d[4] || d[5]) && !ok) b.classList.add("lock"); b.onclick = () => { Snd.tap(); if (d[4] && !ok) return Online.boxCard(); if (d[5] && !ok) return Online.festCard(); if (!ok) { if (!rich) { wish = ""; note(tr("Не хватает монет: {0}. Их дают за задания дня.", cost - save.purse.coins)); return; } if (wish !== id) { wish = id; return sheet("dyes"); } b.disabled = true; return Online.buy(id).then(e => { wish = ""; if (!e) save[kind] = id; keep(); redye(); if (e) note(tr(e)); }); } save[kind] = id; wish = ""; keep(); redye(); };
+    if ((d[4] || d[5]) && !ok) b.classList.add("lock"); b.onclick = () => { Snd.tap(); noted = 0; if (d[4] && !ok) return Online.boxCard(); if (d[5] && !ok) return Online.festCard(); if (!ok) { if (!rich) { wish = ""; note(tr("Не хватает монет: {0}. Их дают за задания дня.", cost - save.purse.coins)); return; } if (wish !== id) { wish = id; return sheet("dyes"); } b.disabled = true; return Online.buy(id).then(e => { wish = ""; if (!e) save[kind] = id; keep(); redye(); if (e) note(tr(e)); }); } save[kind] = id; wish = ""; keep(); redye(); };
     b.append(t, n); return b;
   }
-  const note = t => { const n = $("dnote"); if (n) n.textContent = t; }; let tab2 = "";
+  let noted = 0, said9 = ""; const note = t => { const n = $("dnote"); noted = Date.now(); said9 = t; if (n) n.textContent = t; }; let tab2 = "";      // noted: news in the shop outlives a purse that comes a moment later
   $("ctabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; Snd.tap(); tab2 = b.dataset.t; wish = ""; sheet("dyes"); $("sheet").scrollTop = 0; };
   function redye() { $("poses").textContent = ""; if (M && M.T) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; $("hp").dataset.k = ""; if (!$("sheet").hidden && !$("ctabs").hidden) sheet("dyes"); dirty = true; }
   /* the rules in four pictures, drawn with the player's own сақа */
@@ -454,9 +454,9 @@
     if (kind !== "help" && kind !== "tales") {
       const D = $("dyes"), head = (t, x) => { const h = document.createElement("h3"); h.textContent = t; if (x) h.insertAdjacentHTML("beforeend", x); D.append(h); }, open = l => l.filter(d => (Online || !price(d[0])) && (!d[5] || has(d) || Online && Asyk.fest(dayOf(), []).seen)); D.textContent = ""; const sum = `<em>${coin}${save.purse.coins}</em>`; if (Online) Online.today($("today"), sum, tab2);
       if (tab2 !== "shop") { if (tab2 === "bag") Fx.shopRow(D); $("sheet").scrollTop = top; return; }
-      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.boxRow(D); head(tr("Сақа"), Online ? sum : ""); open(DYE).filter(d => !d[4]).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Из сундука")); DYE.filter(d => d[4]).forEach(d => D.append(thing(d, "dye"))); head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
+      const news = Date.now() - noted < 4000 ? said9 : ""; D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.boxRow(D); head(tr("Сақа"), Online ? sum : ""); open(DYE).filter(d => !d[4]).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Из сундука")); DYE.filter(d => d[4]).forEach(d => D.append(thing(d, "dye"))); head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
       const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); $("sheet").scrollTop = top;
-      if (Online) note(tr(save.purse.day ? "Монеты дают за задания дня, купить их нельзя." : "Монеты появятся, когда будет связь."));
+      if (Online) $("dnote").textContent = news || (tr(save.purse.day ? "Монеты дают за задания дня, купить их нельзя." : "Монеты появятся, когда будет связь."));
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
