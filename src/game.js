@@ -143,7 +143,7 @@
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
   const GOAL = { fold: "Загнать в круг", one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
   /* what the chip says while such a level is played */
-  const ASK = { twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
+  const ASK = { fold: "Асыки внутрь", twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
   /* the card of a rule stands above the buttons with the tricks */
   function clearCard() { const c = $("goalc"); c.style.top = ""; if (c.hidden || !V || app.classList.contains("wide")) return; const top = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1] - 46 - c.offsetHeight; if (M.L.gold && top < H / 2) c.style.top = Math.max(118, top) + "px"; }
   function goalCard(on) { const R = on && M && M.L.rule; if (R) { show("goalc", true); $("goalt").textContent = tr(RULE[R]); $("goalp").textContent = tr(M.L.tip).replace(/ (\S+)$/, "\u00a0$1"); clearCard(); return; } const k = on && M && (M.L.goal || M.L.boss && "boss" || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
@@ -194,7 +194,7 @@
   function chip() {
     const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
     if (M.L.bag) { const e = $("mood"), k = M.L.bag[M.count % M.L.bag.length]; e.hidden = false; e.dataset.k = "bag"; e.textContent = tr("Сақа: {0}", tr(KIND[k][0]).toLowerCase()); return; }
-    if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(ASK[k], 0, M.need, M.need - M.score[0]); return; }
+    if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
     if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""), R = M.L.rule; e.hidden = !k && !R; if (R && (!k || R === "ret")) { e.hidden = false; e.dataset.k = R === "ret" ? "order" : R === "aq" ? "white" : "rule"; e.textContent = R === "ret" ? tr("Дальше {0}", M.next) : tr(RULE[R]); return; } if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }

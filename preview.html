@@ -113,7 +113,7 @@ svg path{fill:#0005}svg path.on{fill:var(--gold)}
 .side i.b{background-image:var(--b)}.side i.s{background-image:var(--s)}.side i.khan{background-image:var(--k)}
 .side i.on{opacity:1;filter:none}
 .foe{text-align:right}.foe p{justify-content:flex-end;margin:1px -3px 0 0}
-.side{min-width:0}.side.cnt{flex:none}.side b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.side b:has(em){display:flex;gap:6px}.side.foe b:has(em){justify-content:flex-end}.side em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}.side.last{flex:none}.side.act b{color:var(--gold)}
+.side{min-width:0}.side.cnt{flex:0 0 auto;max-width:54%}.side b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.side b:has(em){display:flex;gap:6px}.side.foe b:has(em){justify-content:flex-end}.side em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}.side.last{flex:none}.side.act b{color:var(--gold)}
 #say{position:absolute;left:16px;right:16px;top:126px;text-align:center;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none}
 #say span{display:inline-block;max-width:420px;padding:9px 16px;border-radius:14px;background:#04181ce6;box-shadow:inset 0 1px 0 #ffffff22,0 8px 20px #0007}
 #say.on{opacity:1;transform:none}#sayf{display:none}#say.ata{display:flex;align-items:center;justify-content:center;gap:9px}#say.ata #sayf{display:block;flex:none;width:52px;height:80px;margin:-18px 0;filter:drop-shadow(0 3px 5px #000a)}#say.ata span{max-width:360px;padding:9px 15px 10px;border-radius:16px 16px 16px 5px;text-align:left;font-size:15px;line-height:1.3;color:#d5ebe3}#say.ata b{display:block;color:#ffe2a0;font-size:16px;line-height:1.3}#oa{display:flex;align-items:center;gap:11px;margin:-6px 0 18px;text-align:left}#oaf{flex:none;width:52px;height:80px;filter:drop-shadow(0 3px 5px #0008)}#oat{padding:10px 14px;border-radius:15px 15px 15px 5px;background:#0003;color:#ffe2a0;font-weight:700;font-size:16px;line-height:1.3}#blearn,#bcheck,#binst{display:block;width:100%;margin-bottom:14px}
@@ -560,12 +560,12 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       tip: "Хан спрятался за льдом. Разбейте щит или обойдите его закруткой" },
     { name: "Рикошет от льда", place: "medeu", goal: "one", curl: true, R: 32, line: 82, need: 3, throws: 1, drag: 1, set: [[-14, 6, 4], [14, 6, 4], [-5, -4], [5, -4], [0, -16], [-14, -14], [14, -14]], sol: [-8, 0.113, 1],
       tip: "Один бросок, трое наружу. Лёд не сдвинуть, зато от него можно отскочить" },
-    { name: "Конькобежка", foe: "Конькобежка", place: "medeu", curl: true, R: 39, line: 86, duel: 6, sd: 2.6, tries: 8, drag: 3, small: 0.76, set: [[-32, 0], [-25.6, 0, 4], [-19.2, 0], [-12.8, 0, 4], [-6.4, 0], [0, 0, 4], [6.4, 0], [12.8, 0, 4], [19.2, 0], [25.6, 0, 4], [32, 0]],
-      tip: "Дуэль до 6 на гладком льду. Половина асыков вмёрзла, разбивайте лёд с умом: дальше ход соперницы" },
+    { name: "Айсұлу", foe: "Айсұлу", place: "medeu", curl: true, R: 39, line: 86, duel: 6, sd: 2.6, tries: 8, drag: 3, small: 0.76, set: [[-32, 0], [-25.6, 0, 4], [-19.2, 0], [-12.8, 0, 4], [-6.4, 0], [0, 0, 4], [6.4, 0], [12.8, 0, 4], [19.2, 0], [25.6, 0, 4], [32, 0]],
+      tip: "Дуэль до 6 на гладком льду. Половина асыков вмёрзла, разбивайте лёд с умом: дальше ход Айсұлу" },
 
-    { name: "Связка", place: "jerasty", curl: true, R: 34, line: 82, need: 6, throws: 5, set: [[-19, -3], [-10, 6], [-5, -13], [5, -13], [10, 6], [19, -3], [-3, 3], [4, -3]], ropes: [[0, 1, 1.9], [2, 3, 2.2], [4, 5, 1.9], [6, 7, 2.4]],
+    { name: "Связка", place: "jerasty", curl: true, R: 34, line: 82, need: 6, throws: 5, set: [[-20, 8], [-14, -12], [-5, 12], [-3, -6], [6, 3], [8, -16], [21, 6], [17, -9]], ropes: [[0, 1, 1.6], [2, 3, 1.7], [4, 5, 1.6], [6, 7, 1.9]],
       tip: "Асыки связаны по двое. Выбьете одного, верёвка утянет и второго" },
-    { name: "Караван", place: "jerasty", curl: true, R: 35, line: 82, need: 6, throws: 5, drag: 1.1, set: [[-24, 6], [-16, 1], [-8, -1], [0, 1], [8, 4], [16, 4], [24, 0]], ropes: [[0, 1, 2.2], [1, 2, 2.2], [2, 3, 2.2], [3, 4, 2.2], [4, 5, 2.2], [5, 6, 2.2]],
+    { name: "Караван", place: "jerasty", curl: true, R: 35, line: 82, need: 7, throws: 4, drag: 1.1, set: [[-25, 8], [-18, -3], [-9, 2], [0, -6], [9, 3], [18, -3], [25, 8]], ropes: [[0, 1, 1.7], [1, 2, 1.8], [2, 3, 1.8], [3, 4, 1.8], [4, 5, 1.8], [5, 6, 1.7]],
       tip: "Весь караван на одной верёвке. Вылетевший уводит за собой соседей" },
     { name: "Цепи хана", place: "jerasty", curl: true, khan: true, R: 35, line: 84, need: 4, throws: 8, set: [[0, -4, 1], [-20, 8, 4], [20, 8, 4], [-12, -16], [12, -16], [0, 14]], ropes: [[0, 1, 1.5], [0, 2, 1.5]],
       tip: "Хан привязан к двум ледяным глыбам. Пока лёд цел, далеко он не улетит" },
@@ -1939,15 +1939,16 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     if (D.flow) for (const [y0, y1, push] of D.flow) { g.lineCap = "round"; g.strokeStyle = "#eafcff"; const W = V.w / V.s + 30, m = Math.sign(push); for (let i = 0; i < 12; i++) { const k = (i * .618) % 1, x = ((k * 997 + D.time * Math.abs(push) * .13 * (.8 + k * .4)) % W) - W / 2, y = y0 + 2 + (y1 - y0 - 4) * ((i * .381 + .2) % 1), q = 7 * V.s * m; g.globalAlpha = .38; g.lineWidth = .55 * V.s; g.beginPath(); const px = V.cx + x * m * V.s, py = V.cy + y * V.s * K; g.moveTo(px, py); g.quadraticCurveTo(px + q * .5, py - V.s * .8, px + q, py); g.stroke(); } g.globalAlpha = 1; }
     if (D.bricks && D.bricks.length) { const l = D.bricks.slice().sort((a, b) => a.y - b.y); for (const part of [1, 0]) for (const r of l) brick(g, V.cx + r.x * V.s, Y(r), r.r * V.s, D.snow, part); }
     const P = D.props || [], blob = p => { g.globalAlpha = .8 * (p.al == null ? 1 : p.al); g.drawImage(shadow, X(p) - p.sh * .46 * V.s, Y(p) - p.sh * .30 * V.s, p.sh * 1.16 * V.s, p.sh * .68 * V.s); g.globalAlpha = 1; }; for (const p of P) if (p.flat && has(p.n)) { if (p.sh) blob(p); g.globalAlpha = p.al == null ? 1 : p.al; if (p.turn == null) put(g, p.n, X(p), Y(p), p.u * V.s); else turn(g, p.n, X(p), Y(p), p.u * V.s, p.turn, K); g.globalAlpha = 1; }
-    if (D.ropes) for (const [a, b, l] of D.ropes) {   // a rope lies on the ground between two asyks: the looser, the more it bends
-      const ax = X(a), ay = Y(a) - (a.z || 0) * V.s * .8, bx = X(b), by = Y(b) - (b.z || 0) * V.s * .8, d = Math.hypot(a.x - b.x, a.y - b.y), w = Math.sqrt(Math.max(0, l * l - d * d)) * .42 * (a.id & 1 ? 1 : -1) * V.s, n = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / n * w, ny = (bx - ax) / n * w * K, way = (o = 0) => { g.beginPath(); g.moveTo(ax + o, ay + o); g.bezierCurveTo(ax + (bx - ax) * .3 + nx + o, ay + (by - ay) * .3 + ny + o, ax + (bx - ax) * .7 - nx * .7 + o, ay + (by - ay) * .7 - ny * .7 + o, bx + o, by + o); g.stroke(); };
-      g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = 2 * V.s; way(.7 * V.s); g.strokeStyle = "#6b4420"; g.lineWidth = 1.9 * V.s; way(); g.strokeStyle = "#f0cf92"; g.lineWidth = 1.2 * V.s; way(); g.strokeStyle = "#a5713a"; g.lineWidth = 1.2 * V.s; g.lineCap = "butt"; g.setLineDash([.5 * V.s, 1.1 * V.s]); way(); g.setLineDash([]);
-    }
     if (D.under) D.under(g); for (const p of P) if (!p.flat && p.sh) blob(p);
     for (const b of L) { if (b.sunk && !b.pit) continue; g.globalAlpha = 1; if ((b.fade || 0) < .99 && !b.sink) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     const tall = P.filter(p => !p.flat && has(p.n)).sort((a, b) => a.y - b.y); let nt = 0; const stand = y => { while (nt < tall.length && tall[nt].y <= y) { const p = tall[nt++]; g.globalAlpha = p.al == null ? 1 : p.al; if (p.turn) turn(g, p.n, X(p), Y(p) - (p.z || 0) * V.s, p.u * V.s, p.turn); else put(g, p.n, X(p), Y(p) - (p.z || 0) * V.s, p.u * V.s, 1, p.flip); g.globalAlpha = 1; } };
     for (const b of L) { stand(b.y); if (b.sunk && !b.pit) continue; const q = b.sink || 0; g.globalAlpha = (1 - (b.fade || 0)) * (1 - q * q); if (g.globalAlpha < .01) continue; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k * (1 - q * .55), b.dye, b.z); if (b.boom && !b.fade) fuse(g, X(b), Y(b) - (b.z || 0) * V.s * .7, V.s, D.calm ? 0 : D.time + b.id); }
     stand(1e9); g.globalAlpha = 1;
+    if (D.ropes) for (const [a, b, l] of D.ropes) {   // a rope between two asyks: the looser, the more it bends
+      const ax = X(a), ay = Y(a) - (a.z || 0) * V.s * .8, bx = X(b), by = Y(b) - (b.z || 0) * V.s * .8, d = Math.hypot(a.x - b.x, a.y - b.y), w = Math.sqrt(Math.max(0, l * l - d * d)) * .42 * (a.id & 1 ? 1 : -1) * V.s, n = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / n * w, ny = (bx - ax) / n * w * K, way = (o = 0) => { g.beginPath(); g.moveTo(ax + o, ay + o); g.bezierCurveTo(ax + (bx - ax) * .3 + nx + o, ay + (by - ay) * .3 + ny + o, ax + (bx - ax) * .7 - nx * .7 + o, ay + (by - ay) * .7 - ny * .7 + o, bx + o, by + o); g.stroke(); };
+      g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = 2 * V.s; way(.7 * V.s); g.strokeStyle = "#6b4420"; g.lineWidth = 1.9 * V.s; way(); g.strokeStyle = "#f0cf92"; g.lineWidth = 1.2 * V.s; way(); g.strokeStyle = "#a5713a"; g.lineWidth = 1.2 * V.s; g.lineCap = "butt"; g.setLineDash([.5 * V.s, 1.1 * V.s]); way(); g.setLineDash([]);
+      for (const [x, y] of [[ax, ay], [bx, by]]) for (const [r, c] of [[1.75, "#5a3817"], [1.4, "#e2b877"], [.6, "#8a5c2a"]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y - .3 * V.s, r * V.s, 0, TAU); g.fill(); }
+    }
     for (const b of L) if ((b.num || b.white) && !(b.fade > .3) && !b.sink) {
       const x = X(b), y = Y(b) - (b.z || 0) * V.s, q = 3.5 * V.s, on = b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
       if (b.white) { g.moveTo(x, y - q * 1.05); g.quadraticCurveTo(x + q * .6, y - q * .75, x + q, y - q * .75); g.quadraticCurveTo(x + q * 1.05, y + q * .5, x, y + q * 1.15); g.quadraticCurveTo(x - q * 1.05, y + q * .5, x - q, y - q * .75); g.quadraticCurveTo(x - q * .6, y - q * .75, x, y - q * 1.05); g.fillStyle = "#1f5fc4"; g.fill(); g.strokeStyle = "#ffffff"; g.stroke(); continue; }
@@ -2849,8 +2850,8 @@ const KK = Object.assign(Object.create(null), {
   "Хан спрятался за льдом. Разбейте щит или обойдите его закруткой": "Хан мұздың артына тығылған. Қалқанды жарыңыз немесе бұрап айналып өтіңіз",
   "Рикошет от льда": "Мұздан серпіліс",
   "Один бросок, трое наружу. Лёд не сдвинуть, зато от него можно отскочить": "Бір лақтырыс, үш асық сыртқа. Мұзды жылжыта алмайсыз, бірақ одан серпілуге болады",
-  "Конькобежка": "Конькиші қыз",
-  "Дуэль до 6 на гладком льду. Половина асыков вмёрзла, разбивайте лёд с умом: дальше ход соперницы": "Тайғақ мұздағы 6 асыққа дейінгі жекпе-жек. Асықтардың жартысы қатып қалған, мұзды ойланып жарыңыз: кейін қарсыластың кезегі",
+  "Айсұлу": "Айсұлу",
+  "Дуэль до 6 на гладком льду. Половина асыков вмёрзла, разбивайте лёд с умом: дальше ход Айсұлу": "Тайғақ мұздағы 6 асыққа дейінгі жекпе-жек. Асықтардың жартысы қатып қалған, мұзды ойланып жарыңыз: кейін Айсұлудың кезегі",
   "Связка": "Байлам",
   "Асыки связаны по двое. Выбьете одного, верёвка утянет и второго": "Асықтар екі-екіден байланған. Біреуін шығарсаңыз, арқан екіншісін де тартып кетеді",
   "Караван": "Керуен",
@@ -2882,7 +2883,7 @@ const KK = Object.assign(Object.create(null), {
   "Заячье поле": "Қоян даласы",
   "Прыг!": "Секір!",
   "Лёд разбит!": "Мұз жарылды!",
-  "Загнать в круг": "Шеңберге қамау", "В загоне {0} из {1}": "Қорада {0}/{1}",
+  "Асыки внутрь": "Асықтар ішке", "Волка не пускать": "Қасқырды кіргізбеу", "Загнать в круг": "Шеңберге қамау", "В загоне {0} из {1}": "Қорада {0}/{1}",
   "В загоне {0} из {1}.": "Қорада {0}/{1}.",
   "Волк в загоне": "Қасқыр қорада",
   "Загнано {0} из {1}, но волк прошёл в круг.": "{1} асықтың {0} қамалды, бірақ қасқыр шеңберге кіріп кетті.",
@@ -3066,7 +3067,7 @@ const KK = Object.assign(Object.create(null), {
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
   const GOAL = { fold: "Загнать в круг", one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
   /* what the chip says while such a level is played */
-  const ASK = { twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
+  const ASK = { fold: "Асыки внутрь", twins: "Пара только вместе", pairs: "Не меньше двух сразу", exact: "Ровно {1}, не больше", clean: "Промах, и сначала", kazan: "Только в казан", rico: "Золотого не трогать", hat: "Следите за золотым", clock: "Часы идут", keep: "Кувшины не бить", boss: "Осталось выбить: {2}" };
   /* the card of a rule stands above the buttons with the tricks */
   function clearCard() { const c = $("goalc"); c.style.top = ""; if (c.hidden || !V || app.classList.contains("wide")) return; const top = px(0, M.L.R + (M.L.line - M.L.R) * .52)[1] - 46 - c.offsetHeight; if (M.L.gold && top < H / 2) c.style.top = Math.max(118, top) + "px"; }
   function goalCard(on) { const R = on && M && M.L.rule; if (R) { show("goalc", true); $("goalt").textContent = tr(RULE[R]); $("goalp").textContent = tr(M.L.tip).replace(/ (\S+)$/, "\u00a0$1"); clearCard(); return; } const k = on && M && (M.L.goal || M.L.boss && "boss" || M.L.trek); show("goalc", !!k); if (k) { $("goalt").textContent = M.L.trek ? tr("Поле {0}", trek.n + 1) : tr(GOAL[k]); $("goalp").textContent = M.L.trek ? Online.marchTip(M.L) : tr(M.L.tip); } }
@@ -3117,7 +3118,7 @@ const KK = Object.assign(Object.create(null), {
   function chip() {
     const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
     if (M.L.bag) { const e = $("mood"), k = M.L.bag[M.count % M.L.bag.length]; e.hidden = false; e.dataset.k = "bag"; e.textContent = tr("Сақа: {0}", tr(KIND[k][0]).toLowerCase()); return; }
-    if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(ASK[k], 0, M.need, M.need - M.score[0]); return; }
+    if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
     if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""), R = M.L.rule; e.hidden = !k && !R; if (R && (!k || R === "ret")) { e.hidden = false; e.dataset.k = R === "ret" ? "order" : R === "aq" ? "white" : "rule"; e.textContent = R === "ret" ? tr("Дальше {0}", M.next) : tr(RULE[R]); return; } if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
