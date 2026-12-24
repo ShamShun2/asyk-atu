@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex"><title>live shop</title>
+<style>body{margin:0;background:#222;color:#fff;font:14px monospace}iframe{width:390px;height:780px;border:0}#o{white-space:pre-wrap}</style>
+<!-- the test player w9 buys a new сақа, a new set of asyks and a new animation over the real server and puts them on. He needs coins and asyks for that -->
+<div id="o"></div><iframe id="a"></iframe>
+<script>
+const o = document.getElementById("o"), out = t => { o.textContent += t + "\n"; }, f = document.getElementById("a"), rest = ms => new Promise(r => setTimeout(r, ms)), d = () => f.contentDocument, $ = i => d().getElementById(i);
+const until = async (q, t, ms = 20000) => { const e = Date.now() + ms; while (true) { let v; try { v = q(); } catch (x) {} if (v) return v; if (Date.now() > e) throw Error("stuck: " + t); await rest(80); } };
+const thing = n => [...d().querySelectorAll("#dyes button")].filter(b => b.querySelector("b") && b.querySelector("b").textContent === n).pop(), ware = n => [...d().querySelectorAll("#trv .ware")].find(w => w.querySelector("b").textContent === n), sv = () => JSON.parse(localStorage.getItem("asyk-atu-1-w9"));
+(async () => {
+  const w = sv() || {}; localStorage.setItem("asyk-atu-1-w9", JSON.stringify(Object.assign({ stars: [1], best: [], lang: "ru" }, w, { quiet: true, mute: true }))); f.src = "../?me=w9&z=" + Date.now(); await until(() => $("bdye") && !$("load"), "load"); $("bdye").click(); await until(() => sv().purse.coins > 1000, "coins");
+  for (const [n, kind, id] of [["Жанартау", "dye", "janartau"], ["Кесе", "set", "kese"]]) { const c = sv().purse.coins; if (!sv().purse.owned.includes(id)) { thing(n).click(); await rest(200); thing(n).click(); } await until(() => sv().purse.owned.includes(id), "buy " + n); if (sv()[kind] !== id) thing(n).click(); await until(() => sv()[kind] === id, "wear " + n); out(n + " " + c + " -> " + sv().purse.coins); }
+  d().querySelector(".fxb").click(); await rest(200); for (const [n, k, id] of [["Көк қошқар", "hit", "qoshqar"], ["Киіз үй", "win", "kiizui"]]) { const c = sv().purse.bag; if (!sv().purse.owned.includes("fx-" + id)) { ware(n).querySelector(".soft").click(); await rest(200); ware(n).querySelector(".soft").click(); } await until(() => sv().purse.owned.includes("fx-" + id), "buy " + n); if (sv().fx[k] !== id) ware(n).querySelector(".soft").click(); await until(() => sv().fx[k] === id, "wear " + n); out(n + " " + c + " -> " + sv().purse.bag); }
+  out("ALL OK");
+})().catch(e => out("FAIL " + e.message));
+</script></html>

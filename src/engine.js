@@ -697,14 +697,10 @@
   const tally = () => ({ out: 0, pair: 0, khan: 0, chain: 0, run: 0 });
   function count(t, r) { t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
   /* what coins open: сақа and sets of asyks with ornaments */
-  const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, qorgasyn: 260, tanba: 280, qulja: 340, qola: 420, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
+  const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, qorgasyn: 260, tanba: 280, qulja: 340, qola: 420, zerger: 600, barys: 700, janartau: 800, aidahar: 900, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380, kiiz: 450, muz: 550, kariptas: 650, kese: 750 };
   /* what asyks from the bag open: how a throw, a hit, a win and the way into a duel look. They change nothing in the game.
      In the list of what a player owns their names begin with "fx-", because some сақа are called the same. A few asyks always stay for games with a stake */
-  const FX = { ushqyn: ["trail", 15], aiaz: ["trail", 15], qyzgaldaq: ["trail", 15], altyn: ["hit", 20], naizagai: ["hit", 20], bi: ["win", 30], qyran: ["win", 30], jorga: ["win", 40], tulpar: ["enter", 40], aspan: ["enter", 40] }, CARE = 5;
-  if (root.ASYK_TRIAL) {                              // shown on the trial page first
-    Object.assign(FX, { kempir: ["trail", 25], quiryq: ["trail", 25], qoshqar: ["hit", 35], muzdaq: ["hit", 30], kiizui: ["win", 50], otshashu: ["win", 45], barys: ["enter", 50], quiyn: ["enter", 45] });
-    Object.assign(SHOP, { zerger: 600, barys: 700, janartau: 800, aidahar: 900, kiiz: 450, muz: 550, kariptas: 650, kese: 750 });
-  }
+  const FX = { ushqyn: ["trail", 15], aiaz: ["trail", 15], qyzgaldaq: ["trail", 15], kempir: ["trail", 25], quiryq: ["trail", 25], altyn: ["hit", 20], naizagai: ["hit", 20], muzdaq: ["hit", 30], qoshqar: ["hit", 35], bi: ["win", 30], qyran: ["win", 30], jorga: ["win", 40], otshashu: ["win", 45], kiizui: ["win", 50], tulpar: ["enter", 40], aspan: ["enter", 40], quiyn: ["enter", 45], barys: ["enter", 50] }, CARE = 5;
   /* only what is known and owned stays switched on */
   const wear = (fx, owned) => { const o = {}; if (fx && typeof fx === "object") for (const k of ["trail", "hit", "win", "enter"]) { const i = fx[k]; if (typeof i === "string" && Object.prototype.hasOwnProperty.call(FX, i) && FX[i][0] === k && (!owned || owned.includes("fx-" + i))) o[k] = i; } return o; };
   /* «Сандық», the chest: how many times out of a hundred each сақа comes out of it, and how rare it is, 0 to 3. They only look different */
