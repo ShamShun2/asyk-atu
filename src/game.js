@@ -77,7 +77,7 @@
     } else {
       const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
-      bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post, isles: L.isles, rings: L.isles && [] }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
+      bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post, isles: L.isles, rings: L.isles && [], clear: Fx.car() && Fx.car().clear }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
     }
     dirty = true;
   }
@@ -429,7 +429,7 @@
   }
   cv.addEventListener("pointerdown", e => { Snd.wake(); if (!$("emos").hidden) return void show("emos", false); if (state === "fest") return void (t0 = -99); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!teach && $("say").classList.contains("ata")) $("say").classList.remove("on"); if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
-  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); dirty = true; });
+  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); else { const r = cv.getBoundingClientRect(); Fx.tap((e.clientX - r.left) * D, (e.clientY - r.top) * D); } dirty = true; });
   cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
   cv.addEventListener("contextmenu", e => e.preventDefault());
   function fire() { shoot(ang + (teach ? 0 : 1) * Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp * (lob ? 1.5 : 1), pow, cur, lob); }

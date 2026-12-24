@@ -98,6 +98,7 @@
     clack(v) { if (!ready() || ac.currentTime - lastKnock < .012) return; lastKnock = ac.currentTime; const k = Math.min(1, v / 130), p = .92 + Math.random() * .18; burst(2600 * p, 1.4, .035 + k * .03, .25 + k * .75); ping(1480 * p, .06, .1 + .2 * k); ping(2350 * p, .035, .08 + .14 * k); },
     gate() { if (!ready()) return; burst(420, 2.4, .16, .5); ping(330, .18, .16); ping(520, .22, .12); },
     note(n) { if (!ready()) return; const f = [262, 294, 330, 392, 440, 524, 588][(n - 1) % 7]; ping(f, 1.1, .2); ping(f * 2, .7, .07); },
+    horn() { if (!ready()) return; for (const [at, len] of [[0, .16], [.24, .42]]) for (const [f, v] of [[415, .10], [523, .08]]) { ping(f, len, v, at, "square"); ping(f * 1.004, len, v * .7, at, "sawtooth"); } },
     boom() { if (!ready()) return; burst(160, .8, .28, 1.1); burst(2400, .7, .22, .45); ping(90, .22, .4); },
     drum(v) { if (!ready()) return; const k = Math.min(1, v / 130); ping(118, .26, .35 + .3 * k); ping(176, .14, .2 * k + .08); burst(300, 1.2, .07, .3 + .3 * k); },
     rock(v) { if (!ready()) return; const k = Math.min(1, v / 130); burst(700, .9, .09, .3 + .7 * k); ping(210, .1, .3 * k + .1); },
