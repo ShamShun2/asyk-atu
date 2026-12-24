@@ -85,6 +85,25 @@ def weight():
     D=lambda p:np.minimum(np.maximum(R2(p)-np.interp(p[:,2],[0,.7,5.4,6.4],[3.7,4.1,3.3,2.2]),np.maximum(-p[:,2],p[:,2]-6.4)),np.hypot(np.hypot(p[:,0],p[:,2]-7.4)-1.55,p[:,1])-.52)*.7; bump=lambda p:.12*(fbm(p*1.1,3)-.5)
     def mat(p,N,ao): f=fbm(p*.8,3); a=mixc(W((.52,.34,.12)),W((.95,.70,.30)),f); an=ang(p); o=(np.abs(p[:,2]-3.2)<1.1)&(np.abs(np.hypot((((an/(2*np.pi)*7)%1)-.5)*3.2,p[:,2]-3.2)-.72)<.2); a=np.where(o[:,None],W((.24,.13,.05)),a); return a,1.1,40,a*.05
     return render(D,mat,100,130,10.6,off=(0,3.8),bump=bump,**SK)
-JOBS={"target":target,"clay0":lambda:clay(0),"clay1":lambda:clay(1),"reed":reed,"barrel":barrel,"shead":lambda:snake(0),"sjoint":lambda:snake(1),"weight":weight,"hive":hive,"bee":bee,"honey":honey,"snag":snag,"tek0":lambda:tek(0),"tek1":lambda:tek(1),"rod":rod,"ncap":cap}
+def floe(k):
+    """a sheet of ice that floats, seen from above; k=1: a broken one, only pieces"""
+    rr=lambda p:8.4+1.1*np.sin(ang(p)*3+1+2*k)+.8*np.sin(ang(p)*5+2.3)+.35*np.sin(ang(p)*11); base=lambda p:np.maximum(R2(p)-rr(p),np.abs(p[:,2]-.7)-.75)
+    cr=lambda p:np.minimum.reduce([np.abs(p[:,0]*np.sin(t)-p[:,1]*np.cos(t)+.9*(vnoise(p*.5+t)-.5)*2) for t in (.3,1.35,2.4)])
+    D=(lambda p:base(p)*.7) if not k else (lambda p:np.maximum(base(p),1.0-cr(p)-.03*0)*.7); bump=lambda p:.35*(fbm(p*.6+3*k,4)-.5)+.12*(vnoise(p*3)-.5)
+    def mat(p,N,ao): f=fbm(p*.35+5*k,4); c=ss(.03,.0,np.abs(fbm(p*.3+2,3)-.5)); a=mixc(W((.62,.84,.95)),W((.97,1,1)),ss(.3,.62,f)); a=mixc(a,W((1,1,1)),c*.7); a=mixc(a,W((.30,.62,.80)),ss(.75,.35,N[:,2])*.8); return a,.6,40,a*.10
+    return render(D,mat,190,140,21.,off=(0,.3),bump=bump,**SK)
+def lantern():
+    """a clay lamp with a small flame"""
+    b=lambda p:np.maximum(R2(p)-np.interp(p[:,2],[0,.8,2.6,4.2,4.8],[3.4,3.9,4.6,3.6,3.7]),np.maximum(-p[:,2],p[:,2]-4.8)); f=lambda p:ell(p*V(1,1,1)-V(0,0,0),(.25*0,0,8.2),(1.25,1.25,3.0)); w=lambda p:capsule(p,(0,0,4.4),(0,0,6.2),.4)
+    fs=[b,f,w]; D=lambda p:np.minimum.reduce([q(p) for q in fs])*.75; bump=lambda p:.14*(fbm(p*1.2,3)-.5)
+    def mat(p,N,ao): i=pick(fs,p); q=fbm(p*.7,3); a=mixc(W((.50,.24,.12)),W((.86,.50,.28)),q); st=np.abs(((ang(p)/(2*np.pi)*9)%1)-.5)<.16; a=np.where(((i==0)&st&(np.abs(p[:,2]-2.6)<.7))[:,None],W((.98,.86,.58)),a); t=np.clip((p[:,2]-5.4)/5.4,0,1); fl=mixc(W((1,.92,.55)),W((1,.46,.10)),t); a=np.where((i==1)[:,None],fl,a); a=np.where((i==2)[:,None],W((.1,.06,.04)),a); return a,.3,20,np.where((i==1)[:,None],fl*1.2,a*.05)
+    return render(D,mat,90,130,11.,off=(0,4.0),bump=bump,**SK)
+def pennant():
+    """a red flag on a pole that is stuck into a heap of snow and stones"""
+    pole=lambda p:capsule(p,(0,0,0),(0,0,17),.34); fl=lambda p:np.maximum(np.maximum(np.abs(p[:,1]-.7*np.sin(p[:,0]*.7))-.22,np.abs(p[:,2]-14.2)-(2.5-.28*p[:,0])),np.maximum(-p[:,0],p[:,0]-8)); h=lambda p:smin(ell(p,(0,0,0),(5.6,4.4,2.6)),ell(p,(2.6,1,0),(3.4,3.2,2.2)),1.0)
+    fs=[pole,fl,h]; D=lambda p:np.minimum.reduce([q(p) for q in fs])*.6; bump=lambda p:.3*(fbm(p*.8,4)-.5)*(p[:,2]<3.2)
+    def mat(p,N,ao): i=pick(fs,p); f=fbm(p*.6,3); a=np.where((i==0)[:,None],W((.55,.36,.20)),np.where((i==1)[:,None],mixc(W((.72,.08,.08)),W((.95,.22,.14)),f),mixc(W((.40,.46,.56)),W((1,1,1)),ss(.05,.45,N[:,2]+.4*(f-.5))))); return a,.12,14,a*.05
+    return render(D,mat,130,170,16.,off=(2.0,6.0),relax=.6,bump=bump,**{k:v for k,v in SK.items() if k!='relax'})
+JOBS={"floe0":lambda:floe(0),"floe1":lambda:floe(1),"lantern":lantern,"pennant":pennant,"target":target,"clay0":lambda:clay(0),"clay1":lambda:clay(1),"reed":reed,"barrel":barrel,"shead":lambda:snake(0),"sjoint":lambda:snake(1),"weight":weight,"hive":hive,"bee":bee,"honey":honey,"snag":snag,"tek0":lambda:tek(0),"tek1":lambda:tek(1),"rod":rod,"ncap":cap}
 if __name__=="__main__":
     for n in sys.argv[2:]: a=JOBS[n](); img(a).save(f"{sys.argv[1]}/{n}.png"); print(n,flush=True)

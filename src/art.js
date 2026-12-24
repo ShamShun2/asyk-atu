@@ -12,7 +12,7 @@
     jusan: { c: "#a9b98f", o: "#4d5f3a", m: 0 }, tobylgy: { c: "#7d2b2c", o: "#ffd9a8", m: 2 }, shyrganaq: { c: "#f5871f", o: "#fff6e0", m: 1 }, boztorgai: { c: "#b08a5e", o: "#4a2f1a", m: 1 }, kokjiek: { c: ["#bfe9ff", "#4f9fe0", "#25408f"], o: "#17276b", m: 0 },
     muztau: { c: ["#ffffff", "#a5e4ff", "#3f86c9"], o: "#1f5f9e", m: 1 }, qyzgaldaq: { c: ["#ffd23f", "#f0382c", "#3f9a3c"], o: "#5a0f14", m: 2 }, naizagai: { c: ["#6a3fd0", "#2b1c5e", "#140c30"], o: "#ffef6a", m: 0 }, tolqyn: { c: ["#e9dcae", "#2fb7bd", "#155a86"], o: "#0c3c62", m: 0 },
     jalyn: { c: ["#ffd84a", "#f2431f", "#3a0a08"], o: "#4a0c08", m: 1 }, samuryq: { c: ["#ffe27a", "#19b8a6", "#6a35c9"], o: "#38125f", m: 2 }, altynadam: { c: ["#fff3b0", "#ffc226", "#c07a08"], o: "#0f8f8a", m: 1 },
-    boom: { c: ["#ffd23f", "#ff4a2a", "#a3121f"], o: "#fff6c8", m: 0 }, t1: "#35c7d6", t2: "#ff7ac2", t3: "#8fd94a", t4: "#ff9a35", t5: "#a78bff",      // a cracker, and pairs of twins
+    boom: { c: ["#ffd23f", "#ff4a2a", "#a3121f"], o: "#fff6c8", m: 0 }, shade: "#3a3550", t1: "#35c7d6", t2: "#ff7ac2", t3: "#8fd94a", t4: "#ff9a35", t5: "#a78bff",      // a cracker, and pairs of twins
     white: "#ffffff", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 },
     /* bronze under a green crust, a large argali bone gone brown with age, one with lead poured in, one with a carved sign */
     qola: { c: ["#e8a244", "#6b9a74", "#2f7a66"], u: "#f0a03a", a: .9 }, qulja: { c: "#c98f55", k: 1.07 }, qorgasyn: { c: null, o: "#8f9aa6", m: 4 }, tanba: { c: "#c9b07c", o: "#3b1d0c", m: 3 } };      // the last three are rare: light runs over them from top to bottom
@@ -548,7 +548,7 @@
     return isles[id] = ground(place, { w, h, s: V.s, cx: w / 2, cy: h / 2 }, r, [], 0, { only: part });
   }
   /* what moves over a field and has a picture of its own: balls of a juggler, fish, a toy train; a falling star draws its tail behind it */
-  const PIC = { fish: 4.1, bee: 4.0, barrel: 4.7, shead: 4.1, sjoint: 4.1, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
+  const PIC = { fish: 4.1, bee: 4.0, barrel: 4.7, snowball: 6.0, shead: 4.1, sjoint: 4.1, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
     const s = V.s, way = m.run ? Math.sign(m.run) : m.orb ? (-Math.sin(D.clk * m.w + m.ph) * m.w >= 0 ? 1 : -1) : 1;
     if (m.pic === "meteor") {
       const a = m.run ? [way, 0] : [-Math.sin(D.clk * m.w + m.ph) * Math.sign(m.w), Math.cos(D.clk * m.w + m.ph) * Math.sign(m.w) * K], n = 13; g.save(); g.globalCompositeOperation = "lighter"; for (let i = n; i >= 0; i--) { const d = i * m.r * .62 * s, px = x - a[0] * d, py = y - a[1] * d - 1.5 * s, q = m.r * (1.5 - i * .085) * s, e = g.createRadialGradient(px, py, 0, px, py, q); e.addColorStop(0, i < 2 ? "rgba(255,250,220,.75)" : `rgba(255,${190 - i * 7},90,${.42 - i * .028})`); e.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = e; g.beginPath(); g.arc(px, py, q, 0, TAU); g.fill(); } g.restore();
@@ -573,7 +573,7 @@
       let far = -99; D.guide.path.forEach(([x, y, up], i) => { if (Math.abs(y - far) < 4.4) return; far = y; const q = P(x, y); g.globalAlpha = up ? .55 : .95; g.beginPath(); g.arc(q[0], q[1], (up ? .8 : 1.25) * V.s, 0, TAU); g.fill(); }); g.globalAlpha = 1;
     }
     if (D.trail) { g.lineCap = g.lineJoin = "round"; for (const [c, w] of [["rgba(20,10,0,.35)", 3.4], ["rgba(255,215,106,.85)", 1.5]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); for (const p of D.trail) g.lineTo(X({ x: p[0] }), Y({ y: p[1] }) - p[2] * V.s); g.stroke(); } }
-    for (const a of D.aims || (D.aim ? [D.aim] : [])) aim(g, V, a);
+    for (const a of D.aims || (D.aim ? [D.aim] : [])) { if (a.shade) g.globalAlpha = .5; aim(g, V, a); g.globalAlpha = 1; }
     if (D.kind && D.kind !== "usual") { const b = D.bones.find(q => q.saka); if (b && !b.fade) { g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 10.5 * V.s; g.lineCap = "butt"; g.setLineDash(D.kind === "lead" ? [] : D.kind === "heavy" ? [q * .9, q * .147] : [q * .26, q * .2636]); g.lineWidth = 2.2 * V.s; g.strokeStyle = "rgba(10,14,18,.5)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); g.lineWidth = 1.2 * V.s; g.strokeStyle = { heavy: "#ffb84d", light: "#a8f0ff", lead: "#c3ccd6" }[D.kind]; g.stroke(); g.setLineDash([]); g.restore(); } }
     for (const b of D.bones) if (b.white && !b.fade && !D.egg) {   // the white one stands on a round mat of its own, so it is known by its shape and not only by its colour
       g.save(); g.translate(X(b), Y(b)); g.scale(1, K); const q = 9.4 * V.s; g.fillStyle = "rgba(240,248,255,.3)"; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fill(); g.lineWidth = 2.6 * V.s; g.strokeStyle = "rgba(6,20,40,.6)"; g.stroke(); g.lineWidth = 1.3 * V.s; g.strokeStyle = "#ffffff"; g.stroke(); g.restore();
@@ -593,9 +593,9 @@
       for (const [x, y] of [[ax, ay], [bx, by]]) for (const [r, c] of [[1.75, "#5a3817"], [1.4, "#e2b877"], [.6, "#8a5c2a"]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y - .3 * V.s, r * V.s, 0, TAU); g.fill(); }
     }
     for (const b of L) if ((b.num || b.white && !D.egg) && !(b.fade > .3) && !b.sink) {
-      const x = X(b), y = Y(b) - (b.z || 0) * V.s, z = b.k < .8 ? .76 : 1, q = 3.5 * z * V.s, on = b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
+      const x = X(b), y = Y(b) - (b.z || 0) * V.s, z = b.k < .8 ? .76 : 1, q = 3.5 * z * V.s, last = D.due >= 0 ? b.num - D.due : 0, on = D.due >= 0 ? last < 2 : b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
       if (b.white) { g.moveTo(x, y - q * 1.05); g.quadraticCurveTo(x + q * .6, y - q * .75, x + q, y - q * .75); g.quadraticCurveTo(x + q * 1.05, y + q * .5, x, y + q * 1.15); g.quadraticCurveTo(x - q * 1.05, y + q * .5, x - q, y - q * .75); g.quadraticCurveTo(x - q * .6, y - q * .75, x, y - q * 1.05); g.fillStyle = "#1f5fc4"; g.fill(); g.strokeStyle = "#ffffff"; g.stroke(); continue; }
-      g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * z * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
+      g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * z * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(D.due >= 0 ? Math.max(0, last) : b.num, x, y + .25 * V.s);
     }
     if (D.guide && D.guide.spot) { g.save(); g.translate(V.cx + D.guide.spot[0] * V.s, V.cy + D.guide.spot[1] * V.s * K); g.scale(1, K); for (const [c, w] of [["rgba(30,16,0,.6)", 2.6], ["#ffd23f", 1.5]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); g.arc(0, 0, 9 * V.s, 0, TAU); g.stroke(); } g.restore(); }
     if (D.caps && D.caps.down > 0) for (const b of L) if (b.home && !b.fade && !b.out && !b.touched) { g.globalAlpha = Math.min(1, D.caps.down * 3); cap(g, X(b), Y(b), V.s, (1 - D.caps.down) * 26); g.globalAlpha = 1; }
