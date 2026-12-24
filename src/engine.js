@@ -91,7 +91,7 @@
      poles [how far, how hard]: every asyk has a pole, the fourth value, 1 or 2, and the сақа has 1 and 2 by turns; the same ones push each other, different ones pull; laser [[x, y, length, where, how far it swings, how fast, start]...]: when the сақа crosses one on its way to the asyks, the throw counts for nothing; a lobbed one goes over them;
      goal tower, cols [left, middle, right]: an asyk counts for the column on whose side it leaves, and only while that one is not full;
      The third. goal rails, rails [[y0, y1]...]: what has been moved and lies on the rails when all is quiet is taken by the train and counts like one that is out; black [how long one round takes, which part of it the light is on]: only the page knows it; a mover with hi hangs so high that only a lobbed сақа runs into it;
-     goal ladder, steps [1, 2, 3]: every throw has to knock out at least so many, step by step; goal menu, orders [[1, 1, 2], ...]: the asyks have colours, the fourth value, and only those count that the guest wants who is next; echo 2 and more: so many last throws are repeated by shadows; refill: an empty circle is set up again;
+     goal ladder, steps [1, 2, 3]: every throw has to knock out at least so many, step by step, whoever is too many comes back; goal menu, orders [[1, 1, 2], ...]: the asyks have colours, the fourth value, and only those count that the guest wants who is next; echo 2 and more: so many last throws are repeated by shadows; refill: an empty circle is set up again;
      The fourth. turbo [[x, y, half of the width, half of the height, across, along]...]: strips that push whatever rolls over them; dishes [[x, y, r, to x, to y]...]: the сақа that rolls into one flies on to that point; trail: the way of the last throws, so many of them, stands as a wall of light, only a lobbed one gets over it */
   const LEVELS = [
     { name: "Первый бросок", place: "felt", R: 28, line: 62, need: 2, throws: 5, set: [[-13, 10], [0, 6], [13, 10]],
@@ -919,6 +919,61 @@
       tip: "По двое с каждой стороны, а посередине кадка с цветком" },
     { name: "Двойник", foe: "Двойник", place: "nbashnya", curl: true, R: 39, line: 87, small: 0.74, drag: 0.8, goal: "tower", cols: [2, 3, 2], duel: 7, sd: 2.8, tries: 10, set: [[-35, 0], [-30, 0], [-25, 0], [-20, 0], [-15, 0], [-10, 0], [-5, 0], [0, 0], [5, 0], [10, 0], [15, 0], [20, 0], [25, 0], [30, 0], [35, 0]],
       tip: "Дуэль: кто раньше достроит башню, два, три и два" },
+
+    /* The night city, the third season, 361-384: under the town and back to the yard where the game of the streets began */
+    { name: "Вагонетка", place: "nmetro", curl: true, R: 34, line: 84, small: 0.85, drag: 1.25, goal: "rails", rails: [[-27, -17]], need: 4, throws: 7, set: [[-14, 2], [-7, 9], [0, -2], [7, 9], [14, 2], [-7, -8], [7, -8]],
+      tip: "Выбивать за круг не обязательно. Асык, который остался на рельсах, увезёт вагонетка" },
+    { name: "Два пути", place: "nmetro", curl: true, R: 34, line: 84, small: 0.85, drag: 1.4, goal: "rails", rails: [[-28, -19], [19, 28]], need: 4, throws: 7, rocks: [[0, 50, 4.6]], set: [[-13, 0], [-5, 8], [5, 8], [13, 0], [0, -4], [-9, -9], [9, -9]],
+      tip: "Рельсы сверху и снизу круга. Бросайте мягче или бейте в край" },
+    { name: "Груз потяжелее", place: "nmetro", curl: true, R: 34, line: 84, small: 0.85, drag: 1.3, goal: "rails", rails: [[-26, -16]], khan: true, need: 4, throws: 7, kingM: 1.7, rocks: [[-14, 46, 4.4], [14, 46, 4.4]], set: [[0, 2, 1], [-13, 4], [13, 4], [-6, 12], [6, 12], [-8, -8], [8, -8]],
+      tip: "Хан тяжёлый, его тоже можно закатить на рельсы. И ещё троих" },
+    { name: "Думан", foe: "Думан", place: "nmetro", curl: true, R: 39, line: 87, small: 0.74, drag: 1.7, goal: "rails", rails: [[-29, -19], [17, 27]], duel: 7, sd: 3.4, tries: 7, set: [[-34.2, 0], [-28.5, 0], [-22.8, 0], [-17.1, 0], [-11.4, 0], [-5.7, 0], [0, 0], [5.7, 0], [11.4, 0], [17.1, 0], [22.8, 0], [28.5, 0], [34.2, 0]],
+      tip: "Дуэль до 7. Вагонетка возит обоим" },
+
+    { name: "Мигает лампа", place: "nsvet", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, black: [3.6, 0.36], need: 5, throws: 6, set: [[-15, 2], [-6, 9], [3, -4], [9, 8], [16, -1], [-9, -12], [7, -14]],
+      tip: "Пока горит свет, запоминайте. Погас, бросайте по памяти" },
+    { name: "Шаги в темноте", place: "nsvet", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, black: [3.8, 0.32], need: 5, throws: 7, ride: [[0, 3, "sway", 11, 0.9], [4, 6, "sway", -9, 1.1]], set: [[-10, 7], [-2, 7], [7, 7], [15, 7], [-8, -9], [2, -9], [12, -9]],
+      tip: "Асыки ходят туда и сюда, даже когда их не видно" },
+    { name: "Белый в темноте", place: "nsvet", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, black: [4, 0.32], goal: "white", need: 5, throws: 7, rocks: [[-14, 48, 4.4], [13, 45, 4.4]], set: [[0, -4, 2], [-15, 3], [-8, 12], [9, 12], [16, 0], [11, -14]],
+      tip: "Запомните, где стоит белый. Его трогать нельзя" },
+    { name: "Рампа без фонаря", foe: "Рампа", place: "nsvet", curl: true, R: 39, line: 87, small: 0.74, drag: 1.1, black: [3.4, 0.34], duel: 7, sd: 4.6, tries: 6, ride: [[0, 12, "sway", 6, 1.1]], set: [[-33.6, 0], [-28, 0], [-22.4, 0], [-16.8, 0], [-11.2, 0], [-5.6, 0], [0, 0], [5.6, 0], [11.2, 0], [16.8, 0], [22.4, 0], [28, 0], [33.6, 0]],
+      tip: "Дуэль до 7 в темноте. Рампа тоже ничего не видит" },
+
+    { name: "Под кабинкой", place: "nkanat", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, rocks: [[-20, 50, 5], [-7, 50, 5], [7, 50, 5], [20, 50, 5]], movers: [{ y: 66, r: 4.6, amp: 26, w: 0.9, ph: 0, hi: 1, pic: "~cabin" }], need: 5, throws: 7, set: [[-14, 2], [-6, 9], [0, -2], [6, 9], [14, 2], [-8, -12], [8, -12]],
+      tip: "Понизу не пройти, там ящики. Бросайте навесом, когда кабинка отъедет" },
+    { name: "Час пик", place: "nkanat", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, rocks: [[-24, 46, 5], [-12, 46, 5], [0, 46, 5], [12, 46, 5], [24, 46, 5]], movers: [{ y: 62, r: 4.6, run: 20, span: 96, ph: 0, hi: 1, pic: "~cabin" }, { y: 62, r: 4.6, run: 20, span: 96, ph: 48, hi: 1, pic: "~cabin" }], need: 5, throws: 8, set: [[-15, 2], [-5, 9], [5, 9], [15, 2], [0, -4], [-9, -13], [9, -13]],
+      tip: "Кабинки идут одна за другой. Успейте между ними" },
+    { name: "Две дороги", place: "nkanat", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, rocks: [[-24, 46, 5], [-12, 46, 5], [0, 46, 5], [12, 46, 5], [24, 46, 5]], movers: [{ y: 67, r: 4.4, amp: 24, w: 0.8, ph: 0, hi: 1, pic: "~cabin" }, { y: 57, r: 4.4, amp: 24, w: 0.8, ph: 3.1, hi: 1, pic: "~cabin" }], khan: true, need: 4, throws: 9, kingM: 1.6, set: [[0, 0, 1], [-13, 5], [13, 5], [-6, 13], [6, 13], [-9, -13], [9, -13]],
+      tip: "Кабинки едут навстречу. Выбейте хана и ещё троих" },
+    { name: "Линза на горе", foe: "Линза", place: "nkanat", curl: true, R: 38, line: 88, small: 0.74, drag: 1, rocks: [[-20, 54, 4.6], [0, 54, 4.6], [20, 54, 4.6]], movers: [{ y: 67, r: 4.4, run: 18, span: 96, ph: 0, hi: 1, pic: "~cabin" }], duel: 6, sd: 3.4, tries: 9, set: [[-33.6, 0], [-28, 0], [-22.4, 0], [-16.8, 0], [-11.2, 0], [-5.6, 0], [0, 0], [5.6, 0], [11.2, 0], [16.8, 0], [22.4, 0], [28, 0], [33.6, 0]],
+      tip: "Дуэль до 6. Между ящиками можно пройти и понизу" },
+
+    { name: "Первый этаж", place: "nstroi", curl: true, R: 34, line: 84, small: 0.85, drag: 0.5, goal: "ladder", steps: [1, 2, 2], need: 3, throws: 7, set: [[-14, 2], [-6, 8], [0, -2], [6, 8], [14, 2], [-8, -11], [8, -11]],
+      tip: "Первый этаж: один асык. Второй и третий: сразу по два за один бросок" },
+    { name: "Третий этаж", place: "nstroi", curl: true, R: 34, line: 84, small: 0.85, drag: 0.45, goal: "ladder", steps: [1, 2, 3], need: 3, throws: 8, rocks: [[0, 48, 4.6]], set: [[-14, 2], [-8, 9], [-2, 2], [4, 9], [11, 3], [-8, -9], [1, -9], [9, -9]],
+      tip: "Один, потом два, потом сразу три. Меньше не считается" },
+    { name: "Под крышу", place: "nstroi", curl: true, R: 34, line: 84, small: 0.85, drag: 0.4, goal: "ladder", steps: [1, 2, 2, 3], need: 4, throws: 10, refill: 2, rocks: [[-13, 47, 4.4], [13, 47, 4.4]], set: [[-13, 0], [-7, 8], [0, 0], [7, 8], [13, 0], [-7, -9], [7, -9], [0, -17]],
+      tip: "Четыре этажа. Когда асыков мало, их расставят заново" },
+    { name: "Шеге на стройке", foe: "Шеге", place: "nstroi", curl: true, R: 39, line: 87, small: 0.74, drag: 0.6, goal: "ladder", steps: [1, 1, 2, 2, 3], duel: 5, sd: 3, tries: 9, refill: 2, set: [[-33, 0], [-27.5, 0], [-22, 0], [-16.5, 0], [-11, 0], [-5.5, 0], [0, 0], [5.5, 0], [11, 0], [16.5, 0], [22, 0], [27.5, 0], [33, 0]],
+      tip: "Кто раньше построит пять этажей: один, один, два, два и три" },
+
+    { name: "Первый заказ", place: "nbazar", curl: true, R: 34, line: 84, small: 0.85, drag: 0.6, goal: "menu", orders: [[1, 1], [2, 2], [3]], need: 5, throws: 7, set: [[-14, 3, 0, 1], [-5, 9, 0, 2], [5, 9, 0, 3], [14, 3, 0, 2], [0, -3, 0, 1], [-8, -12, 0, 3], [8, -12, 0, 1]],
+      tip: "Гость ждёт свой цвет. Выбейте то, что показано под счётом" },
+    { name: "Очередь растёт", place: "nbazar", curl: true, R: 34, line: 84, small: 0.85, drag: 0.55, goal: "menu", orders: [[1, 2], [3, 3], [1, 2]], need: 6, throws: 9, rocks: [[0, 48, 4.6]], set: [[-15, 2, 0, 3], [-7, 9, 0, 1], [7, 9, 0, 2], [15, 2, 0, 3], [-3, -4, 0, 2], [5, -5, 0, 1], [-10, -12, 0, 1], [10, -13, 0, 2]],
+      tip: "Три гостя подряд. Чужой цвет вернётся в круг" },
+    { name: "Тележка", place: "nbazar", curl: true, R: 34, line: 84, small: 0.85, drag: 0.5, goal: "menu", orders: [[1, 2, 3], [1, 1], [2, 3]], need: 7, throws: 10, movers: [{ y: 48, r: 4.4, amp: 20, w: 0.9, ph: 0, pic: "~cart" }], set: [[-16, 0, 0, 1], [-9, 8, 0, 2], [0, 12, 0, 3], [9, 8, 0, 1], [16, 0, 0, 2], [0, 0, 0, 1], [-9, -10, 0, 3], [9, -10, 0, 1], [0, -19, 0, 2]],
+      tip: "Мимо едет тележка, а гости ждут. Семь порций" },
+    { name: "Сәуле-апа", foe: "Сәуле-апа", place: "nbazar", curl: true, R: 39, line: 87, small: 0.74, drag: 0.9, goal: "menu", orders: [[1, 2], [3], [2, 1], [3]], duel: 6, sd: 3.4, tries: 9, refill: 3, set: [[-35, 0, 0, 1], [-30, 0, 0, 2], [-25, 0, 0, 3], [-20, 0, 0, 1], [-15, 0, 0, 2], [-10, 0, 0, 3], [-5, 0, 0, 1], [0, 0, 0, 2], [5, 0, 0, 3], [10, 0, 0, 1], [15, 0, 0, 2], [20, 0, 0, 3], [25, 0, 0, 1], [30, 0, 0, 2], [35, 0, 0, 3]],
+      tip: "Дуэль: кто раньше подаст шесть порций" },
+
+    { name: "Двор помнит", place: "nkone", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, echo: 2, need: 7, throws: 4, set: [[-15, 0], [-8, 8], [0, 0], [8, 8], [15, 0], [-8, -11], [8, -11], [0, -19]],
+      tip: "Два ваших последних броска повторятся вместе с новым" },
+    { name: "Три тени", place: "nkone", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, echo: 3, need: 7, throws: 6, rocks: [[-14, 50, 4.2], [14, 50, 4.2]], set: [[-16, 2], [-9, 9], [0, 3], [9, 9], [16, 2], [-6, -7], [6, -7], [-10, -16], [10, -16]],
+      tip: "Теперь повторятся три последних. Готовьте их заранее" },
+    { name: "Вместе с аташкой", place: "nkone", curl: true, R: 34, line: 84, small: 0.85, drag: 0.7, echo: 2, khan: true, need: 8, throws: 4, kingM: 1.9, mate: 2, sd: 2.6, tries: 8, set: [[0, -4, 1], [-16, 2], [-9, 9], [9, 9], [16, 2], [0, 12], [-10, -13], [10, -13], [0, -20]],
+      tip: "Аташка бросает после вас, счёт общий. Нужен хан и ещё семеро" },
+    { name: "Шырақ", foe: "Шырақ", place: "nkone", curl: true, R: 40, line: 88, small: 0.72, drag: 1.2, echo: 2, duel: 8, sd: 3.2, tries: 9, set: [[-35.7, 0], [-30.6, 0], [-25.5, 0], [-20.4, 0], [-15.3, 0], [-10.2, 0], [-5.1, 0], [0, 0], [5.1, 0], [10.2, 0], [15.3, 0], [20.4, 0], [25.5, 0], [30.6, 0], [35.7, 0]],
+      tip: "Дуэль до 8 с самой легендой. Двор повторяет броски обоих" },
   ];
 
   /* a hundred levels open one after another; the places after them are open from the start */
@@ -1356,7 +1411,7 @@
     get kings() { return this.L.set.filter(p => p[2] === 1).length; }
     /* which of the knocked-out asyks count: with numbers only the next ones in turn, the white one never */
     count1(got) {
-      const k = this.L.goal; if (this.L.laser && (got.alarm !== undefined ? got.alarm : this.T.alarm)) return []; if (k === "lit") return got.filter(b => b.lit); if (k === "tower") return build(got, this.cols[this.turn]); if (k === "ladder") return got.length >= this.step ? got.filter(b => !b.white) : []; if (k === "menu") return serve(got, this.L.orders, this.menu[this.turn].i, this.menu[this.turn].r).o; if (k === "stay") return (got.stay !== undefined ? got.stay : this.T.stays) ? got : []; if (k === "bank") return (got.bank !== undefined ? got.bank : this.T.banked) ? got : []; if (k === "aim") return got.filter(b => b.mark); if (k === "even") return this.weigh(got, this.pan[this.turn].slice()); if (k === "sym") return this.match(got); if (k === "kosh") return got.filter(b => b.num === 1 ? b.x < 0 : b.x > 0); if (k === "wake") return got.filter(b => b.woke && !b.white); if (k === "gol") return got.filter(b => b.goal); if (k === "twins") return got.filter(b => got.some(o => o !== b && o.num === b.num)); if (k === "pairs") return got.length > 1 ? got : []; if (k === "kazan") return got.filter(b => b.sunk && b.pit); if (k === "rico") return got.filter(b => !b.khan || !b.direct); if (k === "hat") return got.filter(b => b.khan);
+      const k = this.L.goal; if (this.L.laser && (got.alarm !== undefined ? got.alarm : this.T.alarm)) return []; if (k === "lit") return got.filter(b => b.lit); if (k === "tower") return build(got, this.cols[this.turn]); if (k === "ladder") return got.length >= this.step ? got.slice(0, this.step) : []; if (k === "menu") return serve(got, this.L.orders, this.menu[this.turn].i, this.menu[this.turn].r).o; if (k === "stay") return (got.stay !== undefined ? got.stay : this.T.stays) ? got : []; if (k === "bank") return (got.bank !== undefined ? got.bank : this.T.banked) ? got : []; if (k === "aim") return got.filter(b => b.mark); if (k === "even") return this.weigh(got, this.pan[this.turn].slice()); if (k === "sym") return this.match(got); if (k === "kosh") return got.filter(b => b.num === 1 ? b.x < 0 : b.x > 0); if (k === "wake") return got.filter(b => b.woke && !b.white); if (k === "gol") return got.filter(b => b.goal); if (k === "twins") return got.filter(b => got.some(o => o !== b && o.num === b.num)); if (k === "pairs") return got.length > 1 ? got : []; if (k === "kazan") return got.filter(b => b.sunk && b.pit); if (k === "rico") return got.filter(b => !b.khan || !b.direct); if (k === "hat") return got.filter(b => b.khan);
       if (k !== "order") return got.filter(b => !b.white); let n = this.score[0]; return got.slice().sort((a, b) => a.num - b.num).filter(b => b.num === n + 1 && ++n);
     }
     /* a pattern that has to stay the same on both sides: first the partner of the one that is missing, then whole pairs, then one more */

@@ -598,7 +598,7 @@
       for (const [x, y] of [[ax, ay], [bx, by]]) for (const [r, c] of [[1.75, "#5a3817"], [1.4, "#e2b877"], [.6, "#8a5c2a"]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y - .3 * V.s, r * V.s, 0, TAU); g.fill(); }
     }
     for (const b of L) if ((b.num || b.white && !D.egg) && !(b.fade > .3) && !b.sink) {
-      const x = X(b), y = Y(b) - (b.z || 0) * V.s, z = b.k < .8 ? .76 : 1, q = 3.5 * z * V.s, last = D.due >= 0 ? b.num - D.due : 0, on = D.due >= 0 ? last < 2 : b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
+      const x = X(b), y = Y(b) - (b.z || 0) * V.s, z = D.tinyn ? .62 : b.k < .8 ? .76 : 1, q = 3.5 * z * V.s, last = D.due >= 0 ? b.num - D.due : 0, on = D.due >= 0 ? last < 2 : b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
       if (b.white) { g.moveTo(x, y - q * 1.05); g.quadraticCurveTo(x + q * .6, y - q * .75, x + q, y - q * .75); g.quadraticCurveTo(x + q * 1.05, y + q * .5, x, y + q * 1.15); g.quadraticCurveTo(x - q * 1.05, y + q * .5, x - q, y - q * .75); g.quadraticCurveTo(x - q * .6, y - q * .75, x, y - q * 1.05); g.fillStyle = "#1f5fc4"; g.fill(); g.strokeStyle = "#ffffff"; g.stroke(); continue; }
       g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * z * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(D.due >= 0 ? Math.max(0, last) : b.num, x, y + .25 * V.s);
     }

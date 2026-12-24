@@ -96,7 +96,7 @@
       function landed(r, who, last) {
         const L = M.L, G = L.goal, mine = who === me(); if (G === "paint") { if (r.paint) { floats.push({ x: 0, y: 0, l: 1.25, big: 1, text: "+" + Math.round(r.paint / M.T.tiles.length * 100) + "%", c: INK[who] }); Snd.out(1); if (mine) Snd.bonus(); } return; }
         if (G === "style" && r.n) floats.push({ x: 0, y: 12, l: 1.4, text: r.style ? tr(TRICKN[r.style]) + "! ×2" : tr("Без трюка"), c: r.style ? "#ffd76a" : "#cfc8ff" });
-        if (G === "stay" && last) { const out = Math.hypot(last.x, last.y) > L.R + 2.5; if (out && r.wrong) floats.push({ x: last.x, y: last.y - 6, l: 1.4, text: tr("Сақа за краем!"), c: "#ff8a70" }); else if (mine) for (const b of r.got) floats.push({ x: b.x, y: b.y, l: 1, text: L.duel ? "+1" : "+100" }); }
+        landed3(r, mine); if (G === "stay" && last) { const out = Math.hypot(last.x, last.y) > L.R + 2.5; if (out && r.wrong) floats.push({ x: last.x, y: last.y - 6, l: 1.4, text: tr("Сақа за краем!"), c: "#ff8a70" }); else if (mine) for (const b of r.got) floats.push({ x: b.x, y: b.y, l: 1, text: L.duel ? "+1" : "+100" }); }
       }
       const WRONG = Object.assign(WRONG2, { bank: "Сначала от стены, асык вернулся", stay: "Сақа не осталась в круге, асыки вернулись" });
       /* the row of the map that leads here */
@@ -105,5 +105,5 @@
       const seasonLine = p => { const n = seasonOf(p); return n ? `<p class="ssn"><b>${tr("Сезон {0}", n)}</b> ${S.SEASONS[n - 1][kk()]}</p>` : ""; };
       const list = () => Object.keys(S.S).map(Number).sort((a, b) => key(a) - key(b)), key = l => { for (const a in AFTER) if (AFTER[a] === l) return +a + .5; return l; };
       const heard = l => save.tales.includes(l) || (l > 900 ? !!save.stars[Math.floor(key(l)) - 1] : !!save.stars[l - 1]);
-      return { speaker, face, greet, word, foe, play, open: () => !!on, quit() { on = null; raf++; show("scene", false); }, props, own, event: event2, out: out2, live: live2, under: under1, over: over1, swing, chip: chip1, hud: hud1, landed, WRONG, row, seasonLine, list, heard, S, name: l => S.S[l].t[kk()] };
+      return { speaker, face, greet, word, foe, play, open: () => !!on, quit() { on = null; raf++; show("scene", false); }, props, own, LABEL, event: event2, out: out2, live: live2, under: under1, over: over1, swing, chip: chip1, hud: hud1, landed, WRONG, row, seasonLine, list, heard, S, name: l => S.S[l].t[kk()] };
     })();
