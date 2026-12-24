@@ -8,7 +8,7 @@
       if (p.now) { const d = p.now - Date.now(); skew = Math.abs(d) > 9e4 ? d : 0; if (Math.abs(skew - (id.skew || 0)) > 9e4) { id.skew = skew; keepId(); } delete p.now; }
       const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins; save.purse = p;
       if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; keep(); if (!quiet && old.day && n && plus > 0) { toast(tr("Задание выполнено! Монет: +{0}, асыков: +{1}", plus, plus / 10)); Snd.bonus(); }
-      if (mode === "menu") { chips(); dirty = true; } if (!$("sheet").hidden && !$("dyes").hidden && !wish) sheet("dyes");
+      if (mode === "menu") { chips(); dirty = true; } if (!$("sheet").hidden && !$("ctabs").hidden && !wish) sheet("dyes");
     }
     async function fresh() {                             // what waited for the network goes first, then the purse and the tournament
       if (busy) return; busy = true; looked = Date.now(); let told = false;
@@ -23,9 +23,12 @@
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
     async function buyFx(item) { const r = await call("fx", { item }); if (r.ok) { got(r.purse, true); return ""; } if (r.lost) setTimeout(fresh, 1500, true); return r.error; }
-    function today(box, sum) {                           // the three tasks at the top of the collection
+    function today(box, sum, part) {                           // the three tasks at the top of the collection
       const p = save.purse, on = p.day === dayOf(), h = el("h3", { text: "Задания дня" }); h.insertAdjacentHTML("beforeend", sum);
-      box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет и 2 асыка в мешочек, за все три ещё столько же. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })], el("div", { cls: "bag" }, el("i", {}), el("span", {}, el("b", { text: tr("В мешочке {0}", asyks(p.bag)) }), el("small", { text: tr("Их ставят в дуэли с другом и меняют на анимации. Больше всего было: {0}. Если осталось меньше 5, на другой день снова будет 5.", p.top) }))));
+      if (part === "bag") return box.replaceChildren(sack()); box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет и 2 асыка в мешочек, за все три ещё столько же. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })], el("p", { cls: "gap2", text: "Считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает позже." }));
+    }
+    function sack() {                                   // the bag of asyks: what it is for
+      const p = save.purse; return el("div", { cls: "bag" }, el("i", {}), el("span", {}, el("b", { text: tr("В мешочке {0}", asyks(p.bag)) }), el("small", { text: tr("Их ставят в дуэли с другом и меняют на анимации. Больше всего было: {0}. Если осталось меньше 5, на другой день снова будет 5.", p.top) })));
     }
 
     /* ----- tournament: 3 to 8 friends, one link, the loser is out ----- */
