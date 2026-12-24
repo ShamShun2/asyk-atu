@@ -50,6 +50,41 @@ def cap():
     fs=[lambda p:np.maximum(c(p),.2-p[:,2]),band,pom]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8; bump=lambda p:np.where(pick(fs,p)>0,.35*(vnoise(p*3)-.5),.12*(fbm(p*2,3)-.5))
     def mat(p,N,ao): i=pick(fs,p); s=np.sin(p[:,0]*1.6+p[:,2]*2.2)>.35; a=np.where(s[:,None],W((.98,.92,.80)),W((.16,.42,.74))); a=np.where((i>0)[:,None],W((1,.96,.88)),a); return a,.08,12,a*.08
     return render(D,mat,120,110,13.,off=(1.2,2.6),bump=bump,**SK)
-JOBS={"hive":hive,"bee":bee,"honey":honey,"snag":snag,"tek0":lambda:tek(0),"tek1":lambda:tek(1),"rod":rod,"ncap":cap}
+def target():
+    """a mark on the ground: plaited straw with painted rings"""
+    D=lambda p:np.maximum(R2(p)-9.6,np.maximum(-p[:,2],p[:,2]-.9))*.8; bump=lambda p:.18*np.sin(R2(p)*9)*.5+.12*(vnoise(np.stack([ang(p)*24,R2(p)*3,0*p[:,2]],1))-.5)
+    def mat(p,N,ao): r=R2(p); f=fbm(np.stack([ang(p)*9,r*3,0*r],1),3); i=np.clip((r/1.92).astype(int),0,4); C=np.stack([W((1,.80,.20)),W((.86,.14,.10)),W((.97,.94,.86)),W((.10,.42,.60)),W((.97,.94,.86))]).reshape(-1,3); a=C[i]*(.72+.42*f)[:,None]; a=np.where((r>9.0)[:,None],W((.66,.44,.18)),a); return a,.08,14,0*a
+    return render(D,mat,190,150,21.,off=(0,.4),bump=bump,**SK)
+def clay(k):
+    """a block of a clay wall with a tooth on top"""
+    s=3+k; q=lambda p:p; D=lambda p:np.minimum(rbox(p,(0,0,4.0),(4.3,2.7,4.0),.5),rbox(p,(0,.0,8.6),(2.2,2.3,1.9),.45))*.8; bump=lambda p:.35*(fbm(p*.8+9*s,4)-.5)+.12*(vnoise(p*4)-.5)-.18*ss(.10,.02,np.abs((p[:,2]%2.3)-1.15))*(p[:,2]<7.6)
+    def mat(p,N,ao): f=fbm(p*.5+5*s,4); a=mixc(W((.62,.42,.24)),W((.93,.74,.48)),ss(.28,.72,f)); a=mixc(a,W((.44,.28,.16)),ss(1.6,.2,p[:,2])*.6); a=mixc(a,W((.99,.86,.62)),ss(.6,.95,N[:,2])*.45); return a,.04,10,0*a
+    return render(D,mat,110,130,12.4,off=(0,4.4),bump=bump,**SK)
+def reed():
+    """a clump of reeds with brown heads"""
+    R=np.random.RandomState(11); st=[(R.uniform(-2.6,2.6),R.uniform(-1.8,1.8),R.uniform(-.28,.28),R.uniform(-.12,.12),R.uniform(9.5,14.5)) for _ in range(13)]
+    stems=lambda p:np.minimum.reduce([capsule(p,(x,y,0),(x+a*h*.9,y+b*h*.9,h),.34,.20) for x,y,a,b,h in st]); heads=lambda p:np.minimum.reduce([capsule(p,(x+a*h*.80,y+b*h*.80,h*.86),(x+a*h*.93,y+b*h*.93,h*1.03),.66) for x,y,a,b,h in st[::2]]); lv=lambda p:np.minimum.reduce([capsule(p,(x*.8,y*.8,0),(x*.8+np.sign(a+1e-3)*h*.38,y+b*h,h*.62),.42,.05) for x,y,a,b,h in st]); m=lambda p:ell(p,(0,0,0),(4.2,3.4,1.0))
+    fs=[stems,heads,lv,m]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.75
+    def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(1.5,1.5,.5),3); t=np.clip(p[:,2]/12,0,1); a=mixc(W((.20,.36,.12)),W((.78,.84,.38)),t*.7+f*.3); a=np.where((i==1)[:,None],mixc(W((.36,.18,.08)),W((.62,.36,.16)),f),a); a=np.where((i==3)[:,None],W((.26,.24,.12)),a); return a,.12,16,a*.05
+    return render(D,mat,130,190,15.,off=(0,5.9),relax=.6,**{k:v for k,v in SK.items() if k!='relax'})
+def barrel():
+    """a barrel that rolls over the deck"""
+    q=lambda p:p-V(0,0,4.1); pr=lambda x:4.0-.075*x*x*.6; D=lambda p:np.maximum(np.hypot(q(p)[:,1],q(p)[:,2])-pr(q(p)[:,0]),np.abs(q(p)[:,0])-5.0)*.8; bump=lambda p:.10*(fbm(np.stack([p[:,0]*.3,np.arctan2(q(p)[:,2],q(p)[:,1])*4,0*p[:,0]],1),4)-.5)+.22*(np.abs(np.abs(q(p)[:,0])-3.5)<.55)+.18*(np.abs(np.abs(q(p)[:,0])-1.1)<.35)
+    def mat(p,N,ao): c=q(p); a0=np.arctan2(c[:,2],c[:,1]); f=fbm(np.stack([c[:,0]*.3,a0*5,0*a0],1),4); a=mixc(W((.40,.20,.09)),W((.86,.55,.28)),f); a=a*(1-.55*ss(.06,.0,np.abs(((a0/(2*np.pi)*14)%1)-.5)-.44+.0)*0)[:,None]; h=(np.abs(np.abs(c[:,0])-3.5)<.55)|(np.abs(np.abs(c[:,0])-1.1)<.35); a=np.where(h[:,None],W((.34,.36,.40)),a); return a,np.where(h,.9,.15),30,a*.05
+    return render(D,mat,130,110,13.,off=(0,3.4),bump=bump,**SK)
+def snake(k):
+    """a joint of a snake, or its head with a forked tongue"""
+    if k: body=lambda p:ell(p,(0,0,3.2),(4.3,3.7,3.0)); fs=[body]
+    else:
+        body=lambda p:smin(ell(p,(-1,0,3.3),(4.0,3.6,2.8)),ell(p,(2.6,0,3.0),(3.4,2.9,2.1)),1.2); eyes=lambda p:np.minimum(np.linalg.norm(p-V(3.2,1.9,4.4),axis=1),np.linalg.norm(p-V(3.2,-1.9,4.4),axis=1))-.72; tg=lambda p:np.minimum.reduce([capsule(p,(5.6,0,2.6),(8.0,0,2.5),.24),capsule(p,(8.0,0,2.5),(9.4,.8,2.6),.2,.08),capsule(p,(8.0,0,2.5),(9.4,-.8,2.6),.2,.08)]); fs=[body,eyes,tg]
+    D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8; sc=lambda p:np.hypot(((p[:,0]*1.0+.5*(np.floor(p[:,1]*1.1)%2))%1)-.5,((p[:,1]*1.1)%1)-.5); bump=lambda p:.16*ss(.5,.1,sc(p))
+    def mat(p,N,ao): i=pick(fs,p); f=fbm(p*.7,3); a=mixc(W((.12,.34,.18)),W((.52,.72,.30)),ss(.5,.1,sc(p))*.6+f*.4); z=np.abs(np.sin(p[:,0]*.75))*(np.abs(p[:,1])<2.4); a=mixc(a,W((.95,.76,.22)),ss(.72,.9,z)*.85); a=np.where((i==1)[:,None],W((1,.82,.20)),a); a=np.where((i==2)[:,None],W((.90,.14,.16)),a); pu=(i==1)&(np.abs(p[:,0]-3.35)<.2); a=np.where(pu[:,None],W((.04,.04,.04)),a); return a,.6,34,a*.06
+    return render(D,mat,130,110,16.,off=(1.6,2.6),bump=bump,**SK)
+def weight():
+    """a bronze weight of a merchant"""
+    D=lambda p:np.minimum(np.maximum(R2(p)-np.interp(p[:,2],[0,.7,5.4,6.4],[3.7,4.1,3.3,2.2]),np.maximum(-p[:,2],p[:,2]-6.4)),np.hypot(np.hypot(p[:,0],p[:,2]-7.4)-1.55,p[:,1])-.52)*.7; bump=lambda p:.12*(fbm(p*1.1,3)-.5)
+    def mat(p,N,ao): f=fbm(p*.8,3); a=mixc(W((.52,.34,.12)),W((.95,.70,.30)),f); an=ang(p); o=(np.abs(p[:,2]-3.2)<1.1)&(np.abs(np.hypot((((an/(2*np.pi)*7)%1)-.5)*3.2,p[:,2]-3.2)-.72)<.2); a=np.where(o[:,None],W((.24,.13,.05)),a); return a,1.1,40,a*.05
+    return render(D,mat,100,130,10.6,off=(0,3.8),bump=bump,**SK)
+JOBS={"target":target,"clay0":lambda:clay(0),"clay1":lambda:clay(1),"reed":reed,"barrel":barrel,"shead":lambda:snake(0),"sjoint":lambda:snake(1),"weight":weight,"hive":hive,"bee":bee,"honey":honey,"snag":snag,"tek0":lambda:tek(0),"tek1":lambda:tek(1),"rod":rod,"ncap":cap}
 if __name__=="__main__":
     for n in sys.argv[2:]: a=JOBS[n](); img(a).save(f"{sys.argv[1]}/{n}.png"); print(n,flush=True)

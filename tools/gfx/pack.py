@@ -24,7 +24,8 @@ if sys.argv[3:]==["show"]:                                 # the sheet of the se
 if sys.argv[3:]==["more"]:                                 # the things of the second hundred
     S={"baursak0":(17,0,3.4,110),"baursak1":(17,0,3.4,110),"kese0":(18,0,2.4,130),"kese1":(18,0,2.4,130),"icecube0":(20,0,3.9,140),"icecube1":(20,0,3.9,140),"ears":(11.5,0,4.6,90),"tramp":(20,0,1.6,170),"stump":(16,0,2.6,120),"snowball":(16,0,3.2,160),"balbal0":(17,0,6.4,140),"balbal1":(17,0,6.4,140),"leaf":(8.6,0,4.9,110),"ant0":(14.5,.6,1.2,110),"ant1":(14.5,.6,1.2,110),"sled":(18,.5,1.4,130),"ball":(12.5,0,2.9,120),"post":(5,0,5.4,48),"keeper":(15.5,0,3.6,150),"gear0":(28.5,0,0,230),"gear1":(19.5,0,0,190),"hand":(23.5,5.2,0,220),"drake":(14,0,4.9,150),"joint":(13,0,3.6,110),"egg":(11.5,0,4.3,110),"feather":(6.4,0,0,56),"plate0":(15,0,.5,140),"plate1":(15,0,.5,140),"gift3":(18,0,3,140),"cannon":(15,0,2.6,130),"podium":(13.5,0,2.2,120),"jball0":(11,0,2.6,100),"jball1":(11,0,2.6,100),"jball2":(11,0,2.6,100),"clam0":(20,0,7,170),"clam1":(19,0,2.6,160),"fish":(17,-1.2,3.9,130),"coral":(11,0,3.6,100),"whirl":(22,0,0,190),"doll0":(12.5,0,5.6,110),"doll1":(12.5,0,5.6,110),"doll2":(12.5,0,5.6,110),"tloco":(14,0,3.6,130),"twagon1":(13,0,3,120),"twagon2":(13,0,3,120),"cube0":(15,0,3.2,120),"cube1":(15,0,3.2,120),"car":(27,0,3.9,460),"carno":(20,0,0,420)}
 if sys.argv[3:]==["third"]:                                # the things of the third hundred
-    S={"hive":(15.5,0,4.2,130),"bee":(13,0,2.6,96),"honey":(14.5,0,3.2,120),"snag":(12,.2,7.4,110),"tek0":(14.5,0,3,120),"tek1":(14.5,0,3,120),"rod":(9.6,0,7.8,90),"ncap":(13,1.2,2.6,100)}
+    S={"hive":(15.5,0,4.2,130),"bee":(13,0,2.6,96),"honey":(14.5,0,3.2,120),"snag":(12,.2,7.4,110),"tek0":(14.5,0,3,120),"tek1":(14.5,0,3,120),"rod":(9.6,0,7.8,90),"ncap":(13,1.2,2.6,100),
+       "target":(21,0,.4,170),"clay0":(12.4,0,4.4,90),"clay1":(12.4,0,4.4,90),"reed":(15,0,5.9,110),"barrel":(13,0,3.4,120),"shead":(16,1.6,2.6,115),"sjoint":(16,1.6,2.6,115),"weight":(10.6,0,3.8,90)}
 NAME=sys.argv[3] if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])
@@ -33,6 +34,9 @@ for n in I:                                                # what stands far fro
     elif n.startswith(("spruce","larch")): I[n]=gain(I[n],1.25,.28)
     elif n in("fir","ship","bell"): I[n]=gain(I[n],1.2,.25)
     elif n.startswith(("ice0","ice1","balbal","doll","fish")) or n=="ram": I[n]=gain(I[n],1.25,.28)
+    elif n=="reed": I[n]=gain(I[n],1.3,.2)
+    elif n.startswith("clay"): I[n]=gain(I[n],1.12,.12)
+    elif n in("barrel","weight"): I[n]=gain(I[n],1.2,.25)
     elif n in("apple","loco","wagon","rocket") or n.startswith(("ram","rider")): I[n]=gain(I[n],1.1,.15)
 x=y=h=0; M={}
 for n in sorted(I,key=lambda n:-I[n].height):

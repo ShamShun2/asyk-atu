@@ -465,7 +465,9 @@
       g.save(); g.rotate(p.ang); g.translate(0, -p.hop * s); g.globalAlpha = .55; g.drawImage(shadow, -7 * s, -5.5 * s, 14 * s, 11 * s); g.restore(); g.save(); g.scale(1, 1 / K); g.fillStyle = "#8ff5e2";
       for (let i = 1; i < 11; i++) { const t = i / 11, d = p.hop * t * s, z = 4 * t * (1 - t) * p.hop * .3 * s; g.globalAlpha = .95; g.beginPath(); g.arc(Math.sin(p.ang) * d, -Math.cos(p.ang) * d * K - z, 1.05 * s, 0, TAU); g.fill(); } g.restore(); g.globalAlpha = 1;
     }
-    if (p.hop && p.pow > 0 && !(p.lob && p.blind)) {   // the place where the сақа comes down
+    if (p.stop && p.pow > 0) {                         // the place where it stops by itself, a сақа wide
+      g.save(); g.rotate(p.ang); g.translate((p.arc ? p.arc(p.hop) : 0) * s, -p.hop * s); if (p.slope) { const t = p.hop / (205 * (.22 + .78 * p.pow) * .5); g.translate(.5 * p.slope * t * t * Math.cos(p.ang) * s, .5 * p.slope * t * t * Math.sin(p.ang) * s); } g.globalAlpha = .95; g.strokeStyle = "rgba(4,24,30,.7)"; g.lineWidth = 2 * s; g.beginPath(); g.arc(0, 0, 4.6 * s, 0, TAU); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = 1 * s; g.beginPath(); g.arc(0, 0, 4.6 * s, 0, TAU); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, 1 * s, 0, TAU); g.fill(); g.restore();
+    } else if (p.hop && p.pow > 0 && !(p.lob && p.blind)) {   // the place where the сақа comes down
       g.save(); g.rotate(p.ang); g.translate(0, -p.hop * s); g.globalAlpha = .95; g.strokeStyle = "#fff"; g.lineWidth = .9 * s; g.setLineDash([2.2 * s, 1.6 * s]); g.beginPath(); g.arc(0, 0, 5 * s, 0, TAU); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(-1.8 * s, 0); g.lineTo(1.8 * s, 0); g.moveTo(0, -1.8 * s); g.lineTo(0, 1.8 * s); g.stroke(); g.restore();
     }
     const r = 11.5 * s, a0 = Math.PI * .5; g.lineCap = "round"; g.lineWidth = 2.1 * s; g.strokeStyle = "rgba(0,0,0,.42)"; g.beginPath(); g.arc(0, 0, r, a0 - 2.2, a0 + 2.2); g.stroke();
@@ -546,14 +548,14 @@
     return isles[id] = ground(place, { w, h, s: V.s, cx: w / 2, cy: h / 2 }, r, [], 0, { only: part });
   }
   /* what moves over a field and has a picture of its own: balls of a juggler, fish, a toy train; a falling star draws its tail behind it */
-  const PIC = { fish: 4.1, bee: 4.0, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
+  const PIC = { fish: 4.1, bee: 4.0, barrel: 4.7, shead: 4.1, sjoint: 4.1, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
     const s = V.s, way = m.run ? Math.sign(m.run) : m.orb ? (-Math.sin(D.clk * m.w + m.ph) * m.w >= 0 ? 1 : -1) : 1;
     if (m.pic === "meteor") {
       const a = m.run ? [way, 0] : [-Math.sin(D.clk * m.w + m.ph) * Math.sign(m.w), Math.cos(D.clk * m.w + m.ph) * Math.sign(m.w) * K], n = 13; g.save(); g.globalCompositeOperation = "lighter"; for (let i = n; i >= 0; i--) { const d = i * m.r * .62 * s, px = x - a[0] * d, py = y - a[1] * d - 1.5 * s, q = m.r * (1.5 - i * .085) * s, e = g.createRadialGradient(px, py, 0, px, py, q); e.addColorStop(0, i < 2 ? "rgba(255,250,220,.75)" : `rgba(255,${190 - i * 7},90,${.42 - i * .028})`); e.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = e; g.beginPath(); g.arc(px, py, q, 0, TAU); g.fill(); } g.restore();
       if (has("star")) turn(g, "star", x, y - 1.5 * s, m.r / 2.7 * s, D.calm ? 0 : D.clk * 3 * way); return;
     }
     if (!has(m.pic)) return; const hop = D.calm ? 0 : m.pic === "fish" ? Math.sin(D.clk * 5 + m.ph) * .7 * s : m.pic === "bee" ? 4 * s + Math.sin(D.clk * 9 + m.ph) * 1.2 * s : m.pic[0] === "j" ? Math.abs(Math.sin(D.clk * 4 + m.ph)) * 3 * s : 0;
-    g.globalAlpha = .75; g.drawImage(shadow, x - m.r * 1.4 * s, y - m.r * .55 * s, m.r * 3.2 * s, m.r * 1.8 * s); g.globalAlpha = 1; put(g, m.pic, x, y + m.r * .75 * s - hop, m.r / (PIC[m.pic] || 4.6) * s, 1, way < 0);
+    g.globalAlpha = .75; g.drawImage(shadow, x - m.r * 1.4 * s, y - m.r * .55 * s, m.r * 3.2 * s, m.r * 1.8 * s); g.globalAlpha = 1; put(g, m.pic, x, y + m.r * .75 * s - hop, m.r / (PIC[m.pic] || 4.6) * s, 1, m.snake ? m.snake[2] < 0 : way < 0);
   }
 
   function scene(g, V, bg, D) {
@@ -591,9 +593,9 @@
       for (const [x, y] of [[ax, ay], [bx, by]]) for (const [r, c] of [[1.75, "#5a3817"], [1.4, "#e2b877"], [.6, "#8a5c2a"]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y - .3 * V.s, r * V.s, 0, TAU); g.fill(); }
     }
     for (const b of L) if ((b.num || b.white && !D.egg) && !(b.fade > .3) && !b.sink) {
-      const x = X(b), y = Y(b) - (b.z || 0) * V.s, q = 3.5 * V.s, on = b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
+      const x = X(b), y = Y(b) - (b.z || 0) * V.s, z = b.k < .8 ? .76 : 1, q = 3.5 * z * V.s, on = b.num === D.next; g.lineWidth = .7 * V.s; g.beginPath();
       if (b.white) { g.moveTo(x, y - q * 1.05); g.quadraticCurveTo(x + q * .6, y - q * .75, x + q, y - q * .75); g.quadraticCurveTo(x + q * 1.05, y + q * .5, x, y + q * 1.15); g.quadraticCurveTo(x - q * 1.05, y + q * .5, x - q, y - q * .75); g.quadraticCurveTo(x - q * .6, y - q * .75, x, y - q * 1.05); g.fillStyle = "#1f5fc4"; g.fill(); g.strokeStyle = "#ffffff"; g.stroke(); continue; }
-      g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
+      g.arc(x, y, q, 0, TAU); g.fillStyle = on ? "#ffd23f" : "#0b2227"; g.fill(); g.strokeStyle = on ? "#5a3300" : "#f8ecd0"; g.stroke(); g.fillStyle = on ? "#2b1600" : "#f8ecd0"; g.font = `800 ${4.9 * z * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(b.num, x, y + .25 * V.s);
     }
     if (D.guide && D.guide.spot) { g.save(); g.translate(V.cx + D.guide.spot[0] * V.s, V.cy + D.guide.spot[1] * V.s * K); g.scale(1, K); for (const [c, w] of [["rgba(30,16,0,.6)", 2.6], ["#ffd23f", 1.5]]) { g.strokeStyle = c; g.lineWidth = w * V.s; g.beginPath(); g.arc(0, 0, 9 * V.s, 0, TAU); g.stroke(); } g.restore(); }
     if (D.caps && D.caps.down > 0) for (const b of L) if (b.home && !b.fade && !b.out && !b.touched) { g.globalAlpha = Math.min(1, D.caps.down * 3); cap(g, X(b), Y(b), V.s, (1 - D.caps.down) * 26); g.globalAlpha = 1; }
