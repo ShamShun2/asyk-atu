@@ -16,8 +16,13 @@
     white: "#ffffff", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 },
     /* bronze under a green crust, a large argali bone gone brown with age, one with lead poured in, one with a carved sign */
     qola: { c: ["#e8a244", "#6b9a74", "#2f7a66"], u: "#f0a03a", a: .9 }, qulja: { c: "#c98f55", k: 1.07 }, qorgasyn: { c: null, o: "#8f9aa6", m: 4 }, tanba: { c: "#c9b07c", o: "#3b1d0c", m: 3 } };      // the last three are rare: light runs over them from top to bottom
+  /* made of something else through and through: each has a sheet of its own, loaded when it is first seen. c: the paint of the bone until then */
+  Object.assign(DYES, { zerger: { x: 1, c: "#aeb6c4" }, barys: { x: 1, c: "#d9d4c8" }, janartau: { x: 1, c: "#d2451c" }, aidahar: { x: 1, c: "#1f8a4c" }, kiiz: { x: 1, c: "#e4d8c4" }, muz: { x: 1, c: "#7cc8ee" }, kariptas: { x: 1, c: "#ee8420" }, kese: { x: 1, c: "#eef2fb" } });
+  const SKINS = ["zerger", "barys", "janartau", "aidahar", "kiiz", "muz", "kariptas", "kese"], POSES = ["buk", "alshy", "shik", "taike"];
   const IVORY = "#f8ecd0";
-  let mk, img, meta, shadow, more;
+  let mk, img, meta, shadow, more, coming = {};
+  /* asks for one more sheet, once; after a failure again in a while */
+  const want = (n, then) => { if (!more || coming[n]) return; coming[n] = 1; more(n).then(i => { img[n] = i; then && then(); }, () => { setTimeout(() => { coming[n] = 0; cells = {}; }, 8000); }); };
 
   function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -57,11 +62,12 @@
   const cut = (i, x, y, w, h) => { const c = mk(w, h); c.getContext("2d").drawImage(i, x, y, w, h, 0, 0, w, h); return c; };
   /* one coloured cell of the sheet, made when a bone first lies that way: the whole sheet in every colour would take too much memory.
      The large sheets come after the game has opened (see sheets); until then the bone is a little softer and has no ornament */
-  let cells = {}, made = 0, asked = 0;
+  let cells = {}, made = 0;
   function cell(dye, yaw, roll) {
     const l = cells[dye] || (cells[dye] = []), k = roll * meta.yaw + yaw; if (l[k]) return l[k];
     const at = (i, part) => { const q = i.width / meta.cols; return [i, k % meta.cols * q, Math.floor(k / meta.cols) * q + (part || 0) * q * meta.rows, q, q]; }, d = look(dye), m = img.m_atlas; made++;
-    if (d.o && !m && !asked && more) { asked = 1; more().then(i => { img.m_atlas = i; cells = {}; made = 0; }, () => { setTimeout(() => { asked = 0; cells = {}; }, 8000); }); }
+    if (d.x) { const x = img["x_" + dye]; if (x) return l[k] = cut(...at(x)); want("x_" + dye, () => { delete cells[dye]; }); }
+    if (d.o && !m) want("m_atlas", () => { cells = {}; made = 0; });
     return l[k] = painted(cut(...at(img.atlas)), d, img.w_atlas && at(img.w_atlas), d.o && m && at(m, d.m));
   }
   function sheets(atlas, wear) { img.atlas = atlas; if (wear) img.w_atlas = wear; cells = {}; made = 0; }
@@ -69,6 +75,7 @@
   /* a large picture of one bone; with a size it is coloured already small, which is six times less work for the collection */
   const bigs = {}, big = (name, dye, size) => {
     const i = img[name]; if (dye === "bone") return i; const k = name + dye + (size || ""), d = look(dye), m = img["m_" + name], q = m.width; if (bigs[k]) return bigs[k];
+    if (d.x) { const S = img.skins; if (S) { const w = S.width / 4, c = cut(S, POSES.indexOf(name) * w, SKINS.indexOf(dye) * w, w, w); return bigs[k] = c; } want("skins"); return painted(i, { c: d.c }, [m, 0, 0, q, q]); }
     let src = i; if (size && size < i.width) { src = mk(size, size); const g = src.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, size, size); }
     return bigs[k] = painted(src, d, [m, 0, 0, q, q], d.o && m.height > q && [m, 0, q * (d.m + 1), q, q]);
   };

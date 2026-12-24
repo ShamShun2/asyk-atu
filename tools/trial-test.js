@@ -1,0 +1,12 @@
+// the trial page in jsdom: every new skin put on, every new animation looked at, a duel played with them. usage: node trial-test.js trial.html [ru|kk] [dir for pictures]
+const assert = require("assert"), fs = require("fs"), boot = require("./harness.js"), page = process.argv[2], lang = process.argv[3] || "ru", dir = process.argv[4];
+(async () => {
+  const p = await boot(page, 390, 790, "https://example.com/trial.html", { hook: 1 }), ui = p.win.__ui, rows = () => [...p.doc.querySelectorAll("#trv .ware")], skins = () => [...p.doc.querySelectorAll("#trv .nskin button")], clean = t => { assert(!/undefined|NaN|\{\d\}/.test(t), t); if (lang === "kk") assert(!/Новинки|Сыграть|монет|Асыки|След|Удар|Победа/.test(t), t); };
+  ui(`save.lang = "${lang}"; menu("home")`); await p.until(() => ui("Art.has('ram')"), "the sheet"); p.$("novel").click(); assert.equal(rows().length, 8); assert.equal(skins().length, 8); clean(p.$("trv").textContent); await p.wait(400); if (dir) { p.snap(`${dir}/panel-${lang}.html`); }
+  for (let i = 0; i < 8; i++) { skins()[i].click(); assert.equal(skins()[i].getAttribute("aria-pressed"), "true"); clean(p.$("trv").textContent); }
+  assert.deepEqual([ui("save.dye"), ui("save.set")], ["aidahar", "kese"]);
+  for (let i = 0; i < 8; i++) { rows()[i].querySelector(".eye").click(); assert.equal(ui("mode"), "game"); let n = 0; while (!p.$("trv") && n++ < 160) { p.step(5); if (n % 9 === 0) await p.wait(0); } assert(p.$("trv"), "back in the shop " + i); if (rows()[i].querySelector(".soft").getAttribute("aria-pressed") !== "true") rows()[i].querySelector(".soft").click(); }
+  assert.deepEqual(ui("save.fx"), { trail: "quiryq", hit: "muzdaq", win: "otshashu", enter: "quiyn" });
+  [...p.doc.querySelectorAll("#trv button")].pop().click(); assert.equal(ui("mode"), "game"); assert(ui("Fx.busy()"), "comes in with a show"); await p.wait(500); for (let i = 0; i < 40; i++) p.step(5); assert(ui("M.T.bones.every(b => b.khan || b.dye === 'kese')")); if (dir) { p.draw = true; p.step(2); fs.writeFileSync(`${dir}/duel-${lang}.png`, p.$("c").__n.toBuffer("image/png")); p.draw = false; }
+  let n = 0; while (p.$("over").hidden && n++ < 400) { if (ui("state") === "aim") p.shoot((Math.random() - .5) * .3, .8); p.step(20); await p.wait(0); } assert(!p.$("over").hidden, "the duel ends"); clean(p.$("over").textContent); assert.deepEqual(p.errs, []); console.log(lang, "ALL OK", p.$("ot").textContent); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

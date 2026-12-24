@@ -7,7 +7,7 @@ for i in range(10): S[f"flame{i}"]=(17,0,7.05,150)
 for i in range(3): S[f"brick{i}"]=(24,0,2.387,130); S[f"planet{i}"]=(30,0,6.51,190)
 for i in range(2): S[f"snow{i}"]=(24,0,2.387,130); S[f"spruce{i}"]=S[f"spruceS{i}"]=S[f"larch{i}"]=(22,0,11.1,150)
 for i in range(4): S[f"ram{i}"]=(28,1.4,5.6,190); S[f"rider{i}"]=(34,-.2,8.6,230)
-if len(sys.argv)>3:                                        # pack.py DIR OUT trial: the sheet of the trial page
+if sys.argv[3:]==["extra"]:                                 # pack.py DIR OUT trial: the sheet of the trial page
     S={"fir":(25,0,11.6,220),"snowman":(18,0,7,150),"mill":(32,0,0,300),"bell":(19,0,5.8,170),"chain":(8,0,1.2,64),"bollard":(8,0,1.9,64),"anchor":(23,0,4,190),"ship":(58,0,11,400),"kazan":(29,0,.6,300),"jug0":(16,.4,4.8,130),"jug1":(16,.4,4.8,130),"rail0":(12,0,2.4,100),"rail1":(12*90/132,0,1.9,68)}
     for i in range(3): S[f"gift{i}"]=(18,0,3,140)
     for i in range(8): S[f"ata{i}"]=(21,0,9.8,180)
@@ -15,13 +15,20 @@ if len(sys.argv)>3:                                        # pack.py DIR OUT tri
     for i in range(2): S[f"flake{i}"]=(6.4,0,0,52)
     S["goldhorn"]=(15,0,0,130)
     for i in range(12): S[f"serke{i}"]=(23,0,2.2,170)
-NAME="extra" if len(sys.argv)>3 else "things"
+if sys.argv[3:]==["show"]:                                 # the sheet of the second set of animations
+    S={"ram":(25,0,.6,300),"star":(6.6,0,0,60)}
+    for i in range(8): S[f"leo{i}"]=(37.4,-1.6,8.2,250)
+    for i in range(4): S[f"yurt{i}"]=(33,0,6.3,370)
+    for i in range(2): S[f"ice{i}"]=(17,0,3.9,130)
+    for i in range(3): S[f"puff{i}"]=(8,0,0,72)
+NAME=sys.argv[3] if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])
 for n in I:                                                # what stands far from the lamp of the field would drown in its dark edges
     if n.startswith("spruceS"): I[n]=gain(I[n],1.35,.38)
     elif n.startswith(("spruce","larch")): I[n]=gain(I[n],1.25,.28)
     elif n in("fir","ship","bell"): I[n]=gain(I[n],1.2,.25)
+    elif n.startswith("ice") or n=="ram": I[n]=gain(I[n],1.25,.28)
     elif n in("apple","loco","wagon","rocket") or n.startswith(("ram","rider")): I[n]=gain(I[n],1.1,.15)
 x=y=h=0; M={}
 for n in sorted(I,key=lambda n:-I[n].height):

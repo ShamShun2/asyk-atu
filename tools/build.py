@@ -6,11 +6,12 @@ raw=lambda n:"data:image/webp;base64,"+base64.b64encode(open(G+n+".webp","rb").r
 A={("atlas" if n=="atlas_s" else n):raw(n) for n in ("atlas_s","w_atlas","alshy","buk","shik","taike","rock0","rock1","rock2","m_buk","m_alshy","m_shik","m_taike")}
 site=len(sys.argv)>2; trial=site and sys.argv[2]=="trial"
 if trial: h=h.replace("/*engine.js*/</script>","window.ASYK_TRIAL=1;/*engine.js*/</script>").replace("/*kk.js*/","/*kk.js*//*trial-kk.js*/").replace("<title>Асық ату</title>","<title>Асық ату: проба</title><meta name=\"robots\" content=\"noindex\">")
+SKINS=("zerger","barys","janartau","aidahar","kiiz","muz","kariptas","kese")
 U="https://shamshun2.github.io/asyk-atu/"
 # the sharp sheets: beside the page on the site (?v= the content, so an old copy is never shown), inside the file otherwise
 link=lambda n:"gfx/"+n+".webp?v="+hashlib.md5(open(G+n+".webp","rb").read()).hexdigest()[:8] if site else raw(n)
 h=h.replace("/*engine.js*/","/*engine.js*//*arcade.js*/").replace("/*COIN*/",raw("coin"))
-h=h.replace("/*ASSETS*/","const ATLAS="+open(G+"atlas.json").read()+",ASSETS="+json.dumps(A)+",GFX="+json.dumps({n:link(n) for n in ("atlas","things","m_atlas","extra")})+",THINGS="+open(G+"things.json").read()+",EXTRA="+open(G+"extra.json").read()+";")
+h=h.replace("/*ASSETS*/","const ATLAS="+open(G+"atlas.json").read()+",ASSETS="+json.dumps(A)+",GFX="+json.dumps({n:link(n) for n in ("atlas","things","m_atlas","extra","show","skins")+tuple("x_"+x for x in SKINS)})+",THINGS="+open(G+"things.json").read()+",EXTRA="+open(G+"extra.json").read()+",SHOW="+open(G+"show.json").read()+";")
 G_=open(S+"game.js").read().replace("/*replay.js*/",open(S+"replay.js").read()).replace("/*online.js*/",open(S+("online.js" if site and not trial else "link.js")).read().replace("/*cabinet.js*/",open(S+"cabinet.js").read()+open(S+"extras.js").read()).replace("/*trek.js*/",open(S+"trek.js").read()).replace("/*share.js*/",open(S+"share.js").read()).replace("/*app.js*/",open(S+"app.js").read()).replace("/*crowd.js*/",open(S+"crowd.js").read()).replace("/*box.js*/",open(S+"box.js").read()))
 G_=G_.replace("/*fx.js*/",open(S+"fx.js").read()).replace("/*arc.js*/",open(S+"arc.js").read()).replace("/*trial.js*/",open(S+"trial.js").read() if trial else "")
 if trial: G_=G_.replace(open(S+"link.js").read(),"")
