@@ -21,6 +21,8 @@
     balqash: { mu: 108, sakaMu: 84, e: .50 }, shym:   { mu: 84,  sakaMu: 64, e: .52 }, almaty: { mu: 104, sakaMu: 84, e: .50 }, astana: { mu: 80,  sakaMu: 62, e: .56 },
     uly:     { mu: 102, sakaMu: 82, e: .52 }, jana:   { mu: 86,  sakaMu: 66, e: .52 }, bazar:  { mu: 94,  sakaMu: 72, e: .52 }, aral:   { mu: 104, sakaMu: 80, e: .50 },
     dastar:  { mu: 100, sakaMu: 78, e: .50 }, qora:   { mu: 112, sakaMu: 84, e: .46 }, medeu:  { mu: 60,  sakaMu: 46, e: .58 }, jerasty: { mu: 100, sakaMu: 78, e: .52 },
+    turki:   { mu: 108, sakaMu: 84, e: .50 }, asu:    { mu: 92,  sakaMu: 70, e: .44 }, balbal: { mu: 108, sakaMu: 84, e: .52 }, syrg:   { mu: 98,  sakaMu: 34, e: .50 },
+    aldar:   { mu: 104, sakaMu: 82, e: .50 }, qumyr:  { mu: 104, sakaMu: 80, e: .50 },
     altyb:   { mu: 102, sakaMu: 80, e: .52 }, qoyan:  { mu: 104, sakaMu: 82, e: .50 },
   };
   const HUGE = [1.4, 1.9], VMAX = 205, WIND = 11, CURL = 200, SEE = 3, SOFT = .72;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes; SOFT: what is left of the speed when a lobbed сақа comes down
@@ -52,7 +54,9 @@
      bell: whoever hits it opens the doors for good; keep: none of the bricks may be broken
      The second hundred. saka: how large the сақа is; goal fold: the asyks stand outside and have to be driven into the circle and stay there, the white one must not get in;
      the third value 4 of an asyk is one frozen in a block of ice: the first strong knock breaks the ice, the second moves the asyk; 5 is a hare: it runs aside when the сақа comes close;
-     ropes tie two asyks together: whoever flies off pulls the other one along; jumps throw whatever rolls over them into the air, so far as the fourth value says */
+     a set kind 6 is a stone figure: heavy, can be pushed, is never counted; bars open and close by the clock: [x1, y1, x2, y2, how long one round takes, which part of it they stand open, where they start];
+     grow: the сақа becomes a snowball, that much for every step of the way; climb: the field goes uphill, whatever has been knocked or thrown rolls back;
+     mirror: the hand is mirrored on the page, the rules don't know about it; ropes tie two asyks together: whoever flies off pulls the other one along; jumps throw whatever rolls over them into the air, so far as the fourth value says */
   const LEVELS = [
     { name: "Первый бросок", place: "felt", R: 28, line: 62, need: 2, throws: 5, set: [[-13, 10], [0, 6], [13, 10]],
       tip: "Выбейте 2 асыка за круг" },
@@ -366,6 +370,61 @@
       tip: "Один бросок, пятеро наружу. Зайцы сами разбегутся, если их вспугнуть" },
     { name: "Лиса", foe: "Лиса", place: "qoyan", curl: true, R: 39, line: 86, duel: 7, sd: 2.3, tries: 9, drag: 1.2, small: 0.76, set: [[-34.8, 0], [-29, 0, 5], [-23.2, 0], [-17.4, 0], [-11.6, 0, 5], [-5.8, 0], [0, 0], [5.8, 0, 5], [11.6, 0], [17.4, 0], [23.2, 0, 5], [29, 0], [34.8, 0]],
       tip: "Дуэль до 7. Лиса охотится на зайцев и знает, куда они прыгают" },
+
+    /* 137-160: the gates of Turkestan, the pass, the stone figures, the hill, Aldar Kose, the ants */
+    { name: "Ворота города", place: "turki", curl: true, R: 33, line: 84, need: 5, throws: 6, set: [[-13, -6], [-5, -15], [5, -15], [13, -6], [0, -4], [-22, -12], [22, -12]], bars: [[-38, 40, -14, 40, 0, 0, 0], [14, 40, 38, 40, 0, 0, 0], [-14, 40, 14, 40, 3.4, 0.5, 0]], drag: 0.7, small: 0.85,
+      tip: "Ворота открываются и закрываются. Дождитесь, когда створки разойдутся, и бросайте" },
+    { name: "Двое ворот", place: "turki", goal: "order", curl: true, R: 33, line: 86, need: 4, throws: 9, set: [[-14, 6, 0, 1], [14, 6, 0, 2], [-14, -10, 0, 3], [14, -10, 0, 4]], bars: [[-38, 42, -28, 42, 0, 0, 0], [-28, 42, -3, 42, 3.4, 0.5, 0], [3, 42, 28, 42, 3.4, 0.5, 0.5], [28, 42, 38, 42, 0, 0, 0]], rocks: [[0, 42, 3.4]],
+      tip: "Выбивайте по номерам. Ворота открываются по очереди, слева и справа" },
+    { name: "Тайказан", place: "turki", goal: "kazan", curl: true, R: 36, line: 84, need: 3, throws: 9, drag: 1.1, set: [[-14, 8], [-5, 12], [5, 12], [14, 8], [-9, 2], [9, 2]], pits: [[0, -12, 11]], bars: [[-13, 46, 13, 46, 2.8, 0.55, 0]],
+      tip: "Загоните троих в большой казан. Прямой путь то открыт, то закрыт" },
+    { name: "Страж", foe: "Страж", place: "turki", curl: true, R: 39, line: 88, duel: 7, sd: 2.6, tries: 8, drag: 1.1, small: 0.74, set: [[-34.2, 0], [-28.5, 0], [-22.8, 0], [-17.1, 0], [-11.4, 0], [-5.7, 0], [0, 0], [5.7, 0], [11.4, 0], [17.1, 0], [22.8, 0], [28.5, 0], [34.2, 0]], bars: [[-38, 52, -17, 52, 0, 0, 0], [-17, 52, 17, 52, 3, 0.6, 0], [17, 52, 38, 52, 0, 0, 0]],
+      tip: "Дуэль до 7. Страж знает, когда открываются его ворота" },
+
+    { name: "Снежный ком", place: "asu", grow: 0.011, curl: true, R: 34, line: 88, need: 8, throws: 3, drag: 1.1, set: [[14, 7.7], [0.4, 16], [-13.7, 8.3], [-14, -7.7], [-0.4, -16], [13.7, -8.3], [7, 0], [0, 7], [-7, 0], [0, -7]],
+      tip: "Сақа катится по снегу и растёт. Чем длиннее путь, тем тяжелее удар" },
+    { name: "Лавина", place: "asu", grow: 0.012, curl: true, R: 35, line: 90, need: 7, throws: 3, skin: "snowman", set: [[12.9, 5.5], [5.3, 13], [-5.5, 12.9], [-13, 5.3], [-12.9, -5.5], [-5.3, -13], [5.5, -12.9], [13, -5.3]], bricks: [[-26, 44, 4.6], [-13, 46, 4.6], [0, 44, 4.6], [13, 46, 4.6], [26, 44, 4.6]],
+      tip: "Снеговики на пути рассыпаются, а ком растёт дальше. Выбейте семерых за три броска" },
+    { name: "Снежный великан", place: "asu", grow: 0.012, khan: true, kingK: 2, kingM: 6, curl: true, R: 35, line: 90, need: 4, throws: 6, set: [[0, 0, 1], [-17, -8], [17, -8], [-10, 14], [10, 14]], drag: 1.4,
+      tip: "Великан тяжёлый, лёгкий удар его не сдвинет. Бейте с разгона" },
+    { name: "Барыс", foe: "Барыс", place: "asu", grow: 0.008, curl: true, R: 41, line: 90, duel: 8, sd: 2.5, tries: 8, drag: 2, small: 0.68, set: [[-36.75, 0], [-31.5, 0], [-26.25, 0], [-21, 0], [-15.75, 0], [-10.5, 0], [-5.25, 0], [0, 0], [5.25, 0], [10.5, 0], [15.75, 0], [21, 0], [26.25, 0], [31.5, 0], [36.75, 0]], rocks: [[-16, 58, 4.6], [16, 58, 4.6]],
+      tip: "Дуэль до 8. Снежный барыс охотится на перевале с рождения" },
+
+    { name: "Каменная стража", place: "balbal", curl: true, R: 31, line: 82, need: 4, throws: 6, set: [[0, 0], [-7, -11], [7, -11], [-21, -4], [21, -4], [-12, 17, 6], [12, 17, 6]], drag: 0.7, small: 0.85,
+      tip: "Балбалы тяжёлые: их можно подвинуть, но в счёт они не идут" },
+    { name: "Хан и камни", place: "balbal", khan: true, curl: true, R: 33, line: 84, need: 3, throws: 6, set: [[0, 2, 1], [-20, -6], [20, -6], [-9, -14], [9, -14], [-13, 12, 6], [13, 12, 6]], drag: 0.7, small: 0.85, kingM: 2,
+      tip: "Выбейте хана, а каменных стражей обойдите сбоку" },
+    { name: "Толкни камень", place: "balbal", goal: "one", curl: true, R: 31, line: 82, need: 3, throws: 1, drag: 0.65, set: [[4, 9, 6], [-7, 5, 6], [-3, 18, 6], [8, -20], [-8, -11], [18, -10], [-20, 0], [6, -8], [18, 4]], sol: [16, 0.058, 1],
+      tip: "Один бросок, трое наружу. Каменная фигура тоже может кого-нибудь толкнуть" },
+    { name: "Балбал", foe: "Балбал", place: "balbal", curl: true, R: 39, line: 86, duel: 7, sd: 2.6, tries: 8, drag: 1, small: 0.68, set: [[-34.2, 0], [-28.5, 0], [-22.8, 0], [-17.1, 0], [-11.4, 0], [-5.7, 0], [0, 0], [5.7, 0], [11.4, 0], [17.1, 0], [22.8, 0], [28.5, 0], [34.2, 0], [-18, 20, 6], [18, 20, 6]], need: 7,
+      tip: "Дуэль до 7. Два камня стоят перед кругом и мешают обоим" },
+
+    { name: "Горка", place: "syrg", climb: 28, curl: true, R: 33, line: 82, need: 4, throws: 6, set: [[-14, -10], [0, -14], [14, -10], [-7, 0], [7, 0], [0, 10]], drag: 0.8,
+      tip: "Поле идёт в гору, и всё, что не долетело, катится обратно. Бросайте сильнее" },
+    { name: "Туда и обратно", place: "syrg", climb: 26, curl: true, R: 34, line: 80, need: 6, throws: 5, set: [[-14, -16], [0, -21], [14, -16], [-13, 21], [0, 25], [13, 21], [0, -6]], drag: 0.7, small: 0.85,
+      tip: "Сақа докатится до верха и вернётся. По пути назад она тоже выбивает" },
+    { name: "Ледяной жёлоб", place: "syrg", climb: 34, khan: true, curl: true, R: 33, line: 86, need: 4, throws: 7, set: [[0, -12, 1], [-10, -4], [10, -4], [-5, 8], [5, 8]], pools: [[0, 52, 11, 1]], rocks: [[-16, 40, 4.6], [16, 40, 4.6]],
+      tip: "Разгонитесь по льду между камнями, и сақа долетит до хана на вершине" },
+    { name: "Саночник", foe: "Саночник", place: "syrg", climb: 26, curl: true, R: 40, line: 86, duel: 7, sd: 2.6, tries: 8, drag: 1.2, small: 0.74, set: [[-34.8, 0], [-29, 0], [-23.2, 0], [-17.4, 0], [-11.6, 0], [-5.8, 0], [0, 0], [5.8, 0], [11.6, 0], [17.4, 0], [23.2, 0], [29, 0], [34.8, 0]],
+      tip: "Дуэль до 7 на снежной горке. Слабый бросок вернётся к вам" },
+
+    { name: "Всё наоборот", place: "aldar", mirror: 1, curl: true, R: 33, line: 80, need: 4, throws: 6, set: [[-15, -4], [-6, 4], [0, -10], [6, 4], [15, -4], [0, 14]], drag: 0.8,
+      tip: "Алдар Көсе заколдовал прицел: право и лево поменялись местами" },
+    { name: "Пять тақия", place: "aldar", goal: "hat", khan: true, swaps: 9, curl: true, R: 33, line: 78, need: 1, throws: 3, set: [[-20, 0], [-10, 5], [0, 0, 1], [10, 5], [20, 0]],
+      tip: "Следите за золотым, пока Алдар переставляет тақия, и выбейте его одним из трёх бросков" },
+    { name: "Хитрый мешок", place: "aldar", bag: ["heavy", "light", "lead", "usual"], mirror: 1, curl: true, khan: true, R: 34, line: 82, need: 4, throws: 7, set: [[0, -6, 1], [-14, 2], [14, 2], [-7, 12], [7, 12], [0, -18]], rocks: [[-14, 42, 4.4], [14, 42, 4.4]],
+      tip: "Сақа достаётся из мешка каждый раз другая, и прицел снова наоборот" },
+    { name: "Алдар Көсе", foe: "Алдар Көсе", place: "aldar", mirror: 1, curl: true, R: 40, line: 86, duel: 7, sd: 2.6, tries: 8, drag: 1.3, small: 0.74, set: [[-34.8, 0], [-29, 0], [-23.2, 0], [-17.4, 0], [-11.6, 0], [-5.8, 0], [0, 0], [5.8, 0], [11.6, 0], [17.4, 0], [23.2, 0], [29, 0], [34.8, 0]],
+      tip: "Дуэль до 7 с перевёрнутым прицелом. Обхитрите хитреца" },
+
+    { name: "Муравьиная тропа", place: "qumyr", curl: true, small: 0.72, saka: 0.85, R: 33, line: 80, need: 7, throws: 5, drag: 0.8, set: [[-25.6, 5], [-19.2, -5], [-12.8, 5], [-6.4, -5], [0, 5], [6.4, -5], [12.8, 5], [19.2, -5], [25.6, 5]], ride: [[0, 8, "sway", 7, 0.8]],
+      tip: "Вы стали размером с муравья. Асыки качаются на спинах, ловите момент" },
+    { name: "Живая река", place: "qumyr", curl: true, small: 0.72, saka: 0.85, R: 33, line: 86, need: 5, throws: 6, drag: 0.65, set: [[14, 0], [9.9, 9.9], [0, 14], [-9.9, 9.9], [-14, 0], [-9.9, -9.9], [0, -14], [9.9, -9.9]], flow: [[42, 52, 80], [58, 68, -80]],
+      tip: "Две тропы несут сақа в разные стороны. Берите поправку" },
+    { name: "Муравьиная царица", place: "qumyr", khan: true, curl: true, small: 0.72, saka: 1, kingK: 1.3, kingM: 1.4, R: 34, line: 84, need: 4, throws: 7, drag: 0.8, set: [[0, 0, 1], [15, 0], [10.6, 10.6], [0, 15], [-10.6, 10.6], [-15, 0], [-10.6, -10.6], [0, -15], [10.6, -10.6]], ride: [[1, 8, "spin", 0, 0.5]],
+      tip: "Царица в середине, вокруг неё кружит свита. Выбейте царицу и ещё троих" },
+    { name: "Богатырь муравьёв", foe: "Богатырь муравьёв", place: "qumyr", curl: true, small: 0.62, saka: 0.9, R: 39, line: 84, duel: 9, sd: 2.5, tries: 8, drag: 1.2, set: [[-36, 0], [-31.5, 0], [-27, 0], [-22.5, 0], [-18, 0], [-13.5, 0], [-9, 0], [-4.5, 0], [0, 0], [4.5, 0], [9, 0], [13.5, 0], [18, 0], [22.5, 0], [27, 0], [31.5, 0], [36, 0]], flow: [[50, 60, 80]],
+      tip: "Дуэль до 9. Он поднимает груз тяжелее себя, а промахивается редко" },
   ];
 
   /* a hundred levels open one after another; the places after them are open from the start */
@@ -391,8 +450,8 @@
       this.pools = L.pools || []; this.clk = 0; this.gx = L.slope || 0; this.wind = 0;
       this.movers = (L.movers || []).map(m => Object.assign({ x: 0, ph: 0 }, m)); this.drift(0);
       this.bones = L.set.map((p, i) => bone(p[0], p[1], L.duel || L.flat ? PI / 2 : (i * 2.4) % 3.1, p[2] === 1 ? { khan: true, m: L.kingM || 1.6, k: L.kingK || 1.15 } : { k: L.small || 1, m: p[2] === 2 ? L.whiteM || 1.4 : L.m || 1, white: p[2] === 2, num: p[3] || 0 }));
-      L.set.forEach((p, i) => { const b = this.bones[i]; if (p[2] === 3) b.boom = true; if (p[2] === 4) b.ice = true; if (p[2] === 5) b.shy = true; if (p[4]) { b.k *= p[4]; b.m *= p[4] * p[4]; } });
-      this.jumps = L.jumps || []; this.ropes = (L.ropes || []).map(([i, j, k]) => [i, j, fix(len(this.bones[i].x - this.bones[j].x, this.bones[i].y - this.bones[j].y) * (k || 1.06), 100)]);
+      L.set.forEach((p, i) => { const b = this.bones[i]; if (p[2] === 3) b.boom = true; if (p[2] === 4) b.ice = true; if (p[2] === 5) b.shy = true; if (p[2] === 6) { b.dumb = true; b.m = 2.8; b.k = Math.max(b.k, .95); } if (p[4]) { b.k *= p[4]; b.m *= p[4] * p[4]; } });
+      this.bars = (L.bars || []).map(w => ({ x: w[0], y: w[1], dx: w[2] - w[0], dy: w[3] - w[1], n: (w[2] - w[0]) * (w[2] - w[0]) + (w[3] - w[1]) * (w[3] - w[1]), per: w[4], part: w[5], ph: w[6] || 0 })); this.jumps = L.jumps || []; this.ropes = (L.ropes || []).map(([i, j, k]) => [i, j, fix(len(this.bones[i].x - this.bones[j].x, this.bones[i].y - this.bones[j].y) * (k || 1.06), 100)]);
       this.saka = null; this.events = []; this.t = 0; this.n = 0; this.boost = 1; this.kind = KINDS.usual; this.mark = -1; this.bones.forEach((b, i) => { b.id = i; });
       for (let i = 0; i < 90; i++) this.step(1 / 240);          // let bones that touch move apart, then remember the places
       this.events.length = 0;
@@ -402,7 +461,7 @@
     copy() {
       const t = Object.create(Table.prototype);
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
-      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.kind = this.kind; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m)); t.bricks = this.bricks; t.pits = this.pits; t.gates = this.gates; t.flow = this.flow; t.gifts = this.gifts; t.mills = this.mills; t.rung = this.rung; t.free = this.free; t.plus = 0; t.huge = this.huge; t.jumps = this.jumps; t.ropes = this.ropes;
+      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.kind = this.kind; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m)); t.bricks = this.bricks; t.pits = this.pits; t.gates = this.gates; t.flow = this.flow; t.gifts = this.gifts; t.mills = this.mills; t.rung = this.rung; t.free = this.free; t.plus = 0; t.huge = this.huge; t.jumps = this.jumps; t.bars = this.bars; t.ropes = this.ropes;
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; if (this.at) { t.clk = this.at; t.drift(0); } return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) this.go(m); if (this.L.ride && this.bones) for (const b of this.bones) if (b.ride) this.carried(b); }
@@ -432,7 +491,7 @@
     bend(d, pow, cur) { const v = this.speed(pow), q = v * v - 2 * this.S.sakaMu * d, t = (v - Math.sqrt(q > 0 ? q : 0)) / this.S.sakaMu; return .5 * CURL * cur * t * t; }
     /* навес: over the stones by air. It comes down in front of the asyks at the farthest, hits softer and is less exact.
        Not between the cliffs of Charyn, where the way leads by way of the walls, and not on Baikonur, where everything flies anyway */
-    get high() { return !this.L.hop && !this.L.walls && !this.L.doors && !this.L.jumps; }
+    get high() { return !this.L.hop && !this.L.walls && !this.L.doors && !this.L.jumps && !this.L.bars; }
     reach(near, pow) { return near ? 12 + 22 * pow : 24 + 38 * pow; }
     hop(near, pow) { return this.L.hop ? (near ? .5 : 1) * this.L.hop * (.35 + .65 * pow) : 0; }
     all() { return this.saka ? this.bones.concat(this.saka) : this.bones; }
@@ -446,6 +505,8 @@
           if (push && v > 14) b.vx += push * dt;
           if (v > 14 && !(b.fly > 0)) for (const f of this.flow) if (b.y > f[0] && b.y < f[1]) { b.vx += f[2] * dt; b.vy += (f[3] || 0) * dt; }
           if (b.saka && v > 14) for (const q of this.rocks) if (q.g) { const dx = q.x - b.x, dy = q.y - b.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), a = q.g * Math.min(1, 9 * q.r * q.r / d2) * dt / d; b.vx += dx * a; b.vy += dy * a; }
+          if (this.L.climb && !(b.fly > 0)) { b.vy += this.L.climb * dt; if (b.saka && b.vy > 0 && b.y > this.lineY(this.close) + 5) { b.vx = b.vy = b.w = 0; continue; } }
+          if (this.L.grow && b.saka && v > 14) { const g = b.big1 || 1, n = Math.min(2.2, g + this.L.grow * v * dt), r = n / g; b.big1 = n; b.k *= r; b.m *= r * r; }
           if (this.mills.length && !(b.fly > 0)) for (const q of this.mills) { const dx = b.x - q[0], dy = b.y - q[1]; if (dx * dx + dy * dy < q[2] * q[2]) { const a = 2.6 * dt; b.vx += (-dy * q[3] - b.vx * .2) * a; b.vy += (dx * q[3] - b.vy * .2) * a; b.w += (q[3] - b.w) * a; } }
           if (b.curl && v > 14 && !(b.fly > 0)) { const c = b.curl * CURL * dt / v, ox = b.vx; b.vx -= b.vy * c; b.vy += ox * c; }      // always across its own way
           if (b.saka) { if (b.fly > 0) b.rol -= v * dt * .5; else if (v > 26) b.rol -= (b.vy * b.c - b.vx * b.s) / (ARM * b.k) * dt / (4.4 * b.k) / .5236; }      // how it turns over: decides the side it comes to rest on
@@ -463,6 +524,7 @@
         for (const w of this.walls) for (let k = -1; k < 2; k += 2) {      // a rock face: the nearest point of it stands for a small round stone
           const x = p.x + p.c * k - w.x, y = p.y + p.s * k - w.y, q = Math.max(0, Math.min(1, (x * w.dx + y * w.dy) / w.n)); this.hit(p, null, { x: w.x + q * w.dx, y: w.y + q * w.dy, r: 2.2, e: .9 });
         }
+        if (this.bars.length) for (const w of this.bars) if (!(this.close && w.y > this.R) && !this.ajar(w)) for (let k = -1; k < 2; k += 2) { const x = p.x + p.c * k - w.x, y = p.y + p.s * k - w.y, q = Math.max(0, Math.min(1, (x * w.dx + y * w.dy) / w.n)); this.hit(p, null, { x: w.x + q * w.dx, y: w.y + q * w.dy, r: 2.2, e: .6 }); }
         for (const r of this.rocks) this.hit(p, null, r);
         for (const r of this.movers) if (!this.close || r.y < this.R) this.hit(p, null, r);
         if (this.gifts.length) for (const r of this.gifts) this.unwrap(p, r);
@@ -472,8 +534,10 @@
           if (dx * dx + dy * dy < 320) this.hit(p, q, null);
         }
       }
-      if (this.L.goal !== "fold") for (const b of this.bones) if (!b.out && len(b.x, b.y) > this.R + 2.5) { b.out = true; this.events.push({ t: "out", b }); if (this.ropes.length) this.tow(b); }
+      if (this.L.goal !== "fold") for (const b of this.bones) if (!b.out && !b.dumb && len(b.x, b.y) > this.R + 2.5) { b.out = true; this.events.push({ t: "out", b }); if (this.ropes.length) this.tow(b); }
     }
+    /* a gate that opens and closes by the clock */
+    ajar(w) { if (!w.per) return false; const t = this.clk / w.per + w.ph; return t - Math.floor(t) < w.part; }
     /* a rope between two asyks: loose until it is stretched, then both go on together, the heavier one more slowly */
     pull([i, j, l]) {
       const p = this.bones.find(b => b.id === i), q = this.bones.find(b => b.id === j); if (!p || !q || p.sunk || q.sunk) return;
@@ -572,7 +636,7 @@
   /* Opponent: tries aims at the standing asyks, keeps the best, then its hand shakes by sd degrees. */
   function tryAim(T, near, rnd) {
     if (T.at) T = T.copy();                          // asyks that move: aim at where they will be when the hand lets go
-    let b = T.bones[Math.floor(rnd() * T.bones.length)]; const x = (Math.floor(rnd() * 7) - 3) * 8; if (T.L.rule === "ret" && !b.gold && rnd() < .85) for (const q of T.bones) if (q.num && q.num < b.num) b = q;
+    let b = T.bones[Math.floor(rnd() * T.bones.length)]; for (let i = 0; i < 9 && b.dumb; i++) b = T.bones[Math.floor(rnd() * T.bones.length)]; const x = (Math.floor(rnd() * 7) - 3) * 8; if (T.L.rule === "ret" && !b.gold && rnd() < .85) for (const q of T.bones) if (q.num && q.num < b.num) b = q;
     let to = b.x; if (T.walls.length && rnd() < .4) { const w = T.walls[Math.floor(rnd() * T.walls.length)]; to = 2 * (w.x + w.dx / 2) - to; }      // by way of a rock face
     const wide = (rnd() - .5) * 8, pow = .45 + rnd() * .5, lob = T.L.curl && T.high && rnd() < .2 ? 1 : 0, cur = !lob && T.L.curl && rnd() < .45 ? fix((rnd() < .5 ? -1 : 1) * (.35 + rnd() * .65), 100) : 0, far = T.lineY(near) - b.y;
     const ang = Math.atan2(to + wide - x - (cur ? T.bend(far, pow, cur) : 0), far), got = T.simulate(x, near, ang, pow, cur, lob);
@@ -633,7 +697,7 @@
       if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan && !b.white && !b.gold); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
     }
     /* the next part of a level with a giant: another defence, the same circle */
-    part(n) { this.stage = n; if (n) this.L = Object.assign({}, this.L0, { rocks: undefined, movers: undefined, bricks: undefined, ride: undefined, pits: undefined, gates: undefined, ropes: undefined, jumps: undefined, slope: 0 }, this.L0.stages[n - 1]); const clk = this.T.clk; this.T = new Table(this.L); this.base = this.T.rocks; this.T.clk = clk; this.T.drift(0); }
+    part(n) { this.stage = n; if (n) this.L = Object.assign({}, this.L0, { rocks: undefined, movers: undefined, bricks: undefined, ride: undefined, pits: undefined, gates: undefined, ropes: undefined, jumps: undefined, bars: undefined, slope: 0 }, this.L0.stages[n - 1]); const clk = this.T.clk; this.T = new Table(this.L); this.base = this.T.rocks; this.T.clk = clk; this.T.drift(0); }
     /* hats: who stands where after so many throws. Worked out anew from the beginning each time, so nothing has to be remembered; swaps are what the eye has to follow */
     juggle() {
       const B = this.T.bones, home = this.homes || (this.homes = B.map(b => [b.hx, b.hy])), at = B.map((_, i) => i); let l = [];
@@ -698,10 +762,10 @@
       else if (done) this.over = w === 0 ? "win" : "lose";
       else if (this.L.duel) {
         if (n && !wasNear) this.near = true; else { this.near = false; this.turn = 1 - w; this.leg++; }
-        if (!this.T.bones.length) this.over = this.score[0] > this.score[1] ? "win" : "lose";
+        if (this.T.bones.every(b => b.dumb)) this.over = this.score[0] > this.score[1] ? "win" : "lose";
       } else {
         this.near = !!n && !wasNear && !set && this.L.goal !== "one" && this.L.goal !== "fold";
-        const left = this.T.bones.filter(b => !b.white).length, short = this.need - this.score[0] > left;
+        const left = this.T.bones.filter(b => !b.white && !b.dumb).length, short = this.need - this.score[0] > left;
         if (short && !this.L.attack && !this.L.boss || (!this.near && this.throws <= 0)) this.over = "lose";
       }
       if (lost) { this.over = "lose"; this.near = false; this.fault = "white"; } if (this.L.goal === "keep" && this.T.bricks.length < this.L.bricks.length) { this.over = "lose"; this.near = false; this.fault = "jug"; }
