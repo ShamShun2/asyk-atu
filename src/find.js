@@ -1,6 +1,5 @@
     /* ----- a stranger to play with: the server seats whoever looks at the same time. Nobody sees names here, only made-up ones, and only the friendly emotions work ----- */
     const EMO_OPEN = [0, 1, 2, 3, 11], ALONE = 15e3, GIVEUP = 18e4; let seek = null;
-    const idling = v => v && v.open;
     function find(game) {
       if (id.room) return back(); const s = seek = { game: game || "", code: "", t: Date.now(), bot: false }, stop = () => { if (seek !== s) return; seek = null; if (s.code) call("leave", { code: s.code }); }, bye = () => { stop(); show("net", false); };
       const c = el("canvas", { cls: "fspin", "aria-hidden": "true" }), info = el("p", { cls: "mid", role: "status", text: "Ищем, кто сейчас тоже хочет сыграть…" }), room = el("div", {}); c.width = 260; c.height = 200;
