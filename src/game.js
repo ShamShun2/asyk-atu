@@ -195,7 +195,7 @@
     const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
     if (M.L.bag) { const e = $("mood"), k = M.L.bag[M.count % M.L.bag.length]; e.hidden = false; e.dataset.k = "bag"; e.textContent = tr("Сақа: {0}", tr(KIND[k][0]).toLowerCase()); return; }
     if (G === "gol") { $("mood").hidden = true; return; } if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
-    if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
+    if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? M.L.egg ? "Яйцо остаётся в гнезде" : "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""), R = M.L.rule; e.hidden = !k && !R; if (R && (!k || R === "ret")) { e.hidden = false; e.dataset.k = R === "ret" ? "order" : R === "aq" ? "white" : "rule"; e.textContent = R === "ret" ? tr("Дальше {0}", M.next) : tr(RULE[R]); return; } if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
   function air() {                                     // the wind of this throw
