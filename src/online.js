@@ -60,7 +60,7 @@
         el("p", { cls: "ask", text: stakeOf() ? tr("Каждый ставит {0}, победитель забирает всё. В вашем мешочке {1}.", asyks(stakeOf()), save.purse.bag) + " " + tr("Кто надолго пропадёт на своём ходу, отдаёт ставку.") : tr("Играете просто так. В вашем мешочке {0}.", asyks(save.purse.bag)) })); draw(); return box;
     }
     /* the settings of a duel wait behind one button that says what is chosen; the friend can be called at once */
-    const chosen = () => [tr(serial() ? "Серия" : "Одна партия"), tr(id.hard ? "Сложная" : "Обычная").toLowerCase(), id.hard ? "" : tr(mixing() ? "С событиями" : "Без событий").toLowerCase(), tr(ARENA[arena].name).toLowerCase(), stakeOf() ? tr("на кону {0}", asyks(stakeOf())) : ""].filter(Boolean).join(", ");
+    const chosen = alone => [tr(serial() ? "Серия" : "Одна партия"), tr(id.hard ? "Сложная" : "Обычная").toLowerCase(), id.hard ? "" : tr(mixing() ? "С событиями" : "Без событий").toLowerCase(), tr(ARENA[arena].name).toLowerCase(), stakeOf() && alone !== true ? tr("на кону {0}", asyks(stakeOf())) : ""].filter(Boolean).join(", ");
     function folded(title, sum, kids) {
       const small = el("small", {}), box = el("div", { cls: "fold", hidden: true }, ...kids), b = el("button", { cls: "sw foldb", "aria-expanded": "false", on: () => { Snd.tap(); box.hidden = !box.hidden; b.setAttribute("aria-expanded", String(!box.hidden)); } }, el("span", {}, el("b", { text: title }), small)), say3 = () => { small.textContent = sum(); }; box.addEventListener("click", say3); say3(); return [b, box];
     }
@@ -77,14 +77,14 @@
 
     /* ----- strong rivals without the network ----- */
     const BOTS = { batyr: { name: "Батыр", sd: 1.3, tries: 27 }, mergen: { name: "Мерген-ата", sd: .8, tries: 40 } };
-    function rival(k) { card(tr("Соперник: {0}", tr(BOTS[k].name)), [modes("", true), el("label", { text: "Арена" }), arenas(), el("p", { cls: "gap" }), big("Играть", () => { press1(); fight(k); })]); }
+    function rival(k) { card(tr("Соперник: {0}", tr(BOTS[k].name)), [big("Играть", () => { press1(); fight(k); }), el("p", { cls: "gap" }), ...folded("Настройки партии", () => chosen(true), [modes("", true), el("label", { text: "Арена" }), arenas()]), ...bring()]); }
     function fight(k) {
       show("net", false); net = day = null; pane = "solo"; const h = !!id.hard, n = bot && bot.k === k ? bot.n + 1 : 0, first = bot && bot.k === k ? 1 - bot.first : Math.random() < .5 ? 0 : 1, wins = bot && bot.k === k ? bot.wins : [0, 0], on = bot && bot.k === k && bot.ser && Math.max(...bot.sw) < 2, ser = on || serial(), sw = on ? bot.sw : [0, 0], rl = ser ? nextRule() : ""; went(rl); bot = { k, n, first, wins, ser, sw, rl, tk: Asyk.TRICKS.slice().sort(() => Math.random() - .5).slice(0, 2) };
       const mix = mixing(); open(Object.assign({}, Asyk.party(arena, h, mix, rl), { name: "" }, BOTS[k]), rl ? tr("Партия {0}: {1}", sw[0] + sw[1] + 1, RULE1(rl)) : tr(h ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[arena].name))); Object.assign(bot, { arena, hard: h, mix }); M.seed = Math.floor(Math.random() * 2e9); M.turn = first; M.fair = true; M.air(); hud(); turn(); say((first ? tr("Первым бросает {0}.", foeName()) : tr("Вы бросаете первым.")) + (rl ? "" : " " + tr(M.L.tip)), 5200);
     }
     function botEnd(gift) {
       const win = M.over === "win", b = bot, fin = !b.ser || ++b.sw[win ? 0 : 1] > 1; b.wins[win ? 0 : 1]++; if (win) { save.stat.bots++; keep(); saved(); Snd.win(true); } else Snd.lose();
-      card(b.ser && fin ? win ? "Жеңіс! Серия ваша" : tr("Серию выиграл {0}", foeName()) : win ? "Жеңіс! Победа" : tr("Победил {0}", foeName()), [el("div", { cls: "big2", text: `${M.score[0]}:${M.score[1]}` }), b.ser && dots(b.sw[0], b.sw[1], "Вы", foeName()), el("p", { cls: "mid", text: (M.miss[0] > 2 ? tr("Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", ...b.wins) }), gift && el("p", { cls: "mid", text: gift }), ...(fin ? folded("Настройки партии", chosen, [modes("", true), el("label", { text: "Арена" }), arenas()]) : [nextBox(nextRule())]), ...bring(), el("p", { cls: "gap" }),
+      card(b.ser && fin ? win ? "Жеңіс! Серия ваша" : tr("Серию выиграл {0}", foeName()) : win ? "Жеңіс! Победа" : tr("Победил {0}", foeName()), [el("div", { cls: "big2", text: `${M.score[0]}:${M.score[1]}` }), b.ser && dots(b.sw[0], b.sw[1], "Вы", foeName()), el("p", { cls: "mid", text: (M.miss[0] > 2 ? tr("Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", ...b.wins) }), gift && el("p", { cls: "mid", text: gift }), ...(fin ? folded("Настройки партии", () => chosen(true), [modes("", true), el("label", { text: "Арена" }), arenas()]) : [nextBox(nextRule())]), ...bring(), el("p", { cls: "gap" }),
         big(!fin ? "Следующая партия" : b.ser ? win ? "Новая серия" : "Отыграться" : "Ещё партию", () => { Snd.tap(); fight(b.k); }), repBtn(), el("div", { cls: "two" }, soft("Закончить", () => { Snd.tap(); leave(); }))], leave);
     }
 

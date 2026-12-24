@@ -315,7 +315,7 @@
      Nobody wins more with one of them in the long run (tools/kinds.js), each is only better at something */
   const KINDS = { usual: { m: 1, v: 1, s: 1, e: 1, r: 1 }, heavy: { m: 1.22, v: .95, s: 2.2, e: 1, r: 1 }, light: { m: .92, v: 1.02, s: .35, e: 1, r: 1 }, lead: { m: 1.45, v: .95, s: 1.1, e: .62, r: .1 } };
   /* Приёмы. eki: a miss is thrown again; jel: a strong wind for the rival's next turn; dau: a giant сақа; dal: a sure hand, the throw goes exactly along the line; tas: three stones in the rival's way; qar: whoever knocks something out takes a point from the rival as well */
-  const TRICKS = ["eki", "jel", "dau", "dal", "tas", "qar"], STONES = [[-13, 60, 5], [0, 60, 5], [13, 60, 5]], GOLD = 3, GALE = 4, picked = l => { const o = []; for (const k of Array.isArray(l) ? l : []) if (TRICKS.includes(k) && !o.includes(k) && o.length < 2) o.push(k); for (const k of TRICKS) if (o.length < 2 && !o.includes(k)) o.push(k); return o; };
+  const TRICKS = ["eki", "jel", "dau", "dal", "tas", "qar"], STONES = [[-14.5, 60, 4.5], [0, 60, 4.5], [14.5, 60, 4.5]], GOLD = 3, GALE = 4, picked = l => { const o = []; for (const k of Array.isArray(l) ? l : []) if (TRICKS.includes(k) && !o.includes(k) && o.length < 2) o.push(k); for (const k of TRICKS) if (o.length < 2 && !o.includes(k)) o.push(k); return o; };
   const kindOf = k => Object.prototype.hasOwnProperty.call(KINDS, k) ? KINDS[k] : KINDS.usual;
 
   function bone(x, y, a, o) { return Object.assign({ x, y, a, vx: 0, vy: 0, w: 0, m: 1, k: 1, out: false }, o); }
