@@ -12,10 +12,10 @@
     if (id.trek && !(Number.isInteger(id.trek.seed) && Array.isArray(id.trek.q))) delete id.trek;
     let arena = ARENA[id.arena] ? id.arena : "felt", timer = 0, ws = null, beat = 0, asking = false, my = null, when = "today", tab = 0;
 
-    let off = 0, ping = 0;                               // how far this phone's clock is from the server's, from the quickest answer
+    let off = 0, ping = null, synced = 0;                               // how far this phone's clock is from the server's, from the quickest answer
     async function call(a, o) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), t0 = Date.now();
-      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, o)), signal: c.signal }); const j = await r.json(); if (j && j.view && j.view.now) { const d = Date.now() - t0; if (!ping || d < ping + 40) { ping = Math.max(20, d); off = j.view.now - (t0 + Date.now()) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
+      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, o)), signal: c.signal }); const j = await r.json(); if (j && Array.isArray(j.clock)) { const t1 = Date.now(), [a1, a2] = j.clock, d = t1 - t0 - (a2 - a1); if (ping == null || d < ping + 15 || t1 - synced > 3e5) { ping = d; synced = t1; off = (a1 - t0 + a2 - t1) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
       catch (e) { return { ok: false, lost: true, error: "Нет связи. Проверьте интернет и попробуйте ещё раз" }; } finally { clearTimeout(t); }
     }
     const rest = ms => new Promise(r => setTimeout(r, ms));

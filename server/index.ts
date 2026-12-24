@@ -113,6 +113,6 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Asyk atu", { status: 405, headers: CORS });
   const text = await req.text(); let body;
   try { if (text.length > 16000) throw 0; body = JSON.parse(text); } catch { return Response.json({ ok: false, error: "Неверный запрос" }, { status: 400, headers: CORS }); }
-  try { const r = await S.handle(body, store, Date.now(), (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()); return Response.json(r.json, { status: r.status, headers: CORS }); }
+  const t0 = Date.now(); try { const r = await S.handle(body, store, t0, (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()); return Response.json(Object.assign({ clock: [t0, Date.now()] }, r.json), { status: r.status, headers: CORS }); }      // clock: when it came and when it left, so that two phones can agree on one second
   catch (e) { console.error("asyk error", e); return Response.json({ ok: false, error: "Ошибка сервера, попробуйте ещё раз" }, { status: 500, headers: CORS }); }
 });
