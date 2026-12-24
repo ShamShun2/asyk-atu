@@ -30,6 +30,6 @@ async function level(p, sd = .8) { const end = Date.now() + 40e3; while (p.$("ov
     if (game === 2) assert(two.every(p => has(p, "Это был финал")), "final words"); console.log("match", game, two.map(p => p.$("nt").textContent + " " + p.$("nb").textContent.slice(0, 120)).join(" | ")); snap(two[0], "t-win" + game); for (const p of two) { await click(p, "К турниру"); await p.until(() => has(p, "Финал"), "back to the table"); }
   }
   for (const p of all) await p.until(() => has(p, "Новый турнир"), "over", 15e3); snap(a, "t-over"); snap(b, "t-over-b"); console.log(all.map(p => p.doc.querySelector("#nb .big2").textContent).join(" | ")); assert.equal(Object.values(store.ST).filter(x => x.cups === 1).length, 1);
-  const w = all.find(p => has(p, "Вы чемпион")); await click(w, "Новый турнир"); w.$("nx").click(); w.$("bme").click(); await w.until(() => has(w, "турниров выиграно"), "stats");
+  const w = all.find(p => has(p, "Вы чемпион")); await click(w, "Новый турнир"); w.$("nx").click(); w.$("bme").click(); await w.wait(60); await click(w, "Статистика"); await w.until(() => has(w, "турниров выиграно"), "stats");
   const E = [a, b, c, cheat].flatMap(p => p.errs); console.log("calls", JSON.stringify(log), "errors:", E.length ? E : "none"); process.exit(E.length ? 1 : 0);
 })().catch(e => { console.log("FAIL", e.stack); process.exit(1); });

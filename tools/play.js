@@ -61,7 +61,7 @@ async function main() {
   // lose level 1 on purpose, then restart
   $("tab0").click(); doc.querySelector('[data-l="0"]').click(); step(4); let M = win.__M; while (!M.over) { until(() => M.over || !M.T.saka); step(70); if (!M.over && !M.T.saka) { tryShoot(1.1, .5); until(() => !M.T.saka); } }
   until(() => !$("over").hidden, 400); console.log("lose:", M.over, $("ot").textContent, "|", $("op").textContent, "| button", $("onext").textContent); $("onext").click(); step(5); if (win.__M === M || !$("over").hidden) throw new Error("restart failed"); console.log("restart ok, throws", win.__M.throws);
-  $("home").click(); $("bhelp").click(); console.log("help poses", $("poses").children.length); $("close").click(); $("bdye").click(); console.log("dyes", [...$("dyes").children].map(b => b.textContent).join(" / ")); $("m1").click();
+  $("home").click(); $("bhelp").click(); console.log("help poses", $("poses").children.length); $("close").click(); $("bdye").click(); console.log("dyes", [...$("dyes").children].map(b => b.textContent).join(" / ")); $("bset").click(); $("m1").click();
   console.log("saved", win.localStorage.getItem("asyk-atu-1")); console.log("bone knock tones", win.__osc); console.log("sounds played", win.__plays.length, "different", new Set(win.__plays.map(p => p[0])).size); console.log("errors:", errs.length ? errs : "none"); process.exit(errs.length ? 1 : 0);
 }
 main().catch(e => { console.log("FAIL", e.stack, errs.slice(0, 3)); process.exit(1); });

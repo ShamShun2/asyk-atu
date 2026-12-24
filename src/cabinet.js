@@ -7,7 +7,7 @@
     const tile = (v, t) => el("div", {}, el("b", { text: String(v) }), el("span", { text: t }));
     const day5 = n => plural(n, "день", "дня", "дней"), nums5 = groups => groups.flatMap(([h, l]) => [el("h3", { text: h }), el("div", { cls: "st" }, ...l.filter(Boolean))]);
     /* four numbers in the profile, the rest on a page of its own */
-    const four = p => el("div", { cls: "st" }, tile(tr("{0} из {1}", p.stars, LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", p.levels, LEVELS.length), "уровней"), tile(p.wins || 0, plural(p.wins || 0, "победа в дуэлях", "победы в дуэлях", "побед в дуэлях")), tile(p.arcs || 0, plural(p.arcs || 0, "победа в аркадах", "победы в аркадах", "побед в аркадах")));
+    const four = p => el("div", { cls: "st four" }, tile(tr("{0} из {1}", p.stars, LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", p.levels, LEVELS.length), "уровней"), tile(p.wins || 0, plural(p.wins || 0, "победа в дуэлях", "победы в дуэлях", "побед в дуэлях")), tile(p.arcs || 0, plural(p.arcs || 0, "победа в аркадах", "победы в аркадах", "побед в аркадах")));
     const mine5 = () => ({ stars: total(), levels: save.stars.filter(x => x).length, wins: cab ? cab.wins : 0, arcs: prof ? prof.arcs : 0 });
     function stats(back) {
       const s = save.stat, m = cab ? cab.more : { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, throws = s.throws + m.throws, out = s.out + m.out, top = Math.max(s.top, m.top), al = s.alshy + m.alshy, bots = s.bots + (m.bots || 0), run = streak(), p = mine5(), c = cab;

@@ -76,7 +76,7 @@
   /* ---------- screens ---------- */
   /* The main screen has three ways: alone, with friends, the collection. Each step down is one entry in the browser's history,
      so the phone's own "back" goes up one step and leaves the page only from the main screen */
-  const PANES = { solo: "Играть одному", pals: "С друзьями", arc: "Аркады" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
+  const PANES = { solo: "Играть одному", pals: "С друзьями", arc: "Аркады" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0, aim = -1;
   const show = (id, on) => { $(id).hidden = !on; settle(); };
   function depth() {
     const d = (Fx.card() ? 1 : 0) + (pane === "home" ? 0 : 1) + (rep ? 1 : 0) + (!$("tale").hidden && mode !== "game" ? 1 : 0); if (mode === "arc") return d + 1; if (mode === "game") return d + ($("emos").hidden ? 1 : 2); if (!$("net").hidden) return d + (up ? 2 : 1) + ($("sheet").hidden ? 0 : 1); return $("sheet").hidden ? d : d + 1;
@@ -84,7 +84,7 @@
   function settle() {
     if (!Online && !TRIAL || due || going) return; due = setTimeout(() => {
       due = 0; if (going) return; const d = depth();
-      try { if (d < at) { going = setTimeout(() => { going = 0; }, 700); history.go(d - at); } else while (at < d) history.pushState({ asyk: ++at }, ""); } catch (e) {}
+      try { if (d < at) { aim = d; going = setTimeout(() => { going = 0; settle(); }, 4000); history.go(d - at); } else while (at < d) history.pushState({ asyk: ++at }, ""); } catch (e) {}
     });
   }
   function rise() {                                    // one step up; false: the player has to ask twice
@@ -98,7 +98,8 @@
     if (pane !== "home") menu("home");
   }
   const deeper = f => { up = f; settle(); };
-  addEventListener("popstate", e => { if (!Online && !TRIAL) return; const own = going; clearTimeout(going); going = 0; at = e.state && e.state.asyk || 0; if (!own) for (let i = 0; depth() > at && i < 9; i++) if (rise() === false) break; settle(); });
+  addEventListener("popstate", e => { if (!Online && !TRIAL) return; clearTimeout(going); going = 0; at = e.state && e.state.asyk || 0; const own = at === aim; aim = -1;      /* our own step back may be answered late on a slow phone: it is known by where it leads, not by the time */
+    if (!own) for (let i = 0; depth() > at && i < 9; i++) if (rise() === false) break; settle(); });
   const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? "on" : ""}" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>`;
   function menu(to) {
     Art.trim();
