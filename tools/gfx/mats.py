@@ -81,8 +81,21 @@ def china():
     def mat(q,N,Nw,ao):
         b,g=orn(q,N); wash=.80+.45*(fbm(q*1.2,3)-.5); a=V(.93,.94,.95)*(1-b)[:,None]+V(.035,.115,.50)*(b*wash+b*(1-wash)*.0)[:,None]+V(.55,.66,.90)*(b*(1-np.clip(wash,0,1)))[:,None]; gd=V(.95,.68,.24); a=a*(1-g)[:,None]+gd*.35*g[:,None]; em=chrome(Nw,FV,V(1,1,1))*(.16*(1-g))[:,None]+chrome(Nw,FV,gd)*(.85*g)[:,None]*ao[:,None]; return a*.92,1.15,110,em
     return bump,mat
-MATS=dict(janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
-NB={"zerger","kiiz","kese"}                                  # these need to know which side of the bone a point lies on
+def bauble():                                              # New Year: mirror glass with golden snowflakes, ends in sparkling snow
+    def flake(u,v,r):
+        a=np.arctan2(v,u); s=np.pi/3; b=np.abs((a+s/2)%s-s/2); d=np.hypot(u,v); x=d*np.cos(b)/r; y=d*np.sin(b)/r; m=np.where(x<1,np.maximum(y,0),9.)
+        for q,l in ((.38,.34),(.66,.25)): w=np.abs((x-q)*.80-y*.60); m=np.minimum(m,np.where((y<l)&(x>=q-.05),w,9.))
+        return np.minimum(m,np.abs(d/r-.16))*r
+    def orn(q,N):
+        u,v,ok,top=face(q,N); f=np.where(ok,np.maximum(sf(flake(u,v,4.1),.20,.16),np.maximum(sf(flake(u-6.3,v-2.3,1.7),.13,.14),sf(flake(u+6.3,v+2.3,1.7),.13,.14))),0); x=np.abs(q[:,0]); band=np.maximum(sf(np.abs(x-9.6),.30,.12),np.maximum(sf(np.abs(x-10.5),.16,.10),sf(np.abs(x-8.7),.16,.10))); return f,band,ss(10.9,11.5,x+.7*(fbm(q*.9,3)-.5))
+    def bump(q,N): f,b,sn=orn(q,N); return .16*f+.34*b+sn*(.45+.50*(fbm(q*1.6,4)-.5)+.12*(vnoise(q*7)-.5))
+    def mat(q,N,Nw,ao):
+        f,b,sn=orn(q,N); g=np.clip(f+b,0,1)*(1-sn); deep=.75+.5*(fbm(q*.35+3,2)-.5); red=V(1.0,.085,.07); gd=V(1.0,.74,.26); sp=(vnoise(q*9+7)>.86)*np.clip(1.4*(vnoise(q*3.1+1)-.2),0,1)
+        a=V(.42,.018,.020)*(1-g)[:,None]+gd*.40*g[:,None]; a=a*(1-sn)[:,None]+V(.92,.95,.99)*sn[:,None]; fr=(1-np.clip(-(Nw@FV),0,1))**2.5
+        em=(chrome(Nw,FV,red,(.05,.01,.02))*.62*deep[:,None]+chrome(Nw,FV,V(1,1,1),(0,0,0))*.10+fr[:,None]*V(.50,.05,.05)*.6)*((1-g)*(1-sn))[:,None]+chrome(Nw,FV,gd)*(.85*g)[:,None]+(sp*(.55*sn+.20*(1-sn)))[:,None]*V(1,1,1); return a*(1-.0*sn)[:,None],np.where(sn>.5,.25,1.3),np.where(sn>.5,20,120),em*(.35+.65*ao)[:,None]
+    return bump,mat
+MATS=dict(shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
+NB={"shyrsha","zerger","kiiz","kese"}                                  # these need to know which side of the bone a point lies on
 def one(name,yaw,roll,px,span=T.SPAN,oy=T.OY,ctr=0,ss_=2):
     bump,mat=MATS[name](); R=rotz(yaw)@rotx(roll); C=V(0,0,B.surf_low(rotx(roll))); D=lambda p:B.sdf((p-C)@R); I=np.eye(3,dtype=F)*.5
     def nrm(q): return norm(np.stack([B.sdf(q+I[i])-B.sdf(q-I[i]) for i in range(3)],-1))

@@ -480,7 +480,7 @@
     simulate(x, near, ang, pow, cur, lob) {
       const t = this.copy(); t.launch(x, near, ang, pow, cur, lob);
       for (let i = 0; i < 900 && t.moving(); i++) t.step(1 / 150);
-      const got = t.bones.filter(b => b.out); got.broke = this.bricks.length - t.bricks.length; return got;
+      const got = t.bones.filter(b => b.out); got.broke = this.bricks.length - t.bricks.length; got.rung = t.rung && !this.rung; got.push = t.bones.reduce((q, b, i) => q + Math.max(0, Math.hypot(b.x, b.y) - Math.hypot(this.bones[i].x, this.bones[i].y)), 0) / this.L.R; return got;
     }
   }
 
@@ -706,6 +706,10 @@
   /* «Сандық», the chest: how many times out of a hundred each сақа comes out of it, and how rare it is, 0 to 3. They only look different */
   const BOX = { cost: 60, back: 20, items: { jusan: [12, 0], tobylgy: [12, 0], shyrganaq: [12, 0], boztorgai: [12, 0], kokjiek: [12, 0], muztau: [7, 1], qyzgaldaq: [7, 1], naizagai: [7, 1], tolqyn: [7, 1], jalyn: [5, 2], samuryq: [5, 2], altynadam: [2, 3] } };
 
+  /* New Year: a present for each day the player comes, whatever days they are. The server marks a day in what is owned as "ny-MMDD". The days are Almaty's */
+  const FEST = { show: "2026-12-24", from: "2026-12-31", to: "2027-01-07", item: "shyrsha", gifts: [{ coins: 40 }, { bag: 5 }, { item: "shyrsha" }, { coins: 60 }, { bag: 10 }, { coins: 80 }, { bag: 10 }, { coins: 100, bag: 10 }] };
+  const fest = (day, owned) => { const mark = "ny-" + day.slice(5, 7) + day.slice(8), n = owned.filter(i => /^ny-\d{4}$/.test(i)).length; return { seen: day >= FEST.show && day <= FEST.to, on: day >= FEST.from && day <= FEST.to, mark, n, done: owned.includes(mark), next: FEST.gifts[n] || null }; };
+
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

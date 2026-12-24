@@ -9,10 +9,10 @@
     function cool() { const l = [$("emob"), ...$("nb").querySelectorAll(".erow button")]; for (const b of l) b.classList.add("cool"); setTimeout(() => { for (const b of l) b.classList.remove("cool"); }, Math.max(0, said + 3000 - Date.now())); }
     function emoPanel() {
       const s = el("button", { cls: "sw", "aria-pressed": String(!id.deaf), on: () => { Snd.tap(); id.deaf = !id.deaf; keepId(); if (id.deaf) $("emo1").classList.remove("on"); emoPanel(); } }, el("span", { text: "Эмоции соперника" }), el("i", { text: id.deaf ? "Нет" : "Да" }));
-      $("emos").replaceChildren(...EMO.map((q, e) => el("button", { cls: "soft", on: () => emote(e) }, el("i", { "aria-hidden": "true" }, q[0]), el("span", { text: q[1] }))), s);
+      $("emos").replaceChildren(...EMO.map((q, e) => net && net.view && net.view.open && !EMO_OPEN.includes(e) ? "" : el("button", { cls: "soft", on: () => emote(e) }, el("i", { "aria-hidden": "true" }, q[0]), el("span", { text: q[1] }))), s);
     }
     $("emob").onclick = () => { Snd.tap(); if (!$("emos").hidden) return show("emos", false); emoPanel(); show("emos", true); };
-    const emoRow = () => el("div", { cls: "erow" }, ...[11, 2, 4, 8, 10].map(e => el("button", { cls: "soft", "aria-label": EMO[e][1], on: () => emote(e) }, EMO[e][0])));
+    const emoRow = () => el("div", { cls: "erow" }, ...(net && net.view && net.view.open ? [11, 2, 3, 1] : [11, 2, 4, 8, 10]).map(e => el("button", { cls: "soft", "aria-label": EMO[e][1], on: () => emote(e) }, EMO[e][0])));
 
     /* ----- a match of the tournament for those who are out or wait for the next one: the same page plays both sides' throws, and none of its buttons work ----- */
     async function look(i) {

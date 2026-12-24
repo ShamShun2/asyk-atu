@@ -1,0 +1,27 @@
+    /* ----- New Year: a present a day from 31 December to 7 January. Which one comes next depends on how many days the player has come, not on the date, so a missed day only shortens the row ----- */
+    const F3 = Asyk.FEST, festNow = () => Asyk.fest(dayOf(), save.purse.owned), festDate = d => `${+d.slice(8)} ${tr(MON[+d.slice(5, 7) - 1])}`;
+    const giftName = q => [q.coins && `${q.coins} ${plural(q.coins, "монета", "монеты", "монет")}`, q.bag && asyks(q.bag), q.item && tr("сақа «{0}»", tr(nameOf1(q.item)))].filter(Boolean).join(tr(" и "));
+    const festArt = (w, h, f, cls) => { const c = el("canvas", { cls, "aria-hidden": "true" }); c.width = w * 2; c.height = h * 2; const q = c.getContext("2d"); q.scale(2, 2); f(q); return c; };
+    function festScene(w, h) {                           // the tree, the snowman and the presents on the snow
+      return festArt(w, h, q => {
+        const s = q.createLinearGradient(0, 0, 0, h); s.addColorStop(0, "#0b2c4a"); s.addColorStop(.62, "#2f6f92"); s.addColorStop(.63, "#dcecf6"); s.addColorStop(1, "#a9cbe0"); q.fillStyle = s; q.fillRect(0, 0, w, h); q.fillStyle = "#dcecf6"; for (const [x, r] of [[w * .2, w * .34], [w * .75, w * .42]]) { q.beginPath(); q.ellipse(x, h * .70, r, h * .13, 0, 0, 7); q.fill(); }
+        q.fillStyle = "#fff"; for (let i = 0; i < 46; i++) { q.globalAlpha = .35 + (i * 37 % 60) / 100; q.beginPath(); q.arc(i * 71.3 % w, i * 43.7 % (h * .66), .7 + i % 3 * .5, 0, 7); q.fill(); } q.globalAlpha = 1; if (!Art.has("fir")) return;
+        const put = (n, x, y, u) => { Art.shade(q, x + 3, y + 1, 30 * u * (n === "fir" ? .8 : .55), 11 * u * (n === "fir" ? .8 : .55)); Art.put(q, n, x, y, u, 1); }, u = h / 44; put("fir", w * .5, h * .80, u * 1.18); put("snowman", w * .20, h * .86, u * 1.1); put("gift0", w * .36, h * .93, u * .62); put("gift1", w * .63, h * .92, u * .70); put("gift2", w * .79, h * .86, u * .62);
+      }, "fscene");
+    }
+    function festCard(won) {
+      const f = festNow(), row = F3.gifts.map((q, i) => { const got1 = i < f.n, now1 = i === f.n && f.on && !f.done; return el("div", { cls: "fg" + (got1 ? " ok" : now1 ? " now" : "") }, festArt(64, 52, k => { if (Art.has("gift0")) { Art.shade(k, 34, 44, 46, 18); k.globalAlpha = got1 ? .45 : 1; Art.put(k, "gift" + i % 3, 32, 43, 2.5, 1); } if (got1) { k.globalAlpha = 1; k.strokeStyle = "#7ce08a"; k.lineWidth = 6; k.lineCap = k.lineJoin = "round"; k.beginPath(); k.moveTo(20, 28); k.lineTo(29, 37); k.lineTo(46, 17); k.stroke(); } }), el("b", { text: String(i + 1) }), el("small", { text: giftName(q) })); });
+      const kids = [won ? null : festScene(320, 150), won && festWon(won), el("p", { cls: won ? "mid" : "", text: won ? f.next ? "Завтра будет следующий." : "Это был последний подарок. С Новым годом!" : f.done ? f.next ? "Сегодняшний подарок открыт. Приходите завтра за следующим." : "Вы открыли все подарки. С Новым годом!" : f.on ? "Заходите каждый день по 7 января: за каждый день один подарок." : tr("С {0} по {1} за каждый день, когда вы зашли, один подарок. Третий подарок, праздничная сақа, останется у вас навсегда.", festDate(F3.from), festDate(F3.to)) })];
+      if (f.on && !f.done && f.next && !won) kids.push(act(big("Открыть подарок"), async () => { const on = now(), r = await call("gift"); if (r.ok) { got(r.purse, true); festChip(); } if (!on()) return; if (!r.ok) return oops(r.error); Snd.win(true); if (navigator.vibrate) try { navigator.vibrate([20, 60, 40]); } catch (e) {} festCard(r.gift); }));
+      if (won && won.item) kids.push(big("Взять в игру", () => { save.dye = won.item; keep(); saved(); redye(); if (mode === "menu") dirty = true; Snd.tap(); show("net", false); }));
+      kids.push(el("div", { cls: "fgs" }, ...row)); if (!won && f.on && f.n < 3) kids.push(el("p", { cls: "ask", text: "Пропущенный день не вернуть, но счёт продолжится с того же места." })); if (won) kids.push(soft("Хорошо", () => { Snd.tap(); show("net", false); })); card(won ? "Ваш подарок" : "Новый год", kids);
+    }
+    function festWon(q) { const s = el("div", { cls: "fwon" }); s.append(q.item ? pic("buk", q.item, 240) : festArt(110, 92, k => { if (Art.has("gift0")) Art.put(k, "gift0", 55, 76, 4.6, 1); }), el("div", { cls: "big2", text: q.item ? tr("Сақа «{0}»", tr(nameOf1(q.item))) : "+" + giftName(q) })); return s; }
+    let festT = "";
+    function festChip() {                                // the button on the first screen, and the card by itself once a day
+      const f = festNow(); let b = $("go0"); if (!f.seen || !f.on && f.n || f.on && f.done && !f.next) { if (b) b.remove(); return; }
+      if (!b) { b = el("button", { cls: "way ny", id: "go0" }, el("i", {}), el("span", {}, el("b", { text: "" }), el("small", { text: "" }))); b.onclick = () => { press1(); festCard(); }; $("tot").after(b); festT = ""; } const t = f.on ? f.done ? "Следующий завтра" : "Подарок дня ждёт вас" : tr("Подарки каждый день с {0}", festDate(F3.from)), key = t + save.lang + Art.has("gift0");
+      if (festT !== key) { festT = key; b.querySelector("b").textContent = tr("Новый год"); b.querySelector("small").textContent = tr(t); b.classList.toggle("on", f.on && !f.done); if (Art.has("gift0")) b.querySelector("i").style.setProperty("--i", `url(${festArt(52, 52, k => Art.put(k, "gift0", 26, 42, 2.7, 1)).toDataURL()})`); }
+      if (f.on && !f.done && f.next && save.purse.day === dayOf() && id.fest !== f.mark && pane === "home" && $("net").hidden && $("sheet").hidden && !Fx.card()) { id.fest = f.mark; keepId(); festCard(); }
+    }
+

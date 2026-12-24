@@ -38,6 +38,10 @@ const store = {
     if (!w) return !(await db.from("asyk_wallet").insert({ pid: p, bag: 20 - cost, owned: [item] })).error;
     return must(await db.from("asyk_wallet").update({ bag: w.bag - cost, owned: w.owned.concat(item) }).eq("pid", p).eq("bag", w.bag).eq("coins", w.coins).select("pid")).length === 1;
   },
+  async gift(p: string, w: any, coins: number, bag: number, owned: string[]) {      // the same care as above
+    if (!w) return !(await db.from("asyk_wallet").insert({ pid: p, coins, bag: 20 + bag, bag_top: 20 + bag, owned })).error;
+    return must(await db.from("asyk_wallet").update({ coins: w.coins + coins, bag: w.bag + bag, bag_top: Math.max(w.bag_top, w.bag + bag), owned }).eq("pid", p).eq("bag", w.bag).eq("coins", w.coins).eq("owned", `{${w.owned.join(",")}}`).select("pid")).length === 1;
+  },
   async staked(d: string, x: string, y: string) { const [a, b] = x < y ? [x, y] : [y, x]; return must(await db.from("asyk_pairs").select("staked").eq("day", d).eq("a", a).eq("b", b).maybeSingle())?.staked ?? 0; },
   async refill(p: string, d: string) { return must(await db.rpc("asyk_refill", { p, d })); },
   async stake(w: string, l: string, n: number, d: string, lim: number) { const r = await db.rpc("asyk_stake", { w, l, n, d, lim }); if (r.error) console.error("asyk stake", r.error.code); return r.data ?? 0; },
@@ -79,6 +83,9 @@ const store = {
     await db.from("asyk_season").delete().lt("season", new Date(now - 100 * 864e5).toISOString().slice(0, 7));
   })()); },
   async roomNew(code: string, state: any, seen: any) { return !(await db.from("asyk_rooms").insert({ code, state, seen })).error; },
+  async open(kind: string, since: number) {      // who waits for a stranger right now
+    return (must(await db.from("asyk_rooms").select("code,at:state->at").eq("state->>open", kind).eq("state->>phase", "wait").gt("updated_at", new Date(since).toISOString()).limit(20)) as any[]).sort((a, b) => a.at - b.at || (a.code < b.code ? -1 : 1));
+  },
   async room(code: string) { return must(await db.from("asyk_rooms").select("code,state,version,seen").eq("code", code).maybeSingle()); },
   async roomSet(code: string, state: any, v: number, seen: any) {
     const d = must(await db.from("asyk_rooms").update({ state, seen, version: v + 1, updated_at: new Date().toISOString() }).eq("code", code).eq("version", v).select("code"));
