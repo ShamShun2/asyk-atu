@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>live players</title><meta name="robots" content="noindex"><pre id="o"></pre>
+<script>
+// a stranger asks the real server for «Игроки» and must get nothing; the visit of a test page must not be counted
+const API = "https://kzbiskmpmswegnovvpno.supabase.co/functions/v1/asyk", key = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join("");
+const call = async (a, o) => { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key, a }, o)) }); return JSON.stringify(await r.json()).slice(0, 300); };
+(async () => { for (const [a, o] of [["seen", { k: "" }], ["seen", { k: "lv", t: 1 }], ["purse", {}], ["players", {}], ["players", { pid: "x", boss: true }]]) o.textContent, document.getElementById("o").textContent += a + ": " + await call(a, o) + "\n"; const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("asyk:" + key)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16); document.getElementById("o").textContent += "pid " + h + "\nDONE"; })();
+</script>
