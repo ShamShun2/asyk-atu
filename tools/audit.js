@@ -110,7 +110,8 @@ function measure(F, name) {
   for (const { e, press, r } of items) { if (!press || e.disabled) continue; const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; if (x < 0 || y < 0 || x > W || y > H) continue; const z = doc.elementFromPoint(x, y); if (z && z !== e && !e.contains(z) && !z.contains(e) && !e.closest("#tabs")) bad(label(e), "COVERED by " + label(z)); }
 }
 const names = () => Object.keys(STATES).filter(k => !ONLY.length || ONLY.some(o => k.startsWith(o)));
-async function state(name, W, H, lang) { const [me, data, idd, go] = STATES[name], F = await boot(W, H, lang, me, data, idd); try { await go(F); } catch (e) { F.fail = e.message; } F.f.dataset.name = name; return F; }
+async function state(name, W, H, lang) { const [me, data, idd, go] = STATES[name] || (name[0] === "T" ? rich(async F => { F.ui(`tell(${+name.slice(1)}, menu)`); await rest(300); }) : name[0] === "P" ? rich(async F => { F.ui(`pane = "solo"; page = ${+name.slice(1)}; menu()`); await rest(200); }) : lvl(+name.slice(1) - 1)),      // L113: that level, T113: its tale, P9: that page of the map
+    F = await boot(W, H, lang, me, data, idd); try { await go(F); } catch (e) { F.fail = e.message; } F.f.dataset.name = name; return F; }
 (async () => {
   html0 = (await text(PAGE)).replace(/<meta http-equiv[^>]*>/g, ""); ({ S, store, A, Arc: Arcade } = await loadServer()); if (Q.has("list")) return out(Object.keys(STATES).join("\n"));
   if (Q.get("see")) { document.body.className = "see"; for (const k of Q.get("see").split(",")) { const F = await state(k, SIZES[0][0], SIZES[0][1], LANGS[0]); if (F.fail || F.errs.length) out(k + ": " + (F.fail || "") + " " + F.errs.join("; ")); if (Q.get("m")) measure(F, k); if (Q.get("y")) { const v = [...F.doc.querySelectorAll(".veil")].filter(v => !v.hidden).pop() || F.$("menu"); v.scrollTop = +Q.get("y"); } if (Q.has("live")) setInterval(() => F.step(1), 16); } }
