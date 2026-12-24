@@ -22,6 +22,7 @@
       setTimeout(fresh, 300);
     }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
+    async function buyFx(item) { const r = await call("fx", { item }); if (r.ok) { got(r.purse, true); return ""; } if (r.lost) setTimeout(fresh, 1500, true); return r.error; }
     function today(box, sum) {                           // the three tasks at the top of the collection
       const p = save.purse, on = p.day === dayOf(), h = el("h3", { text: "Задания дня" }); h.insertAdjacentHTML("beforeend", sum);
       box.replaceChildren(h, el("p", { text: "За каждое задание 20 монет и 2 асыка в мешочек, за все три ещё столько же. Завтра будут новые." }), ...on ? p.list.map(q => { const bar = el("s", {}); bar.style.width = `${q.got / q.n * 100}%`; return el("div", { cls: "task" + (q.got >= q.n ? " ok" : "") }, el("span", { text: TASK[q.id] }), el("b", { text: q.got >= q.n ? "✓" : `${q.got}/${q.n}` }), el("u", {}, bar)); }) : [el("p", { text: "Загружаю…" })], el("div", { cls: "bag" }, el("i", {}), el("span", {}, el("b", { text: tr("В мешочке {0}", asyks(p.bag)) }), el("small", { text: tr("Их ставят в дуэли с другом, победитель забирает всё. Больше всего было: {0}. Если осталось меньше 5, на другой день снова будет 5.", p.top) }))));
@@ -35,12 +36,12 @@
     function newCup() {
       const code = el("input", { id: "ccode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код турнира" });
       card("Турнир", [el("p", { text: CUPTIP }), modes("В обычном турнире можно играть по очереди: бросили и ушли. В сложном соперники играют одновременно, партии идут в таблицу сезона."), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye }); r.ok ? inCup(r.cup) : oops(r.error); }),
+        act(big("Создать турнир"), async () => { if (!named()) return; const r = await call("cupnew", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }); r.ok ? inCup(r.cup) : oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await joinCup(code.value); }))]);
     }
     function inCup(c) { id.cup = c.code; heed(c); if (mode === "menu" && pane !== "pals") menu("pals"); drawCup(); }
     async function joinCup(c, yes) {
-      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
+      const r = await call("cupin", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!yes, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }); if (r.ok) return inCup(r.cup); if (!r.hard) return oops(r.error); const own = $("nt").textContent === tr("Турнир");
       card("Сложный турнир", [el("p", { text: tr(HARDTIP) + " " + tr("Соперники играют матч одновременно, поэтому договоритесь о времени.") }), el("p", { text: OPEN }), act(big("Играть"), () => joinCup(c, true)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(newCup);
     }
     function called(c) { if (id.cup === c.toUpperCase()) return openCup(id.cup); card("Вас зовут в турнир", [el("p", { text: CUPTIP }), ...nameBox(), el("p", { cls: "gap" }), act(big("Войти в турнир"), async () => { if (named()) await joinCup(c); })]); }

@@ -55,10 +55,10 @@
       if (id.room) return back();
       const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
       card("Дуэль", [modes(), stakes(), el("label", { text: "Арена" }), arenas(), ...nameBox(), el("p", { cls: "gap" }),
-        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
     function agree(c, r) { const own = $("nt").textContent === tr("Дуэль"); card(r.hard ? "Сложная дуэль" : "Асыки на кону", [r.stake && el("div", { cls: "big2", text: asyks(r.stake) }), r.stake && el("p", { text: tr("Друг зовёт сыграть на асыки: каждый ставит {0}, победитель забирает всё. В вашем мешочке {1}.", asyks(r.stake), save.purse.bag) + " " + LOSE(r.hard) }), r.hard && el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), r.hard && el("p", { text: OPEN }), act(big(r.stake ? "Поставить и играть" : "Играть"), () => join(c, r)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
@@ -120,7 +120,7 @@
       if (v.phase === "left" && net.watch) return unlook(tr("{0} выбывает, дальше проходит {1}.", v.p[v.left].name, v.p[1 - v.left].name));
       if (v.phase === "left" && v.cup) { const n = net; close(); menu(); openCup(v.cup, tr(v.left === v.me ? "Матч закончен, дальше проходит {0}." : "{0} выбывает, вы проходите дальше.", n.foe)); return; }
       if (v.phase === "left") { if (v.left === v.me) { if (v.gone && v.pot) { id.room = null; keepId(); close(); menu(); overdue(v); } return; } id.room = null; keepId(); const n = net; close(); menu(); card("Дуэль закончилась", [el("p", { text: tr(v.gone ? "{0} выходит из игры, победа ваша." : "{0} выходит из игры.", n.foe) + " " + tr("Счёт партий: {0}:{1}", v.wins[v.me], v.wins[1 - v.me]) }), v.gone && v.pot > 0 && pot(true, v.pot), v.gone && v.hard && gained(`${v.code}-${v.round}`), v.gone && (g => g && el("p", { cls: "mid", text: g }))(played()), big("Новая дуэль", duel)]); return; }
-      wanted(v); if (["fly", "foe", "back", "wait"].includes(state) && mode === "game" && net.round) return;      // next() looks again when the throw has ended
+      wanted(v); if (["fly", "foe", "back", "wait", "fest"].includes(state) && mode === "game" && net.round) return;      // next() looks again when the throw has ended
       if (v.round !== net.round) return deal(v); if (state === "aim" && v.shots.length > net.done) { drag = null; pow = 0; state = "net"; show("left", false); show("right", false); } pump();      // the clock ran out while this phone was away
     }
     function lobby(v) {
@@ -153,7 +153,7 @@
     function duelEnd(gift) {
       show("emos", false); if (net.watch) return lookEnd(net.view); const v = net.view, w = v.wins, win = (M.over === "win" ? 0 : 1) === net.me; if (v.round !== net.round && v.phase === "play") return deal(v); win ? Snd.win() : Snd.lose(); setTimeout(fresh, 700, true); if (v.cup) return cupEnd(v, win, gift);
       card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: (M.miss.some(x => x > 2) ? tr(win ? "Соперник три раза подряд не успел бросить." : "Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", w[net.me], w[1 - net.me]) }), v.pot > 0 && pot(win, v.pot), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), emoRow(), el("label", { text: "Арена для новой партии" }), arenas(),
-        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1 }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && el("p", { cls: "mid gap", id: "want", role: "status" }), repBtn(), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
+        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1, fx: save.fx }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && el("p", { cls: "mid gap", id: "want", role: "status" }), repBtn(), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
       wanted(v); arena = v.arena; $("nb").querySelectorAll(".ar button").forEach(b => b.setAttribute("aria-pressed", String(b.className === arena)));
     }
 
@@ -203,12 +203,12 @@
 /*box.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
-      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,100})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
+      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,199})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
       if (st || d || t || q || th) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
       if (th) return watchThrow(th[1]); if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);
     }
     for (const [b, f] of [["bduel", duel], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, today, shut: () => shut() };
+    return { unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, buyFx, today, shut: () => shut() };
   })();

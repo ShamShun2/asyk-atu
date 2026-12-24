@@ -19,7 +19,7 @@
     burabay: { mu: 106, sakaMu: 84, e: .50 }, otrar:  { mu: 112, sakaMu: 88, e: .48 }, ile:    { mu: 108, sakaMu: 84, e: .50 }, toi:    { mu: 96,  sakaMu: 78, e: .52 },
     tamgaly: { mu: 100, sakaMu: 80, e: .53 }, altyn:  { mu: 122, sakaMu: 96, e: .46 }, garysh: { mu: 70,  sakaMu: 46, e: .58 }, mangy:  { mu: 104, sakaMu: 82, e: .52 },
     balqash: { mu: 108, sakaMu: 84, e: .50 }, shym:   { mu: 84,  sakaMu: 64, e: .52 }, almaty: { mu: 104, sakaMu: 84, e: .50 }, astana: { mu: 80,  sakaMu: 62, e: .56 },
-    uly:     { mu: 102, sakaMu: 82, e: .52 },
+    uly:     { mu: 102, sakaMu: 82, e: .52 }, jana:   { mu: 86,  sakaMu: 66, e: .52 }, bazar:  { mu: 94,  sakaMu: 72, e: .52 }, aral:   { mu: 104, sakaMu: 80, e: .50 },
   };
   const VMAX = 205, WIND = 11, CURL = 200, SEE = 3, SOFT = .72;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes; SOFT: what is left of the speed when a lobbed сақа comes down
 
@@ -279,7 +279,37 @@
       tip: "Хан степи пять раз меняет защиту. Выбейте его пять раз" },
     { name: "Последняя партия", foe: "Ата", place: "uly", curl: true, mix: true, R: 41, line: 88, duel: 8, sd: 2.4, tries: 10, m: 1.2, drag: 0.94, small: .68, set: row(15, 5.25),
       tip: "Сотый урок. 15 асыков, до 8, и Ата играет в полную силу" },
+
+    { name: "Подарки", place: "jana", curl: true, R: 33, line: 80, need: 5, throws: 4, set: [[-16, -6], [-6, 4], [6, 4], [16, -6], [0, -12], [0, 16]], gifts: [[-15, 46, 1], [15, 46, 1], [0, 33, 3]],
+      tip: "В красных коробках лишний бросок, в жёлтой хлопушка. Просто заденьте их" },
+    { name: "Снеговики", place: "jana", curl: true, R: 33, line: 82, need: 5, throws: 5, skin: "snowman", set: [[-18, -4], [-9, 5], [0, -2], [9, 5], [18, -4], [0, -18]], bricks: [...row(5, 13, 42), ...row(4, 13, 54)].map(p => [p[0], p[1], 4.6]),
+      tip: "Снеговики рассыпаются от сильного удара. Или бросьте навесом" },
+    { name: "Вокруг ёлки", place: "jana", curl: true, R: 34, line: 82, need: 6, throws: 5, set: ring(8, 20, -1.18), fir: [0, 0, 7], rocks: [[0, 0, 7]], gifts: [[-20, 44, 2], [20, 44, 2]],
+      tip: "Хоровод вокруг ёлки. В синей коробке сақа вырастает до конца броска" },
+    { name: "Аяз ата", foe: "Аяз ата", place: "jana", curl: true, R: 37, line: 84, duel: 6, sd: 2.4, tries: 10, drag: 1.4, small: .82, set: row(11, 6.3), gifts: [[-16, 47, 2], [16, 47, 2], [0, 25, 3]],
+      tip: "Дуэль до 6. Подарок достаётся тому, кто первым его заденет" },
+
+    { name: "Жернов", place: "bazar", curl: true, R: 33, line: 82, need: 5, throws: 5, set: [[-15, -8], [-8, 2], [0, 8], [8, 2], [15, -8], [0, -14]], mills: [[0, 50, 13, 3]],
+      tip: "Жернов крутится и уносит сақа. Возьмите поправку или бросьте навесом" },
+    { name: "Гончарный ряд", place: "bazar", curl: true, goal: "keep", skin: "jug", R: 34, line: 82, need: 4, throws: 7, set: [[-23, 0], [-15, 11], [15, 11], [23, 0], [-15, -14], [15, -14]], bricks: [[-27, 46, 3.6], [27, 46, 3.6], [0, 4, 3.6]],
+      tip: "Кувшины чужие: ни один нельзя разбить. Выбейте четверых мимо них" },
+    { name: "Два жернова", place: "bazar", curl: true, khan: true, R: 34, line: 84, need: 5, throws: 7, set: [[0, -4, 1], [-14, 4], [14, 4], [-8, -14], [8, -14], [0, 14]], mills: [[-17, 53, 12, 4], [17, 53, 12, -4]],
+      tip: "Два жернова крутятся навстречу. Попадёте на край, он подбросит сақа к середине" },
+    { name: "Мельник", foe: "Мельник", place: "bazar", curl: true, R: 39, line: 87, duel: 7, sd: 2.7, tries: 8, drag: 1.4, small: .74, set: row(13, 5.7), mills: [[0, 60, 11, 3.4]],
+      tip: "Дуэль до 7. Посередине вертится жернов, соперник к нему привык" },
+
+    { name: "Колокол", place: "aral", curl: true, R: 33, line: 84, need: 4, throws: 5, set: [[-12, -4], [-4, 6], [4, 6], [12, -4], [0, -14]], bell: [-22, 62], doors: [[-34, 40, 34, 40]],
+      tip: "Дорогу закрыла якорная цепь. Ударьте в колокол, и она упадёт" },
+    { name: "Якоря", place: "aral", curl: true, wind: true, R: 34, line: 84, need: 5, throws: 6, set: [[-16, 0], [-8, -10], [0, 4], [8, -10], [16, 0], [0, -20]], rocks: [[-19, 44, 5], [19, 44, 5]], anchors: 1, gifts: [[0, 56, 1]],
+      tip: "Ветер с сухого моря каждый раз другой. Между якорями лежит лишний бросок" },
+    { name: "Старый корабль", place: "aral", curl: true, khan: true, R: 34, line: 86, need: 5, throws: 7, set: [[0, -8, 1], [-13, 0], [13, 0], [-7, 10], [7, 10], [0, -22]], bell: [22, 60], doors: [[-34, 38, 34, 38]], mills: [[-14, 60, 10, 3.4]], gifts: [[-30, 50, 2]],
+      tip: "Колокол справа откроет цепь, а на жернове сақа уносит. Хан ждёт внутри" },
+    { name: "Капитан", foe: "Капитан", place: "aral", curl: true, wind: true, R: 41, line: 88, duel: 8, sd: 2.4, tries: 9, drag: 1.4, small: .68, set: row(15, 5.25), rocks: [[-24, 54, 5], [24, 54, 5]], anchors: 1, gifts: [[0, 48, 2], [-12, 30, 3], [12, 30, 3]],
+      tip: "Последняя дуэль, до 8. Ветер, якоря и подарки" },
   ];
+
+  /* a hundred levels open one after another; the places after them are open from the start */
+  const WAY = 100;
 
   /* Four сақа to choose from before a level or a duel. m: weight, v: how fast it flies, s: how far a throw may go astray, e and r: how much it bounces off asyks and off stones.
      Nobody wins more with one of them in the long run (tools/kinds.js), each is only better at something */
@@ -668,9 +698,14 @@
   function count(t, r) { t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, qorgasyn: 260, tanba: 280, qulja: 340, qola: 420, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380 };
+  /* what asyks from the bag open: how a throw, a hit, a win and the way into a duel look. They change nothing in the game.
+     In the list of what a player owns their names begin with "fx-", because some сақа are called the same. A few asyks always stay for games with a stake */
+  const FX = { ushqyn: ["trail", 15], aiaz: ["trail", 15], qyzgaldaq: ["trail", 15], altyn: ["hit", 20], naizagai: ["hit", 20], bi: ["win", 30], qyran: ["win", 30], jorga: ["win", 40], tulpar: ["enter", 40], aspan: ["enter", 40] }, CARE = 5;
+  /* only what is known and owned stays switched on */
+  const wear = (fx, owned) => { const o = {}; if (fx && typeof fx === "object") for (const k of ["trail", "hit", "win", "enter"]) { const i = fx[k]; if (typeof i === "string" && Object.prototype.hasOwnProperty.call(FX, i) && FX[i][0] === k && (!owned || owned.includes("fx-" + i))) o[k] = i; } return o; };
   /* «Сандық», the chest: how many times out of a hundred each сақа comes out of it, and how rare it is, 0 to 3. They only look different */
   const BOX = { cost: 60, back: 20, items: { jusan: [12, 0], tobylgy: [12, 0], shyrganaq: [12, 0], boztorgai: [12, 0], kokjiek: [12, 0], muztau: [7, 1], qyzgaldaq: [7, 1], naizagai: [7, 1], tolqyn: [7, 1], jalyn: [5, 2], samuryq: [5, 2], altynadam: [2, 3] } };
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

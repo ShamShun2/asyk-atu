@@ -17,7 +17,7 @@
   const whole = (v, max) => num(v, 0, max) ? Math.floor(v) : 0, SOLO = ["throws", "out", "top", "alshy", "bots"], KEYS = A.LEVELS.length;
   const goodRun = r => ({ day: r && /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : "", n: whole(r && r.n, 9999), top: whole(r && r.top, 9999) });      // days in a row
   const run = (a, b) => ({ day: a.day > b.day ? a.day : b.day, n: a.day === b.day ? Math.max(a.n, b.n) : a.day > b.day ? a.n : b.n, top: Math.max(a.top, b.top) });
-  const goodSave = d => ({ stars: Array.from({ length: KEYS }, (_, i) => whole(d && d.stars && d.stars[i], 3)), best: Array.from({ length: KEYS }, (_, i) => whole(d && d.best && d.best[i], 1e5)), dye: d && /^[a-z]{1,10}$/.test(d.dye) ? d.dye : "red", set: d && /^[a-z]{1,10}$/.test(d.set) ? d.set : "bone", run: goodRun(d && d.run) });
+  const goodSave = d => ({ stars: Array.from({ length: KEYS }, (_, i) => whole(d && d.stars && d.stars[i], 3)), best: Array.from({ length: KEYS }, (_, i) => whole(d && d.best && d.best[i], 1e5)), dye: d && /^[a-z]{1,10}$/.test(d.dye) ? d.dye : "red", set: d && /^[a-z]{1,10}$/.test(d.set) ? d.set : "bone", run: goodRun(d && d.run), fx: A.wear(d && d.fx) });
   const goodSolo = d => Object.fromEntries(SOLO.map(k => [k, whole(d && d[k], 1e8)]));
   const best = (a, b) => a.map((x, i) => Math.max(x, b[i] || 0));
 
@@ -28,7 +28,7 @@
   function view(row, own, now) {
     const s = row.state, me = s.p.findIndex(p => own(p.pid));
     return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, emo: [0, 1].map(k => { const x = (row.seen || {})["e" + k] || 0; return now - Math.floor(x / 100) < 12000 ? x : 0; }), want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? AWAY - gone(row, me, now) : null, cup: s.cup || null,
-      p: s.p.map(p => ({ name: p.name, pts: p.pts, dye: p.dye || "", on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
+      p: s.p.map(p => ({ name: p.name, pts: p.pts, dye: p.dye || "", fx: p.fx || {}, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
   }
   /* a game for asyks: how long everybody has been waiting for the friend who must throw and is not here. After five minutes the stake is lost.
      A hard duel has its own clock for that */
@@ -43,7 +43,9 @@
     const at = ["state", "shot", "late", "emo"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
     const raw = (await store.hash("asyk:" + b.key)).slice(0, 16), pid = await store.who(raw) || raw, own = p => p === pid || p === raw, a = b.a;
 
-    const today = day(now), seat = async () => { const r = await store.season(month(today), pid); return { pid, name: clean(b.name), pts: r ? r.points : 0, dye: dye(b.dye) }; };
+    /* the animations a player has switched on, seen by the friend too: only those that are really theirs */
+    const looks = async () => { if (!b.fx || !Object.keys(A.wear(b.fx)).length) return {}; const w = await store.wallet(pid); return A.wear(b.fx, w ? w.owned : []); };
+    const today = day(now), seat = async () => { const [r, fx] = await Promise.all([store.season(month(today), pid), looks()]); return { pid, name: clean(b.name), pts: r ? r.points : 0, dye: dye(b.dye), fx }; };
 
     /* ---- coins: only for games that were repeated here throw by throw ---- */
     const earn = async (who, d, tag, t) => { const add = {}, need = {}; for (const q of A.quests(d)) { need[q.id] = q.n; add[q.id] = Math.min(999, t[q.id] | 0); } return await store.quest(d, who, tag, add, need, A.COIN); };
@@ -58,6 +60,11 @@
     if (a === "buy") {
       const cost = Object.prototype.hasOwnProperty.call(A.SHOP, b.item) ? A.SHOP[b.item] : 0; if (!cost) return err("Такого в коллекции нет");
       if (!await store.buy(pid, b.item, cost)) { const w = await store.wallet(pid); if (!w || !w.owned.includes(b.item)) return err("Не хватает монет"); } return ok({ purse: await purse() });
+    }
+    if (a === "fx") {                                    // an animation for asyks from the bag; a few always stay for games with a stake
+      const own1 = "fx-" + b.item, q = typeof b.item === "string" && Object.prototype.hasOwnProperty.call(A.FX, b.item) ? A.FX[b.item] : null; if (!q) return err("Такой анимации нет");
+      for (let n = 0; n < 4; n++) { const w = await store.wallet(pid); if (w && w.owned.includes(own1)) return ok({ purse: await purse() }); if ((w ? w.bag : BAG) - q[1] < A.CARE) return err("Не хватает асыков в мешочке"); if (await store.paid(pid, w, q[1], own1)) return ok({ purse: await purse() }); }
+      return err("Сервер занят, попробуйте ещё раз", 409);
     }
     if (a === "box") {                                   // the chest: the lot is drawn here, so a page can't choose what comes out
       const B = A.BOX, list = Object.keys(B.items); for (let n = 0; n < 4; n++) {
@@ -78,7 +85,7 @@
 
     /* ---- tournament: 3 to 8 friends, whoever loses is out. Empty places of the table are free passes ----
        p: players; m: matches, first round first, the winner of match i goes to match size/2 + i/2; a and b are places in p, -1 = nobody, null = not known yet */
-    const other = async (m, k, s) => ({ pid: s.p[m[k]].pid, name: s.p[m[k]].name, dye: s.p[m[k]].dye || "", pts: ((await store.season(month(today), s.p[m[k]].pid)) || {}).points || 0 });
+    const other = async (m, k, s) => ({ pid: s.p[m[k]].pid, name: s.p[m[k]].name, dye: s.p[m[k]].dye || "", fx: s.p[m[k]].fx || {}, pts: ((await store.season(month(today), s.p[m[k]].pid)) || {}).points || 0 });
     async function settle(c, now) {
       for (let n = 0; n < 6; n++) {
         const row = await store.cup(c); if (!row) return null; const s = row.state, live = row.live = {}; if (s.phase !== "play") return row; let any = false, more = true;
@@ -114,7 +121,7 @@
       s.m = Array.from({ length: size - 1 }, (_, i) => i < size / 2 ? { a: o[i], b: size / 2 + i < n ? o[size / 2 + i] : -1, w: null } : { a: null, b: null, w: null }); s.phase = "play";
     }
     if (a === "cupnew") {
-      if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const s = { arena: b.arena, hard: !!b.hard, mix: !!b.mix, fair: !!b.fair, kn: !!b.kn, phase: "wait", size: 0, p: [{ pid, name: clean(b.name), dye: dye(b.dye) }], m: [] };
+      if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const s = { arena: b.arena, hard: !!b.hard, mix: !!b.mix, fair: !!b.fair, kn: !!b.kn, phase: "wait", size: 0, p: [{ pid, name: clean(b.name), dye: dye(b.dye), fx: await looks() }], m: [] };
       for (let i = 0; i < 6; i++) { const c = code(); if (await store.cupNew(c, s)) return ok({ cup: cupView({ code: c, state: s, version: 0 }) }); } return err("Не получилось создать турнир, попробуйте ещё раз", 500);
     }
     /* a match of the tournament seen by somebody who doesn't play it: only to look, nothing they send can touch the game */
@@ -130,7 +137,7 @@
         if (a === "cup" || a === "cupin" && me >= 0) return me < 0 ? err("Вы не в этом турнире") : ok({ cup: cupView(row) });
         if (a === "cupin") {
           if (s.phase !== "wait") return err("Этот турнир уже начался"); if (s.p.length > 7) return err("В этом турнире уже 8 игроков"); if (s.mix && !b.ev || s.fair && !b.fair || s.kn && !b.kn || s.arena === "live" && !b.lv) return err(OLD); if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложный турнир" } };
-          s.p.push({ pid, name: clean(b.name), dye: dye(b.dye) }); if (s.p.length === 8) begin(s);
+          s.p.push({ pid, name: clean(b.name), dye: dye(b.dye), fx: await looks() }); if (s.p.length === 8) begin(s);
         } else if (me < 0) return err("Вы не в этом турнире");
         else if (a === "cupgo") { if (s.phase !== "wait") return ok({ cup: cupView(row) }); if (me) return err("Начать может только тот, кто создал турнир"); if (s.p.length < 3) return err("Для турнира нужно хотя бы трое"); begin(s); }
         else { const i = b.i == null ? me : b.i; if (!num(i, 0, s.p.length - 1) || i !== me && me) return err("Убрать игрока может только тот, кто создал турнир"); if (b.i != null && s.p[i].name !== b.name) return ok({ cup: cupView(row) }); if (s.phase === "wait") s.p.splice(i, 1); else s.p[i].out = true; }
@@ -183,7 +190,7 @@
             late(s, now);
           } else if (a === "again") {
             if (s.phase !== "over" || s.p.length < 2 || s.cup) return ok({ view: view(row, own, now) });
-            if (field(b.arena) && (b.arena !== "live" || s.lv)) s.arena = b.arena; if (s.stake) { (s.want = s.want || [0, 0])[me] = 1; }      // nobody puts asyks at stake for the other one: both have to say yes
+            if (b.fx) s.p[me].fx = await looks(); if (field(b.arena) && (b.arena !== "live" || s.lv)) s.arena = b.arena; if (s.stake) { (s.want = s.want || [0, 0])[me] = 1; }      // nobody puts asyks at stake for the other one: both have to say yes
             if (!s.stake || s.want[1 - me]) { s.want = null; s.first = 1 - s.first; if (s.know && s.know[0] && s.know[1]) s.fair = true; await bet(s); deal(s, now); }
           } else if (a === "leave") {
             if (s.hard && s.phase === "play" && real(s) >= ENOUGH) { s.wins[1 - me]++; end = [1 - me, me]; s.gone = true; } if (s.pot && s.phase === "play" && real(s)) { if (!s.gone) s.wins[1 - me]++; s.gone = true; pay = [1 - me, me]; } s.left = me; s.phase = "left"; }
@@ -258,7 +265,7 @@
     };
     const keep = async (who, taken) => {               // the best of what the phone and the cabinet know
       const acc = await store.account(who); if (!acc) return; const mine = goodSave(b.save), had = goodSave(acc.save);
-      await store.accountSet(who, { stars: best(mine.stars, had.stars), best: best(mine.best, had.best), dye: taken ? had.dye : mine.dye, set: taken ? had.set : mine.set, run: run(mine.run, had.run) }, Object.assign({}, acc.solo, { [raw]: goodSolo(b.solo) }));
+      await store.accountSet(who, { stars: best(mine.stars, had.stars), best: best(mine.best, had.best), dye: taken ? had.dye : mine.dye, set: taken ? had.set : mine.set, run: run(mine.run, had.run), fx: taken || !(b.save && b.save.fx) ? had.fx : mine.fx }, Object.assign({}, acc.solo, { [raw]: goodSolo(b.solo) }));
     };
     if (a === "cab") { if (pid !== raw) await keep(pid, false); return ok({ cab: await cabinet(pid) }); }
     if (a === "mail") {

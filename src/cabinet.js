@@ -1,6 +1,6 @@
     /* ----- my cabinet: statistics, and an e-mail for those who want the same progress on any phone ----- */
     let cab = null, later = 0;
-    const pack = () => ({ save: { stars: save.stars, best: save.best, dye: save.dye, set: save.set, run: save.run }, solo: save.stat });
+    const pack = () => ({ save: { stars: save.stars, best: save.best, dye: save.dye, set: save.set, run: save.run, fx: save.fx }, solo: save.stat });
     function took(c) { cab = c; if (c.purse) got(Object.assign({}, save.purse, c.purse), true); id.acc = !!c.email; keepId(); if (!c.save) return; load(Object.assign({ mute: save.mute }, c.save)); keep(); if (mode === "menu" && !net) { const on = !$("net").hidden, two = !$("sheet").hidden, f = up; menu(); show("net", on); show("sheet", two); up = on ? f : null; } }
     async function pull() { if (!id.acc) return; const r = await call("cab", pack()); if (r.ok) took(r.cab); }
     function saved() { if (id.acc) { clearTimeout(later); later = setTimeout(pull, 1200); } }

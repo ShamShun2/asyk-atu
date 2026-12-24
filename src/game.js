@@ -1,13 +1,13 @@
 /* Асық ату: screens, controls and the loop. Rules are in engine.js, painting in art.js. */
 {
-  const { LEVELS, Match, spread, tryAim, shake } = Asyk, K = Art.K, $ = id => document.getElementById(id);
+  const { LEVELS, WAY, Match, spread, tryAim, shake } = Asyk, TRIAL = !!window.ASYK_TRIAL, END = 101, K = Art.K, $ = id => document.getElementById(id);
   const app = $("app"), cv = $("c"), g = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DYE = [["red", 0, "Красный"], ["blue", 6, "Бирюзовый"], ["green", 12, "Зелёный"], ["violet", 20, "Фиолетовый"], ["gold", 28, "Золотой"], ["silver", 0, "Серебряный", 3], ["dawn", 0, "Зарево", 7], ["aurora", 0, "Сияние", 30],      // the last number: days in a row
     ["irek", 0, "Ирек"], ["muiiz", 0, "Қошқар мүйіз"], ["jailaus", 0, "Жайлау"], ["juldyz", 0, "Жұлдызша"], ["qyran", 0, "Қыран"], ["hansaqa", 0, "Хан сақасы"], ["qorgasyn", 0, "Құйма"], ["tanba", 0, "Таңбалы"], ["qulja", 0, "Құлжа"], ["qola", 0, "Қола"],
     ...[["jusan", "Жусан"], ["tobylgy", "Тобылғы"], ["shyrganaq", "Шырғанақ"], ["boztorgai", "Бозторғай"], ["kokjiek", "Көкжиек"], ["muztau", "Мұзтау"], ["qyzgaldaq", "Қызғалдақ"], ["naizagai", "Найзағай"], ["tolqyn", "Толқын"], ["jalyn", "Жалын"], ["samuryq", "Самұрық"], ["altynadam", "Алтын адам"]].map(x => [x[0], 0, x[1], 0, 1])];      // the last ones come out of the chest
   const TRAIL = { muztau: ["#ffffff", "#bdeaff"], qyzgaldaq: ["#ff5a4a", "#ffd23f"], naizagai: ["#ffef6a", "#a98bff"], tolqyn: ["#eaffff", "#4fd0d6"], jalyn: ["#ffd84a", "#ff5a1f", "#ff2a10"], samuryq: ["#ffe27a", "#5fe0cf", "#c98bff"], altynadam: ["#fff3b0", "#ffc845", "#ffffff"] };      // what a rare one leaves behind in flight      // these six and the sets are bought for coins
   const SETS = [["bone", 0, "Обычные"], ["sirek", 0, "Қызыл ирек"], ["smuiiz", 0, "Көк мүйіз"], ["sjuldyz", 0, "Алтын жұлдыз"], ["sqara", 0, "Қара жаңғақ"]], price = id => Asyk.SHOP[id] || 0;
-  const WHO = new URLSearchParams(location.search).get("me"), KEY = (window.ASYK_TRIAL ? "asyk-trial-1" : "asyk-atu-1") + (WHO ? "-" + WHO : ""), save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", set: "bone", lang: /^kk/i.test(navigator.language || "") ? "kk" : "ru", purse: { day: "", list: [], coins: 0, owned: [], bag: 20, top: 20 }, mute: false, kind: "usual", stat: { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, run: { day: "", n: 0, top: 0 }, tips: {}, tales: [], quiet: false };
+  const WHO = new URLSearchParams(location.search).get("me"), KEY = (TRIAL ? "asyk-trial-1" : "asyk-atu-1") + (WHO ? "-" + WHO : ""), save = { stars: Array(LEVELS.length).fill(0), best: Array(LEVELS.length).fill(0), dye: "red", set: "bone", lang: /^kk/i.test(navigator.language || "") ? "kk" : "ru", purse: { day: "", list: [], coins: 0, owned: [], bag: 20, top: 20 }, mute: false, kind: "usual", stat: { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, run: { day: "", n: 0, top: 0 }, tips: {}, tales: [], quiet: false, fx: {} };
   /* the four сақа differ only in how they fly; colours are a matter of taste and change nothing */
   const KIND = { usual: ["Обычная", "Ровная во всём"], heavy: ["Тяжёлая", "Бьёт сильнее, но летит не так точно"], light: ["Лёгкая", "Летит точно, но бьёт слабее"], lead: ["Свинцовая", "Почти не отскакивает: где ударила, там и осталась"] };
   const KINDPIC = { usual: '<circle cx="12" cy="12" r="6"/>', heavy: '<path d="M7 9h10l3 11H4zM9 9a3 3 0 116 0"/>', light: '<path d="M5 19C5 10 10 5 19 4c0 9-5 13-12 13M5 19l7-8"/>', lead: '<path d="M7 8h10l4 9H3z"/>' }, kindPic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${KINDPIC[k]}</svg>`;
@@ -21,16 +21,19 @@
   /* days in a row: any game played to its end counts, a day is Almaty's, like the level of the day */
   let skew = 0; const dayOf = back => new Date(Date.now() + skew + 5 * 36e5 - (back || 0) * 864e5).toISOString().slice(0, 10), streak = () => save.run.day >= dayOf(1) ? save.run.n : 0;
   const blend = q => { if (!q || !/^\d{4}-\d\d-\d\d$/.test(q.day)) return; const a = save.run, n = q.n | 0; a.top = Math.max(a.top, q.top | 0); if (q.day === a.day) a.n = Math.max(a.n, n); else if (q.day > a.day) { a.day = q.day; a.n = n; } };
-  const has = d => window.ASYK_TRIAL || price(d[0]) || d[4] ? save.purse.owned.includes(d[0]) : d[3] ? save.run.top >= d[3] : d[1] <= total(), days = n => `${n} ${plural(n, "день", "дня", "дней")}`;
+  const has = d => TRIAL || price(d[0]) || d[4] ? save.purse.owned.includes(d[0]) : d[3] ? save.run.top >= d[3] : d[1] <= total(), days = n => `${n} ${plural(n, "день", "дня", "дней")}`;
   function played() {                                  // returns what to tell the player, if anything
     const a = save.run, t = dayOf(); if (a.day >= t) return ""; const old = a.top; a.n = streak() + 1; a.day = t; a.top = Math.max(a.top, a.n); keep(); const got = DYE.find(d => d[3] && d[3] > old && d[3] <= a.top);
     return got ? tr("{0} подряд! Открыт редкий сақа: {1}.", days(a.n), tr(got[2]).toLowerCase()) : "";
   }
-  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (d.purse && Array.isArray(d.purse.owned) && Array.isArray(d.purse.list)) save.purse = Object.assign({ bag: 20, top: 20 }, d.purse); if (d.tips) for (const k of ["lob", "kind"]) if (d.tips[k]) save.tips[k] = 1; if (Array.isArray(d.tales)) for (const l of d.tales) if (Story.tale(l) && !save.tales.includes(l)) save.tales.push(l); if ("quiet" in d) save.quiet = !!d.quiet; if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; if (SETS.some(x => x[0] === d.set)) save.set = d.set; if (d.lang === "kk" || d.lang === "ru") save.lang = d.lang; save.mute = !!d.mute; if (KIND[d.kind]) save.kind = d.kind; for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); blend(d.run); } };
+  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (d.purse && Array.isArray(d.purse.owned) && Array.isArray(d.purse.list)) save.purse = Object.assign({ bag: 20, top: 20 }, d.purse); if (d.tips) for (const k of ["lob", "kind"]) if (d.tips[k]) save.tips[k] = 1; if (Array.isArray(d.tales)) for (const l of d.tales) if (Story.tale(l) && !save.tales.includes(l)) save.tales.push(l); if ("quiet" in d) save.quiet = !!d.quiet; if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; if (SETS.some(x => x[0] === d.set)) save.set = d.set; if (d.lang === "kk" || d.lang === "ru") save.lang = d.lang; save.mute = !!d.mute; if (KIND[d.kind]) save.kind = d.kind; if (d.fx) save.fx = Asyk.wear(d.fx); for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); blend(d.run); } };
   try { load(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
   addEventListener("storage", e => { if (e.key !== KEY || !e.newValue) return; try { load(JSON.parse(e.newValue)); } catch (x) { return; } if (mode === "menu" && V && $("sheet").hidden && $("net").hidden) menu(); });      // another tab of the same player: the best of both stays
-  function total() { return save.stars.reduce((a, b) => a + b, 0); } const next = () => { const i = save.stars.indexOf(0, Trial ? Trial.first : 0); return i < 0 ? LEVELS.length - 1 : i; };
+  function total() { return save.stars.reduce((a, b) => a + b, 0); } const next = () => { const i = save.stars.indexOf(0); return i < 0 ? LEVELS.length - 1 : i; };
+  /* levels are shown by twelve; the places after the hundredth have a page of their own and wait for nobody's stars */
+  const PAGES = []; for (let i = 0; i < WAY; i += 12) PAGES.push([i, Math.min(WAY, i + 12)]); for (let i = WAY; i < LEVELS.length; i += 12) PAGES.push([i, Math.min(LEVELS.length, i + 12)]);
+  const pageOf = i => PAGES.findIndex(p => i < p[1]), opened = i => i <= next() || i >= WAY;
 
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
@@ -40,7 +43,7 @@
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
-  let Online = null, Trial = null, net = null, day = null, bot = null, trek = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
+  let Online = null, Fx = null, Arc = null, net = null, day = null, bot = null, trek = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
   const me = () => rep && M ? M.turn : net ? net.me : 0, foeName = () => net ? net.watch ? net.names[M.turn] : net.foe : tr(M.L.foe || M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   /* ---------- layout ---------- */
@@ -53,7 +56,7 @@
   const kept = {};
   function ground(...a) { const k = JSON.stringify(a), s = mode === "menu" ? "m" : "g", o = kept[s]; if (o && o.k === k) return o.c; if (o) o.c.width = o.c.height = 0; return (kept[s] = { k, c: Art.ground(...a) }).c; }
   function paint() {
-    if (mode === "arc") return Trial.paint(); if (mode === "menu") {
+    if (mode === "arc") return Arc.paint(); if (mode === "menu") {
       const b = $("hero").getBoundingClientRect(), a = app.getBoundingClientRect(), box = { x: (b.left - a.left) * D, y: (b.top - a.top) * D, w: b.width * D, h: b.height * D };
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;
@@ -73,50 +76,50 @@
   /* ---------- screens ---------- */
   /* The main screen has three ways: alone, with friends, the collection. Each step down is one entry in the browser's history,
      so the phone's own "back" goes up one step and leaves the page only from the main screen */
-  const PANES = { solo: "Играть одному", pals: "С друзьями" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
+  const PANES = { solo: "Играть одному", pals: "С друзьями", arc: "Аркады" }; let pane = "home", up = null, at = 0, going = 0, due = 0, asked = 0;
   const show = (id, on) => { $(id).hidden = !on; settle(); };
   function depth() {
-    const d = (Trial && Trial.card() ? 1 : 0) + (pane === "home" ? 0 : 1) + (rep ? 1 : 0) + (!$("tale").hidden && mode !== "game" ? 1 : 0); if (mode === "arc") return d + 1; if (mode === "game") return d + ($("emos").hidden ? 1 : 2); if (!$("net").hidden) return d + (up ? 2 : 1) + ($("sheet").hidden ? 0 : 1); return $("sheet").hidden ? d : d + 1;
+    const d = (Fx.card() ? 1 : 0) + (pane === "home" ? 0 : 1) + (rep ? 1 : 0) + (!$("tale").hidden && mode !== "game" ? 1 : 0); if (mode === "arc") return d + 1; if (mode === "game") return d + ($("emos").hidden ? 1 : 2); if (!$("net").hidden) return d + (up ? 2 : 1) + ($("sheet").hidden ? 0 : 1); return $("sheet").hidden ? d : d + 1;
   }
   function settle() {
-    if (!Online && !Trial || due || going) return; due = setTimeout(() => {
+    if (!Online && !TRIAL || due || going) return; due = setTimeout(() => {
       due = 0; if (going) return; const d = depth();
       try { if (d < at) { going = setTimeout(() => { going = 0; }, 700); history.go(d - at); } else while (at < d) history.pushState({ asyk: ++at }, ""); } catch (e) {}
     });
   }
   function rise() {                                    // one step up; false: the player has to ask twice
-    if (Trial && Trial.shut()) return;
+    if (Fx.shut()) return;
     if (!$("tale").hidden) { show("tale", false); if (mode === "game") menu(); return; }
     if (!$("emos").hidden) return show("emos", false);
     if (!$("sheet").hidden && $("net").hidden) return show("sheet", false); if (rep) return void repClose();
     if (!$("net").hidden) { if (up) { const f = up; up = null; return f(); } return Online.shut(); }
-    if (mode === "arc") return Trial.quit();
+    if (mode === "arc") return Arc.quit();
     if (mode === "game") { if (!net && !trek && state !== "done" && (day || M.log.length) && Date.now() - asked > 3500 || locked && Date.now() - asked > 3500) { asked = Date.now(); say(tr(locked ? "Проводите пальцем посередине экрана, а не с края" : "Нажмите «назад» ещё раз, чтобы выйти"), 3000); return false; } Snd.hush(); if (net && net.watch) return Online.unlook(); return menu(); }
     if (pane !== "home") menu("home");
   }
   const deeper = f => { up = f; settle(); };
-  addEventListener("popstate", e => { if (!Online && !Trial) return; const own = going; clearTimeout(going); going = 0; at = e.state && e.state.asyk || 0; if (!own) for (let i = 0; depth() > at && i < 9; i++) if (rise() === false) break; settle(); });
+  addEventListener("popstate", e => { if (!Online && !TRIAL) return; const own = going; clearTimeout(going); going = 0; at = e.state && e.state.asyk || 0; if (!own) for (let i = 0; depth() > at && i < 9; i++) if (rise() === false) break; settle(); });
   const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? "on" : ""}" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>`;
   function menu(to) {
     Art.trim();
     if (to) pane = to; mode = "menu"; up = null; if (Online) Online.close(); net = day = bot = trek = best = null; if (rep) repStop(); M = null; state = "idle"; ghosts = []; dust = []; floats = [];
     show("menu", true); show("hud", false); goalCard(false); show("over", false); show("sheet", false); show("tale", false); show("btale", pane === "solo"); for (const b of ["left", "right", "lob", "curl", "lock", "kind", "emob", "emos"]) show(b, false); $("say").classList.remove("on");
     const run = streak(), goal = DYE.find(d => d[3] > save.run.top); $("sub").textContent = run > 1 ? goal ? tr("Серия: {0} подряд, редкий сақа за {1}", days(run), goal[3]) : tr("Серия: {0} подряд", days(run)) : tr("Выбейте асыки из круга");
-    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз", burabay: "Бурабай", otrar: "Отырар", ile: "Река Иле", toi: "Той", tamgaly: "Тамгалы", altyn: "Алтын-Эмель", garysh: "Космос", mangy: "Мангистау", balqash: "Балхаш", shym: "Шымбулак", almaty: "Алматы", astana: "Астана", uly: "Великая степь" }, first = Trial ? Trial.first : 0, lands = [...new Set(LEVELS.slice(first).map(L => L.place))]; if (Trial) { Object.assign(names, Trial.names); page = 0; }
-    if (page < 0) page = Math.floor(n / 12); const tabs = $("tabs"); if (!tabs.children.length) for (let i = 0; i * 12 < LEVELS.length; i++) { const b = document.createElement("button"); b.dataset.p = i; b.id = "tab" + i; b.textContent = `${i * 12 + 1}–${Math.min(LEVELS.length, i * 12 + 12)}`; tabs.append(b); }
+    const n = next(), names = { felt: "Войлок", steppe: "Степь", ice: "Лёд", jailau: "Жайлау", sand: "Пески", night: "Ночь", charyn: "Чарын", caspi: "Каспий", baikonur: "Байконур", altai: "Алтай", burkit: "Беркут", nauryz: "Наурыз", burabay: "Бурабай", otrar: "Отырар", ile: "Река Иле", toi: "Той", tamgaly: "Тамгалы", altyn: "Алтын-Эмель", garysh: "Космос", mangy: "Мангистау", balqash: "Балхаш", shym: "Шымбулак", almaty: "Алматы", astana: "Астана", uly: "Великая степь", jana: "Новый год", bazar: "Базар", aral: "Арал" };
+    if (page < 0) page = pageOf(n); const tabs = $("tabs"), [p0, p1] = PAGES[page], lands = [...new Set(LEVELS.slice(p0, p1).map(L => L.place))]; if (!tabs.children.length) PAGES.forEach((q, i) => { const b = document.createElement("button"); b.dataset.p = i; b.id = "tab" + i; b.textContent = `${q[0] + 1}–${q[1]}`; tabs.append(b); });
     [...tabs.children].forEach((b, i) => { b.setAttribute("aria-pressed", i === page); b.setAttribute("aria-label", tr("Уровни {0}", b.textContent)); if (i === page) shownTab = b; });
     $("play").innerHTML = `${tr("Играть")}<small>${n + 1}. ${tr(LEVELS[n].name)}</small>`; $("play").onclick = () => start(n);
-    $("total").textContent = tr("{0} из {1}", total(), (LEVELS.length - first) * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
-    $("sm1").textContent = tr(save.stars[n] ? "100 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
-    $("levels").innerHTML = lands.slice(page * 3, page * 3 + 3).map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
-      `<button data-l="${i}" ${i > n && !Trial ? "disabled" : ""} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${i > n && !Trial ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
-    if (Trial) Trial.menu(pane); measure(); { const t = $("tabs"), b = shownTab; if (b && t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; }
+    $("total").textContent = tr("{0} из {1}", total(), LEVELS.length * 3); $("menu").dataset.pane = pane; $("pt").textContent = tr(PANES[pane] || ""); for (const [id, p] of [["hm", "home"], ["lv", "solo"], ["row", "solo"], ["solo", "solo"], ["friends", "pals"], ["arcs", "arc"]]) $(id).hidden = pane !== p || id === "solo" && !Online;
+    $("sm1").textContent = tr(save.stars[n] ? "112 уровней, соперники, уровень дня" : "Дальше: {0}", `${n + 1}. ${tr(LEVELS[n].name)}`); if (Online) Online.chips(); else { $("sm2").textContent = tr("На сайте игры"); $("sm3").textContent = tr("Сақа разных цветов"); }
+    $("levels").innerHTML = lands.map(p => `<section class="${p}"><h2>${tr(names[p])}</h2>` + LEVELS.map((L, i) => L.place !== p ? "" :
+      `<button data-l="${i}" ${opened(i) ? "" : "disabled"} class="${i === n && !save.stars[i] ? "now" : ""}" aria-label="${tr("Уровень {0}", i + 1)}, ${tr(L.name)}, ${!opened(i) ? tr("закрыт") : tr("звёзд: {0}", save.stars[i])}"><b>${L.duel ? "<i></i>" : i + 1}</b><span>${[1, 2, 3].map(k => star(save.stars[i] >= k)).join("")}</span></button>`).join("") + "</section>").join("");
+    Fx.menu(); Arc.stop(); if (pane === "arc") Arc.list(); measure(); { const t = $("tabs"), b = shownTab; if (b && t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; }
   }
   $("tabs").addEventListener("wheel", e => { const t = $("tabs"); if (t.scrollWidth > t.clientWidth && !e.deltaX) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });      // a mouse has no other way to move the row
   let shownTab = null; $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { page = +b.dataset.p; press1(); menu(); } };
   function open(i, title, run) {                             // i: a level's number, or a whole level made for friends
     Snd.hush(); if (rep) repStop(); best = null; trek = run || null; level = typeof i === "number" ? i : -1; M = new Match(i); if (M.L.goal === "hat") { M.seed = Math.floor(Math.random() * 2e9); M.air(); } caps = null; M.log = []; mode = "game"; sx = 0; lesson = i === 0 && !save.stars[0]; teach = 0; $("say").classList.remove("on", "ata"); ghosts = []; dust = []; floats = []; saka = null; slow = aside = mist = 0; wish2 = twist = wish3 = lob = warned = false; guide = null; prey = null; rim = M.T.R; bird = null;
-    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("emob", !!net && !net.watch); show("emos", false); { const on = !!(M.L.hard || M.L.wind || M.L.mix || M.L.side || M.L.goal || M.L.bag || M.L.boss); time = M.L.clock || 0; show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.wind); $("tick").hidden = !M.L.hard && !M.L.clock; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); if (Trial) Trial.opened(); if (!M.L.goal && !M.L.trek && !M.L.boss) say(tr(M.L.tip), 5200);
+    show("menu", false); show("hud", true); show("over", false); show("sheet", false); show("again", level >= 0); show("emob", !!net && !net.watch); show("emos", false); { const on = !!(M.L.hard || M.L.wind || M.L.mix || M.L.side || M.L.goal || M.L.bag || M.L.boss); time = M.L.clock || 0; show("air", on); app.classList.toggle("hard", on); show("wind", !!M.L.wind); $("tick").hidden = !M.L.hard && !M.L.clock; } shown = -1; $("name").textContent = title; dress(); measure(); goalCard(true); Fx.opened(); if (!M.L.goal && !M.L.trek && !M.L.boss) say(tr(M.L.tip), 5200);
   }
   /* what the level asks for: in big letters before the first throw, then as a chip under the score */
   const GOAL = { one: "Один бросок", white: "Не тронь белого", order: "По порядку", twins: "Близнецы", pairs: "По двое", exact: "Ровно столько", clean: "Без промаха", kazan: "В казан", rico: "Рикошет", hat: "Где золотой?", clock: "На время", boss: "Великан", keep: "Не разбей кувшин" };
@@ -128,24 +131,24 @@
   }
   /* The story: before a level that brings something new the grandfather says a few words. Once for each player, also when the level was won before the tales came. On every other start he only says a word in a bubble */
   function start(i, show1) {
-    pane = "solo"; const list = []; if (!save.quiet && !show1 && !Trial) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.tales.includes(i + 1)) list.push(i + 1); }
+    pane = "solo"; const list = []; if (!save.quiet && !show1 && i < WAY) { if (!save.tales.includes(1)) list.push(1); if (i && Story.tale(i + 1) && !save.tales.includes(i + 1)) list.push(i + 1); }
     const go = () => { const l = list.shift(); if (l) tell(l, go); else begin(i, show1); }; go();
   }
   function tell(l, then) {                             // then: what comes after it; without it the tale is only read again
-    const t = Story.tale(l), [name, text] = t[save.lang === "kk" ? "kk" : "ru"], v = $("tv"), last = l > LEVELS.length; if (then) { Snd.hush(); show("over", false); for (const b of ["left", "right", "lob", "curl", "lock", "kind"]) show(b, false); goalCard(false); }
+    const t = Story.tale(l), [name, text] = t[save.lang === "kk" ? "kk" : "ru"], v = $("tv"), last = l === END; if (then) { Snd.hush(); show("over", false); for (const b of ["left", "right", "lob", "curl", "lock", "kind"]) show(b, false); goalCard(false); }
     $("tt").textContent = name; $("tx").textContent = text; v.hidden = !t.verse; if (t.verse) { v.children[0].textContent = t.verse.join("\n"); v.children[1].textContent = t.mean; v.children[1].hidden = save.lang === "kk"; v.children[2].textContent = tr("Абай Құнанбайұлы") + (t.from === "Абай" ? "" : ", " + (typeof t.from === "number" ? tr("«Слова назидания», слово {0}", t.from) : t.from)); }
     const c = $("tpic"); Story.paint(c, l, t.look, Art, save.dye); $("tgo").textContent = tr(!then ? "Закрыть" : last ? "Спасибо, аташка" : t.look === "play" ? "Сыграть с аташкой" : "Дальше"); $("tno").hidden = !then || last;
     const done = quiet => { Snd.tap(); show("tale", false); if (!save.tales.includes(l)) save.tales.push(l); if (quiet) save.quiet = true; keep(); if (then) then(); }; $("tgo").onclick = () => done(); $("tno").onclick = () => { done(true); };
     show("tale", true); $("tale").scrollTop = 0; $("tgo").focus({ preventScroll: true }); if (then) Snd.tap();
   }
   function tales() {                                   // all the tales heard so far
-    const B = $("tales"), n = next(), open = Story.TALES.filter(t => save.tales.includes(t[0]) || t[0] === 1 || (t[0] > LEVELS.length ? save.stars[LEVELS.length - 1] : t[0] <= n || save.stars[t[0] - 1])); B.textContent = "";
+    const B = $("tales"), n = next(), open = Story.TALES.filter(t => save.tales.includes(t[0]) || t[0] === 1 || (t[0] === END ? save.stars[WAY - 1] : t[0] <= n || save.stars[t[0] - 1])); B.textContent = "";
     const s = document.createElement("button"); s.className = "sw"; s.setAttribute("aria-pressed", !save.quiet); s.innerHTML = `<span>${tr("Показывать перед уровнями")}</span><i>${tr(save.quiet ? "Нет" : "Да")}</i>`; s.onclick = () => { Snd.tap(); save.quiet = !save.quiet; keep(); tales(); }; B.append(s);
-    for (const t of open) { const b = document.createElement("button"), k = document.createElement("b"); k.textContent = t[0] > LEVELS.length ? "★" : t[0]; b.append(k, Story.tale(t[0])[save.lang === "kk" ? "kk" : "ru"][0]); b.onclick = () => { Snd.tap(); tell(t[0]); }; B.append(b); }
+    for (const t of open) { const b = document.createElement("button"), k = document.createElement("b"); k.textContent = t[0] === END ? "★" : t[0]; b.append(k, Story.tale(t[0])[save.lang === "kk" ? "kk" : "ru"][0]); b.onclick = () => { Snd.tap(); tell(t[0]); }; B.append(b); }
     const p = document.createElement("p"); p.textContent = tr("Открыто {0} из {1}. Новые рассказы ждут на следующих уровнях.", open.length, Story.TALES.length); if (open.length < Story.TALES.length) B.append(p);
   }
   function begin(i, show1) {
-    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = Math.floor(i / 12); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); teach = lesson || learn && !i ? 1 : 0; lesson = !!teach; learn = false; turn(); if (teach) teacher(); else if (!save.quiet) voice(Story.greet(i + 1, ++visits, kaz()), M.L.goal === "hat" ? tr("Запомните, где золотой") : M.L.goal || M.L.boss ? "" : tr(i === 1 && !save.stars[1] ? "Стрелки по бокам сдвигают сақа вдоль линии" : M.L.tip), M.L.goal === "hat" ? 3000 : 5600);
+    help = !!show1; net = day = bot = trek = null; pane = "solo"; page = pageOf(i); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); teach = lesson || learn && !i ? 1 : 0; lesson = !!teach; learn = false; turn(); if (teach) teacher(); else if (!save.quiet) voice(Story.greet(i + 1, ++visits, kaz()), M.L.goal === "hat" ? tr("Запомните, где золотой") : M.L.goal || M.L.boss ? "" : tr(i === 1 && !save.stars[1] ? "Стрелки по бокам сдвигают сақа вдоль линии" : M.L.tip), M.L.goal === "hat" ? 3000 : 5600);
   }
   /* the first lesson: he leads the hand through the first throws. Nothing is blocked, and a throw may go wrong like any other */
   let teach = 0, learn = false, visits = 0, taughtAt = "";
@@ -300,14 +303,14 @@
         else if (e.t === "pit") { Snd.rock(38); puff(e.x, e.y, 7, 16); if (e.b.saka) floats.push({ x: e.x, y: e.y, l: 1.1, text: tr("Провалился!"), c: "#ff8a70" }); }
         else if (e.t === "gate") { Snd.gate(); puff(e.x, e.y, 9, 22); puff(e.to[0], e.to[1], 9, 22); }
         else if (e.t === "brick") { Snd.rock(e.v); puff(e.x, e.y, 14, 34); shards(M.L.skin === "jug" ? "jug" : M.L.skin || M.L.place === "shym" ? "snow" : "brick", e.x, e.y, 13, 34); if (!calm) jolt = .5; }
-        else if (e.t === "gift" || e.t === "bell") Trial.event(e);
+        else if (e.t === "gift" || e.t === "bell") Fx.event(e);
         else if (e.t === "boom") { Snd.boom(); flash = .8; if (!calm) { jolt = 1; const C = ["#ffd23f", "#ff4a2a", "#35c7d6", "#ffffff", "#ff7ac2"]; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.28, s = 16 + Math.random() * 34; dust.push({ x: e.x, y: e.y, z: 3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 22 + Math.random() * 40, r: .35 + Math.random() * .7, o: 1, l: 1.2, c: C[i % 5] }); } } }
         else if (e.t === "drum") { Snd.drum(e.v); puff(e.x, e.y, 8, 26); jolt = calm ? 0 : .5; }
         else if (e.t === "out") {
           Snd.out(outs++); gain += e.b.khan ? M.worth : 1; flash = 1; floats.push({ x: e.b.x, y: e.b.y, l: 1, text: e.b.khan ? (M.worth > 1 ? tr("Хан!") + ` +${M.worth}` : tr("Хан!")) : net || bot || M.turn ? "+1" : "+100", c: e.b.khan ? "#ffc845" : M.turn !== me() ? "#9ff0ea" : undefined }); puff(e.b.x, e.b.y, 8, 26);
           if (M.score[M.turn] + gain >= (M.last ? M.score[1 - M.turn] + 1 : M.need) && !calm && !rep) slow = .5;
         } else if (e.t === "land") { Snd.rock(46); saka.ph = 0; puff(e.x, e.y, 12, 30); if (!calm) jolt = .35; }
-        else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 55) shards(e.t === "rock" ? "rock" : "bone", e.x, e.y, Math.min(5, 1 + Math.floor(e.v / 45)), 12 + e.v * .16); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); if (Trial) Trial.hit(e); }
+        else { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(9, 2 + e.v / 16), 8 + e.v * .22); if (e.v > 55) shards(e.t === "rock" ? "rock" : "bone", e.x, e.y, Math.min(5, 1 + Math.floor(e.v / 45)), 12 + e.v * .16); if (e.v > 90 && !calm) jolt = Math.min(1, e.v / 170); Fx.hit(e); }
       }
       T.events.length = 0;
     }
@@ -315,7 +318,7 @@
     if (T.n >= 2160 || !T.moving() && T.all().every(b => Math.abs(b.roll - Math.round(b.roll / 3) * 3) < .12)) land();
   }
   function trail() {
-    if (Trial && Trial.trail()) return;
+    if (Fx.trail()) return;
     const c = saka && !calm && TRAIL[saka.dye]; if (!c || state !== "fly" || Math.hypot(saka.vx, saka.vy) < 22 || dust.length > 120) return;
     for (let i = 0; i < 2; i++) dust.push({ x: saka.x + (Math.random() - .5) * 5, y: saka.y + (Math.random() - .5) * 5, z: saka.z + 1 + Math.random() * 2, vx: (Math.random() - .5) * 9, vy: (Math.random() - .5) * 9, vz: 12 + Math.random() * 14, r: .3 + Math.random() * .55, o: .9, l: 1, c: c[Math.floor(Math.random() * c.length)] });
   }
@@ -327,7 +330,7 @@
     if (r.wrong && !M.over) word = M.L.goal === "order" ? tr(r.n ? "Ещё бросок. Дальше номер {0}" : "Сейчас очередь номера {0}, остальные вернулись", M.score[0] + 1) : tr({ twins: "Асык без пары вернулся в круг", pairs: "Один не считается, он вернулся", kazan: "Мимо казана: асык вернулся в круг", rico: "Золотого тронул сақа, он вернулся", hat: "Под этой шапкой был не золотой" }[M.L.goal] || "");
     if ((M.L.goal === "twins" || M.L.goal === "pairs") && who === me()) for (const b of r.got) floats.push({ x: b.x, y: b.y, l: 1, text: "+100", c: undefined });
     prey = r.taken; if (r.prey) { floats.push({ x: hunted.x, y: hunted.y - 9, l: 1.35, text: tr(M.L.duel ? "Беркут: +1" : "Ещё бросок!"), c: "#ffd76a" }); if (who === me()) Snd.bonus(); }
-    if (who === me()) {
+    if (who === me() && !Fx.look()) {
       noteBest(r); const s = save.stat; s.throws++; s.out += r.n; s.top = Math.max(s.top, r.n); if (pose === 9) s.alshy++; keep();
       if (r.n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (r.n > 2 ? "Керемет!" : "Жақсы!") + " ×" + r.n, c: "#ffd76a" });
       if (pose === 9 && level >= 0) { M.points += 50; floats.push({ x: last.x, y: last.y, l: 1.2, text: "Алшы! +50", c: "#ffd76a" }); Snd.bonus(); } else if (r.bonus) Snd.bonus();
@@ -345,15 +348,15 @@
     if (M.L.goal === "one" && M.over === "lose" && !net && !bot && !day) { fails[level] = (fails[level] || 0) + 1; word = tr(fails[level] === 3 ? "Нужна подсказка? Кнопка справа вверху" : "Выбито {0} из {1}. Попробуйте ещё раз", M.score[0], M.need); return retry(); }
     state = "done"; if (Online && !net && !day && !trek && M.fault !== "time") Online.tell(); const gift = net && net.watch ? "" : played(); if (trek) return Online.trekEnd(gift); if (net) return Online.duelEnd(gift); if (day) return Online.dayEnd(gift); if (bot) return Online.botEnd(gift);
     const win = M.over === "win", n = M.stars(), L = M.L, miss = M.need - M.score[0], dyes = () => DYE.filter(has).length, before = dyes();
-    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3 || L.goal === "one";
-    const last = level === LEVELS.length - 1;
+    if (win) { save.stars[level] = Math.max(save.stars[level], n); save.best[level] = Math.max(save.best[level], M.points); keep(); if (Online) Online.saved(); Snd.win(level === WAY - 1 || level === LEVELS.length - 1 || L.duel === 8); } else Snd.lose(); fails[level] = win ? 0 : (fails[level] || 0) + 1; $("ohint").hidden = win || fails[level] < 3 || L.goal === "one";
+    const last = level === WAY - 1 || level === LEVELS.length - 1; $("omenu").textContent = tr("Уровни");
     $("ot").textContent = win ? tr(last ? "Чемпион!" : "Жеңіс! Победа") : L.duel ? tr("{0} впереди", tr(L.foe || L.name)) : M.fault ? tr(FAULT[M.fault][0]) : tr("Броски кончились");
     $("os").innerHTML = [1, 2, 3].map(k => star(n >= k)).join(""); $("os").hidden = !win;
     const ask = n === 3 ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.goal === "one" ? "Три звезды: решите с трёх попыток." : "Три звезды: останьтесь с двумя бросками.");
     $("op").textContent = win ? `${L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " : ""}${tr("Очки: {0}", M.points)}.${ask}` : L.duel ? tr("Счёт {0}:{1}.", M.score[0], M.score[1]) + " " + tr("Не хватило: {0}.", miss) : M.fault ? tr(FAULT[M.fault][1], M.score[0], M.need) : L.boss ? tr("Великан выбит: {0} из {1}.", M.score[0], M.need) : L.goal === "kazan" ? tr("В казане {0} из {1}.", M.score[0], M.need) : L.goal === "hat" ? tr("Золотой остался под шапкой.") : L.khan && !M.khan ? tr(M.kings > 1 ? "Не все ханы выбиты." : "Хан остался в круге.") : tr("Выбито {0} из {1}.", M.score[0], M.need);
     if (win && dyes() > before) $("op").textContent += " " + tr("Открыт новый цвет сақа."); if (gift) $("op").textContent += " " + gift;
     $("oa").hidden = save.quiet && !L.foe && !teach; $("oat").textContent = teach && win ? tr("Вот и весь секрет, балам. Дальше сам!") : Story.word(level + 1, { win, stars: n, fault: M.fault }, ++visits, kaz()); Story.face($("oaf"), win ? "talk" : "tell"); teach = 0;
-    const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? Trial || save.tales.includes(101) ? menu() : tell(101, menu) : start(level + 1)) : start(level, help); };
+    const main = $("onext"), again = $("oagain"); main.textContent = tr(win ? (last ? "К уровням" : "Дальше") : "Ещё раз"); main.onclick = () => { Snd.tap(); win ? (last ? level !== WAY - 1 ? menu() : (page = pageOf(WAY), save.tales.includes(END)) ? menu() : tell(END, menu) : start(level + 1)) : start(level, help); };
     again.hidden = !win; $("orep").hidden = !best; show("over", true); main.focus({ preventScroll: true });
   }
 
@@ -378,7 +381,7 @@
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m, -dy * m || 1e-6))); if (pow > .15) warn(); dirty = true;
   }
-  cv.addEventListener("pointerdown", e => { Snd.wake(); if (!$("emos").hidden) return void show("emos", false); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!teach && $("say").classList.contains("ata")) $("say").classList.remove("on"); if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  cv.addEventListener("pointerdown", e => { Snd.wake(); if (!$("emos").hidden) return void show("emos", false); if (state === "fest") return void (t0 = -99); if (state !== "aim" || (e.button || 0) > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!teach && $("say").classList.contains("ata")) $("say").classList.remove("on"); if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
   cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); dirty = true; });
   cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
@@ -400,7 +403,7 @@
     if ((k === " " || k === "enter") && pow > 0 && ctrlKeys && !(document.activeElement && document.activeElement.closest("#hud"))) { e.preventDefault(); fire(); }
   });
   $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { press1(); start(+b.dataset.l); } });
-  $("play").addEventListener("pointerdown", () => Snd.wake()); [["go1", "solo"], ["go2", "pals"], ["up", "home"]].forEach(([id, p]) => { $(id).onclick = () => { press1(); menu(p); }; });
+  $("play").addEventListener("pointerdown", () => Snd.wake()); [["go1", "solo"], ["go2", "pals"], ["go3", "arc"], ["up", "home"]].forEach(([id, p]) => { $(id).onclick = () => { press1(); menu(p); }; });
   $("home").onclick = () => { Snd.tap(); Snd.hush(); menu(); }; $("again").onclick = () => { Snd.tap(); start(level); }; $("oagain").onclick = () => { Snd.tap(); start(level); }; $("ohint").onclick = () => { Snd.tap(); start(level, true); }; $("orep").onclick = () => { press1(); replay(best); }; $("omenu").onclick = () => { Snd.tap(); menu(); };
   $("left").onclick = () => shift(-1); $("right").onclick = () => shift(1);
   const mutes = document.querySelectorAll(".mute"); function mute() { Snd.on = !save.mute; mutes.forEach(b => { b.classList.toggle("off", save.mute); b.setAttribute("aria-label", tr(save.mute ? "Включить звук" : "Выключить звук")); }); }
@@ -423,7 +426,7 @@
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
     if (kind !== "help" && kind !== "tales") {
       const D = $("dyes"), head = (t, x) => { const h = document.createElement("h3"); h.textContent = t; if (x) h.insertAdjacentHTML("beforeend", x); D.append(h); }, open = l => l.filter(d => Online || !price(d[0])); D.textContent = "";
-      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.today($("today"), `<em>${coin}${save.purse.coins}</em>`); if (Online) Online.boxRow(D); head(tr("Сақа")); open(DYE).filter(d => !d[4]).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Из сундука")); DYE.filter(d => d[4]).forEach(d => D.append(thing(d, "dye"))); head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
+      D.insertAdjacentHTML("beforeend", `<p id="dnote" role="status"></p>`); if (Online) Online.today($("today"), `<em>${coin}${save.purse.coins}</em>`); if (Online) { Online.boxRow(D); Fx.shopRow(D); } head(tr("Сақа")); open(DYE).filter(d => !d[4]).forEach(d => D.append(thing(d, "dye"))); if (Online) { head(tr("Из сундука")); DYE.filter(d => d[4]).forEach(d => D.append(thing(d, "dye"))); head(tr("Асыки")); SETS.forEach(d => D.append(thing(d, "set"))); }
       const p = document.createElement("p"); p.textContent = tr("Сейчас {0}. День засчитывается, если сыграть хотя бы одну игру до конца. Открытое остаётся навсегда.", streak() ? tr("{0} подряд", days(streak())) : tr("серии нет")); D.append(p); if (Online) { const q = document.createElement("p"); q.textContent = tr("В задания дня считаются уровни, дуэли и уровень дня, если доиграть до конца. Без интернета игра запомнит их и засчитает, когда будет связь."); D.append(q); } $("sheet").scrollTop = top;
       if (Online) note(tr(save.purse.day ? "Монеты дают за задания дня, купить их нельзя." : "Монеты появятся, когда будет связь."));
     }
@@ -454,12 +457,12 @@
     for (const f of floats) f.l -= dt * (f.big ? .75 : 1.05); floats = floats.filter(f => f.l > 0); flash = Math.max(0, flash - dt * 2.4); jolt = Math.max(0, jolt - dt * 5);
   }
   function draw(now) {
-    let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return; if (mode === "arc") { clock += dt; return Trial.draw(dt); }
+    let dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!V) return; if (mode === "arc") { clock += dt; return Arc.draw(dt); }
     if (slow > 0) { slow -= dt; dt *= .32; } if (rep && state === "fly") dt *= pace(); clock += dt;
     if (mode === "menu") { if (dirty) { if (V.box && V.box.w) Art.hero(g, bg, V.box, save.dye, save.set === "bone" ? "" : save.set); else { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); } dirty = false; } return; }
-    const busy = Trial && Trial.busy() || !["aim", "done", "net", "hold", "held"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || (M.L.hard || M.L.wind && !calm) && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || (M.T.movers.length || M.L.ride || M.L.lamp || M.L.clock || (M.L.flow || M.L.mills) && !calm) && (state === "aim" || state === "net"); const alive = M.L.place === "night" && !calm && clock - lick > .11; if (!busy && !dirty && !alive) return; dirty = false; lick = clock;
+    const busy = Fx.busy() || !["aim", "done", "net", "hold", "held"].includes(state) || dust.length || floats.length || flash > 0 || jolt > 0 || lesson || (M.L.hard || M.L.wind && !calm) && state !== "done" || M.fog && mist < 1 && (state === "aim" || state === "net") || Math.abs(rim - M.T.R) > .05 || bird && !calm && state !== "done" || guide && !guide.done && state === "aim" || locked && !cur && !calm && !taught() || (M.T.movers.length || M.L.ride || M.L.lamp || M.L.clock || (M.L.flow || M.L.mills) && !calm) && (state === "aim" || state === "net"); const alive = M.L.place === "night" && !calm && clock - lick > .11; if (!busy && !dirty && !alive) return; dirty = false; lick = clock;
     if (state !== "fly") M.T.drift(dt); if (M.L.hard) tick(); if (M.L.clock) hurry(dt);
-    if (state === "fly") { fly(dt); trail(); } else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "mix") mixing(); else if (state === "show") showing(); else if (state === "wait" && clock - t0 > .55) { if (Trial && Trial.fest()) { state = "fest"; t0 = clock; } else end(); } else if (state === "fest" && clock - t0 > Trial.length) end();
+    if (state === "fly") { fly(dt); trail(); } else if (state === "back") back(); else if (state === "think") think(); else if (state === "foe") foe(); else if (state === "mix") mixing(); else if (state === "show") showing(); else if (state === "wait" && clock - t0 > .55) { if (Fx.fest()) { state = "fest"; t0 = clock; } else end(); } else if (state === "fest" && clock - t0 > Fx.length) end();
     motes(dt);
     if (M) sky(dt); if (guide && !guide.done && state === "aim") lead(); if (pow > .1 && !$("goalc").hidden) goalCard(false);
     const up = state === "foe" ? !!(ai && ai.a.lob) : lob;
@@ -472,13 +475,17 @@
       saka.y = M.T.lineY(M.near) + p * 5; saka.x = sx - Math.sin(a) * p * 5; saka.a = .5 + a * .6;
       aim = { x: sx, y: M.T.lineY(M.near), ang: a, pow: p, reach: p ? (cur ? 44 + 60 * p : up ? M.T.reach(M.near, p) : (M.L.goal === "one" ? 1.7 : 1) * (24 + 34 * p)) : 0.01, hop: up ? M.T.reach(M.near, p) : M.T.hop(M.near, p), lob: up, spread: spread(p) * M.sharp * (up ? 1.5 : 1), want: guide && guide.done && sx === guide.best.x ? guide.best.pow : 0, cur, arc: cur ? d => M.T.bend(d, p, cur) : null, slope: M.L.slope, blind: !!M.L.hard };
     }
-    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { fire: M.L.place === "night", kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, spot: M.L.ride ? guide.spot : null, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : Object.assign({}, m, { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), off: aside })), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.wind && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, bricks: M.L.skin ? null : M.T.bricks, props: Trial ? Trial.props() : null, under: Trial ? Trial.under : null, snow: M.L.place === "shym", flow: calm ? null : M.L.flow, lamp: M.L.lamp ? state === "back" || state === "done" || state === "wait" || rep ? .35 : 1 : 0, caps: !rep && caps, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 }); if (Trial) Trial.over();
+    const lit = bird && T0(M.T.mark); Art.scene(g, V, bg, { fire: M.L.place === "night", kind: saka && state !== "back" && M.kinds[M.turn], R: M.L.R, rim, mist, faint, bird, mark: lit && state !== "back" ? lit : null, guide: guide && guide.done && state === "aim" ? { path: guide.path, spot: M.L.ride ? guide.spot : null, x: guide.best.x, y: M.T.lineY(M.near) } : null, next: M.L.goal === "order" ? M.score[0] + 1 : 0, bones: M.T.bones.concat(saka || [], ghosts), aim: aim && aim.pow ? aim : null, movers: aside < .01 ? M.T.movers : M.T.movers.map(m => m.y < M.L.R ? m : Object.assign({}, m, { x: m.x + m.to * aside * (V.w / V.s / 2 + 40), off: aside })), dust, floats, flash: flash * .8, hand, wave: M.L.place === "caspi" && M.L.wave && state === "back" && !calm ? (clock - t0) / 1.15 : 0, wind: M.L.wind && !calm ? M.breeze : 0, trail: rep && rep.path && rep.path.length > 1 ? rep.path : null, time: clock, clk: M.T.clk, bricks: M.L.skin ? null : M.T.bricks, props: Fx.props(), under: Fx.under, snow: M.L.place === "shym", flow: calm ? null : M.L.flow, lamp: M.L.lamp ? state === "back" || state === "done" || state === "wait" || rep ? .35 : 1 : 0, caps: !rep && caps, calm, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 }); Fx.over();
   }
 
   /*replay.js*/
 
   /*online.js*/
-  /*trial.js*/
+  {
+/*fx.js*/
+/*arc.js*/
+/*trial.js*/
+  }
 
   /* ---------- begin ---------- */
   const m = /^#phone(\d+)$/.exec(location.hash); if (m) { app.style.cssText = `width:${m[1]}px;height:min(100%,${Math.round(m[1] * 1.95)}px);margin:0 auto`; }     // a phone-sized preview on a computer
@@ -486,7 +493,7 @@
   let newLook;
   /* The page opens with small pictures inside it. The sharp sheet of asyks and the sheet of things come right after; if they don't, the game goes on with what it has and asks again later */
   async function fine(n) {
-    try { const [a, t] = await Promise.all([loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i.decode ? i.decode().catch(() => {}) : 0)); Art.sheets(a); Art.things(t, THINGS); if (Trial) Art.things(await loadImg(GFX.things_t), THINGS_T, 1); newLook(); }
+    try { const [a, t] = await Promise.all([loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i.decode ? i.decode().catch(() => {}) : 0)); Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); }
     catch (e) { if ((n || 0) < 6) setTimeout(() => fine((n || 0) + 1), 4000 * ((n || 0) + 1)); }
   }
   const names = Object.keys(ASSETS);
@@ -496,7 +503,7 @@
     Art.init((w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, I, ATLAS, () => loadImg(GFX.m_atlas).then(i => { dirty = true; return i; }));
     const icon = (dye, r, y) => { const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"); Art.bone(q, 32, 38, 4.6, y, r, 1, dye, 0); return `url(${c.toDataURL()})`; };
     app.style.setProperty("--b", icon("bone", 9, 1.2)); app.style.setProperty("--k", icon("gold", 9, 1.2)); app.style.setProperty("--s", icon("red", 0, .5));
-    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (Online || Trial) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && d.level <= next()) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
+    const go = d => { if (d && d.save) load(d.save); if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; speak(); mute(); $("load").remove(); if (Online || TRIAL) at = history.state && history.state.asyk || 0; if (d && d.level >= 0 && opened(d.level)) start(d.level); else menu(); if (Online) { Online.arrive(); Online.pull(); } new ResizeObserver(() => { const r = app.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) measure(); }).observe(app); requestAnimationFrame(frame); };
     const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save, level: mode === "game" ? level : -1 }));
     if (hot && hot.ready) hot.ready(go); else go(hot && hot.data);
     fine();

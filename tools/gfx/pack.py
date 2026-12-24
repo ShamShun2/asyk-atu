@@ -15,7 +15,7 @@ if len(sys.argv)>3:                                        # pack.py DIR OUT tri
     for i in range(2): S[f"flake{i}"]=(6.4,0,0,52)
     S["goldhorn"]=(15,0,0,130)
     for i in range(12): S[f"serke{i}"]=(23,0,2.2,170)
-NAME="things_t" if len(sys.argv)>3 else "things"
+NAME="extra" if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])
 for n in I:                                                # what stands far from the lamp of the field would drown in its dark edges

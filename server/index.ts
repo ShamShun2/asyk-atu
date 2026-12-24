@@ -34,6 +34,10 @@ const store = {
   async buy(p: string, item: string, cost: number) { return must(await db.rpc("asyk_buy", { p, item, cost })); },
   lot(n: number) { const lim = Math.floor(4294967296 / n) * n; for (;;) { const x = crypto.getRandomValues(new Uint32Array(1))[0]; if (x < lim) return x % n; } },
   async boxed(p: string, was: number, coins: number, owned: string[]) { return must(await db.from("asyk_wallet").update({ coins, owned }).eq("pid", p).eq("coins", was).select("pid")).length === 1; },      // only if nothing was bought or earned meanwhile
+  async paid(p: string, w: any, cost: number, item: string) {              // asyks from the bag for an animation; the bag and the coins must still be what was read, else the caller looks again
+    if (!w) return !(await db.from("asyk_wallet").insert({ pid: p, bag: 20 - cost, owned: [item] })).error;
+    return must(await db.from("asyk_wallet").update({ bag: w.bag - cost, owned: w.owned.concat(item) }).eq("pid", p).eq("bag", w.bag).eq("coins", w.coins).select("pid")).length === 1;
+  },
   async staked(d: string, x: string, y: string) { const [a, b] = x < y ? [x, y] : [y, x]; return must(await db.from("asyk_pairs").select("staked").eq("day", d).eq("a", a).eq("b", b).maybeSingle())?.staked ?? 0; },
   async refill(p: string, d: string) { return must(await db.rpc("asyk_refill", { p, d })); },
   async stake(w: string, l: string, n: number, d: string, lim: number) { const r = await db.rpc("asyk_stake", { w, l, n, d, lim }); if (r.error) console.error("asyk stake", r.error.code); return r.data ?? 0; },
