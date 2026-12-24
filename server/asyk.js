@@ -8,6 +8,7 @@
   const Q = typeof module !== "undefined" ? require("../src/arcade.js").Arcade : root.Arcade;      // «Аркады»
   const Team = typeof module !== "undefined" ? require("./team.js") : root.AsykTeam;      // two on two
   const Social = typeof module !== "undefined" ? require("./social.js") : root.AsykSocial;      // profiles and friends
+  const Players = typeof module !== "undefined" ? require("./players.js") : root.AsykPlayers;      // who comes, for the owner of the game
   const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", TRIES = 3, SEATS = 30, TABLES = 5, PAIR = 5, ENOUGH = 6, THINK = 15000, DAY = 864e5, SHOTS = 80, BAG = 20, LOW = 5, STAKES = [3, 5, 10], POTS = 10, AWAY = 3e5, IDLE = 9e4, HERE = 15000;      // PAIR: counted hard duels a day for the same two; ENOUGH: throws before a walk-out counts
   const ok = json => ({ status: 200, json: Object.assign({ ok: true }, json) }), err = (error, status = 200) => ({ status, json: { ok: false, error } });
   const code = () => Array.from({ length: 5 }, () => ALPH[Math.floor(Math.random() * ALPH.length)]).join("");
@@ -47,7 +48,7 @@
 
   function late(s, now) { const M = fresh(s).load(s.m), w = M.turn; M.pass(); s.shots.push({ w, late: 1 }); s.m = M.dump(); s.until = now + THINK + 2500; }
 
-  async function handle(b, store, now = Date.now(), ip = "") {
+  async function handle(b, store, now = Date.now(), ip = "", robot = false) {
     if (!b || typeof b !== "object" || typeof b.key !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(b.key)) return err("Нет ключа игрока", 400);
     const at = ["state", "shot", "late", "emo", "go"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
     const raw = (await store.hash("asyk:" + b.key)).slice(0, 16), pid = await store.who(raw) || raw, own = p => p === pid || p === raw, a = b.a;
@@ -55,6 +56,11 @@
     /* the animations a player has switched on, seen by the friend too: only those that are really theirs */
     const looks = async () => { if (!b.fx || !Object.keys(A.wear(b.fx)).length) return {}; const w = await store.wallet(pid); return A.wear(b.fx, w ? w.owned : []); };
     const today = day(now), seat = async () => { const [r, fx] = await Promise.all([store.season(month(today), pid), looks()]); return { pid, name: clean(b.name), pts: r ? r.points : 0, dye: dye(b.dye), fx }; };
+
+    /* ---- who comes: a page tells that it was opened (k empty) and what was played first today. Test pages and robots aren't counted ---- */
+    const visit = (k, n) => robot || b.t ? null : store.visit(Players.day(now), pid, k ? 0 : n, k, clean(b.name) === "Игрок" ? "" : clean(b.name));
+    if (a === "seen") { const k = b.k || ""; if (k && !Players.KINDS.includes(k)) return err("Неверный запрос", 400); await visit(k, 1); return ok({}); }
+    if (a === "players") return pid !== raw && await store.owner(pid) ? ok({ players: Players.sum(await store.visits(Players.day(now - Players.KEEP * 864e5)), Players.day(now)) }) : err("Этот раздел видит только автор игры");
 
     if (Social.ACTS.includes(a)) return await Social.handle({ a, b, store, now, pid, own, ok, err, clean, dye, month: month(today) });
 
@@ -67,7 +73,7 @@
       s.pot = 0; s.many = false; if (!s.stake) return; const [x, y] = await Promise.all(s.p.map(async p => await store.who(p.pid) || p.pid)); if (x === y) return;
       const [i, j, k] = await Promise.all([bagOf(x), bagOf(y), store.staked(today, x, y)]); if (k >= POTS) s.many = true; else s.pot = Math.min(s.stake, i, j);
     };
-    if (a === "purse") return ok({ purse: await purse() });
+    if (a === "purse") { if (!b.s) await visit("", 0); return ok({ purse: await purse() }); }      // s: the page tells of its visits itself
     if (a === "buy") {
       const cost = Object.prototype.hasOwnProperty.call(A.SHOP, b.item) ? A.SHOP[b.item] : 0; if (!cost) return err("Такого в коллекции нет");
       if (!await store.buy(pid, b.item, cost)) { const w = await store.wallet(pid); if (!w || !w.owned.includes(b.item)) return err("Не хватает монет"); } return ok({ purse: await purse() });
@@ -323,7 +329,7 @@
     const cabinet = async who => {
       const st = await store.stat(who) || {}, tr = await store.trek(who), sea = await store.season(month(today), who), acc = who === raw ? null : await store.account(who), more = goodSolo();
       if (acc) for (const k in acc.solo) if (k !== raw) for (const f of SOLO) more[f] = f === "top" ? Math.max(more[f], acc.solo[k][f] || 0) : more[f] + (acc.solo[k][f] || 0);
-      return { mail: store.mailOn(), email: acc ? acc.mail : null, save: acc ? acc.save : null, more, purse: (w => w ? { coins: w.coins, owned: w.owned, bag: w.bag, top: w.bag_top } : { coins: 0, owned: [], bag: BAG, top: BAG })(await store.wallet(who)), cups: st.cups || 0, duels: st.duels || 0, wins: st.wins || 0, top: st.top || 0, days: st.days || 0, dayTop: st.day_top || 0, trek: tr ? tr.best : 0, points: sea ? sea.points : 0 };
+      return { boss: who !== raw && await store.owner(who), mail: store.mailOn(), email: acc ? acc.mail : null, save: acc ? acc.save : null, more, purse: (w => w ? { coins: w.coins, owned: w.owned, bag: w.bag, top: w.bag_top } : { coins: 0, owned: [], bag: BAG, top: BAG })(await store.wallet(who)), cups: st.cups || 0, duels: st.duels || 0, wins: st.wins || 0, top: st.top || 0, days: st.days || 0, dayTop: st.day_top || 0, trek: tr ? tr.best : 0, points: sea ? sea.points : 0 };
     };
     const keep = async (who, taken) => {               // the best of what the phone and the cabinet know
       const acc = await store.account(who); if (!acc) return; const mine = goodSave(b.save), had = goodSave(acc.save);
@@ -345,7 +351,7 @@
       const [who, old] = await store.link(raw, row.mail, TRIES); await keep(who, old); return ok({ cab: await cabinet(who) });
     }
     if (a === "out") { await store.unlink(raw); return ok({ cab: await cabinet(raw) }); }
-    if (a === "wipe") { if (pid !== raw) { await store.wipe(pid); await store.socialWipe(pid); } return ok({ cab: await cabinet(raw) }); }
+    if (a === "wipe") { if (pid !== raw) { await store.unvisit(pid); await store.wipe(pid); await store.socialWipe(pid); } return ok({ cab: await cabinet(raw) }); }
     return err("Неизвестное действие", 400);
   }
   const api = { handle, day, clean, address };

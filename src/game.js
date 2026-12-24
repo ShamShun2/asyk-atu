@@ -252,7 +252,7 @@
   }
   const foeDye = () => ["blue", "muiiz", "juldyz"].includes(save.dye) ? "violet" : "blue";
   function shoot(a, p, c, l) {
-    if (M.turn === me()) M.mine = true; goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
+    if (M.turn === me()) { M.mine = true; if (Online && !rep) Online.mark(day ? "day" : trek ? "trek" : bot ? "bot" : net ? net.view.cup ? "cup" : net.view.team ? "team" : "duel" : "lv"); } goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked || teach) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
     if (M.tk && M.used[M.turn].length < 2) save.tips.tk = 1; const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1;
     t0 = clock; acc = 0; Snd.throw(p); M.log.push(Object.assign(M.T.last, { k: M.kinds[M.turn] }, M.tk ? { tr: M.tk } : {})); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && !ai) Online.sent(M.T.last);

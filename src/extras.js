@@ -14,7 +14,7 @@
       if (busy) return; busy = true; looked = Date.now(); let told = false;
       try {
         while (id.games && id.games.length) { const r = await call("game", id.games[0]); if (r.lost) return; id.games.shift(); keepId(); if (r.ok) { got(r.purse); told = true; } }
-        if (!told) { const r = await call("purse"); if (r.lost) return; if (r.ok) got(r.purse); } if (id.cup) { const c = await call("cup", { code: id.cup }); if (c.ok) heed(c.cup); else if (!c.lost) heed(null); }
+        if (!told) { const r = await call("purse", { s: 1 }); if (r.lost) return; if (r.ok) got(r.purse); } if (id.cup) { const c = await call("cup", { code: id.cup }); if (c.ok) heed(c.cup); else if (!c.lost) heed(null); }
       } finally { busy = false; }
     }
     function tell() {

@@ -12,7 +12,7 @@
     /* what others will see, before anything is shown */
     function intro(then, back) {
       let open1 = id.open || 1; const seg = el("div", { cls: "seg" }), tip = el("p", { cls: "ask" }), pick = n => { open1 = n; seg.replaceChildren(...["Все, с кем играю", "Только друзья"].map((t, i) => el("button", { text: t, "aria-pressed": String(n === i + 1), on: () => { press1(); pick(i + 1); } }))); tip.textContent = tr(n === 1 ? "Профиль откроет тот, с кем вы играли, и тот, у кого есть ваша ссылка или код." : "Остальные увидят только имя и смогут отправить заявку."); }; pick(open1);
-      card("Что увидят другие", under(back, [el("ul", { cls: "sees" }, ...[["Видно", "Имя, сақа, звёзды и уровни, победы, звание и коллекция."], ["Видно друзьям", "Что вы сейчас в игре и ваш счёт друг с другом."], ["Не видит никто", "Почту, монеты и сколько асыков в мешочке."]].map(([a, b]) => el("li", {}, el("p", {}, el("b", { text: a }), el("span", { text: b }))))),
+      card("Что увидят другие", under(back, [el("ul", { cls: "sees" }, ...[["Видно", "Имя, сақа, звёзды и уровни, победы, звание и коллекция."], ["Видно друзьям", "Что вы сейчас в игре и ваш счёт друг с другом."], ["Видит автор игры", "Кто заходил и во что играл, без почты."], ["Не видит никто", "Почту, монеты и сколько асыков в мешочке."]].map(([a, b]) => el("li", {}, el("p", {}, el("b", { text: a }), el("span", { text: b }))))),
         ...nameBox(), el("p", { cls: "ask", text: "Имя видят все, с кем вы играете. Лучше прозвище, без фамилии, телефона и школы." }), el("label", { text: "Кто видит профиль" }), seg, tip, act(big(id.open ? "Сохранить" : "Открыть профиль"), async () => { if (!named()) return; const r = await call("profset", { name: id.name, open: open1, me: brief() }); if (!r.ok) return oops(r.error); mineIs(r.prof); then ? then() : cabinet(); }), id.open && el("p", { cls: "gap" }), id.open && soft("Удалить профиль и друзей", () => { Snd.tap(); dropAll(); })])); closing(back);
     }
     function mineIs(p) { prof = p; id.open = p.open; if (p.name && p.name !== "Игрок" && !p.blank) id.name = p.name; keepId(); }
@@ -31,7 +31,7 @@
       return [head4(Object.assign({}, me, { dye: save.dye, on: false })), four(mine5()), el("p", { cls: "gap" }),
         open1 ? big(id.asks ? tr("Друзья, новых заявок: {0}", id.asks) : tr("Друзья: {0}", id.pn || 0), () => { press1(); friends(cabinet); }) : big("Открыть профиль", () => { press1(); intro(null, cabinet); }),
         el("p", { cls: "mid gap", text: open1 ? tr("Код профиля: {0}", prof.code) : "Профиль пока видите только вы" }),
-        el("div", { cls: "two" }, soft("Статистика", () => { Snd.tap(); stats(room); }), soft("Настройки", () => { Snd.tap(); setup(room); })), el("p", { cls: "gap" }), shelf({ stars: total(), run: save.run.top, owned: save.purse.owned }),
+        el("div", { cls: "two" }, soft("Статистика", () => { Snd.tap(); stats(room); }), soft("Настройки", () => { Snd.tap(); setup(room); })), cab && cab.boss && el("p", { cls: "gap" }), cab && cab.boss && soft("Игроки", () => { Snd.tap(); crowd9(room); }), el("p", { cls: "gap" }), shelf({ stars: total(), run: save.run.top, owned: save.purse.owned }),
         cab && cab.mail && !cab.email && el("p", { cls: "or", text: "Прогресс хранится только на этом телефоне." }), cab && cab.mail && !cab.email && soft("Привязать почту", () => { Snd.tap(); post5(room); })];
     }
 

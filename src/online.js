@@ -15,10 +15,17 @@
     let off = 0, ping = null, synced = 0;                               // how far this phone's clock is from the server's, from the quickest answer
     async function call(a, o) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), t0 = Date.now();
-      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, o)), signal: c.signal }); const j = await r.json(); if (j && Array.isArray(j.clock)) { const t1 = Date.now(), [a1, a2] = j.clock, d = t1 - t0 - (a2 - a1); if (ping == null || d < ping + 15 || t1 - synced > 3e5) { ping = d; synced = t1; off = (a1 - t0 + a2 - t1) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
+      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, Q.get("me") ? { t: 1 } : {}, o)), signal: c.signal }); const j = await r.json(); if (j && Array.isArray(j.clock)) { const t1 = Date.now(), [a1, a2] = j.clock, d = t1 - t0 - (a2 - a1); if (ping == null || d < ping + 15 || t1 - synced > 3e5) { ping = d; synced = t1; off = (a1 - t0 + a2 - t1) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
       catch (e) { return { ok: false, lost: true, error: "Нет связи. Проверьте интернет и попробуйте ещё раз" }; } finally { clearTimeout(t); }
     }
     const rest = ms => new Promise(r => setTimeout(r, ms));
+    /* the author of the game sees how many people come and what they play: the page tells once that it was opened and, once a day, of the first throw of every kind (server/players.js) */
+    let told9 = 0; const day9 = () => new Date(Date.now() + skew).toISOString().slice(0, 10);
+    async function mark(k) {
+      if (!id.mk || id.mk[0] !== day9()) { id.mk = [day9()]; told9 = 0; } if (k ? id.mk.includes(k) : Date.now() - told9 < 18e5) return; if (k) { id.mk.push(k); keepId(); } else told9 = Date.now();
+      const r = await call("seen", { k, name: id.name }); if (!r.lost) return; if (k) { id.mk = id.mk.filter(x => x !== k); keepId(); } else told9 = 0;
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) mark(""); });
     async function sure(a, o, alive) { for (let i = 0; ; i++) { const r = await call(a, o); if (!r.lost || !alive()) return r; if (mode !== "menu") say(tr(r.busy ? "Сервер занят, пробую ещё раз" : "Нет связи, пробую ещё раз"), 2500); await rest(Math.min(6000, 1200 + i * 800)); } }
 
     /* small helper: elements are built from text, never from markup, because names come from other people */
@@ -175,7 +182,7 @@
       if (M.over) { state = "wait"; t0 = clock; return; } if (v.round !== net.round) return deal(v); turn(); pump();
     }
     function pot(win, n) {                               // whose bag is fuller now; the exact number comes from the server
-      const b = el("b", { text: `${win ? "+" : "−"}${asyks(n)}` }), t = el("span", {}); (async () => { await rest(900); const r = await call("purse"); if (r.ok) { got(r.purse, true); t.textContent = " " + tr("В мешочке теперь {0}.", r.purse.bag); } })(); return el("p", { cls: "pot" + (win ? "" : " no"), role: "status" }, b, t);
+      const b = el("b", { text: `${win ? "+" : "−"}${asyks(n)}` }), t = el("span", {}); (async () => { await rest(900); const r = await call("purse", { s: 1 }); if (r.ok) { got(r.purse, true); t.textContent = " " + tr("В мешочке теперь {0}.", r.purse.bag); } })(); return el("p", { cls: "pot" + (win ? "" : " no"), role: "status" }, b, t);
     }
     function wanted(v) { const e = $("want"); if (!e || v.phase !== "over") return; const w = v.want; e.textContent = w && w[0] ? tr("Ждём ответа, {0} ещё думает.", net.foe) : tr(w && w[1] ? "{0} зовёт сыграть ещё, на кону снова {1}." : "На кону снова будет {1}, если согласны оба.", net.foe, asyks(v.stake)); }
     function duelEnd(gift) {
@@ -235,6 +242,7 @@
 /*pals.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
+      mark("");
       const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,199})([a-z]*)$/.exec(location.hash), pc = Q.get("p"), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"), g = Object.prototype.hasOwnProperty.call(Arc.names, Q.get("g")) ? Arc.names[Q.get("g")] : null; if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
       if (st || d || t || q || th || pc) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
       if (th) return watchThrow(th[1]); if (pc) return void profile({ who: pc.toUpperCase().slice(0, 6) }); if (d && d.toUpperCase() !== id.room) card(g ? tr("Вас зовут в «{0}»", tr(g[0])) : Q.get("m") === "2" ? "Вас зовут играть двое на двое" : "Вас зовут в дуэль", [...nameBox(), ...(g ? g[2] : Q.get("m") === "2" ? ["Две команды, каждый со своего телефона. Друзья из одной команды бросают по очереди. До 8 асыков на команду."] : ["Бросаете по очереди. До скольких играть и какое правило, скажем перед началом."]).map((x, i) => el("p", { cls: i ? "" : "gap", text: x })), ...(!g && Q.get("m") !== "2" ? [...bring(), el("p", { cls: "gap" })] : []), act(big("Играть"), async () => { if (named()) await join(d); })]);
@@ -242,5 +250,5 @@
     }
     for (const [b, f] of [["bfind", () => find("")], ["bduel", duel], ["bteam", team], ["bpals", () => friends()], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { known: () => !!(id.name || id.room || id.cup || id.acc || id.open), settings: () => setup(null), arcade, find, seat4, sideNames, pulse: now1 => { if (now1) popped = 0; return pulse4(); }, quitTeam: () => { forget(); leave(); }, festCard, festChip, sync, ask, shot3, sure3, late3, end3: g => duelEnd(g), now: () => Date.now() + off, quick: q => { if (net && net.tell) net.tell(q); }, unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, buyFx, today, shut: () => shut() };
+    return { mark, known: () => !!(id.name || id.room || id.cup || id.acc || id.open), settings: () => setup(null), arcade, find, seat4, sideNames, pulse: now1 => { if (now1) popped = 0; return pulse4(); }, quitTeam: () => { forget(); leave(); }, festCard, festChip, sync, ask, shot3, sure3, late3, end3: g => duelEnd(g), now: () => Date.now() + off, quick: q => { if (net && net.tell) net.tell(q); }, unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, buyFx, today, shut: () => shut() };
   })();

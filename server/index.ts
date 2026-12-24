@@ -84,6 +84,11 @@ const store = {
   async callPut(src: string, dst: string, kind: string, code: string, at: string) { must(await db.from("asyk_calls").upsert({ src, dst, kind, code, at }, { onConflict: "src,dst" })); },
   async callDel(dst: string, id: number) { if (Number.isInteger(id)) must(await db.from("asyk_calls").delete().eq("id", id).eq("dst", dst)); },
   async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); must(await db.rpc("asyk_rival_wipe", { p })); },
+  // who comes (players.sql). The count never stands in the way of the game
+  visit(d: string, p: string, o: number, k: string, n: string) { later((async () => { const r = await db.rpc("asyk_visit", { d, p, o, k, n }); if (r.error) console.error("asyk visit", r.error.code); })()); },
+  async visits(since: string) { return must(await db.rpc("asyk_visit_list", { since })); },
+  async owner(pid: string) { return !!(await db.from("asyk_owner").select("pid").eq("pid", pid).maybeSingle()).data; },
+  async unvisit(p: string) { must(await db.rpc("asyk_visit_wipe", { p })); },
   async unlink(raw: string) { must(await db.from("asyk_devices").delete().eq("raw", raw)); },
   async wipe(pid: string) { must(await db.rpc("asyk_wipe", { p: pid })); },
   async send(to: string, code: string, lang: string) {
@@ -104,6 +109,7 @@ const store = {
     await db.from("asyk_pairs").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_quests").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_cups").delete().lt("updated_at", new Date(now - 14 * 864e5).toISOString());
+    await db.from("asyk_visits").delete().lt("day", new Date(now - 180 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_season").delete().lt("season", new Date(now - 100 * 864e5).toISOString().slice(0, 7));
   })()); },
   async roomNew(code: string, state: any, seen: any) { return !(await db.from("asyk_rooms").insert({ code, state, seen })).error; },
@@ -144,6 +150,6 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Asyk atu", { status: 405, headers: CORS });
   const text = await req.text(); let body;
   try { if (text.length > 16000) throw 0; body = JSON.parse(text); } catch { return Response.json({ ok: false, error: "Неверный запрос" }, { status: 400, headers: CORS }); }
-  const t0 = Date.now(); try { const r = await S.handle(body, store, t0, (req.headers.get("x-forwarded-for") || "").split(",")[0].trim()); return Response.json(Object.assign({ clock: [t0, Date.now()] }, r.json), { status: r.status, headers: CORS }); }      // clock: when it came and when it left, so that two phones can agree on one second
+  const t0 = Date.now(); try { const r = await S.handle(body, store, t0, (req.headers.get("x-forwarded-for") || "").split(",")[0].trim(), /claude-agent|headless|bot\b|crawl|spider|archive/i.test(req.headers.get("user-agent") || "")); return Response.json(Object.assign({ clock: [t0, Date.now()] }, r.json), { status: r.status, headers: CORS }); }      // clock: when it came and when it left, so that two phones can agree on one second
   catch (e) { console.error("asyk error", e); return Response.json({ ok: false, error: "Ошибка сервера, попробуйте ещё раз" }, { status: 500, headers: CORS }); }
 });
