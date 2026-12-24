@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex"><title>live arcade</title>
+<style>body{margin:0;background:#222;color:#fff;font:14px monospace}iframe{width:360px;height:640px;border:0}#o{white-space:pre-wrap}</style>
+<!-- two test players side by side play an arcade over the real server by themselves: ?g=kokpar|qamal|eki. Their hands throw at random, the two result cards must say the same -->
+<div id="o"></div><iframe id="a"></iframe><iframe id="b"></iframe>
+<script>
+const g = new URLSearchParams(location.search).get("g") || "eki", o = document.getElementById("o"), out = t => { o.textContent += t + "\n"; }, F = ["a", "b"].map(k => document.getElementById(k)), rest = ms => new Promise(r => setTimeout(r, ms)), doc = i => F[i].contentDocument, $ = (i, id) => doc(i).getElementById(id);
+const until = async (f, t, ms = 20000) => { const e = Date.now() + ms; while (true) { let v; try { v = f(); } catch (x) {} if (v) return v; if (Date.now() > e) throw Error("stuck: " + t); await rest(60); } }, btn = (i, t) => [...doc(i).querySelectorAll("#trv button,#net button,#arcs button")].reverse().find(b => b.textContent.trim().startsWith(t));
+const ev = (i, t, x, y) => { const c = $(i, "c"), W = F[i].contentWindow; c.dispatchEvent(new W.PointerEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, button: 0 })); };
+const NAME = { kokpar: "Көкпар", qamal: "Қамал", eki: "Екі жақ" }, spots = g === "kokpar" ? [[108, 440], [180, 470], [252, 440]] : g === "qamal" ? [[150, 370], [180, 370], [210, 370]] : [[130, 540], [180, 540], [230, 540]];
+(async () => {
+  for (const k of ["a", "b"]) { localStorage.setItem("asyk-atu-1-l" + k, JSON.stringify({ stars: [1], best: [], lang: "ru", quiet: true, mute: true })); const n = JSON.parse(localStorage.getItem("asyk-net-1-l" + k) || "{}"); delete n.room; localStorage.setItem("asyk-net-1-l" + k, JSON.stringify(n)); }
+  F.forEach((f, i) => { f.src = "../?me=l" + "ab"[i] + "&z=" + Date.now(); }); for (const i of [0, 1]) await until(() => $(i, "go3") && !$(i, "load"), "load " + i);
+  $(0, "go3").click(); btn(0, NAME[g]).click(); btn(0, "Дуэль с другом").click(); $(0, "nname").value = "Проверка А"; btn(0, "Позвать").click(); const code = (await until(() => doc(0).querySelector("#nb .code"), "code")).textContent; out("room " + code);
+  $(1, "bduel").click(); $(1, "nname").value = "Проверка Б"; $(1, "ncode").value = code; btn(1, "Войти").click(); for (const i of [0, 1]) await until(() => $(i, "net").hidden && !$(i, "hud").hidden, "in " + i); out("both are in"); const T = Date.now(); let n = 0;
+  while (![0, 1].every(i => !$(i, "net").hidden)) { if (Date.now() - T > 240e3) throw Error("never ends"); for (const i of [0, 1]) if ($(i, "net").hidden) { const [x, y] = spots[Math.floor(Math.random() * 3)], a = (Math.random() - .5) * .5, d = 60 + Math.random() * 50; ev(i, "pointerdown", x, y); for (let j = 1; j < 5; j++) { ev(i, "pointermove", x - Math.sin(a) * d * j / 4, y + Math.cos(a) * d * j / 4); await rest(16); } ev(i, "pointerup", x - Math.sin(a) * d, y + Math.cos(a) * d); n++; } await rest(g === "eki" ? 350 + Math.random() * 500 : 300); }
+  const S = [0, 1].map(i => doc(i).querySelector("#nb .big2").textContent), W = [0, 1].map(i => $(i, "nt").textContent); out(W.join(" | ") + " " + S.join(" ") + " " + Math.round((Date.now() - T) / 1000) + " s"); out(S[0].split(":").reverse().join(":") === S[1] ? "ALL OK" : "DIFFERENT");
+})().catch(e => out("FAIL " + e.message));
+</script></html>

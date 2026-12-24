@@ -150,7 +150,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);font-weight:700;padding:20px;text-align:center}
 @keyframes up{from{transform:translateY(24px) scale(.96);opacity:0}}
 @media(prefers-reduced-motion:reduce){#lob.hint,#curl.hint,#kind.hint{animation:none;box-shadow:0 0 0 4px #ffc845cc}#toast{transition:none}.chest.shake,.prize{animation:none}.card{animation:none}#say{transition:none}}
-#tabs .fresh{order:-1;position:sticky;left:0;z-index:1;background:linear-gradient(#d9962f,#a4601a);color:#fff8e6;box-shadow:inset 0 1px 0 #ffe0a0,0 3px 0 #52300c,8px 0 12px #04181c}#tabs .fresh[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff3c4,0 3px 0 #6b4210}#go3>svg{margin:0 11px}
+#tabs .fresh{order:-1;position:sticky;left:0;z-index:1;background:linear-gradient(#d9962f,#a4601a);color:#fff8e6;box-shadow:inset 0 1px 0 #ffe0a0,0 3px 0 #52300c,8px 0 12px #04181c}#tabs .fresh[aria-pressed=true]{background:linear-gradient(#ffd564,#e59a22);color:#3d2203;box-shadow:inset 0 1px 0 #fff3c4,0 3px 0 #6b4210}#go3>svg,#arcs svg{margin:0 11px}
 .wide:not(.short) #tabs{flex-wrap:wrap;margin:0 0 7px;padding:0 0 3px}.wide:not(.short) #tabs button{flex:1 0 70px;min-height:35px}.wide:not(.short) #menu{gap:10px}@media(max-width:370px){#dyes button{width:calc(33.3% - 5px)}#dyes{gap:7px}#dyes button b{font-size:11.5px;letter-spacing:-.02em}#dyes button span{font-size:12px}}@media(max-width:340px){#dyes button b{font-size:10.5px}#dyes button span{font-size:11px;letter-spacing:-.02em}}
 .jana{--c1:#6f9fdc;--c2:#2d4f8f}.bazar{--c1:#e0a050;--c2:#93521f}.aral{--c1:#b8b09a;--c2:#5f7480}
 #trv{z-index:6}#trv .card{max-width:460px;text-align:left}#trv header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#trv h2{font-size:22px}#trv p{margin:0 0 12px;color:#dff3ea}#trv .wide{display:block;width:100%;margin-top:12px}#trv .big+.wide{margin-top:14px}#trv p.dim{margin:14px 0 0;font-size:14px;color:var(--dim)}
@@ -909,14 +909,15 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   const BOX = { cost: 60, back: 20, items: { jusan: [12, 0], tobylgy: [12, 0], shyrganaq: [12, 0], boztorgai: [12, 0], kokjiek: [12, 0], muztau: [7, 1], qyzgaldaq: [7, 1], naizagai: [7, 1], tolqyn: [7, 1], jalyn: [5, 2], samuryq: [5, 2], altynadam: [2, 3] } };
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);
 
-/* Асық ату, a trial: three quick games for two on one field with a log fence round it. Only rules here, painting and fingers are in trial.js.
+/* Асық ату, «Аркады»: three quick games for two on one field with a log fence round it. Only rules here, painting and fingers are in arc.js.
+   Көкпар and Қамал are also played over the network: the server repeats every throw, so, as in engine.js, only exact arithmetic is used.
    Player 0 stands at the bottom, player 1 at the top. Bones knock against each other exactly as in the main game (Table.hit) */
 (function (root) {
   "use strict";
-  const { Table, LOBE, ARM, gauss } = typeof module !== "undefined" ? require("./engine.js").Asyk : root.Asyk, HX = 33, HY = 56, len = Math.hypot, DT = 1 / 240;
+  const { Table, LOBE, ARM, gauss, sin, cos, len } = typeof module !== "undefined" ? require("./engine.js").Asyk : root.Asyk, HX = 33, HY = 56, DT = 1 / 240;
   const bone = (x, y, o) => Object.assign({ x, y, a: 1.57, vx: 0, vy: 0, w: 0, m: 1, k: 1, c: 0, s: ARM, mu: 95, e: 1, r: 1 }, o);
   class World {
     constructor() { this.S = { e: .52 }; this.B = []; this.bricks = []; this.pits = []; this.events = []; }
@@ -927,7 +928,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       for (const b of B) {
         if (b.sunk || b.gone || b.z > 0) continue; const v = len(b.vx, b.vy);
         if (v || b.w) { const d = b.mu * dt, f = v > d ? 1 - d / v : 0; b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; const q = (6 + Math.abs(b.w) * 1.2) * dt; b.w = Math.abs(b.w) > q ? b.w - Math.sign(b.w) * q : 0; if (!f) b.w *= .9; }
-        b.c = Math.cos(b.a) * ARM * b.k; b.s = Math.sin(b.a) * ARM * b.k;
+        b.c = cos(b.a) * ARM * b.k; b.s = sin(b.a) * ARM * b.k;
         for (const q of this.pits) if (len(b.x - q[0], b.y - q[1]) < q[2] && v < 130) { b.sunk = true; b.pit = q; b.vx = b.vy = b.w = 0; this.events.push({ t: "pit", b, x: q[0], y: q[1] }); break; }
       }
       for (let i = 0; i < B.length; i++) {
@@ -949,24 +950,31 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   const lay = (ang, p) => { let q = ang - (p ? Math.PI : 0); q -= Math.round(q / 6.283185) * 6.283185; return q * .6 + .5; };      // how the сақа lies when it leaves the hand, the same for both
   const fwd = p => p ? 1 : -1;                          // which way a player looks: up the screen is less
 
+  const OVER = { 0: "win", 1: "lose", 2: "draw", null: null }, over = t => t === "win" ? 0 : t === "lose" ? 1 : t === "draw" ? 2 : null;      // as the main game says it: from the side of player 0
+  const LONG = 2400, still = B => { for (const b of B) b.vx = b.vy = b.w = 0; }, pose = B => { for (const b of B) { b.c = cos(b.a) * ARM * b.k; b.s = sin(b.a) * ARM * b.k; } };      // a throw is over after ten seconds at the latest
+
   /* Көкпар: three asyks each push the серке into the cauldron on the other side. A turn is one flick of one of one's own asyks. Two goals win */
   const KICK = 4;                                    // and the серке lies a little on that side
   const CAP = .5;                                    // the first flick after a goal goes at half strength, or whoever begins would win twice as often
   class Kokpar {
-    constructor(first) { this.W = new World(); this.W.pits = [[0, -HY + 13, 7.6], [0, HY - 13, 7.6]]; this.score = [0, 0]; this.need = 2; this.turn = first || 0; this.calm = 0; this.count = 0; this.over = null; this.set(); }
+    constructor(first) { this.n = 0; this.W = new World(); this.W.pits = [[0, -HY + 13, 7.6], [0, HY - 13, 7.6]]; this.score = [0, 0]; this.need = 2; this.turn = first || 0; this.calm = 0; this.count = 0; this.over = null; this.set(); }
     set() { const B = []; for (const p of [0, 1]) for (const [x, y] of [[-17, 20], [0, 27], [17, 20]]) B.push(bone(x, -y * fwd(p), { who: p, k: 1.18, m: 2.1, mu: 88, hx: x, hy: -y * fwd(p) })); this.goat = bone(0, -KICK * fwd(this.turn), { a: 0, k: 1.5, m: 2.1, mu: 58, goat: 1 }); B.push(this.goat); this.W.B = B; this.W.step(DT); }
     get cap() { return this.calm ? 1 : CAP; }
     mine(p) { return this.W.B.filter(b => b.who === p && !b.sunk); }
-    shoot(b, ang, pow) { pow = Math.min(pow, this.cap); const v = 40 + 175 * pow; b.vx = Math.sin(ang) * v; b.vy = -Math.cos(ang) * v; b.w = 6; this.calm++; this.count++; }
-    tick() { if (!this.W.moving()) return false; this.W.step(DT); return true; }
+    shoot(b, ang, pow) { pow = Math.min(pow, this.cap); const v = 40 + 175 * pow; b.vx = sin(ang) * v; b.vy = -cos(ang) * v; b.w = 6; this.calm++; this.count++; this.n = 0; }
+    tick() { if (!this.W.moving() || ++this.n > LONG) return false; this.W.step(DT); return true; }
     /* the throw is over: who scored, whose turn it is */
     settle() {
-      const o = { goal: -1, back: [], mid: false }; if (this.goat.sunk) { o.goal = this.goat.pit[1] < 0 ? 0 : 1; this.score[o.goal]++; this.calm = 0; if (this.score[o.goal] >= this.need) { this.over = o.goal; return o; } this.turn = 1 - o.goal; this.set(); return o; }
+      const o = { goal: -1, back: [], mid: false }; if (this.goat.sunk) { o.goal = this.goat.pit[1] < 0 ? 0 : 1; this.score[o.goal]++; this.calm = 0; if (this.score[o.goal] >= this.need) { this.over = o.goal; return o; } this.turn = 1 - o.goal; this.set(); still(this.W.B); return o; }
       for (const b of this.W.B) if (b.sunk) { b.sunk = false; b.pit = null; b.sink = 0; o.back.push(b); b.x = b.hx; b.y = b.hy; let n = 0; while (this.W.B.some(q => q !== b && !q.sunk && len(q.x - b.x, q.y - b.y) < 15) && n++ < 12) b.x = ((b.x + HX + 5) % (2 * HX - 16)) - HX + 8; }
-      const g = this.goat; if (this.calm >= 10) { this.calm = 0; o.mid = true; g.x = g.y = g.a = 0; for (const b of this.W.B) if (b !== g && len(b.x, b.y) < 18) { b.x = b.hx; b.y = b.hy; } } this.turn = 1 - this.turn; this.W.step(DT); return o;
+      const g = this.goat; if (this.calm >= 10) { this.calm = 0; o.mid = true; g.x = g.y = g.a = 0; for (const b of this.W.B) if (b !== g && len(b.x, b.y) < 18) { b.x = b.hx; b.y = b.hy; } } this.turn = 1 - this.turn; this.W.step(DT); still(this.W.B); if (this.count >= 80) { const [x, y] = this.score; this.over = x === y ? 2 : x > y ? 0 : 1; } return o;
     }
+    /* over the network: how everything lies between two throws, and one whole throw at once */
+    dump() { return { turn: this.turn, score: this.score.slice(), calm: this.calm, count: this.count, over: OVER[this.over], B: this.W.B.map(b => [b.x, b.y, b.a]) }; }
+    load(d) { this.set(); this.turn = d.turn; this.score = d.score.slice(); this.calm = d.calm; this.count = d.count; this.over = over(d.over); this.W.B.forEach((b, i) => { [b.x, b.y, b.a] = d.B[i]; }); still(this.W.B); return this; }
+    play(q) { this.shoot(this.W.B[this.turn * 3 + q.b], q.ang, q.pow); while (this.tick()); this.W.events.length = 0; return this.settle(); }
     value(p, b, ang, pow) {
-      const W = this.W.copy(), i = this.W.B.indexOf(b), v = 40 + 175 * pow, q = W.B[i], g = W.B[W.B.length - 1]; q.vx = Math.sin(ang) * v; q.vy = -Math.cos(ang) * v; q.w = 6; W.run(4); const T = W.pits[p], U = W.pits[1 - p];
+      const W = this.W.copy(), i = this.W.B.indexOf(b), v = 40 + 175 * pow, q = W.B[i], g = W.B[W.B.length - 1]; q.vx = sin(ang) * v; q.vy = -cos(ang) * v; q.w = 6; W.run(4); const T = W.pits[p], U = W.pits[1 - p];
       if (g.sunk) return g.pit === T ? 1000 : -1000; const a = len(g.x - T[0], g.y - T[1]), c = len(g.x - U[0], g.y - U[1]); return c * .7 - a - (q.sunk ? 14 : 0) - (Math.abs(g.x) > HX - 11 ? 8 : 0) - (c < 26 ? 18 : 0);
     }
     /* one idea of the opponent; the game asks for a few of them in every frame */
@@ -976,18 +984,21 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   /* Қамал: each has a khan with four guards behind a wall of clay. By turns a сақа is thrown at the other's fort. A guard is one point, the khan two; all six points win, the second player has the last word */
   const YARD = 16, FY = 37;
   class Qamal {
-    constructor(first) { this.W = new World(); this.score = [0, 0]; this.need = 6; this.turn = this.first = first || 0; this.count = 0; this.over = null; this.saka = null; const B = [], K = [];
-      for (const p of [0, 1]) { const y = -FY * fwd(p); B.push(bone(0, y, { who: p, khan: 1, k: 1.12, m: 1.5 })); for (const [a, b] of [[-9.5, -4], [9.5, -4], [-6.5, 8.5], [6.5, 8.5]]) B.push(bone(a, y - b * fwd(p), { who: p })); for (let i = 0; i < 5; i++) { const t = (i - 2) * .40; K.push({ id: p * 5 + i, who: p, x: Math.sin(t) * 20.6, y: y + Math.cos(t) * 20.6 * fwd(p), r: 3.5, e: .2 }); } }
-      this.W.B = B; this.W.bricks = K; for (const b of B) { b.hx = b.x; b.hy = b.y; b.ha = b.a; } this.W.step(DT); }
+    constructor(first) { this.W = new World(); this.score = [0, 0]; this.need = 6; this.turn = this.first = first || 0; this.count = 0; this.over = null; this.saka = null; this.n = 0; const B = [], K = [];
+      for (const p of [0, 1]) { const y = -FY * fwd(p); B.push(bone(0, y, { who: p, khan: 1, k: 1.12, m: 1.5 })); for (const [a, b] of [[-9.5, -4], [9.5, -4], [-6.5, 8.5], [6.5, 8.5]]) B.push(bone(a, y - b * fwd(p), { who: p })); for (let i = 0; i < 5; i++) { const t = (i - 2) * .40; K.push({ id: p * 5 + i, who: p, x: sin(t) * 20.6, y: y + cos(t) * 20.6 * fwd(p), r: 3.5, e: .2 }); } }
+      this.W.B = B; this.W.bricks = K; B.forEach((b, i) => { b.id = i; b.hx = b.x; b.hy = b.y; b.ha = b.a; }); pose(B); }
     lineY(p) { return -7.5 * fwd(p); }
-    shoot(x, ang, pow) { const p = this.turn, v = 45 + 160 * pow; this.saka = bone(x, this.lineY(p), { saka: true, who: p, m: 2.3, k: 1.2, mu: 80, a: lay(ang, p), vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, w: 9 }); this.W.B.push(this.saka); this.count++; }
+    shoot(x, ang, pow) { const p = this.turn, v = 45 + 160 * pow; this.saka = bone(x, this.lineY(p), { saka: true, who: p, m: 2.3, k: 1.2, mu: 80, a: lay(ang, p), vx: sin(ang) * v, vy: -cos(ang) * v, w: 9 }); this.W.B.push(this.saka); this.count++; this.n = 0; }
     tick() {
-      if (!this.W.moving()) return false; this.W.step(DT); for (const b of this.W.B) if (!b.saka && !b.gone && len(b.x, b.y - -FY * fwd(b.who)) > YARD + 2.5) { b.gone = true; const n = b.khan ? 2 : 1; this.score[1 - b.who] += n; this.W.events.push({ t: "out", b, n }); } return true;
+      if (!this.W.moving() || ++this.n > LONG) return false; this.W.step(DT); for (const b of this.W.B) if (!b.saka && !b.gone && len(b.x, b.y - -FY * fwd(b.who)) > YARD + 2.5) { b.gone = true; const n = b.khan ? 2 : 1; this.score[1 - b.who] += n; this.W.events.push({ t: "out", b, n }); } return true;
     }
     settle() {
-      const got = this.W.B.filter(b => b.gone); this.W.B = this.W.B.filter(b => !b.gone && !b.saka); this.saka = null; for (const b of this.W.B) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.vx = b.vy = b.w = 0; } this.W.step(DT); this.turn = 1 - this.turn;
+      const got = this.W.B.filter(b => b.gone); this.W.B = this.W.B.filter(b => !b.gone && !b.saka); this.saka = null; for (const b of this.W.B) { b.x = b.hx; b.y = b.hy; b.a = b.ha; b.vx = b.vy = b.w = 0; } pose(this.W.B); this.turn = 1 - this.turn;
       if (this.turn === this.first) { const [a, b] = this.score; if (a >= 6 || b >= 6 || this.count >= 40) this.over = a === b ? 2 : a > b ? 0 : 1; } return { got };
     }
+    dump() { return { turn: this.turn, score: this.score.slice(), first: this.first, count: this.count, over: OVER[this.over], alive: this.W.B.map(b => b.id), bricks: this.W.bricks.map(b => b.id) }; }
+    load(d) { this.turn = d.turn; this.score = d.score.slice(); this.first = d.first; this.count = d.count; this.over = over(d.over); this.saka = null; this.W.B = this.W.B.filter(b => d.alive.includes(b.id)); this.W.bricks = this.W.bricks.filter(b => d.bricks.includes(b.id)); return this; }
+    play(q) { this.shoot(q.x, q.ang, q.pow); while (this.tick()); this.W.events.length = 0; return this.settle(); }
     idea(rnd) {
       const p = this.turn, F = this.W.B.filter(b => b.who !== p && !b.saka), b = F[Math.floor(rnd() * F.length)] || { x: 0, y: FY * fwd(p) }, x = (Math.floor(rnd() * 7) - 3) * 7, ang = Math.atan2(b.x + (rnd() - .5) * 7 - x, this.lineY(p) - b.y), pow = .5 + rnd() * .5;
       const G = Object.assign(Object.create(Qamal.prototype), this, { W: this.W.copy(), score: this.score.slice() }), k = this.score[p], own = this.score[1 - p], br = this.W.bricks.length; G.shoot(x, ang, pow); for (let i = 0; i < 700 && G.W.moving(); i++) { G.W.step(1 / 144); for (const q of G.W.B) if (!q.saka && !q.gone && len(q.x, q.y + FY * fwd(q.who)) > YARD + 2.5) { q.gone = true; G.score[1 - q.who] += q.khan ? 2 : 1; } }
@@ -998,11 +1009,12 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
   /* Екі жақ: one circle, both throw at the same time from two sides, sixty seconds. Whoever's knock sends an asyk out gets it, the golden one gives three */
   const RING = 23;
   class Eki {
-    constructor() { this.W = new World(); this.score = [0, 0]; this.left = 60; this.t = 0; this.over = null; this.hand = [null, null]; this.wait = [0, 0]; this.sky = []; const H = [[0, 0]]; for (let i = 0; i < 8; i++) H.push([Math.sin(i * .785 + .39) * 14, Math.cos(i * .785 + .39) * 14]); this.homes = H;
+    constructor() { this.W = new World(); this.score = [0, 0]; this.left = 60; this.t = 0; this.over = null; this.hand = [null, null]; this.wait = [0, 0]; this.sky = []; const H = [[0, 0]]; for (let i = 0; i < 8; i++) H.push([sin(i * .785 + .39) * 14, cos(i * .785 + .39) * 14]); this.homes = H;
       this.W.B = H.map((h, i) => bone(h[0], h[1], i ? { home: i, a: i * 2.4 % 3.1 } : { home: 0, khan: 1, k: 1.12, m: 1.5 })); this.W.step(DT); }
+    copy() { const g = Object.assign(Object.create(Eki.prototype), this), m = new Map(); g.W = new World(); g.W.B = this.W.B.map(b => { const c = Object.assign({}, b); m.set(b, c); return c; }); g.score = this.score.slice(); g.wait = this.wait.slice(); g.hand = this.hand.map(b => b && (m.get(b) || Object.assign({}, b))); g.sky = this.sky.map(q => q.slice()); return g; }
     lineY(p) { return -46 * fwd(p); }
     ready(p) { return !this.over && this.over !== 0 && !this.hand[p] && this.wait[p] <= 0; }
-    shoot(p, x, ang, pow) { if (!this.ready(p)) return false; const v = 45 + 165 * pow, b = bone(x, this.lineY(p), { saka: true, who: p, m: 2.1, k: 1.2, mu: 84, a: lay(ang, p), vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, w: 9, born: this.t }); this.hand[p] = b; this.W.B.push(b); return true; }
+    shoot(p, x, ang, pow) { if (!this.ready(p)) return false; const v = 45 + 165 * pow, b = bone(x, this.lineY(p), { saka: true, who: p, m: 2.1, k: 1.2, mu: 84, a: lay(ang, p), vx: sin(ang) * v, vy: -cos(ang) * v, w: 9, born: this.t }); this.hand[p] = b; this.W.B.push(b); return true; }
     tick() {
       if (this.over !== null) return false; const W = this.W; this.t += DT; this.left -= DT; W.step(DT); for (const p of [0, 1]) { if (this.wait[p] > 0) this.wait[p] -= DT; const b = this.hand[p]; if (b && (!b.vx && !b.vy || this.t - b.born > 2.6)) { b.gone = true; this.hand[p] = null; this.wait[p] = .35; W.events.push({ t: "lift", b }); } }
       for (const b of W.B) if (!b.saka && !b.gone && len(b.x, b.y) > RING + 2.5) { b.gone = true; const w = b.by == null ? -1 : b.by, n = b.khan ? 3 : 1; if (w >= 0) this.score[w] += n; W.events.push({ t: "out", b, n, w }); this.sky.push([b.home, this.t + (b.khan ? 7 : 3.2)]); }
@@ -1013,7 +1025,26 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     }
     idea(p, rnd) { const L = this.W.B.filter(b => !b.saka && !(b.z > 0)); if (!L.length) return null; const edge = L.slice().sort((a, b) => len(b.x, b.y) - (a.khan ? -6 : 0) - len(a.x, a.y) + (b.khan ? 6 : 0)), b = rnd() < .5 ? edge[Math.floor(rnd() * Math.min(3, edge.length))] : L[Math.floor(rnd() * L.length)], x = Math.max(-22, Math.min(22, b.x * .5 + (rnd() - .5) * 20)); return { x, ang: Math.atan2(b.x - x, this.lineY(p) - b.y), pow: .55 + rnd() * .4 }; }
   }
-  root.Arcade = { World, Kokpar, Qamal, Eki, HX, HY, FY, YARD, RING, fwd, gauss, DT };
+  /* Екі жақ over the network. Nobody waits for anybody: each phone plays the same game from the list of throws, and a throw is a moment, a place and a pull.
+     A throw of the friend comes a little late; then the game goes back to that moment and quickly plays again, so both phones and the server always end up with the same */
+  const TICKS = 14400, STEP = 24;
+  class Duet {
+    constructor() { this.G = new Eki(); this.n = 0; this.log = []; this.snaps = []; }
+    add(q) { if (this.log.some(z => z.w === q.w && z.n === q.n)) return false; this.log.push(q); this.log.sort((a, b) => a.n - b.n || a.w - b.w); this.back(q.n); return true; }
+    drop(q) { this.log = this.log.filter(z => z !== q); this.back(q.n); }
+    back(n) { if (n >= this.n) return; const S = this.snaps; while (S.length && S[S.length - 1].n > n) S.pop(); const s = S.pop(); this.G = s ? s.G : new Eki(); this.n = s ? s.n : 0; }
+    to(n, see) {
+      let i = this.log.findIndex(q => q.n >= this.n); if (i < 0) i = this.log.length;
+      while (this.n < n && this.G.over === null) { if (see && this.n % STEP === 0) { this.snaps.push({ n: this.n, G: this.G.copy() }); if (this.snaps.length > 90) this.snaps.shift(); } for (; i < this.log.length && this.log[i].n === this.n; i++) { const q = this.log[i]; this.G.shoot(q.w, q.x, q.ang, q.pow); } this.G.tick(); this.n++; const E = this.G.W.events; if (E.length) { if (see) see(E, this.n); E.length = 0; } }
+      return this;
+    }
+  }
+  const sum = shots => { const d = new Duet(); d.log = shots.slice().sort((a, b) => a.n - b.n || a.w - b.w); d.to(TICKS + 9); return { score: d.G.score, over: OVER[d.G.over] }; };
+  const NET = { kokpar: Kokpar, qamal: Qamal }, NETS = ["kokpar", "qamal", "eki"], num = (v, a, b) => typeof v === "number" && isFinite(v) && v >= a && v <= b;
+  const match = (kind, first) => Object.prototype.hasOwnProperty.call(NET, kind) ? new NET[kind](first) : null;
+  /* a throw that came over the network: only what the hand can do */
+  const good = (kind, q) => kind === "eki" ? q && num(q.ang, -10, 10) && num(q.pow, .02, 1) && num(q.x, -24, 24) && Number.isInteger(q.n) && q.n >= 0 && q.n < TICKS ? { n: q.n, x: q.x, ang: q.ang, pow: q.pow } : null : q && num(q.ang, -10, 10) && num(q.pow, .02, 1) && (kind === "kokpar" ? [0, 1, 2].includes(q.b) : num(q.x, -24, 24)) ? kind === "kokpar" ? { b: q.b, ang: q.ang, pow: q.pow } : { x: q.x, ang: q.ang, pow: q.pow } : null;
+  root.Arcade = { match, good, NETS, Duet, sum, TICKS, World, Kokpar, Qamal, Eki, HX, HY, FY, YARD, RING, fwd, gauss, DT };
 })(typeof module !== "undefined" ? module.exports : globalThis);
 </script>
 <script>
@@ -2584,7 +2615,9 @@ const KK = Object.assign(Object.create(null), {
   "Их дают за задания дня и за победы в дуэлях на кон": "Оларды күн тапсырмалары мен асық тіккен жекпе-жектегі жеңіс үшін береді",
   "Треугольник показывает анимацию до покупки. На бросок и удар она не влияет, в дуэли её видит и соперник.": "Үшбұрыш анимацияны сатып алғанға дейін көрсетеді. Лақтыру мен соққыға әсер етпейді, жекпе-жекте оны қарсылас та көреді.",
   "Купить {0} за {1}?": "{0} сатып алу, бағасы {1}?", "{0} в игре": "{0} ойында", "Назад": "Артқа",
-  "Такой анимации нет": "Мұндай анимация жоқ", "Не хватает асыков в мешочке": "Қапшықтағы асық жетпейді"
+  "Такой анимации нет": "Мұндай анимация жоқ", "Не хватает асыков в мешочке": "Қапшықтағы асық жетпейді",
+  "Аркада: {0}": "Аркада: {0}", "Сыграем в «{0}»? Заходи": "«{0}» ойнаймыз ба? Кел", "Ставки остаются у своих.": "Тігілген асықтар өз иесінде қалады.", "Вас зовут в «{0}»": "Сізді «{0}» ойынына шақырады", "Дуэль с другом по сети": "Доспен желі арқылы жекпе-жек",
+  "Вы ходите первым.": "Бірінші сіз жүресіз.", "Первым ходит {0}.": "Бірінші {0} жүреді.", "Ходит {0}": "{0} жүріп жатыр", "Ждём, пока {0} тоже будет в игре": "{0} да ойынға кіргенше күтеміз", "Время! Считаем очки": "Уақыт бітті! Ұпай санаймыз", "Такой аркады нет": "Мұндай аркада жоқ", "Бросок опоздал": "Лақтыру кешікті"
 });
 </script>
 <script>
@@ -3112,13 +3145,14 @@ const KK = Object.assign(Object.create(null), {
     if (id.trek && !(Number.isInteger(id.trek.seed) && Array.isArray(id.trek.q))) delete id.trek;
     let arena = ARENA[id.arena] ? id.arena : "felt", timer = 0, ws = null, beat = 0, asking = false, my = null, when = "today", tab = 0;
 
+    let off = 0, ping = 0;                               // how far this phone's clock is from the server's, from the quickest answer
     async function call(a, o) {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, o)), signal: c.signal }); const j = await r.json(); return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), t0 = Date.now();
+      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, o)), signal: c.signal }); const j = await r.json(); if (j && j.view && j.view.now) { const d = Date.now() - t0; if (!ping || d < ping + 40) { ping = Math.max(20, d); off = j.view.now - (t0 + Date.now()) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
       catch (e) { return { ok: false, lost: true, error: "Нет связи. Проверьте интернет и попробуйте ещё раз" }; } finally { clearTimeout(t); }
     }
     const rest = ms => new Promise(r => setTimeout(r, ms));
-    async function sure(a, o, alive) { for (let i = 0; ; i++) { const r = await call(a, o); if (!r.lost || !alive()) return r; if (mode === "game") say(tr(r.busy ? "Сервер занят, пробую ещё раз" : "Нет связи, пробую ещё раз"), 2500); await rest(Math.min(6000, 1200 + i * 800)); } }
+    async function sure(a, o, alive) { for (let i = 0; ; i++) { const r = await call(a, o); if (!r.lost || !alive()) return r; if (mode !== "menu") say(tr(r.busy ? "Сервер занят, пробую ещё раз" : "Нет связи, пробую ещё раз"), 2500); await rest(Math.min(6000, 1200 + i * 800)); } }
 
     /* small helper: elements are built from text, never from markup, because names come from other people */
     function el(tag, o, ...kids) { const e = document.createElement(tag); for (const k in o || {}) k === "on" ? e.onclick = o.on : k === "cls" ? e.className = o.cls : k === "text" ? e.textContent = tr(String(o.text)) : /^(placeholder|aria-label)$/.test(k) ? e.setAttribute(k, tr(o[k])) : k in e && typeof o[k] === "boolean" ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...kids.filter(Boolean)); return e; }
@@ -3158,7 +3192,7 @@ const KK = Object.assign(Object.create(null), {
         act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena, hard: !!id.hard, mix: mixing(), fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
         el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
-    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
+    async function join(c, yes) { const on = now(), r = await call("join", { code: String(c).trim().toUpperCase(), name: id.name, hard: !!(yes && yes.hard), stake: yes && yes.stake || 0, ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, dye: save.dye, fx: save.fx }); if (r.ok) enter(r.view, on); else if (!on()) return; else if (r.hard || r.stake) agree(c, r); else oops(r.error); }
     function agree(c, r) { const own = $("nt").textContent === tr("Дуэль"); card(r.hard ? "Сложная дуэль" : "Асыки на кону", [r.stake && el("div", { cls: "big2", text: asyks(r.stake) }), r.stake && el("p", { text: tr("Друг зовёт сыграть на асыки: каждый ставит {0}, победитель забирает всё. В вашем мешочке {1}.", asyks(r.stake), save.purse.bag) + " " + LOSE(r.hard) }), r.hard && el("p", { text: tr(HARDTIP) + " " + tr("Игра до 8 очков, у второго есть ответный ход.") }), r.hard && el("p", { text: OPEN }), act(big(r.stake ? "Поставить и играть" : "Играть"), () => join(c, r)), el("div", { cls: "two" }, soft("Не сейчас", () => { Snd.tap(); show("net", false); }))]); if (own) deeper(duel); }
 
     /* ----- strong rivals without the network ----- */
@@ -3207,7 +3241,8 @@ const KK = Object.assign(Object.create(null), {
       try { ws = new WebSocket(`${WS}?apikey=${encodeURIComponent(PUB)}&vsn=1.0.0`); } catch (e) { return; }
       const w = ws, send = (topic, event, payload) => { if (w.readyState === 1) w.send(JSON.stringify({ topic, event, payload, ref: "1" })); };
       w.onopen = () => { send(`realtime:asyk-${n.code}`, "phx_join", { config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false } }); clearInterval(beat); beat = setInterval(() => send("phoenix", "heartbeat", {}), 25000); };
-      w.onmessage = e => { try { const m = JSON.parse(e.data), p = m.payload || {}; if (m.event === "phx_reply" && p.status === "ok" && /^realtime:/.test(m.topic)) n.live = true; if (m.event === "broadcast" && p.payload && p.payload.e) return void (net === n && hear(p.payload.e.w, +p.payload.e.x)); if (m.event === "broadcast" && !(p.payload && p.payload.v <= n.v)) ask(); } catch (x) {} };
+      w.onmessage = e => { try { const m = JSON.parse(e.data), p = m.payload || {}; if (m.event === "phx_reply" && p.status === "ok" && /^realtime:/.test(m.topic)) n.live = true; if (m.event === "broadcast" && p.event === "q" && p.payload) return void (net === n && !n.watch && Arc.hear(1 - n.me, p.payload)); if (m.event === "broadcast" && p.payload && p.payload.e) return void (net === n && hear(p.payload.e.w, +p.payload.e.x)); if (m.event === "broadcast" && !(p.payload && p.payload.v <= n.v)) ask(); } catch (x) {} };
+      n.tell = q => send(`realtime:asyk-${n.code}`, "broadcast", { type: "broadcast", event: "q", payload: q });
       w.onclose = () => { if (ws === w) { ws = null; n.live = false; setTimeout(() => { if (net === n && !ws) wire(); }, 4000); } };
     }
     function poll(ms) { clearTimeout(timer); timer = setTimeout(async () => { if (!document.hidden) await ask(); if (net) poll(net.live ? net.until ? 7000 : 15000 : state === "aim" || state === "done" ? 8000 : net.until ? 2000 : 3000); }, ms); }
@@ -3215,20 +3250,20 @@ const KK = Object.assign(Object.create(null), {
     document.addEventListener("visibilitychange", () => { if (!document.hidden && net) { ask(); if (!ws) wire(); } });
 
     function sync(v) {
-      if (!net || v.code !== net.code) return; if (v.emo) v.emo.forEach((x, w) => { if (x) hear(w, x); }); if (v.v < net.v) return; if (net.watch) net.names = v.p.map(p => p.name); const fresh = v.v > net.v; net.v = v.v; net.view = v; net.me = v.me; net.until = v.wait == null ? null : Date.now() + v.wait; const f = v.p[1 - v.me]; if (f) { net.foe = f.name; if (f.on) net.on = true; else if (net.on !== false && net.round && state === "net") { net.on = false; say(tr(v.pot && !v.hard ? "{0} не в сети. Если не вернётся за 5 минут, ставка ваша" : v.hard ? "{0} не в сети. Три пропуска подряд, и победа ваша" : "{0} не в сети. Игра подождёт", f.name), 6000); } }
+      if (!net || v.code !== net.code) return; if (v.emo) v.emo.forEach((x, w) => { if (x) hear(w, x); }); if (v.v < net.v) return; if (net.watch) net.names = v.p.map(p => p.name); const fresh = v.v > net.v; net.v = v.v; net.view = v; net.me = v.me; net.until = v.wait == null ? null : Date.now() + v.wait; const f = v.p[1 - v.me]; if (f) { net.foe = f.name; if (f.on) net.on = true; else if (net.on !== false && net.round && (state === "net" || state === "arc")) { net.on = false; say(tr(v.pot && !v.hard ? "{0} не в сети. Если не вернётся за 5 минут, ставка ваша" : v.hard ? "{0} не в сети. Три пропуска подряд, и победа ваша" : "{0} не в сети. Игра подождёт", f.name), 6000); } }
       if (v.phase === "wait") { if (fresh) net.watch ? gather(v) : v.cup ? meet(v) : lobby(v); return; }
       if (v.phase === "left" && net.watch) return unlook(tr("{0} выбывает, дальше проходит {1}.", v.p[v.left].name, v.p[1 - v.left].name));
       if (v.phase === "left" && v.cup) { const n = net; close(); menu(); openCup(v.cup, tr(v.left === v.me ? "Матч закончен, дальше проходит {0}." : "{0} выбывает, вы проходите дальше.", n.foe)); return; }
       if (v.phase === "left") { if (v.left === v.me) { if (v.gone && v.pot) { id.room = null; keepId(); close(); menu(); overdue(v); } return; } id.room = null; keepId(); const n = net; close(); menu(); card("Дуэль закончилась", [el("p", { text: tr(v.gone ? "{0} выходит из игры, победа ваша." : "{0} выходит из игры.", n.foe) + " " + tr("Счёт партий: {0}:{1}", v.wins[v.me], v.wins[1 - v.me]) }), v.gone && v.pot > 0 && pot(true, v.pot), v.gone && v.hard && gained(`${v.code}-${v.round}`), v.gone && (g => g && el("p", { cls: "mid", text: g }))(played()), big("Новая дуэль", duel)]); return; }
-      wanted(v); if (["fly", "foe", "back", "wait", "fest"].includes(state) && mode === "game" && net.round) return;      // next() looks again when the throw has ended
+      wanted(v); if (v.game) { if (mode === "arc" || v.phase === "play" || !net.round) Arc.sync(v); return; } if (["fly", "foe", "back", "wait", "fest"].includes(state) && mode === "game" && net.round) return;      // next() looks again when the throw has ended
       if (v.round !== net.round) return deal(v); if (state === "aim" && v.shots.length > net.done) { drag = null; pow = 0; state = "net"; show("left", false); show("right", false); } pump();      // the clock ran out while this phone was away
     }
     function lobby(v) {
-      card("Ждём друга", [el("p", { cls: "mid", text: `${tr(v.hard ? "Сложная дуэль" : v.mix ? "Дуэль с событиями" : "Обычная дуэль")}, ${tr("арена: {0}", tr(ARENA[v.arena].name))}. ${v.stake ? tr("На кону у каждого {0}.", asyks(v.stake)) + " " : ""}${tr("Отправьте другу ссылку или код:")}` }), el("div", { cls: "code", text: v.code }), ...invite(link("d", v.code), v.stake ? "Сыграем на асыки? Ставь свои, победитель забирает всё" : v.hard ? "Сыграем в асыки? Заходи в сложную дуэль" : "Сыграем в асыки? Заходи в дуэль"), el("p", { cls: "mid", text: "Игра начнётся сама, когда друг зайдёт. Эту страницу не закрывайте." }), soft("Отменить игру", () => { Snd.tap(); forget(); leave(); })], leave);
+      card("Ждём друга", [el("p", { cls: "mid", text: v.game ? `${tr("Аркада: {0}", tr(Arc.names[v.game][0]))}. ${v.stake ? tr("На кону у каждого {0}.", asyks(v.stake)) + " " : ""}${tr("Отправьте другу ссылку или код:")}` : `${tr(v.hard ? "Сложная дуэль" : v.mix ? "Дуэль с событиями" : "Обычная дуэль")}, ${tr("арена: {0}", tr(ARENA[v.arena].name))}. ${v.stake ? tr("На кону у каждого {0}.", asyks(v.stake)) + " " : ""}${tr("Отправьте другу ссылку или код:")}` }), el("div", { cls: "code", text: v.code }), ...invite(link("d", v.code) + (v.game ? "&g=" + v.game : ""), v.game ? tr("Сыграем в «{0}»? Заходи", tr(Arc.names[v.game][0])) : v.stake ? "Сыграем на асыки? Ставь свои, победитель забирает всё" : v.hard ? "Сыграем в асыки? Заходи в сложную дуэль" : "Сыграем в асыки? Заходи в дуэль"), el("p", { cls: "mid", text: "Игра начнётся сама, когда друг зайдёт. Эту страницу не закрывайте." }), soft("Отменить игру", () => { Snd.tap(); forget(); leave(); })], leave);
     }
     const rules = v => v.mix ? Asyk.mixed(v.arena, v.hard) : v.hard ? Asyk.hard(v.arena) : ARENA[v.arena];
     function deal(v) {                                   // a new round, or coming back into a running one
-      show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), v.pot ? tr("На кону: {0}", asyks(v.pot * 2)) : tr(net.watch ? "Вы смотрите" : v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair || M.L.wind) M.load(v.m); M.mine = v.shots.some(s => s.w === net.me && !s.late); hud();
+      if (v.game) return Arc.sync(v); show("net", false); net.round = v.round; net.done = v.shots.length; net.sending = false; open(rules(v), v.pot ? tr("На кону: {0}", asyks(v.pot * 2)) : tr(net.watch ? "Вы смотрите" : v.cup ? "Турнир: {0}" : v.hard ? "Сложная дуэль: {0}" : "Дуэль: {0}", tr(ARENA[v.arena].name))); M.turn = v.first; if (v.shots.length || v.hard || v.mix || v.m.fair || M.L.wind) M.load(v.m); M.mine = v.shots.some(s => s.w === net.me && !s.late); hud();
       if (M.over) { state = "wait"; t0 = clock; } else { turn(); if (net.watch) say(!v.hard && !v.p.some(p => p.on) ? tr("Сейчас никто не бросает. Игра продолжится, когда соперники зайдут") : tr(v.shots.length ? "Сейчас бросает {0}" : "Первым бросает {0}.", foeName()), 4500); else if (!v.shots.length) say((M.turn === net.me ? tr("Вы бросаете первым.") : tr("Первым бросает {0}.", net.foe)) + " " + (v.hard ? tr("Звание соперника: {0}.", tr(RANKS[rank(v.p[1 - v.me].pts)][1])) + " " : "") + (v.pot ? LOSE(v.hard) : v.stake ? tr(v.many ? "Сегодня вы уже 10 раз играли на асыки с этим другом, эта партия без ставки." : "Ставить нечего, эта партия без ставки.") : tr(M.L.tip)), v.pot ? 7000 : 5500); }
     }
     const dyeOf = k => { const d = net.view && net.view.p[k] && net.view.p[k].dye; return DYE.some(x => x[0] === d) ? d : k || !net.watch ? foeDye() : "red"; };      // the friend's own сақа, as it looks on their phone
@@ -3237,6 +3272,15 @@ const KK = Object.assign(Object.create(null), {
     async function sent(s) {
       const n = net, k = n.done++; n.sending = true; const shot = thin(s), r = await sure("shot", { code: n.code, round: n.round, n: k, shot, kind: M.kinds[n.me], dye: save.dye, fair: 1 }, () => net === n); if (net !== n) return;
       n.sending = false; if (r.ok) sync(r.view); else { n.round = 0; ask(); } if (state === "hold") next();
+    }
+    /* the arcades: what arc.js asks of the network */
+    const shot3 = (n, shot) => { const q = net; return sure("shot", { code: q.code, round: q.round, n, shot, dye: save.dye }, () => net === q); }, sure3 = (a, round) => { const q = net; return sure(a, { code: q.code, round }, () => net === q); };
+    async function late3(round) { const q = net, r = await call("late", { code: q.code, round }); if (net === q && r.ok) sync(r.view); }
+    function arcade(k) {                                 // a duel in one of them
+      if (id.room) return back(); const code = el("input", { id: "ncode", maxlength: "5", placeholder: "Код", autocomplete: "off", autocapitalize: "characters", "aria-label": "Код игры" });
+      card(tr("Дуэль: {0}", tr(Arc.names[k][0])), [...Arc.names[k][2].map(t => el("p", { text: t })), stakes(), ...nameBox(), el("p", { cls: "gap" }),
+        act(big("Позвать друга"), async () => { if (!named()) return; const on = now(), r = await call("create", { name: id.name, arena: "felt", game: k, fair: 1, kn: 1, lv: 1, dye: save.dye, fx: save.fx, stake: stakeOf() }); r.ok ? enter(r.view, on) : on() && oops(r.error); }),
+        el("p", { cls: "or", text: "Друг уже прислал код?" }), el("div", { cls: "in" }, code, act(soft("Войти"), async () => { if (named()) await join(code.value); }))]);
     }
     async function late() {                              // the 15 seconds are over: ask the server to pass the turn
       const n = net; if (!n || n.sending || Date.now() - (n.lateAt || 0) < 2500) return; n.lateAt = Date.now(); if (n.watch) return ask(); const r = await call("late", { code: n.code, round: n.round, n: n.done }); if (net === n && r.ok) sync(r.view);
@@ -3251,9 +3295,9 @@ const KK = Object.assign(Object.create(null), {
     }
     function wanted(v) { const e = $("want"); if (!e || v.phase !== "over") return; const w = v.want; e.textContent = w && w[0] ? tr("Ждём ответа, {0} ещё думает.", net.foe) : tr(w && w[1] ? "{0} зовёт сыграть ещё, на кону снова {1}." : "На кону снова будет {1}, если согласны оба.", net.foe, asyks(v.stake)); }
     function duelEnd(gift) {
-      show("emos", false); if (net.watch) return lookEnd(net.view); const v = net.view, w = v.wins, win = (M.over === "win" ? 0 : 1) === net.me; if (v.round !== net.round && v.phase === "play") return deal(v); win ? Snd.win() : Snd.lose(); setTimeout(fresh, 700, true); if (v.cup) return cupEnd(v, win, gift);
-      card(win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: (M.miss.some(x => x > 2) ? tr(win ? "Соперник три раза подряд не успел бросить." : "Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", w[net.me], w[1 - net.me]) }), v.pot > 0 && pot(win, v.pot), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), emoRow(), el("label", { text: "Арена для новой партии" }), arenas(),
-        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1, fx: save.fx }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && el("p", { cls: "mid gap", id: "want", role: "status" }), repBtn(), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
+      show("emos", false); if (net.watch) return lookEnd(net.view); const v = net.view, w = v.wins, even = M.over === "draw", win = !even && (M.over === "win" ? 0 : 1) === net.me; if (v.round !== net.round && v.phase === "play") return deal(v); win || even ? Snd.win() : Snd.lose(); setTimeout(fresh, 700, true); if (v.cup) return cupEnd(v, win, gift);
+      card(even ? "Ничья" : win ? "Жеңіс! Победа" : tr("Победил {0}", net.foe), [el("div", { cls: "big2", text: `${M.score[net.me]}:${M.score[1 - net.me]}` }), el("p", { cls: "mid", text: (M.miss.some(x => x > 2) ? tr(win ? "Соперник три раза подряд не успел бросить." : "Время вышло три раза подряд.") + " " : "") + tr("Счёт партий: {0}:{1}", w[net.me], w[1 - net.me]) }), v.pot > 0 && (even ? el("p", { cls: "mid", text: "Ставки остаются у своих." }) : pot(win, v.pot)), v.hard && gained(`${v.code}-${net.round}`), gift && el("p", { cls: "mid", text: gift }), emoRow(), !v.game && el("label", { text: "Арена для новой партии" }), !v.game && arenas(),
+        act(big("Ещё партию"), async () => { const n = net, r = await call("again", { code: n.code, arena, fair: 1, fx: save.fx }); if (net !== n) return; r.ok ? sync(r.view) : oops(r.error); }), v.stake > 0 && el("p", { cls: "mid gap", id: "want", role: "status" }), !v.game && repBtn(), el("div", { cls: "two" }, soft("Закончить дуэль", () => { Snd.tap(); forget(); leave(); }))], leave);
       wanted(v); arena = v.arena; $("nb").querySelectorAll(".ar button").forEach(b => b.setAttribute("aria-pressed", String(b.className === arena)));
     }
 
@@ -3544,14 +3588,14 @@ const KK = Object.assign(Object.create(null), {
 
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
-      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,199})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"); if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
+      const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,199})([a-z]*)$/.exec(location.hash), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"), g = Object.prototype.hasOwnProperty.call(Arc.names, Q.get("g")) ? Arc.names[Q.get("g")] : null; if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
       if (st || d || t || q || th) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
-      if (th) return watchThrow(th[1]); if (d && d.toUpperCase() !== id.room) card("Вас зовут в дуэль", [...nameBox(), el("p", { cls: "gap", text: "Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил." }), act(big("Играть"), async () => { if (named()) await join(d); })]);
+      if (th) return watchThrow(th[1]); if (d && d.toUpperCase() !== id.room) card(g ? tr("Вас зовут в «{0}»", tr(g[0])) : "Вас зовут в дуэль", [...nameBox(), ...(g ? g[2] : ["Бросаете по очереди. Кто первым выбьет 8 асыков, тот победил."]).map((x, i) => el("p", { cls: i ? "" : "gap", text: x })), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);
     }
     for (const [b, f] of [["bduel", duel], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, buyFx, today, shut: () => shut() };
+    return { arcade, sync, ask, shot3, sure3, late3, end3: g => duelEnd(g), now: () => Date.now() + off, quick: q => { if (net && net.tell) net.tell(q); }, unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, buy, buyFx, today, shut: () => shut() };
   })();
 
   {
@@ -3568,7 +3612,7 @@ const KK = Object.assign(Object.create(null), {
     /* whose looks these are: k is the number of a player in the match, 0 is always me when there is no network */
     const mine = () => { const w = Asyk.wear(save.fx); for (const k in w) if (!bag.own(w[k])) delete w[k]; return w; };
     const worn = k => demo ? { [demo.kind]: demo.id } : rep ? rep.friend ? {} : mine() : net ? net.me === k ? mine() : net.view && net.view.p[k] ? Asyk.wear(net.view.p[k].fx) : {} : k ? {} : mine();
-    const dye1 = k => !net || k === net.me ? save.dye : Online.dyeOf(k), using = kind => mode === "arc" ? mine()[kind] : M && worn(M.turn)[kind];
+    const dye1 = k => !net || k === net.me ? save.dye : Online.dyeOf(k), using = kind => mode === "arc" ? Arc.worn(kind) : M && worn(M.turn)[kind];
 
     /* ---------- light painted once: round glows of three colours ---------- */
     const glows = {}; function glow(q, x, y, r, rgb, al) { let c = glows[rgb]; if (!c) { c = glows[rgb] = document.createElement("canvas"); c.width = c.height = 96; const p = c.getContext("2d"), l = p.createRadialGradient(48, 48, 0, 48, 48, 48); l.addColorStop(0, `rgba(${rgb},1)`); l.addColorStop(.35, `rgba(${rgb},.45)`); l.addColorStop(1, `rgba(${rgb},0)`); p.fillStyle = l; p.fillRect(0, 0, 96, 96); } q.globalAlpha = al; q.drawImage(c, x - r, y - r, 2 * r, 2 * r); }
@@ -3684,14 +3728,14 @@ const KK = Object.assign(Object.create(null), {
       menu() { shut(); party = null; ents = []; if (demo) { demo = null; show("goal", true); } } };
 
     /* ---------- «Аркады»: three quick games for two, on one phone or against the computer. Rules in arcade.js: one field with a fence, fingers, the opponent ---------- */
-    const { Kokpar, Qamal, Eki, HX, HY, FY, YARD, RING, DT } = Arcade, gauss = Asyk.gauss;
+    const { Kokpar, Qamal, Eki, Duet, TICKS, HX, HY, FY, YARD, RING, DT } = Arcade, gauss = Asyk.gauss;
     const GAMES = { kokpar: ["Көкпар", "Забросьте серке в дальний казан", ["Толкайте серке своими асыками: коснитесь нужного, потяните назад и отпустите.", "Ходите по очереди, победа за два казана. Первый удар после гола вполсилы."]], qamal: ["Қамал", "Осада: выбейте хана и охрану соперника", ["Коснитесь своей половины там, откуда бросать, потяните назад и отпустите.", "Охранник стоит очко, хан два. Все шесть очков дают победу, у второго всегда есть ответный бросок."]], eki: ["Екі жақ", "Бросают оба сразу, 60 секунд", ["Очереди нет: ставьте палец на своей половине, тяните назад и отпускайте, как только сақа вернулась.", "Асык стоит очко, золотой хан три. Выбитые скоро возвращаются."]] };
-    function rules(k) { const [name, , text] = GAMES[k]; panel(name, [...text.map(t => el("p", { text: t })), el("button", { cls: "big", text: "С компьютером", onclick: () => { Snd.wake(); Snd.tap(); shut(); begin3(k, true); } }), el("button", { cls: "soft wide", text: "Вдвоём на одном телефоне", onclick: () => { Snd.wake(); Snd.tap(); shut(); begin3(k, false); } }), el("p", { cls: "dim", text: "Вдвоём садитесь друг напротив друга: верхняя половина для второго." })]); }
+    function rules(k) { const [name, , text] = GAMES[k]; panel(name, [...text.map(t => el("p", { text: t })), el("button", { cls: "big", text: "С компьютером", onclick: () => { Snd.wake(); Snd.tap(); shut(); begin3(k, true); } }), el("button", { cls: "soft wide", text: "Вдвоём на одном телефоне", onclick: () => { Snd.wake(); Snd.tap(); shut(); begin3(k, false); } }), Online && el("button", { cls: "soft wide gold", text: "Дуэль с другом по сети", onclick: () => { Snd.wake(); Snd.tap(); shut(); Online.arcade(k); } }), el("p", { cls: "dim", text: "Вдвоём садитесь друг напротив друга: верхняя половина для второго." })]); }
     let A = null; const PLACE = { kokpar: "steppe", qamal: "charyn", eki: "jailau" }, RINGS = { kokpar: [[0, 0, 7]], qamal: [[0, -FY, YARD], [0, FY, YARD]], eki: [[0, 0, RING]] }, BACK = { kokpar: ["#3a1c10", "#f1c48c"], qamal: ["#3a130f", "#ffd9a8"], eki: ["#16351a", "#f3ffd0"] };
-    const other = () => ["blue", "muiiz", "juldyz", "silver"].includes(save.dye) ? "violet" : "blue", dyeOf = p => p ? other() : save.dye, W3 = () => A.G.W;
-    function begin3(kind, bot1) {
-      pane = "arc"; day = bot = trek = net = null; if (rep) repStop(); best = null; Snd.hush(); mode = "arc"; saka = null; dust = []; floats = []; ghosts = []; slow = jolt = flash = 0; sparks = []; party = null; ents = []; state = "arc"; M = { L: { place: PLACE[kind] } }; const first = Math.random() < .5 ? 0 : 1, G = kind === "kokpar" ? new Kokpar(first) : kind === "qamal" ? new Qamal(first) : new Eki();
-      A = { kind, bot: bot1, G, ph: kind === "eki" ? "count" : "ready", t: clock, f: {}, acc: 0, ai: null, tilt: 0, wait: 1, big: [0, 0], beep: 4 }; for (const b of G.W.B) dress3(b); show("menu", false); show("hud", true); show("over", false); show("again", false); show("emob", false); show("air", false); show("goalc", false); show("goal", false); app.classList.remove("hard"); $("say").classList.remove("on", "ata"); $("name").textContent = GAMES[kind][0]; measure(); settle(); enter(using("enter"), kind === "eki" ? 40 : 30, save.dye); if (kind !== "eki") pass3(true);
+    const other = () => ["blue", "muiiz", "juldyz", "silver"].includes(save.dye) ? "violet" : "blue", dyeOf = p => { if (!A.net) return p ? other() : save.dye; if (p === A.me) return save.dye; const d = Online.dyeOf(p); return d === save.dye ? other() : d; }, W3 = () => A.G.W;
+    function begin3(kind, bot1, v) {               // v: a duel over the network, as the server sees it
+      if (!v) { net = null; if (Online) Online.close(); } pane = "arc"; day = bot = trek = null; if (rep) repStop(); best = null; Snd.hush(); mode = "arc"; saka = null; dust = []; floats = []; ghosts = []; slow = jolt = flash = 0; sparks = []; party = null; ents = []; state = "arc"; M = { L: { place: PLACE[kind] } }; const first = Math.random() < .5 ? 0 : 1, D3 = v && kind === "eki" ? new Duet() : null, G = v ? D3 ? D3.G : Arcade.match(kind, v.first).load(v.m) : kind === "kokpar" ? new Kokpar(first) : kind === "qamal" ? new Qamal(first) : new Eki();
+      A = { kind, bot: bot1, G, ph: kind === "eki" ? "count" : "ready", t: clock, f: {}, acc: 0, ai: null, tilt: 0, wait: 1, big: [0, 0], beep: 4, net: !!v, me: v ? v.me : 0, F: v && v.me ? -1 : 1, D: D3, round: v ? v.round : 0, heard: {}, pend: -999, seen: 0 }; if (v) { A.ph = D3 ? "ready" : "net"; $("goal").textContent = ""; } for (const b of G.W.B) dress3(b); show("menu", false); show("hud", true); show("over", false); show("again", false); show("emob", !!v && !net.watch); show("emos", false); show("air", false); show("goalc", false); show("goal", false); app.classList.remove("hard"); $("say").classList.remove("on", "ata"); $("name").textContent = GAMES[kind][0]; measure(); settle(); if (!v) enter(using("enter"), kind === "eki" ? 40 : 30, save.dye); else if (!v.shots.length && G.over === null) for (const p of [0, 1]) enter(worn(p).enter, (p === v.me ? 1 : -1) * (D3 ? 40 : 30), dyeOf(p), p === v.me ? "" : v.p[p].name); if (v) { if (D3) go4(); else { if (!v.shots.length) say(first3(v), 5000); pass3(true); } } else if (kind !== "eki") pass3(true);
     }
     const dress3 = b => { b.roll = 9; b.ph = 0; b.h = 0; b.dye = b.goat ? "" : b.saka || A.kind === "kokpar" ? dyeOf(b.who) : b.khan ? "gold" : save.set; };
     function paint3() {
@@ -3705,29 +3749,63 @@ const KK = Object.assign(Object.create(null), {
       const S = V.s, u = HX * 2 / 72 * 1.04, step = HX * 2 * 1.04 / 6, x0 = V.cx - (HX * 1.04 - step / 2) * S, y1 = V.cy + (HY + 2.4) * S * K, y0 = V.cy - (HY + 1.2) * S * K; if (!Art.has("rail0")) return;
       if (front) { for (let i = 0; i < 6; i++) Art.put(q, "rail0", x0 + i * step * S, y1, u * S, 1); return; } for (let i = 0; i < 6; i++) { Art.shade(q, x0 + i * step * S, y0 + 1.6 * S, 15 * S, 6 * S); Art.put(q, "rail0", x0 + i * step * S, y0, u * S, 1); } const n = Math.round((y1 - y0) / S / 11.8), h = (y1 - y0) / n; for (const m of [-1, 1]) for (let i = 0; i < n; i++) { const x = V.cx + m * (HX + 1.7) * S, y = y0 + (i + .5) * h; Art.shade(q, x + 1.2 * S, y, 7 * S, 14 * S); Art.put(q, "rail1", x, y + 1.9 * S, h / 12, 1); }
     }
-    const human = p => !A.bot || p === 0, unpx = e => { const r = app.getBoundingClientRect(); return [((e.clientX - r.left) * D - V.cx) / V.s, ((e.clientY - r.top) * D - V.cy) / V.s / K]; };
-    function pass3(quiet) { A.ph = human(A.G.turn) ? "aim" : "think"; A.t = clock; A.ai = null; A.f = {}; if (A.bot) say(tr(human(A.G.turn) ? "Ваш ход" : "Ходит соперник"), 1300); }
+    const human = p => A.net ? p === A.me : !A.bot || p === 0, unpx = e => { const r = app.getBoundingClientRect(); return [((e.clientX - r.left) * D - V.cx) / V.s * A.F, ((e.clientY - r.top) * D - V.cy) / V.s / K * A.F]; };
+    function pass3(quiet) {
+      const G = A.G; if (A.net) { const v = net.view; if (A.sending) { A.ph = "hold"; return; } if (v.round === A.round && v.shots.length === net.done && JSON.stringify(G.dump()) !== JSON.stringify(v.m)) { G.load(v.m); for (const b of G.W.B) if (b.roll === undefined) dress3(b); } if (G.over !== null) { A.ph = "last"; A.t = clock; return; } }
+      A.ph = human(G.turn) ? "aim" : A.net ? "net" : "think"; A.t = clock; A.ai = null; A.f = {}; if (A.bot || A.net && !quiet) say(human(G.turn) ? tr("Ваш ход") : A.net ? tr("Ходит {0}", net.foe) : tr("Ходит соперник"), 1300); if (A.net) pump3();
+    }
+    /* ----- over the network. Көкпар and Қамал go by turns: the friend's throw comes as three numbers and is played here from the beginning ----- */
+    const first3 = v => (v.first === v.me ? tr("Вы ходите первым.") : tr("Первым ходит {0}.", net.foe)) + (v.pot ? " " + tr("Кто пропадёт на своём ходу больше чем на 5 минут, отдаёт ставку.") : v.stake ? " " + tr("Ставить нечего, эта партия без ставки.") : "");
+    function pump3() {
+      const v = net.view; if (!["net", "aim"].includes(A.ph) || A.sending || v.round !== A.round || v.shots.length <= net.done) return; const s = v.shots[net.done++]; A.f = {};
+      if (A.kind === "kokpar") A.b = { b: A.G.W.B[A.G.turn * 3 + s.b], ang: s.ang, pow: s.pow }; else A.b = { x: s.x, ang: s.ang, pow: s.pow }; A.ph = "foe"; A.t = clock;
+    }
+    async function send3(q) { const n = net, a = A, k = net.done++; a.sending = true; const r = await Online.shot3(k, q); if (net !== n || A !== a) return; a.sending = false; if (r.ok) Online.sync(r.view); else { a.round = 0; Online.ask(); return; } if (A === a && a.ph === "hold") pass3(true); }
+    function sync3(v) {                                  // a word from the server
+      if (!A || !A.net || A.round !== v.round || net.round !== v.round) { show("net", false); net.round = v.round; net.done = v.shots.length; return begin3(v.game, false, v); }
+      if (A.D) return meet4(v); pump3();
+    }
+    /* ----- Екі жақ has no turns. Both phones count the same moments from the same second and send only their own throws; a late one is put into its moment and the game catches up by itself ----- */
+    const tick4 = () => (Online.now() - A.t0) * .24;
+    async function go4() { const a = A, n = net; if (net.view.m.t0) return meet4(net.view); say(tr("Ждём, пока {0} тоже будет в игре", net.foe), 60000); if (document.hidden) return; const r = await Online.sure3("go", a.round); if (net === n && A === a && r.ok) Online.sync(r.view); }
+    function meet4(v) {
+      const D4 = A.D; if (v.m.t0 && !A.t0) { A.t0 = v.m.t0; A.ph = "count"; A.beep = 4; $("say").classList.remove("on"); } if (!A.t0 && !document.hidden && v.m.go && !v.m.go[A.me] && !A.going) { A.going = true; go4().finally(() => { if (A) A.going = false; }); }
+      for (const s of v.shots) { const mine1 = D4.log.find(q => q.w === s.w && q.n === s.n); if (!mine1) D4.add(Object.assign({ sure: true }, s)); else mine1.sure = true; } for (const q of D4.log.slice()) if (!q.sure && !q.sent && D4.n - q.n > 900) D4.drop(q); A.G = D4.G;
+      if (v.phase === "over") A.sum = v.m;
+    }
+    function hear4(w, q) { if (!A || !A.D || !A.t0 || w === A.me || q.r !== A.round) return; const s = Arcade.good("eki", q); if (!s || s.n < A.D.n - 720 || s.n > A.D.n + 240 || A.D.log.some(z => z.w === w && Math.abs(z.n - s.n) < 60)) return; A.D.add(Object.assign({ w }, s)); A.G = A.D.G; Snd.throw(s.pow); }
+    function throw4(x, ang1, pow1) {
+      const n = Math.max(A.D.n, Math.floor(tick4())) + 20, s = { n, x, ang: ang1, pow: Math.max(.02, Math.min(1, pow1)) }; if (n >= TICKS || n < 0 || n - A.pend < 60) return; A.pend = n; const q = Object.assign({ w: A.me, sent: true }, s), a = A; A.D.add(q); Snd.throw(pow1); Online.quick(Object.assign({ r: a.round }, s));
+      Online.shot3(0, s).then(r => { q.sent = false; if (A !== a) return; if (r.ok) Online.sync(r.view); else if (!r.lost) { a.D.drop(q); a.G = a.D.G; } });
+    }
+    function step4() {                                   // the minute itself
+      const D4 = A.D, t = tick4(); if (A.ph === "count") { const n = Math.ceil(-t / 240 / 1.0); if (n !== A.beep) { A.beep = n; if (n > 0 && n < 4) Snd.tap(); } if (t >= 0) { Snd.bonus(); A.ph = "play"; } return; }
+      const was = A.seen, to = Math.min(Math.floor(t), D4.n + 1500, TICKS + 2); D4.to(to, (E, n) => { for (const e of E) { if (e.t === "drop") dress3(e.b); const old = n <= was; if (old && e.t !== "out") continue; if (e.t === "out") { const k = e.b.home + ":" + Math.round(n / 300); if (A.heard[k]) continue; A.heard[k] = 1; } noise3(e); } }); A.seen = Math.max(was, D4.n); A.G = D4.G; for (const b of A.G.W.B) if (b.roll === undefined) dress3(b);
+      const sec = Math.ceil(A.G.left); if (sec !== A.sec) { A.sec = sec; if (sec < 6 && sec > 0) Snd.tap(); } if (A.G.over !== null) { A.ph = "last"; A.t = clock; A.f = {}; A.asked = -9; say(tr("Время! Считаем очки"), 3500); }
+    }
+    function wait4() { if (A.sum) { const G = A.G; if (G.score.join() !== A.sum.score.join()) G.score = A.sum.score.slice(); G.over = A.sum.over === "win" ? 0 : A.sum.over === "lose" ? 1 : 2; return false; } if (tick4() > TICKS + 640 && clock - A.asked > 2.5) { A.asked = clock; Online.late3(A.round); } return true; }
     cv.addEventListener("pointerdown", e => {
-      if (mode !== "arc" || !A || box || (e.button || 0) > 0) return; const [x, y] = unpx(e), G = A.G, k = A.kind, p = k === "eki" ? A.bot ? 0 : y > 0 ? 0 : 1 : G.turn; if (k === "eki" ? A.ph !== "play" || !human(p) : A.ph !== "aim" || !human(p)) return; if (Object.values(A.f).some(f => f.p === p)) return;
+      if (mode !== "arc" || !A || box || (e.button || 0) > 0 || !$("net").hidden || !$("over").hidden) return; if (!$("emos").hidden) return void show("emos", false); const [x, y] = unpx(e), G = A.G, k = A.kind, p = k === "eki" ? A.net ? A.me : A.bot ? 0 : y > 0 ? 0 : 1 : G.turn; if (k === "eki" ? A.ph !== "play" || !human(p) : A.ph !== "aim" || !human(p)) return; if (Object.values(A.f).some(f => f.p === p)) return;
       const f = { p, x: e.clientX, y: e.clientY, ang: 0, pow: 0 }; if (k === "kokpar") f.b = G.mine(p).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; else f.sx = Math.max(-24, Math.min(24, x)); A.f[e.pointerId] = f; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
     });
-    const pull = e => { const f = A && A.f[e.pointerId]; if (!f) return null; const dx = e.clientX - f.x, dy = e.clientY - f.y, d = Math.hypot(dx, dy), full1 = Math.max(76, Math.min(130, H * .15)); f.pow = d < 13 ? 0 : Math.min(1, (d - 13) / (full1 - 13) * .94 + .06); if (d > 4) { let a = Math.atan2(-dx, dy); if (A.kind !== "kokpar") { const c = f.p ? Math.PI : 0; let q = a - c; q -= Math.round(q / 6.28319) * 6.28319; a = c + Math.max(-1.25, Math.min(1.25, q)); } f.ang = a; } if (A.kind === "kokpar") f.pow = Math.min(f.pow, A.G.cap); return f; };
+    const pull = e => { const f = A && A.f[e.pointerId]; if (!f) return null; const dx = e.clientX - f.x, dy = e.clientY - f.y, d = Math.hypot(dx, dy), full1 = Math.max(76, Math.min(130, H * .15)); f.pow = d < 13 ? 0 : Math.min(1, (d - 13) / (full1 - 13) * .94 + .06); if (d > 4) { let a = Math.atan2(-dx, dy) + (A.F < 0 ? Math.PI : 0); if (A.kind !== "kokpar") { const c = f.p ? Math.PI : 0; let q = a - c; q -= Math.round(q / 6.28319) * 6.28319; a = c + Math.max(-1.25, Math.min(1.25, q)); } f.ang = a; } if (A.kind === "kokpar") f.pow = Math.min(f.pow, A.G.cap); return f; };
     cv.addEventListener("pointermove", e => { if (mode === "arc") pull(e); }); cv.addEventListener("pointercancel", e => { if (A) delete A.f[e.pointerId]; });
-    cv.addEventListener("pointerup", e => { if (mode !== "arc") return; const f = pull(e); if (!f) return; delete A.f[e.pointerId]; if (f.pow < .06) return; go3(f.p, f.b || f.sx, f.ang + gauss(Math.random) * spread(f.pow) * .7, f.pow); });
+    cv.addEventListener("pointerup", e => { if (mode !== "arc") return; const f = pull(e); if (!f) return; delete A.f[e.pointerId]; if (f.pow < .06) return; const ang1 = f.ang + gauss(Math.random) * spread(f.pow) * .7; if (A.D) return throw4(f.sx, ang1, f.pow); const q = A.kind === "kokpar" ? { b: A.G.W.B.indexOf(f.b) % 3, ang: ang1, pow: f.pow } : { x: f.sx, ang: ang1, pow: f.pow }; go3(f.p, f.b || f.sx, ang1, f.pow); if (A.net) send3(q); });
     function go3(p, what, ang1, pow1) {
       const G = A.G; if (A.kind === "eki") { if (!G.shoot(p, what, ang1, pow1)) return; dress3(G.hand[p]); Snd.throw(pow1); return; } if (A.ph === "fly") return;
       if (A.kind === "kokpar") G.shoot(what, ang1, pow1); else { G.shoot(what, ang1, pow1); dress3(G.saka); } Snd.throw(pow1); A.ph = "fly"; A.t = clock; A.acc = 0; A.who = p;
     }
     /* what the knocks look and sound like */
-    function noise3(e) {
-      if (e.t === "out") { const w = A.kind === "eki" ? e.w : 1 - e.b.who; Snd.out(e.n > 1 ? 3 : Math.min(4, A.run = clock - (A.lt || -9) < .8 ? (A.run || 0) + 1 : 0)); A.lt = clock; if (w >= 0) { floats.push({ x: e.b.x, y: e.b.y, l: 1, text: (e.b.khan ? tr("Хан!") + " " : "") + "+" + e.n, c: e.b.khan ? "#ffc845" : w ? "#9ff0ea" : "#ffd2c4" }); A.big[w] = 1; } puff(e.b.x, e.b.y, 8, 26); ghosts.push(Object.assign({}, e.b, { fade: 0, gt: clock })); }
-      else if (e.t === "pit") { Snd.boom(); puff(e.x, e.y, 16, 34); if (!calm) jolt = .7; if (e.b.goat) { floats.push({ x: 0, y: e.y > 0 ? 24 : -24, l: 1.5, big: 1, text: tr("В казане!"), c: "#ffd76a" }); A.big[e.y < 0 ? 0 : 1] = 1; } else floats.push({ x: e.x, y: e.y, l: 1.1, text: tr("Свой упал!"), c: "#ff8a70" }); }
+    function noise3(e0) {
+      let e = e0; if (A.F < 0) { const t = o => Object.assign({}, o, { x: -o.x, y: -o.y }); e = e0.x === undefined ? Object.assign({}, e0) : t(e0); if (e0.b) e.b = Object.assign(t(e0.b), { a: e0.b.a + Math.PI }); }
+      if (e.t === "out") { const w = A.kind === "eki" ? e.w : 1 - e.b.who; Snd.out(e.n > 1 ? 3 : Math.min(4, A.run = clock - (A.lt || -9) < .8 ? (A.run || 0) + 1 : 0)); A.lt = clock; if (w >= 0) { floats.push({ x: e.b.x, y: e.b.y, l: 1, text: (e.b.khan ? tr("Хан!") + " " : "") + "+" + e.n, c: e.b.khan ? "#ffc845" : w !== A.me ? "#9ff0ea" : "#ffd2c4" }); A.big[w] = 1; } puff(e.b.x, e.b.y, 8, 26); ghosts.push(Object.assign({}, e.b, { fade: 0, gt: clock })); }
+      else if (e.t === "pit") { Snd.boom(); puff(e.x, e.y, 16, 34); if (!calm) jolt = .7; if (e.b.goat) { floats.push({ x: 0, y: e.y > 0 ? 24 : -24, l: 1.5, big: 1, text: tr("В казане!"), c: "#ffd76a" }); A.big[e0.y < 0 ? 0 : 1] = 1; } else floats.push({ x: e.x, y: e.y, l: 1.1, text: tr("Свой упал!"), c: "#ff8a70" }); }
       else if (e.t === "brick") { Snd.rock(e.v); puff(e.x, e.y, 10, 30); shards("brick", e.x, e.y, 12, 32); if (!calm) jolt = .45; } else if (e.t === "drop") { Snd.rock(34); puff(e.b.x, e.b.y, 6, 16); } else if (e.t === "lift") ghosts.push(Object.assign({}, e.b, { fade: 0, gt: clock }));
       else if (e.v) { (e.t === "rock" ? Snd.rock : Snd.clack)(e.v); puff(e.x, e.y, Math.min(6, 2 + e.v / 22), 8 + e.v * .2); if (e.v > 60) shards("bone", e.x, e.y, 3, 12 + e.v * .14); if (e.t === "clack") hit(e); }
     }
     function roll3(b, dt) { const v = Math.hypot(b.vx, b.vy), per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a); if (b.goat) return; if (v > 26) { b.roll -= per * dt / (4.4 * b.k) / .5236; b.ph += v * dt * .13; b.h = Math.abs(Math.sin(b.ph)) * Math.min(4.2, v * .025); } else { b.roll += (Math.round(b.roll / 3) * 3 - b.roll) * Math.min(1, dt * 16); b.h *= Math.max(0, 1 - dt * 12); } }
     function step3(dt) {
-      const G = A.G; if (A.ph === "over" || A.ph === "last") return;
+      const G = A.G; if (A.ph === "over" || A.ph === "last") return; if (A.D) { if (A.t0) step4(); return; }
       if (A.kind === "eki") {
         if (A.ph === "count") { const n = 3 - Math.floor((clock - A.t) / .75); if (n !== A.beep) { A.beep = n; if (n > 0) Snd.tap(); else { Snd.bonus(); A.ph = "play"; A.acc = 0; A.next = 1; } } return; }
         A.acc += dt; let n = 0; while (A.acc > DT && n++ < 24) { A.acc -= DT; if (!G.tick()) break; } if (n > 23) A.acc = 0; for (const e of G.W.events) { if (e.t === "drop") dress3(e.b); noise3(e); } G.W.events.length = 0; for (const b of G.W.B) if (b.roll === undefined) dress3(b);
@@ -3736,35 +3814,36 @@ const KK = Object.assign(Object.create(null), {
         if (G.over !== null) { A.ph = "last"; A.t = clock; A.f = {}; } return;
       }
       if (A.ph === "fly") { A.acc += dt; let live = true; while (A.acc > DT && live) { A.acc -= DT; live = G.tick(); } for (const e of G.W.events) noise3(e); G.W.events.length = 0; if (!live && clock - A.t > .25) { A.ph = "rest"; A.t = clock; } }
-      else if (A.ph === "rest") { if (clock - A.t < (G.goat && G.goat.sunk ? 1.1 : .3)) return; const was = G.W.B.map(b => [b, b.x, b.y, b.a]), o = G.settle(); for (const [b, x, y, a] of was) { if (Math.hypot(b.x - x, b.y - y) > .6) { b.ox = x - b.x; b.oy = y - b.y; b.oa = (a - b.a) % 6.2832; b.ot = clock; } b.roll = Math.round((b.roll || 9) / 3) * 3; if (Math.hypot(b.x - x, b.y - y) > .6) b.roll = 9; b.h = 0; } for (const b of G.W.B) if (b.roll === undefined) { dress3(b); b.sky = clock; } if (o.mid) say(tr("Серке застрял, начинаем с середины"), 2200); if (G.over !== null) { A.ph = "last"; A.t = clock; } else pass3(); }
+      else if (A.ph === "rest") { if (clock - A.t < (G.goat && G.goat.sunk ? 1.1 : .3)) return; const was = G.W.B.map(b => [b, b.x, b.y, b.a]), o = G.settle(); for (const [b, x, y, a] of was) { if (Math.hypot(b.x - x, b.y - y) > .6) { b.ox = x - b.x; b.oy = y - b.y; b.oa = (a - b.a) % 6.2832; b.ot = clock; } b.roll = Math.round((b.roll || 9) / 3) * 3; if (Math.hypot(b.x - x, b.y - y) > .6) b.roll = 9; b.h = 0; } for (const b of G.W.B) if (b.roll === undefined) { dress3(b); b.sky = clock; } if (o.mid) { say(tr("Серке застрял, начинаем с середины"), 2200); } if (A.net) pass3(); else if (G.over !== null) { A.ph = "last"; A.t = clock; } else pass3(); }
       else if (A.ph === "think") { if (!A.ai) A.ai = { n: 0 }; const T = A.ai; if (T.n < 34) { for (const t = performance.now(); T.n < 34 && performance.now() - t < 5; T.n++) { const a = G.idea(Math.random); if (!T.best || a.v > T.best.v) T.best = a; } } else if (clock - A.t > .8) { const b = T.best, st = Math.PI / 180; b.ang += gauss(Math.random) * 3.4 * st; b.pow = Math.max(.12, Math.min(1, b.pow + gauss(Math.random) * .05)); A.ph = "foe"; A.t = clock; A.b = b; } }
       else if (A.ph === "foe" && clock - A.t > .85) go3(G.turn, A.kind === "kokpar" ? A.b.b : A.b.x, A.b.ang, A.b.pow);
     }
     function finish() {
+      if (A.net) { A.ph = "over"; const s = A.G.score, o = A.G.over; M = { L: M.L, score: s.slice(), over: ["win", "lose", "draw"][o], miss: [0, 0] }; state = "done"; return Online.end3(played()); }
       const w = A.G.over, two = !A.bot, s = A.G.score; A.ph = "over"; state = "done"; if (w === 0 || two) Snd.win(); else if (w === 1) Snd.lose(); $("ot").textContent = tr(w === 2 ? "Ничья" : two ? w ? "Победил верхний" : "Победил нижний" : w ? "Соперник сильнее" : "Жеңіс! Победа"); $("os").hidden = true; $("op").textContent = tr("Счёт {0}:{1}.", s[0], s[1]); for (const i of ["oa", "orep", "ohint", "oagain"]) $(i).hidden = true; const kind = A.kind, bot1 = A.bot, m = $("onext"), gift = played(); if (gift) $("op").textContent += " " + gift; $("omenu").textContent = tr("Назад"); m.textContent = tr("Ещё раз"); m.onclick = () => { Snd.tap(); begin3(kind, bot1); }; show("over", true); m.focus({ preventScroll: true });
     }
     function arcUnder(q) {                               // both scores and the clock are written on the ground, each player reads his own
-      const G = A.G, S = V.s, put = (t, x, y, size, col, flip, al) => { const [px1, py1] = at(x, y); q.save(); q.translate(px1, py1); if (flip) q.rotate(Math.PI); q.globalAlpha = al; q.font = `800 ${size * S}px Unbounded, "Golos Text", sans-serif`; q.textAlign = "center"; q.textBaseline = "middle"; q.lineJoin = "round"; q.lineWidth = size * .16 * S; q.strokeStyle = "rgba(20,8,4,.55)"; q.strokeText(t, 0, 0); q.fillStyle = col; q.fillText(t, 0, 0); q.restore(); }, turn1 = !A.bot, Y = A.kind === "eki" ? 33 : 9;
-      for (const p of [0, 1]) { const m = p ? -1 : 1, b = A.big[p]; put(String(G.score[p]), (A.kind === "eki" ? 27 : 25) * m, (A.kind === "qamal" ? 0 : Y) * m, 9 * (1 + b * .4), p ? "#8fe6f2" : "#ffb8a4", p && turn1, .92); }
+      const G = A.G, S = V.s, put = (t, x, y, size, col, flip, al) => { const [px1, py1] = at(x, y); q.save(); q.translate(px1, py1); if (flip) q.rotate(Math.PI); q.globalAlpha = al; q.font = `800 ${size * S}px Unbounded, "Golos Text", sans-serif`; q.textAlign = "center"; q.textBaseline = "middle"; q.lineJoin = "round"; q.lineWidth = size * .16 * S; q.strokeStyle = "rgba(20,8,4,.55)"; q.strokeText(t, 0, 0); q.fillStyle = col; q.fillText(t, 0, 0); q.restore(); }, turn1 = !A.bot && !A.net, Y = A.kind === "eki" ? 33 : 9;
+      for (const p of [0, 1]) { const top = p !== A.me, m = top ? -1 : 1, b = A.big[p]; put(String(G.score[p]), (A.kind === "eki" ? 27 : 25) * m, (A.kind === "qamal" ? 0 : Y) * m, 9 * (1 + b * .4), top ? "#8fe6f2" : "#ffb8a4", top && turn1, .92); }
       if (A.kind === "eki") { const t = Math.ceil(G.left), c = t < 11 ? "#ff8a70" : "#fff6dc"; put(String(t), -27, 33, 7, c, false, .92); if (turn1) put(String(t), 27, -33, 7, c, true, .92); if (A.ph === "count" && A.beep > 0 && A.beep < 4) { put(String(A.beep), 0, turn1 ? 10 : 0, 19, "#ffd76a", false, 1); if (turn1) put(String(A.beep), 0, -10, 19, "#ffd76a", true, 1); } }
-      else if (A.ph === "aim") { const p = G.turn; q.save(); q.lineWidth = .9 * S; q.strokeStyle = p ? "#8fe6f2" : "#ffd76a"; q.globalAlpha = .55 + (calm ? .2 : .35 * Math.sin(clock * 5)); if (A.kind === "kokpar") for (const b of G.mine(p)) { const [x, y] = at(b.x, b.y); q.beginPath(); q.ellipse(x, y, 9.4 * S, 9.4 * S * K, 0, 0, 6.2832); q.stroke(); } else if (!Object.keys(A.f).length) { const [x, y] = at(0, G.lineY(p)); q.beginPath(); q.ellipse(x, y, 9.4 * S, 9.4 * S * K, 0, 0, 6.2832); q.stroke(); } q.restore(); }
+      else if (A.ph === "aim") { const p = G.turn; q.save(); q.lineWidth = .9 * S; q.strokeStyle = p !== A.me ? "#8fe6f2" : "#ffd76a"; q.globalAlpha = .55 + (calm ? .2 : .35 * Math.sin(clock * 5)); if (A.kind === "kokpar") for (const b of G.mine(p)) { const [x, y] = at(b.x * A.F, b.y * A.F); q.beginPath(); q.ellipse(x, y, 9.4 * S, 9.4 * S * K, 0, 0, 6.2832); q.stroke(); } else if (!Object.keys(A.f).length) { const [x, y] = at(0, G.lineY(p) * A.F); q.beginPath(); q.ellipse(x, y, 9.4 * S, 9.4 * S * K, 0, 0, 6.2832); q.stroke(); } q.restore(); }
     }
     function draw3(dt) {
       if (!A) return; step3(dt); motes(dt); for (const p of [0, 1]) A.big[p] = Math.max(0, A.big[p] - dt * 3); const G = A.G, aims = [], bones1 = [], pr = [], hold = {}; for (const f of Object.values(A.f)) hold[f.p] = f; if (A.ph === "foe") { const e = soft(near(clock - A.t, .8)); hold[G.turn] = { p: G.turn, b: A.b.b, sx: (A.b.x || 0) * near(e * 1.6, 1), ang: A.b.ang, pow: A.b.pow * e }; } if (A.kind === "eki" && A.ai && A.ai.t) { const e = near(clock - A.ai.t, .4); hold[1] = { p: 1, sx: A.ai.x * e, ang: A.ai.ang, pow: A.ai.pow * e }; }
       const live = A.ph === "fly" || A.ph === "play"; for (const b of G.W.B) { if (live || A.ph === "last") roll3(b, dt); let x = b.x, y = b.y, a = b.a, z = (b.h || 0) + (b.z || 0); if (b.ot) { const e = 1 - soft(near(clock - b.ot, .4)); if (e <= 0) b.ot = 0; else { x += b.ox * e; y += b.oy * e; a += b.oa * e; z += Math.sin(e * Math.PI) * 5; } } if (b.sky) { const e = near(clock - b.sky, .5); if (e >= 1) { b.sky = 0; Snd.rock(40); puff(b.x, b.y, 6, 16); } z += (1 - e * e) * 34; }
-        const h = hold[b.who]; if (h && h.b === b) { x -= Math.sin(h.ang) * h.pow * 5; y += Math.cos(h.ang) * h.pow * 5; } if (b.sunk) { b.sink = Math.min(1, (b.sink || 0) + dt * 3); x += (b.pit[0] - x) * b.sink; y += (b.pit[1] - y) * b.sink; } if (b.goat) { const i = ((Math.round(a / (Math.PI / 12)) % 12) + 12) % 12, q = b.sink || 0; pr.push({ n: "serke" + i, x, y: y + 2, u: 1.12 * (1 - q * .45), sh: q > .4 ? 0 : 23, al: 1 - q * q * .9, z }); continue; } bones1.push(Object.assign({}, b, { x, y, a, z, sink: b.sunk ? b.sink : 0 })); }
+        const h = hold[b.who]; if (h && h.b === b) { x -= Math.sin(h.ang) * h.pow * 5; y += Math.cos(h.ang) * h.pow * 5; } if (b.sunk) { b.sink = Math.min(1, (b.sink || 0) + dt * 3); x += (b.pit[0] - x) * b.sink; y += (b.pit[1] - y) * b.sink; } if (A.F < 0) { x = -x; y = -y; a += Math.PI; } if (b.goat) { const i = ((Math.round(a / (Math.PI / 12)) % 12) + 12) % 12, q = b.sink || 0; pr.push({ n: "serke" + i, x, y: y + 2, u: 1.12 * (1 - q * .45), sh: q > .4 ? 0 : 23, al: 1 - q * q * .9, z }); continue; } bones1.push(Object.assign({}, b, { x, y, a, z, sink: b.sunk ? b.sink : 0 })); }
       for (const f of ghosts) { f.fade = near(clock - f.gt, .45); f.z = (f.h || 0) + f.fade * 9; } ghosts = ghosts.filter(f => f.fade < 1);
-      if (A.kind !== "kokpar" && A.ph !== "last" && A.ph !== "over") for (const p of [0, 1]) { if (A.kind === "qamal" ? G.turn !== p || !["aim", "think", "foe"].includes(A.ph) : G.hand[p]) continue; const h = hold[p], x = h ? h.sx : A["x" + p] || 0, w = A.kind === "eki" ? near(.35 - G.wait[p], .35) : 1; if (h) A["x" + p] = h.sx; bones1.push({ saka: true, x: x - (h ? Math.sin(h.ang) * h.pow * 5 : 0), y: G.lineY(p) + (h ? Math.cos(h.ang) * h.pow * 5 : 0), a: (h ? h.ang * .6 : 0) + .5, k: 1.2, roll: 9, z: (1 - w) * 14, dye: dyeOf(p), fade: 1 - w }); }
-      for (const p in hold) { const h = hold[p]; if (h.pow > 0) { const x = h.b ? h.b.x : h.sx, y = h.b ? h.b.y : G.lineY(+p); aims.push({ x, y, ang: h.ang, pow: h.pow, reach: 22 + 30 * h.pow, spread: spread(h.pow), cur: 0 }); } }
-      Art.scene(g, V, bg, { R: 0, bones: bones1.concat(ghosts), aims, props: pr, bricks: G.W.bricks, dust, floats, time: clock, clk: clock, calm, under, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 }); g.setTransform(1, 0, 0, 1, 0, 0); fence(g, 1); over();
-      if (A.ph === "last" && clock - A.t > (party ? party.len : .7)) { const id = using("win"); if (id && !party && G.over === 0) { party = feastOf(id, save.dye); A.t = clock; } else { party = null; finish(); } }
+      if (A.kind !== "kokpar" && A.ph !== "last" && A.ph !== "over") for (const p of [0, 1]) { if (A.kind === "qamal" ? G.turn !== p || !["aim", "think", "foe"].includes(A.ph) : G.hand[p]) continue; const h = hold[p], x = h ? h.sx : A["x" + p] || 0, w = A.kind === "eki" ? near(.35 - G.wait[p], .35) : 1; if (h) A["x" + p] = h.sx; bones1.push({ saka: true, x: (x - (h ? Math.sin(h.ang) * h.pow * 5 : 0)) * A.F, y: (G.lineY(p) + (h ? Math.cos(h.ang) * h.pow * 5 : 0)) * A.F, a: (h ? h.ang * .6 : 0) + .5 + (A.F < 0 ? Math.PI : 0), k: 1.2, roll: 9, z: (1 - w) * 14, dye: dyeOf(p), fade: 1 - w }); }
+      for (const p in hold) { const h = hold[p]; if (h.pow > 0) { const x = h.b ? h.b.x : h.sx, y = h.b ? h.b.y : G.lineY(+p); aims.push({ x: x * A.F, y: y * A.F, ang: h.ang + (A.F < 0 ? Math.PI : 0), pow: h.pow, reach: 22 + 30 * h.pow, spread: spread(h.pow), cur: 0 }); } }
+      Art.scene(g, V, bg, { R: 0, bones: bones1.concat(ghosts), aims, props: pr, bricks: A.F < 0 ? G.W.bricks.map(b => Object.assign({}, b, { x: -b.x, y: -b.y })) : G.W.bricks, dust, floats, time: clock, clk: clock, calm, under, shake: jolt ? Math.sin(clock * 90) * jolt * 1.6 * D : 0 }); g.setTransform(1, 0, 0, 1, 0, 0); fence(g, 1); over();
+      if (A.ph === "last" && clock - A.t > (party ? party.len : .7) && !A.sending && !(A.D && wait4())) { const w = A.G.over, id = w === 2 || party ? "" : A.net ? worn(w).win : w === 0 ? mine().win : ""; if (id) { party = feastOf(id, dyeOf(w)); A.t = clock; } else { party = null; finish(); } }
     }
     const way = (c, ico, name, text, f) => el("button", { cls: "way " + c, onclick: () => { press1(); f(); } }, ico, el("span", {}, el("b", { text: name }), el("small", { text })));
     const svg = d => el("span", { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` }).firstChild;
     const PIC = { kokpar: () => el("i", { cls: "duo" }), qamal: () => svg('<path d="M4 20V9h3V6h3v3h4V6h3v3h3v11zM10 20v-5h4v5"/>'), eki: () => svg('<path d="M7 20V8M3.500 11.500L7 8l3.500 3.500M17 4v12M13.500 12.500L17 16l3.500-3.500"/>') };
     const list3 = () => $("arcs").replaceChildren(...Object.keys(GAMES).map((k, i) => way(["red", "gold", "teal"][i], PIC[k](), GAMES[k][0], GAMES[k][1], () => rules(k))));
 
-    Arc = { paint: paint3, draw: draw3, under: arcUnder, list: list3, quit() { menu("arc"); }, stop() { A = null; } };
+    Arc = { names: Object.fromEntries(Object.keys(GAMES).map(k => [k, GAMES[k]])), sync: sync3, hear: hear4, now: () => A, worn: kind => A && A.net ? worn(A.D ? A.me : A.who || 0)[kind] : A && A.who && A.kind !== "eki" ? "" : mine()[kind], paint: paint3, draw: draw3, under: arcUnder, list: list3, quit() { menu("arc"); }, stop() { A = null; } };
 
 
   }
