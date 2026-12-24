@@ -21,7 +21,7 @@
     balqash: { mu: 108, sakaMu: 84, e: .50 }, shym:   { mu: 84,  sakaMu: 64, e: .52 }, almaty: { mu: 104, sakaMu: 84, e: .50 }, astana: { mu: 80,  sakaMu: 62, e: .56 },
     uly:     { mu: 102, sakaMu: 82, e: .52 }, jana:   { mu: 86,  sakaMu: 66, e: .52 }, bazar:  { mu: 94,  sakaMu: 72, e: .52 }, aral:   { mu: 104, sakaMu: 80, e: .50 },
     dastar:  { mu: 100, sakaMu: 78, e: .50 }, qora:   { mu: 112, sakaMu: 84, e: .46 }, medeu:  { mu: 60,  sakaMu: 46, e: .58 }, jerasty: { mu: 100, sakaMu: 78, e: .52 },
-    turki:   { mu: 108, sakaMu: 84, e: .50 }, asu:    { mu: 92,  sakaMu: 70, e: .44 }, balbal: { mu: 108, sakaMu: 84, e: .52 }, syrg:   { mu: 98,  sakaMu: 34, e: .50 },
+    turki:   { mu: 108, sakaMu: 84, e: .50 }, asu:    { mu: 92,  sakaMu: 70, e: .44 }, balbal: { mu: 108, sakaMu: 84, e: .52 }, syrg:   { mu: 98,  sakaMu: 18, e: .50 },
     aldar:   { mu: 104, sakaMu: 82, e: .50 }, qumyr:  { mu: 104, sakaMu: 80, e: .50 },
     baiga:  { mu: 106, sakaMu: 82, e: .50 }, dop:     { mu: 96,  sakaMu: 80, e: .56 }, sagat:  { mu: 98,  sakaMu: 76, e: .54 }, jetigen: { mu: 102, sakaMu: 80, e: .52 }, samuryq: { mu: 102, sakaMu: 80, e: .50 }, aidahar: { mu: 106, sakaMu: 82, e: .50 },
     altyb:   { mu: 102, sakaMu: 80, e: .52 }, qoyan:  { mu: 104, sakaMu: 82, e: .50 },
@@ -403,13 +403,13 @@
     { name: "Балбал", foe: "Балбал", place: "balbal", curl: true, R: 39, line: 86, duel: 7, sd: 2.6, tries: 8, drag: 1, small: 0.68, set: [[-34.2, 0], [-28.5, 0], [-22.8, 0], [-17.1, 0], [-11.4, 0], [-5.7, 0], [0, 0], [5.7, 0], [11.4, 0], [17.1, 0], [22.8, 0], [28.5, 0], [34.2, 0], [-18, 20, 6], [18, 20, 6]], need: 7,
       tip: "Дуэль до 7. Два камня стоят перед кругом и мешают обоим" },
 
-    { name: "Горка", place: "syrg", climb: 28, curl: true, R: 33, line: 82, need: 4, throws: 6, set: [[-14, -10], [0, -14], [14, -10], [-7, 0], [7, 0], [0, 10]], drag: 0.8,
+    { name: "Горка", place: "syrg", climb: 42, curl: true, R: 33, line: 82, need: 4, throws: 8, set: [[-14, -10], [0, -14], [14, -10], [-7, 0], [7, 0], [0, 10]], drag: 0.8,
       tip: "Поле идёт в гору, и всё, что не долетело, катится обратно. Бросайте сильнее" },
-    { name: "Туда и обратно", place: "syrg", climb: 26, curl: true, R: 34, line: 80, need: 6, throws: 5, set: [[-14, -16], [0, -21], [14, -16], [-13, 21], [0, 25], [13, 21], [0, -6]], drag: 0.7, small: 0.85,
+    { name: "Туда и обратно", place: "syrg", climb: 42, curl: true, R: 34, line: 80, need: 6, throws: 5, set: [[-14, -16], [0, -21], [14, -16], [-13, 21], [0, 25], [13, 21], [0, -6]], drag: 0.7, small: 0.85,
       tip: "Сақа докатится до верха и вернётся. По пути назад она тоже выбивает" },
-    { name: "Ледяной жёлоб", place: "syrg", climb: 34, khan: true, curl: true, R: 33, line: 86, need: 4, throws: 7, set: [[0, -12, 1], [-10, -4], [10, -4], [-5, 8], [5, 8]], pools: [[0, 52, 11, 1]], rocks: [[-16, 40, 4.6], [16, 40, 4.6]],
+    { name: "Ледяной жёлоб", place: "syrg", climb: 44, khan: true, curl: true, R: 33, line: 86, need: 4, throws: 7, set: [[0, -12, 1], [-10, -4], [10, -4], [-5, 8], [5, 8]], pools: [[0, 52, 11, 1]], rocks: [[-16, 40, 4.6], [16, 40, 4.6]],
       tip: "Разгонитесь по льду между камнями, и сақа долетит до хана на вершине" },
-    { name: "Саночник", foe: "Саночник", place: "syrg", climb: 26, curl: true, R: 40, line: 86, duel: 7, sd: 2.6, tries: 8, drag: 1.2, small: 0.74, set: [[-34.8, 0], [-29, 0], [-23.2, 0], [-17.4, 0], [-11.6, 0], [-5.8, 0], [0, 0], [5.8, 0], [11.6, 0], [17.4, 0], [23.2, 0], [29, 0], [34.8, 0]],
+    { name: "Саночник", foe: "Саночник", place: "syrg", climb: 42, curl: true, R: 40, line: 86, duel: 7, sd: 2.6, tries: 8, drag: 1.2, small: 0.74, set: [[-34.8, 0], [-29, 0], [-23.2, 0], [-17.4, 0], [-11.6, 0], [-5.8, 0], [0, 0], [5.8, 0], [11.6, 0], [17.4, 0], [23.2, 0], [29, 0], [34.8, 0]],
       tip: "Дуэль до 7 на снежной горке. Слабый бросок вернётся к вам" },
 
     { name: "Всё наоборот", place: "aldar", mirror: 1, curl: true, R: 33, line: 80, need: 4, throws: 6, set: [[-15, -4], [-6, 4], [0, -10], [6, 4], [15, -4], [0, 14]], drag: 0.8,
@@ -567,12 +567,12 @@
           if (v > 14 && !(b.fly > 0)) for (const f of this.flow) if (b.y > f[0] && b.y < f[1]) { b.vx += f[2] * dt; b.vy += (f[3] || 0) * dt; }
           if (this.L.gust && b.saka && v > 14) { const G = this.L.gust, t = this.clk / G[0]; if (t - Math.floor(t) < G[1]) { b.vx += G[2] * dt; b.vy += (G[3] || 0) * dt; } }
           if (b.saka && v > 14) for (const q of this.rocks) if (q.g) { const dx = q.x - b.x, dy = q.y - b.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), a = q.g * Math.min(1, 9 * q.r * q.r / d2) * dt / d; b.vx += dx * a; b.vy += dy * a; }
-          if (this.L.climb && !(b.fly > 0)) { b.vy += this.L.climb * dt; if (b.saka && b.vy > 0 && b.y > this.lineY(this.close) + 5) { b.vx = b.vy = b.w = 0; continue; } }
+          if (this.L.climb && !(b.fly > 0)) { b.vy += this.L.climb * dt; if (b.saka && b.vy < 0 && b.y < -this.R - 12) { b.vy = 2; b.vx *= .3; } if (b.saka && b.vy > 0 && b.y > this.lineY(this.close) + 5) { b.vx = b.vy = b.w = 0; continue; } }      // a snowdrift on the top, and then all the way back
           if (this.L.grow && b.saka && v > 14) { const g = b.big1 || 1, n = Math.min(2.2, g + this.L.grow * v * dt), r = n / g; b.big1 = n; b.k *= r; b.m *= r * r; }
           if (this.mills.length && !(b.fly > 0)) for (const q of this.mills) { const dx = b.x - q[0], dy = b.y - q[1]; if (dx * dx + dy * dy < q[2] * q[2]) { const a = 2.6 * dt; b.vx += (-dy * q[3] - b.vx * .2) * a; b.vy += (dx * q[3] - b.vy * .2) * a; b.w += (q[3] - b.w) * a; } }
           if (b.curl && v > 14 && !(b.fly > 0)) { const c = b.curl * CURL * dt / v, ox = b.vx; b.vx -= b.vy * c; b.vy += ox * c; }      // always across its own way
           if (b.saka) { if (b.fly > 0) b.rol -= v * dt * .5; else if (v > 26) b.rol -= (b.vy * b.c - b.vx * b.s) / (ARM * b.k) * dt / (4.4 * b.k) / .5236; }      // how it turns over: decides the side it comes to rest on
-          const d = (b.fly > 0 ? 12 : (b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b)) * dt, f = v > d ? 1 - d / v : 0;
+          const d = (b.fly > 0 ? 12 : (b.saka ? S.sakaMu : S.mu * (this.L.drag || 1)) * this.wet(b)) * dt, u = this.L.climb ? len(b.vx, b.vy) : v, f = u > d ? 1 - d / u : 0;
           b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
           const wd = (6 + Math.abs(b.w) * 1.2) * dt; b.w = Math.abs(b.w) > wd ? b.w - Math.sign(b.w) * wd : 0;
           if (!f) b.w *= .9;
