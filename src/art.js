@@ -130,7 +130,7 @@
     const area = (X1 - X0) * (Y1 - Y0);
 
     const env = { X0, X1, Y0, Y1, R, area, rnd, has, pic: (n, x, y, u, sh, flip) => { if (!has(n)) return false; if (sh) env.shade(x + sh * .1, y, sh); g.globalAlpha = 1; put(g, n, x, y, u, K, flip); return true; }, shade: (x, y, q) => { g.globalAlpha = .85; g.drawImage(shadow, x - q * .85, y - q * .4, q * 2.1, q * .95); g.globalAlpha = 1; }, tree: (n, x, y, h) => { const two = has(n + 0); if (!two && !has(n)) return false; env.shade(x + h * .14, y, h * .5); put(g, n + (two ? rnd() < .5 ? 1 : 0 : ""), x, y, h / 25, K); return true; }, clay: (x, y, u) => has("brick0") && (put(g, "bricksh", x, y, u, K), put(g, "brick" + some(x * 9, y * 9, 3), x, y, u, K), true) }, T = LA && brush(g, env);
-    if (X.only) { if (LA && LA.isle) at(() => LA.isle(g, env, T)); } else at(() => {                                       // surface texture
+    if (X.only) { if (X.only < 2) { if (LA && LA.isle) at(() => LA.isle(g, env, T)); return c; } } else at(() => {                                       // surface texture
       g.lineCap = "round";
       if (cloth) {
         for (let i = 0; i < area * .55; i++) {
@@ -540,10 +540,10 @@
     g.fillStyle = "rgba(255,255,255,.32)"; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fill(); g.restore();
   }
 
-  /* circles that lie apart or float: each one is painted once, with the cloud under it, and then only moved */
-  let isles = {}, isleKey = ""; function isle(place, r, V) {
-    const key = place + V.s + "." + V.w; if (key !== isleKey) { isleKey = key; isles = {}; } if (isles[r]) return isles[r]; const m = (r + 26) * V.s, w = Math.ceil(m * 2), h = Math.ceil(m * 2 * K);
-    return isles[r] = ground(place, { w, h, s: V.s, cx: w / 2, cy: h / 2 }, r, [], 0, { only: 1 });
+  /* circles that lie apart or float: each one is painted once, first all the clouds under them, then the circles, and then only moved */
+  let isles = {}, isleKey = ""; function isle(place, r, V, part) {
+    const key = place + V.s + "." + V.w; if (key !== isleKey) { isleKey = key; isles = {}; } const id = r + "/" + part; if (isles[id]) return isles[id]; const m = (r + 26) * V.s, w = Math.ceil(m * 2), h = Math.ceil(m * 2 * K);
+    return isles[id] = ground(place, { w, h, s: V.s, cx: w / 2, cy: h / 2 }, r, [], 0, { only: part });
   }
   /* what moves over a field and has a picture of its own: balls of a juggler, fish, a toy train; a falling star draws its tail behind it */
   const PIC = { fish: 4.1, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
@@ -557,7 +557,7 @@
   }
 
   function scene(g, V, bg, D) {
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, D.shake || 0, 0); if (D.isles) for (const [x, y, r] of D.isles) { const c = isle(D.place, r, V); g.drawImage(c, V.cx + x * V.s - c.width / 2 + (D.shake || 0), V.cy + y * V.s * K - c.height / 2); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, D.shake || 0, 0); if (D.isles) for (const part of [1, 2]) for (const [x, y, r] of D.isles) { const c = isle(D.place, r, V, part); g.drawImage(c, V.cx + x * V.s - c.width / 2 + (D.shake || 0), V.cy + y * V.s * K - c.height / 2); }
     const X = b => V.cx + b.x * V.s + (D.shake || 0), Y = b => V.cy + b.y * V.s * K;
     if (D.fire && has("flame0")) { const [fx, fy] = hearth(V, D.R); put(g, "flame" + (D.calm ? 4 : Math.floor(D.time * 9) % 10), fx + (D.shake || 0), fy, V.s); }
     if (D.flash) { g.save(); g.translate(V.cx, V.cy); g.scale(1, K); g.globalAlpha = D.flash; g.strokeStyle = "#fff3cf"; g.lineWidth = 2.6 * V.s; for (const [x, y, r] of D.isles || [[0, 0, D.rim || D.R]]) { g.beginPath(); g.arc(x * V.s, y * V.s, r * V.s, 0, TAU); g.stroke(); } g.restore(); g.globalAlpha = 1; }
