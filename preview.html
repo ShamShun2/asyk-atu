@@ -669,7 +669,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
       tip: "Вратарь бегает от штанги к штанге. Бейте в пустой угол" },
     { name: "Стенка", place: "dop", goal: "gol", post: 17, curl: true, R: 33, line: 82, need: 3, throws: 8, set: [[-12, -1, 7], [0, -9, 7], [12, -1, 7], [0, 17, 6]], rocks: [[-20, -32, 2.6], [20, -32, 2.6]], rs: "post",
       tip: "Перед мячами стоят каменные защитники. Обведите их закруткой" },
-    { name: "Капитан команды", foe: "Капитан команды", place: "dop", curl: true, R: 40, line: 86, duel: 7, sd: 2.5, tries: 8, drag: 1.2, small: 0.74, set: [[-34.8, 0], [-29, 0], [-23.2, 0, 7], [-17.4, 0], [-11.6, 0], [-5.8, 0], [0, 0, 7], [5.8, 0], [11.6, 0], [17.4, 0], [23.2, 0, 7], [29, 0], [34.8, 0]],
+    { name: "Форвард", foe: "Форвард", place: "dop", curl: true, R: 40, line: 86, duel: 7, sd: 2.5, tries: 8, drag: 1.2, small: 0.74, set: [[-34.8, 0], [-29, 0], [-23.2, 0, 7], [-17.4, 0], [-11.6, 0], [-5.8, 0], [0, 0, 7], [5.8, 0], [11.6, 0], [17.4, 0], [23.2, 0, 7], [29, 0], [34.8, 0]],
       tip: "Дуэль до 7. Среди асыков лежат мячи, они катятся дальше всех" },
 
     { name: "Внутри часов", place: "sagat", curl: true, R: 33, line: 86, need: 5, throws: 7, small: 0.85, drag: 0.7, set: [[-14, -4], [-6, -12], [6, -12], [14, -4], [0, -2], [0, -22]], arms: [[0, 56, 10, 1.1, 0]],
@@ -2329,7 +2329,7 @@ ol{margin:0;padding:0 0 0 22px}li+li{margin-top:7px}li::marker{color:var(--gold)
     154: ["У Алдара быстрые руки. Смотри на золотого, не на руки", "Алдардың қолы жылдам. Қолына емес, алтынға қара"], 155: ["Из чужого мешка бери осторожно", "Біреудің қабынан абайлап ал"], 156: ["Алдара никто не обхитрил. Обыграть его проще", "Алдарды ешкім алдай алмаған. Ұту оңайырақ"],
     158: ["Идёшь через толпу, учись обходить", "Қалың топтан өтерде айналып өте біл"], 159: ["Рядом с царицей всегда много охраны", "Патшайымның қасында күзет әрқашан көп"], 160: ["Маленький, а несёт больше себя. Есть чему поучиться", "Кішкентай болса да, өзінен үлкенді көтереді. Үйренетін нәрсе көп"],
     162: ["Один в поле воин, а трое уже команда", "Біреу де жауынгер, ал үшеу — команда"], 163: ["Лидера не догоняют, его встречают", "Көшбасшыны қуып жетпейді, алдынан тосады"], 164: ["Тұлпар устаёт последним. А ты?", "Тұлпар ең соңында шаршайды. Ал сен ше?"],
-    166: ["Смотри на ноги вратаря, а не в глаза", "Қақпашының көзіне емес, аяғына қара"], 167: ["Стенку не пробивают, её обходят", "Қабырғаны бұзбайды, айналып өтеді"], 168: ["Капитан не ищет виноватых, он ищет ворота", "Капитан кінәліні емес, қақпаны іздейді"],
+    166: ["Смотри на ноги вратаря, а не в глаза", "Қақпашының көзіне емес, аяғына қара"], 167: ["Стенку не пробивают, её обходят", "Қабырғаны бұзбайды, айналып өтеді"], 168: ["Форвард не ищет виноватых, он ищет ворота", "Шабуылшы кінәліні емес, қақпаны іздейді"],
     170: ["Время помогает тому, кто его не торопит", "Уақыт асықтырмағанға көмектеседі"], 171: ["Тик, так, а теперь бросай", "Тық-тық, енді лақтыр"], 172: ["Часовщик никуда не спешит и всё успевает", "Сағатшы асықпайды, бірақ бәріне үлгереді"],
     174: ["Одну ноту пропустишь, и это уже другая песня", "Бір нотаны жіберіп алсаң, басқа ән шығады"], 175: ["Тише, балам. Настоящую музыку слышно в тишине", "Ақырын, балам. Нағыз күй тыныштықта естіледі"], 176: ["У күйші слух острее глаза", "Күйшінің құлағы көзінен өткір"],
     178: ["Чужое гнездо охраняй, как своё", "Біреудің ұясын өзіңдікіндей қорға"], 179: ["С высоты всё кажется близким. Проверь силу", "Биіктен бәрі жақын көрінеді. Күшіңді тексер"], 180: ["Она не враг, она проверяет, достоин ли ты", "Ол жау емес, лайық па екеніңді сынап тұр"],
@@ -3193,7 +3193,7 @@ const KK = Object.assign(Object.create(null), {
   "Вратарь бегает от штанги к штанге. Бейте в пустой угол": "Қақпашы екі бағананың арасында жүгіріп жүр. Бос бұрышқа соғыңыз",
   "Стенка": "Қабырға",
   "Перед мячами стоят каменные защитники. Обведите их закруткой": "Доптардың алдында тас қорғаушылар тұр. Бұрап айналып өтіңіз",
-  "Капитан команды": "Команда капитаны",
+  "Форвард": "Шабуылшы",
   "Дуэль до 7. Среди асыков лежат мячи, они катятся дальше всех": "7 асыққа дейінгі жекпе-жек. Асықтардың арасында доптар бар, олар бәрінен алысқа домалайды",
   "Внутри часов": "Сағат ішінде",
   "Стрелка крутится и толкает всё, что встретит. Поймайте миг, когда путь свободен": "Тіл айналып, кездескеннің бәрін итереді. Жол ашылған сәтті ұстаңыз",
@@ -3349,7 +3349,7 @@ const KK = Object.assign(Object.create(null), {
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;
     } else {
-      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
+      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
       bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
     }
@@ -3468,7 +3468,7 @@ const KK = Object.assign(Object.create(null), {
   function chip() {
     const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
     if (M.L.bag) { const e = $("mood"), k = M.L.bag[M.count % M.L.bag.length]; e.hidden = false; e.dataset.k = "bag"; e.textContent = tr("Сақа: {0}", tr(KIND[k][0]).toLowerCase()); return; }
-    if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
+    if (G === "gol") { $("mood").hidden = true; return; } if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
     if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""), R = M.L.rule; e.hidden = !k && !R; if (R && (!k || R === "ret")) { e.hidden = false; e.dataset.k = R === "ret" ? "order" : R === "aq" ? "white" : "rule"; e.textContent = R === "ret" ? tr("Дальше {0}", M.next) : tr(RULE[R]); return; } if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
@@ -4706,7 +4706,7 @@ const KK = Object.assign(Object.create(null), {
       for (const w of T.bars) if (w.per && L.place === "aidahar") { const t = T.clk / w.per + w.ph, f = t - Math.floor(t), k = f < w.part ? Math.max(0, 1 - f * w.per / .2) : Math.min(1, (f - w.part) * w.per / .2), x0 = Math.max(w.x, -44), x1 = Math.min(w.x + w.dx, 44), n = Math.round((x1 - x0) / 6); for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * (x1 - x0) / n; if (k > .03) o.push({ n: "flame" + (calm ? 4 : (Math.floor(clock * 10) + i * 3) % 10), x, y: w.y + 1.6, u: (.42 + .06 * (i % 3)) * (.35 + .65 * k), al: k, sh: 0 }); } }
       else if (w.per) { const t = T.clk / w.per + w.ph, f = t - Math.floor(t), k = calm ? (f < w.part ? 1 : 0) : f < w.part ? Math.min(1, f * w.per / .16) : 1 - Math.min(1, (f - w.part) * w.per / .16), hw = w.dx / 2, n = Math.max(1, Math.round(hw / 8)), u = hw / n / 8;
         o.push({ n: "leaf", x: w.x + hw, y: w.y + 1.4, u, draw: (q, V, X, Y) => { const x0 = X({ x: w.x }), x1 = X({ x: w.x + w.dx }), y = Y({ y: w.y + 1.4 }); q.save(); q.beginPath(); q.rect(x0, y - 16 * V.s, x1 - x0, 20 * V.s); q.clip(); q.globalAlpha = 1; for (let i = 0; i < n; i++) for (const m of [-1, 1]) Art.put(q, "leaf", X({ x: w.x + hw + m * ((i + .5) * 8 * u + k * (hw - 1.4)) }), y, u * V.s, 1, m > 0); q.restore(); } }); }
-      for (const a of T.arms) { if (!a[0] && a[2] > 13 || a[1]) o.push({ n: "gear1", flat: 1, x: a[0], y: a[1], u: .42, turn: calm ? 0 : -T.clk * a[3], sh: 12 }); o.push({ n: "hand", flat: 1, x: a[0], y: a[1], u: a[2] / 15.2, turn: T.clk * a[3] + a[4], sh: 6 }); }
+      for (const a of T.arms) { if (!a[0] && a[2] > 13 || a[1]) o.push({ n: "gear1", flat: 1, x: a[0], y: a[1], u: .56, turn: calm ? 0 : -T.clk * a[3], sh: 15 }); o.push({ n: "hand", flat: 1, x: a[0], y: a[1], u: a[2] / 15.2, turn: T.clk * a[3] + a[4], sh: 6 }); }
       T.pads.forEach((q, i) => { const on = i < T.lit, next = i === T.lit; o.push({ n: on ? "plate1" : "plate0", flat: 1, x: q[0], y: q[1] + .8, u: next && !calm ? 1 + Math.sin(clock * 4) * .05 : 1, sh: 17 }); });
       if (L.pads) for (const [x1, y1, x2] of L.doors) if (!T.rung || clock - (rung1[0] || -9) < .5) { const w = T.rung ? clock - rung1[0] : 0, al = 1 - w / .5; for (let x = Math.max(x1, -46) + 4; x < Math.min(x2, 46); x += 8) o.push({ n: "chain", flat: 1, x, y: y1 + 1 + w * 5, u: 1, al }); }
       if (L.gust && !calm) { const G = L.gust, t = T.clk / G[0], f = t - Math.floor(t), on = f < G[1], side = G[2] > 0 ? -1 : 1; o.push({ n: "feather", x: 0, y: -99, u: .01, draw: (q, V) => Art.soar(q, Object.assign({}, V, { s: V.s * 1.5 }), { x: side * 25 / 1.5, y: (-L.R + 7) / 1.5, z: 14, a: side < 0 ? 1.1 : -1.1, beat: on ? 2 : .4, t: clock * (on ? 2.2 : .8) }) }); }

@@ -75,7 +75,7 @@
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;
     } else {
-      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
+      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
       bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); place();
     }
@@ -194,7 +194,7 @@
   function chip() {
     const G = M.L.goal; $("tipb").hidden = !(G === "one" && fails[level] > 2 && !help);
     if (M.L.bag) { const e = $("mood"), k = M.L.bag[M.count % M.L.bag.length]; e.hidden = false; e.dataset.k = "bag"; e.textContent = tr("Сақа: {0}", tr(KIND[k][0]).toLowerCase()); return; }
-    if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
+    if (G === "gol") { $("mood").hidden = true; return; } if (ASK[G] || M.L.boss) { const e = $("mood"), k = G || "boss"; e.hidden = false; e.dataset.k = k; e.textContent = tr(k === "fold" && M.T.bones.some(b => b.white) ? "Волка не пускать" : ASK[k], 0, M.need, M.need - M.score[0]); return; }
     if (G) { const e = $("mood"); e.hidden = false; e.dataset.k = G; e.textContent = tr(G === "order" ? "По порядку: дальше {0}" : G === "white" ? "Белый остаётся в круге" : "Один бросок", M.score[0] + 1); return; }
     const e = $("mood"), k = M.ev || (M.L.side ? M.grip || "none" : ""), R = M.L.rule; e.hidden = !k && !R; if (R && (!k || R === "ret")) { e.hidden = false; e.dataset.k = R === "ret" ? "order" : R === "aq" ? "white" : "rule"; e.textContent = R === "ret" ? tr("Дальше {0}", M.next) : tr(RULE[R]); return; } if (!k) return; e.dataset.k = k; e.textContent = tr(k === "none" ? "Обычный бросок" : MOOD[k][0]);
   }
