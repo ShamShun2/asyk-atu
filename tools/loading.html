@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Асық ату: загрузка</title><meta name="robots" content="noindex"><body style="margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px">
+<script>
+// the loading screen by itself, stopped at given moments. loading.html?see=360x740@1.2:.3,360x740@1.9:.6,800x360@1:.8,360x740@live:no&lang=kk  (size @ second of the animation : how much of the page has come)
+(async () => {
+  const Q = new URLSearchParams(location.search), get = async f => (await fetch("../" + f + "?" + Date.now(), { cache: "no-store" })).text(), data = async f => { const b = await (await fetch("../" + f)).blob(); return new Promise(r => { const q = new FileReader(); q.onload = () => r(q.result); q.readAsDataURL(b); }); };
+  let css = await get("src/load.css"); for (const n of ["b1", "b2", "b3", "s", "ata"]) css = css.replace(`/*LD ${n}*/`, await data(`gfx/ld_${n}.webp`)); const html = await get("src/load.html");
+  for (const v of (Q.get("see") || "360x740@1:.4").split(",")) { const [, w, h, t, p] = /(\d+)x(\d+)@([^:]+):(.+)/.exec(v), f = document.createElement("iframe"); f.style.cssText = `width:${w}px;height:${h}px;border:0`;
+    f.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;min-width:0}${css}</style></head><body><script>Object.defineProperty(navigator,"language",{get:()=>"${Q.get("lang") || "ru"}"})<\/script>${html}<script>${p === "no" ? "LNO()" : `LP(${p})`};${t === "live" ? "" : `setTimeout(()=>document.getAnimations().forEach(a=>{if(!a.animationName)return;a.pause();a.currentTime=${+t * 1000}}),700)`}<\/script></body></html>`; document.body.append(f); }
+  setTimeout(() => { document.title = "DONE"; }, 1600);
+})();
+</script>
