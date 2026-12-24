@@ -8,20 +8,20 @@
     function stats() {
       const s = save.stat, m = cab ? cab.more : { throws: 0, out: 0, top: 0, alshy: 0, bots: 0 }, throws = s.throws + m.throws, out = s.out + m.out, top = Math.max(s.top, m.top), al = s.alshy + m.alshy, bots = s.bots + (m.bots || 0), run = streak(), won = save.stars.filter(x => x).length;
       const list = [tile(tr("{0} из {1}", total(), LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", won, LEVELS.length), "уровней")];
-      if (cab) list.push(tile(cab.duels ? tr("{0} из {1}", cab.wins, cab.duels) : "0", cab.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(cab.top, "побед подряд"), tile(cab.cups || 0, "турниров выиграно"), tile(RANKS[rank(cab.points)][1], tr("{0} сезона", points(cab.points || 0))), tile(bots, tr("{0} над ботами", plural(bots, "победа", "победы", "побед"))), tile(cab.dayTop, "рекорд уровня дня"), tile(Math.max(cab.trek || 0, (id.trek || {}).best || 0), "полей в походе, рекорд"), tile(cab.days, tr("{0} с уровнем дня", plural(cab.days, "день", "дня", "дней"))));
+      if (cab) list.push(tile(cab.duels ? tr("{0} из {1}", cab.wins, cab.duels) : "0", cab.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(prof ? prof.arcs : 0, "побед в аркадах"), tile(cab.top, "побед подряд"), tile(cab.cups || 0, "турниров выиграно"), tile(RANKS[rank(cab.points)][1], tr("{0} сезона", points(cab.points || 0))), tile(bots, tr("{0} над ботами", plural(bots, "победа", "победы", "побед"))), tile(cab.dayTop, "рекорд уровня дня"), tile(Math.max(cab.trek || 0, (id.trek || {}).best || 0), "полей в походе, рекорд"), tile(cab.days, tr("{0} с уровнем дня", plural(cab.days, "день", "дня", "дней"))));
       list.push(tile(run, tr("{0} подряд в игре", plural(run, "день", "дня", "дней"))), tile(save.run.top, "лучшая серия дней"), tile(throws, plural(throws, "бросок", "броска", "бросков")), tile(out, tr("{0} выбито", plural(out, "асык", "асыка", "асыков"))), tile(top, "лучший бросок"), tile(al, tr("{0} сақа лёг алшы", plural(al, "раз", "раза", "раз"))));
       return el("div", { cls: "st" }, ...list);
     }
     async function cabinet() {
-      card("Моя статистика", [stats(), el("p", { cls: "mid gap", text: "Загружаю дуэли и уровень дня…" })]); await flush(); const r = await call("cab", pack()); if ($("net").hidden || $("nt").textContent !== tr("Моя статистика")) return;
-      if (r.ok) { took(r.cab); room(); } else card("Моя статистика", [stats(), el("p", { cls: "mid gap", text: "Дуэли и уровень дня появятся, когда будет связь." }), act(soft("Обновить"), cabinet)]);
+      card("Мой профиль", [stats(), el("p", { cls: "mid gap", text: "Загружаю дуэли и уровень дня…" })]); await flush(); const [r, q] = await Promise.all([call("cab", pack()), call("prof", { me: brief() })]); if (q.ok) mineIs(q.prof); if ($("net").hidden || $("nt").textContent !== tr("Мой профиль")) return;
+      if (r.ok) { took(r.cab); room(); } else card("Мой профиль", [stats(), el("p", { cls: "mid gap", text: "Дуэли и уровень дня появятся, когда будет связь." }), act(soft("Обновить"), cabinet)]);
     }
     function room(note) {
-      const kids = [stats()]; if (note) kids.unshift(el("p", { cls: "mid", role: "status", text: note }));
+      const kids = [...mine4(), el("p", { cls: "gap" }), stats()]; if (note) kids.unshift(el("p", { cls: "mid", role: "status", text: note }));
       if (cab.email) kids.push(el("p", { cls: "or", text: tr("Личный кабинет: {0}. Звёзды, монеты и статистика сохраняются, на другом телефоне войдите с этой же почтой.", cab.email) }), el("div", { cls: "two" }, act(soft("Выйти"), async () => { const r = await call("out"); if (!r.ok) return oops(r.error); id.acc = false; took(r.cab); room("Вы вышли. Звёзды остались и на этом телефоне, и в кабинете, а монеты и коллекция ждут в кабинете."); }), soft("Удалить кабинет", () => { Snd.tap(); wipe(); })));
       else if (cab.mail) kids.push(el("p", { cls: "or", text: "Привяжите почту, и звёзды, монеты и статистика не пропадут при смене телефона. Играть можно и без неё." }), ...ask1());
       else kids.push(el("p", { cls: "or", text: "Пока прогресс привязан к этому телефону. Скоро здесь можно будет сохранить его по почте." }));
-      card("Моя статистика", kids);
+      card("Мой профиль", kids);
     }
     function ask1() {
       const i = el("input", { id: "nmail", type: "email", maxlength: "100", placeholder: "Ваша почта", autocomplete: "email", autocapitalize: "none", spellcheck: "false", "aria-label": "Ваша почта" }); i.value = id.mail || "";

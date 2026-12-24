@@ -7,6 +7,7 @@
   const A = typeof module !== "undefined" ? require("../src/engine.js").Asyk : root.Asyk;
   const Q = typeof module !== "undefined" ? require("../src/arcade.js").Arcade : root.Arcade;      // «Аркады»
   const Team = typeof module !== "undefined" ? require("./team.js") : root.AsykTeam;      // two on two
+  const Social = typeof module !== "undefined" ? require("./social.js") : root.AsykSocial;      // profiles and friends
   const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", TRIES = 3, SEATS = 30, TABLES = 5, PAIR = 5, ENOUGH = 6, THINK = 15000, DAY = 864e5, SHOTS = 80, BAG = 20, LOW = 5, STAKES = [3, 5, 10], POTS = 10, AWAY = 3e5, IDLE = 9e4, HERE = 15000;      // PAIR: counted hard duels a day for the same two; ENOUGH: throws before a walk-out counts
   const ok = json => ({ status: 200, json: Object.assign({ ok: true }, json) }), err = (error, status = 200) => ({ status, json: { ok: false, error } });
   const code = () => Array.from({ length: 5 }, () => ALPH[Math.floor(Math.random() * ALPH.length)]).join("");
@@ -31,7 +32,7 @@
   const NICK = ["Бүркіт", "Тұлпар", "Барыс", "Қыран", "Арлан", "Сұңқар", "Құлан", "Марал", "Аққу", "Лашын", "Қарлығаш", "Арқар"], KIND_EMO = [0, 1, 2, 3, 11], nick = (n, not) => { let x; do x = NICK[n(NICK.length)]; while (not && not.startsWith(x)); return x + " " + (10 + n(90)); };
   function view(row, own, now) {
     if (row.state.t) return Team.view(row, own, now); const s = row.state, me = s.p.findIndex(p => own(p.pid));
-    return { code: row.code, v: row.version, now, me, arena: s.arena, game: s.game || "", phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, open: !!s.open, idle: s.open && s.phase === "play" && s.game !== "eki" ? IDLE - (now - s.at) : null, emo: [0, 1].map(k => { const x = (row.seen || {})["e" + k] || 0; return now - Math.floor(x / 100) < 12000 ? x : 0; }), want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? (s.open ? IDLE : AWAY) - gone(row, me, now) : null, cup: s.cup || null,
+    return { code: row.code, v: row.version, now, me, arena: s.arena, game: s.game || "", phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, open: !!s.open, pal: s.open && me >= 0 ? s.pal ? [s.pal[me], s.pal[1 - me]] : [0, 0] : null, idle: s.open && s.phase === "play" && s.game !== "eki" ? IDLE - (now - s.at) : null, emo: [0, 1].map(k => { const x = (row.seen || {})["e" + k] || 0; return now - Math.floor(x / 100) < 12000 ? x : 0; }), want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? (s.open ? IDLE : AWAY) - gone(row, me, now) : null, cup: s.cup || null,
       p: s.p.map(p => ({ name: p.name, pts: p.pts, dye: p.dye || "", fx: p.fx || {}, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
   }
   /* a game for asyks: how long everybody has been waiting for the friend who must throw and is not here. After five minutes the stake is lost.
@@ -51,6 +52,8 @@
     /* the animations a player has switched on, seen by the friend too: only those that are really theirs */
     const looks = async () => { if (!b.fx || !Object.keys(A.wear(b.fx)).length) return {}; const w = await store.wallet(pid); return A.wear(b.fx, w ? w.owned : []); };
     const today = day(now), seat = async () => { const [r, fx] = await Promise.all([store.season(month(today), pid), looks()]); return { pid, name: clean(b.name), pts: r ? r.points : 0, dye: dye(b.dye), fx }; };
+
+    if (Social.ACTS.includes(a)) return await Social.handle({ a, b, store, now, pid, own, ok, err, clean, dye, month: month(today) });
 
     /* ---- coins: only for games that were repeated here throw by throw ---- */
     const earn = async (who, d, tag, t) => { const add = {}, need = {}; for (const q of A.quests(d)) { need[q.id] = q.n; add[q.id] = Math.min(999, t[q.id] | 0); } return await store.quest(d, who, tag, add, need, A.COIN); };
@@ -176,7 +179,7 @@
       if (mine && mine.state.p.some(p => own(p.pid)) && (!mine.state.open || mine.state.phase !== "wait")) return ok({ view: view(mine, own, now) });      // somebody has come already
       let w = mine && mine.state.open && mine.state.phase === "wait" && own(mine.state.p[0].pid) ? mine : null;
       for (const c of await store.open(game || "duel", now - HERE)) {
-        if (w && (c.code === w.code || c.at > w.state.at || c.at === w.state.at && c.code > w.code)) continue; const row = await store.room(c.code), s = row && row.state; if (!s || s.phase !== "wait" || !s.open || own(s.p[0].pid) || now - ((row.seen || {})[s.p[0].pid] || 0) > HERE) continue;
+        if (w && (c.code === w.code || c.at > w.state.at || c.at === w.state.at && c.code > w.code)) continue; const row = await store.room(c.code), s = row && row.state; if (!s || s.phase !== "wait" || !s.open || own(s.p[0].pid) || now - ((row.seen || {})[s.p[0].pid] || 0) > HERE || await store.blocked(pid, s.p[0].pid)) continue;
         if (s.arena === "live" && !b.lv) continue; if (w) { w.state.phase = "left"; w.state.left = 0; if (!await store.roomSet(w.code, w.state, w.version, w.seen)) return ok({ view: view(await store.room(w.code), own, now) }); w = null; }      // first out of the own room, or somebody could be left there alone
         s.p.push(await sit(s.p[0].name)); deal(s, now); const seen = Object.assign({}, row.seen, { [pid]: now }); if (!await store.roomSet(c.code, s, row.version, seen)) continue;
         await store.notify(c.code, row.version + 1); return ok({ view: view({ code: c.code, state: s, version: row.version + 1, seen }, own, now) });
@@ -256,7 +259,7 @@
           if (pay) { const [w, l] = await Promise.all(pay.map(async i => await store.who(s.p[i].pid) || s.p[i].pid)); await store.stake(w, l, s.pot, today, POTS); }
           if (s.cup && (s.phase === "over" || s.phase === "left")) await settle(s.cup, now);
           if (end) {
-            const [w, l] = await Promise.all(end.map(async i => await store.who(s.p[i].pid) || s.p[i].pid)); if (w !== l) { await store.duel(w, l); if (s.hard && real(s) >= ENOUGH) await store.rate(month(today), today, w, l, s.p[end[0]].name, s.p[end[1]].name, `${c}-${s.round}`, PAIR); }
+            const [w, l] = await Promise.all(end.map(async i => await store.who(s.p[i].pid) || s.p[i].pid)); if (w !== l) { await store.duel(w, l); await store.palWon(w, l); if (s.game) { await Social.ensure(store, w); await store.arc(w); } if (s.hard && real(s) >= ENOUGH) await store.rate(month(today), today, w, l, s.p[end[0]].name, s.p[end[1]].name, `${c}-${s.round}`, PAIR); }
           }
           await store.notify(c, row.version + 1); return ok({ view: view({ code: c, state: s, version: row.version + 1, seen }, own, now) });
         }
@@ -268,8 +271,9 @@
     const mine = async () => {
       const list = await store.tables(pid), pids = [...new Set(list.flatMap(t => t.members.map(m => m.pid)).concat(pid))], [runs, far] = await Promise.all([store.runs([today, day(now, 1)], pids), store.treks(pids)]);
       const score = (p, d) => runs.find(r => r.pid === p && r.day === d), my = score(pid, today);
-      const rows = (t, d) => t.members.map(m => { const r = score(m.pid, d); return { name: m.name, me: m.pid === pid, best: r ? r.best : null, tries: r ? r.tries : 0 }; }).sort((x, y) => (y.best == null ? -1 : y.best) - (x.best == null ? -1 : x.best) || x.name.localeCompare(y.name));
-      const march = t => t.members.map(m => { const r = far.find(q => q.pid === m.pid); return { name: m.name, me: m.pid === pid, best: r && r.best ? r.best : null, pts: r ? r.best_pts : 0 }; }).sort((x, y) => (y.best || 0) - (x.best || 0) || y.pts - x.pts || x.name.localeCompare(y.name));
+      const at = (t, m) => t.members.map(q => q.pid).sort().indexOf(m.pid);      // the place by which a profile can be asked for
+      const rows = (t, d) => t.members.map(m => { const r = score(m.pid, d); return { i: at(t, m), name: m.name, me: m.pid === pid, best: r ? r.best : null, tries: r ? r.tries : 0 }; }).sort((x, y) => (y.best == null ? -1 : y.best) - (x.best == null ? -1 : x.best) || x.name.localeCompare(y.name));
+      const march = t => t.members.map(m => { const r = far.find(q => q.pid === m.pid); return { i: at(t, m), name: m.name, me: m.pid === pid, best: r && r.best ? r.best : null, pts: r ? r.best_pts : 0 }; }).sort((x, y) => (y.best || 0) - (x.best || 0) || y.pts - x.pts || x.name.localeCompare(y.name));
       return { pid, day: today, tries: my ? my.tries : 0, max: TRIES, best: my ? my.best : null, tables: list.map(t => ({ code: t.code, today: rows(t, today), before: rows(t, day(now, 1)), trek: march(t) })) };
     };
     if (a === "me") { if (b.name != null) await store.name(pid, clean(b.name)); return ok({ me: await mine() }); }
@@ -337,7 +341,7 @@
       const [who, old] = await store.link(raw, row.mail, TRIES); await keep(who, old); return ok({ cab: await cabinet(who) });
     }
     if (a === "out") { await store.unlink(raw); return ok({ cab: await cabinet(raw) }); }
-    if (a === "wipe") { if (pid !== raw) await store.wipe(pid); return ok({ cab: await cabinet(raw) }); }
+    if (a === "wipe") { if (pid !== raw) { await store.wipe(pid); await store.socialWipe(pid); } return ok({ cab: await cabinet(raw) }); }
     return err("Неизвестное действие", 400);
   }
   const api = { handle, day, clean, address };

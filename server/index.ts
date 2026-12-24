@@ -60,7 +60,27 @@ const store = {
   digits() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0"); },
   async codeSet(raw: string, mail: string, hash: string, until: number) { must(await db.from("asyk_codes").upsert({ raw, mail, hash, tries: 0, until: new Date(until).toISOString() })); },
   async codeTry(raw: string, _now: number) { return must(await db.rpc("asyk_code_try", { r: raw }))[0] ?? null; },
-  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; return [r.who, r.old]; },
+  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; must(await db.rpc("asyk_social_link", { r: raw, p: r.who })); return [r.who, r.old]; },
+  // profiles and friends (social.sql)
+  async prof(pid: string) { return must(await db.from("asyk_profiles").select("*").eq("pid", pid).maybeSingle()); },
+  async profBy(code: string) { return must(await db.from("asyk_profiles").select("*").eq("code", code).maybeSingle()); },
+  async profs(pids: string[]) { return must(await db.from("asyk_profiles").select("*").in("pid", pids)); },
+  async profNew(pid: string, code: string, name: string) { return !(await db.from("asyk_profiles").insert({ pid, code, name })).error; },
+  async profSet(pid: string, q: any) { must(await db.from("asyk_profiles").update(q).eq("pid", pid)); },
+  async pals(pid: string) { return must(await db.from("asyk_friends").select("id,a,b,state,na,nb,wa,wb,at").or(`a.eq.${pid},b.eq.${pid}`).order("id").limit(400)); },      // pid is made here, never sent by a phone
+  async palAsk(x: string, y: string, nx: string | null, ny: string | null, lim: number, top: number) { return must(await db.rpc("asyk_pal_ask", { x, y, nx, ny, lim, top })); },
+  async palSet(id: number, state: string) { must(await db.from("asyk_friends").update({ state, at: new Date().toISOString() }).eq("id", id)); },
+  async palDel(id: number) { must(await db.from("asyk_friends").delete().eq("id", id)); },
+  async palWon(w: string, l: string) { const r = await db.rpc("asyk_pal_won", { w, l }); if (r.error) console.error("asyk pal", r.error.code); },
+  async arc(p: string) { const r = await db.rpc("asyk_arc", { p }); if (r.error) console.error("asyk arc", r.error.code); },
+  async blocked(x: string, y: string) { return must(await db.from("asyk_blocks").select("id").or(`and(who.eq.${x},whom.eq.${y}),and(who.eq.${y},whom.eq.${x})`).limit(1)).length > 0; },
+  async blocks(pid: string) { return must(await db.from("asyk_blocks").select("id,name").eq("who", pid).order("id", { ascending: false })); },
+  async blockAdd(x: string, y: string, n: string) { must(await db.rpc("asyk_block", { x, y, n })); },
+  async blockDel(who: string, id: number) { if (Number.isInteger(id)) must(await db.from("asyk_blocks").delete().eq("id", id).eq("who", who)); },
+  async calls(dst: string) { return must(await db.from("asyk_calls").select("id,src,kind,code,at").eq("dst", dst).order("at", { ascending: false }).limit(10)); },
+  async callPut(src: string, dst: string, kind: string, code: string, at: string) { must(await db.from("asyk_calls").upsert({ src, dst, kind, code, at }, { onConflict: "src,dst" })); },
+  async callDel(dst: string, id: number) { if (Number.isInteger(id)) must(await db.from("asyk_calls").delete().eq("id", id).eq("dst", dst)); },
+  async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); },
   async unlink(raw: string) { must(await db.from("asyk_devices").delete().eq("raw", raw)); },
   async wipe(pid: string) { must(await db.rpc("asyk_wipe", { p: pid })); },
   async send(to: string, code: string, lang: string) {
@@ -75,6 +95,7 @@ const store = {
   },
   async hash(s: string) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""); },
   async cleanup(now: number) { later((async () => {      // old rooms go away while somebody makes a new one
+    await db.from("asyk_calls").delete().lt("at", new Date(now - 2 * 864e5).toISOString());
     await db.from("asyk_rooms").delete().lt("updated_at", new Date(now - 2 * 864e5).toISOString());
     await db.from("asyk_runs").delete().lt("day", new Date(now - 30 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_pairs").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
