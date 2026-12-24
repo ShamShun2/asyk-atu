@@ -707,5 +707,5 @@
   const BOX = { cost: 60, back: 20, items: { jusan: [12, 0], tobylgy: [12, 0], shyrganaq: [12, 0], boztorgai: [12, 0], kokjiek: [12, 0], muztau: [7, 1], qyzgaldaq: [7, 1], naizagai: [7, 1], tolqyn: [7, 1], jalyn: [5, 2], samuryq: [5, 2], altynadam: [2, 3] } };
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

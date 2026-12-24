@@ -1,0 +1,23 @@
+// the arcades over the network on the server's rules with the store in memory. usage: node arcade-test.js
+const S = require("../server/asyk.js"), Q = require("../src/arcade.js").Arcade, assert = require("assert"), st = require("../server/memory.js")(), crypto = require("crypto"); let now = Date.parse("2026-12-24T08:00:00Z");
+const key = n => ("arc" + n).padEnd(24, "x"), pid = n => crypto.createHash("sha256").update("asyk:" + key(n)).digest("hex").slice(0, 16), call = async (n, a, o) => (await S.handle(Object.assign({ key: key(n), a }, o), st, now, "1.1.1.1")).json, ok = async (n, a, o) => { const r = await call(n, a, o); assert(r.ok, a + ": " + r.error); return r; };
+const idea = (G, n) => { let b = null; for (let i = 0; i < n; i++) { const a = G.idea(Math.random); if (!b || a.v > b.v) b = a; } return b; };
+(async () => {
+  for (const game of ["kokpar", "qamal"]) {
+    const c = (await ok("a", "create", { name: "А", arena: "felt", game, stake: 5, kn: 1 })).view; assert.equal(c.game, game); assert(/обновилась/i.test((await call("b", "join", { code: c.code, name: "Б", kn: 1 })).error), "an old page"); let r = await call("b", "join", { code: c.code, name: "Б", arc: 1, kn: 1 }); assert.equal(r.stake, 5); let v = (await ok("b", "join", { code: c.code, name: "Б", arc: 1, kn: 1, stake: 5 })).view, n = 0, draws = 0; assert.equal(v.phase, "play"); assert.equal(v.pot, 5);
+    for (let game1 = 0; game1 < 3; game1++) {
+      const G = Q.match(game, v.first); while (v.phase === "play") { const w = v.m.turn, a = idea(G, w ? 3 : 20), q = game === "kokpar" ? { b: G.W.B.indexOf(a.b) % 3, ang: a.ang, pow: a.pow } : { x: a.x, ang: a.ang, pow: a.pow }, who = "ab"[w]; if (!n) { assert(!(await call("ab"[1 - w], "shot", { code: c.code, round: v.round, n: 0, shot: q })).ok, "not my turn"); assert(!(await call(who, "shot", { code: c.code, round: v.round, n: 0, shot: { b: 7, x: 90, ang: 0, pow: 1 } })).ok); } G.play(q); v = (await ok(who, "shot", { code: c.code, round: v.round, n: v.shots.length, shot: q })).view; n++; assert.deepEqual(v.m, JSON.parse(JSON.stringify(G.dump())), "the phone and the server agree"); }
+      const o = v.m.over; if (o === "draw") draws++; const bags = ["a", "b"].map(k => (st.W[pid(k)] || { bag: 20 }).bag); console.log(game, o, v.m.score, "throws", v.shots.length, "wins", v.wins, "bags", bags); assert.equal(v.wins[0] + v.wins[1], game1 + 1 - draws); await ok("a", "again", { code: c.code, arena: "felt" }); v = (await ok("b", "again", { code: c.code, arena: "felt" })).view; assert.equal(v.phase, "play"); assert.equal(v.shots.length, 0);
+    }
+    await ok("a", "leave", { code: c.code });
+  }
+  st.W[pid("b")].bag = 20;
+  // both throw at once
+  const c = (await ok("a", "create", { name: "А", arena: "felt", game: "eki", stake: 3, kn: 1 })).view, code = c.code; let v = (await ok("b", "join", { code, name: "Б", arc: 1, kn: 1, stake: 3 })).view; assert.equal(v.m.t0, 0); await ok("a", "go", { code, round: 1 }); v = (await ok("b", "go", { code, round: 1 })).view; const t0 = v.m.t0; assert.equal(t0, now + 3600);
+  assert(!(await call("a", "shot", { code, round: 1, shot: { n: 5000, x: 0, ang: 0, pow: 1 } })).ok, "from the future"); const D = new Q.Duet(), rnd = Math.random; let sent = 0;
+  for (let k = 0; k < 14400; k += 24) { now = t0 + k / .24; D.to(k, () => {}); for (const p of [0, 1]) if (D.G.ready(p) && rnd() < (p ? .12 : .3)) { const a = D.G.idea(p, rnd); if (!a) continue; const q = { n: k + 24, x: a.x, ang: a.ang, pow: a.pow }; if (D.log.some(z => z.w === p && Math.abs(z.n - q.n) < 60)) continue; await ok("ab"[p], "shot", { code, round: 1, shot: q }); D.add(Object.assign({ w: p }, q)); sent++; } }
+  D.to(15000, () => {}); v = (await ok("a", "late", { code, round: 1 })).view; assert.equal(v.phase, "play", "too early"); now = t0 + 62600; const T = Date.now(); v = (await ok("a", "late", { code, round: 1 })).view; assert.equal(v.phase, "over"); assert.deepEqual(v.m.score, D.G.score); console.log("eki", v.m.over, v.m.score, "throws", sent, "the server counts in", Date.now() - T, "ms"); assert((await ok("b", "state", { code })).view.phase === "over");
+  // the same log in another order of arrival, with throws that come late, ends the same
+  for (let g = 0; g < 4; g++) { const E = new Q.Duet(), L = D.log.slice(); let n = 0; while (n < 14400) { n += 24; E.to(n, () => {}); for (const q of L.filter(q => q.n < n - Math.random() * 300 || q.n < n - 300)) { E.add(q); L.splice(L.indexOf(q), 1); } } E.to(14400, () => {}); L.forEach(q => E.add(q)); E.to(15000, () => {}); assert.deepEqual(E.G.score, D.G.score); }
+  console.log("ALL OK"); process.exit(0);
+})().catch(e => { console.log("FAIL", e.stack); process.exit(1); });

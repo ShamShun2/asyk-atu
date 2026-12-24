@@ -5,6 +5,7 @@
 (function (root) {
   "use strict";
   const A = typeof module !== "undefined" ? require("../src/engine.js").Asyk : root.Asyk;
+  const Q = typeof module !== "undefined" ? require("../src/arcade.js").Arcade : root.Arcade;      // «Аркады»
   const ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", TRIES = 3, SEATS = 30, TABLES = 5, PAIR = 5, ENOUGH = 6, THINK = 15000, DAY = 864e5, SHOTS = 80, BAG = 20, LOW = 5, STAKES = [3, 5, 10], POTS = 10, AWAY = 3e5;      // PAIR: counted hard duels a day for the same two; ENOUGH: throws before a walk-out counts
   const ok = json => ({ status: 200, json: Object.assign({ ok: true }, json) }), err = (error, status = 200) => ({ status, json: { ok: false, error } });
   const code = () => Array.from({ length: 5 }, () => ALPH[Math.floor(Math.random() * ALPH.length)]).join("");
@@ -23,24 +24,24 @@
 
   const kind = k => typeof k === "string" && Object.prototype.hasOwnProperty.call(A.KINDS, k), field = k => typeof k === "string" && Object.prototype.hasOwnProperty.call(A.ARENAS, k);
   const dye = d => typeof d === "string" && /^[a-z]{1,10}$/.test(d) ? d : "";      // how a player's сақа looks: only a name, each page paints what it knows
-  const rules = (arena, hard, mix) => mix ? A.mixed(arena, hard) : hard ? A.hard(arena) : A.ARENAS[arena], fresh = s => new A.Match(rules(s.arena, s.hard, s.mix));      // mix: a duel with events; fair: the one who throws second has a last answering turn, only when both pages know it
+  const rules = (arena, hard, mix) => mix ? A.mixed(arena, hard) : hard ? A.hard(arena) : A.ARENAS[arena], fresh = s => s.game ? Q.match(s.game, s.first) : new A.Match(rules(s.arena, s.hard, s.mix));      // mix: a duel with events; fair: the one who throws second has a last answering turn, only when both pages know it
   const POOR = "В вашем мешочке меньше асыков, чем ставка", OLD = "Игра обновилась. Обновите страницу и зайдите ещё раз";
   function view(row, own, now) {
     const s = row.state, me = s.p.findIndex(p => own(p.pid));
-    return { code: row.code, v: row.version, me, arena: s.arena, phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, emo: [0, 1].map(k => { const x = (row.seen || {})["e" + k] || 0; return now - Math.floor(x / 100) < 12000 ? x : 0; }), want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? AWAY - gone(row, me, now) : null, cup: s.cup || null,
+    return { code: row.code, v: row.version, now, me, arena: s.arena, game: s.game || "", phase: s.phase, round: s.round, first: s.first, wins: s.wins, m: s.m, shots: s.shots, left: s.left, hard: !!s.hard, mix: !!s.mix, wait: s.until ? s.until - now : null, gone: !!s.gone, stake: s.stake || 0, pot: s.pot || 0, many: !!s.many, emo: [0, 1].map(k => { const x = (row.seen || {})["e" + k] || 0; return now - Math.floor(x / 100) < 12000 ? x : 0; }), want: me >= 0 && s.want ? [s.want[me], s.want[1 - me]] : null, kn: !!s.kn, away: me >= 0 && gone(row, me, now) > 45000 ? AWAY - gone(row, me, now) : null, cup: s.cup || null,
       p: s.p.map(p => ({ name: p.name, pts: p.pts, dye: p.dye || "", fx: p.fx || {}, on: own(p.pid) || now - ((row.seen || {})[p.pid] || 0) < 45000 })) };
   }
   /* a game for asyks: how long everybody has been waiting for the friend who must throw and is not here. After five minutes the stake is lost.
      A hard duel has its own clock for that */
-  const gone = (row, me, now) => { const s = row.state; return s.pot && !s.hard && s.phase === "play" && s.shots.length && s.m.turn !== me ? now - Math.max(s.at || 0, (row.seen || {})[s.p[1 - me].pid] || 0) : 0; };
-  function deal(s, now) { const M = fresh(s); M.turn = s.first; M.fair = !!s.fair; M.seed = s.hard || s.mix || M.L.wind ? Math.floor(Math.random() * 2e9) : 0; s.m = M.dump(); s.shots = []; s.phase = "play"; s.round++; s.gone = false; s.at = now; s.q = [A.tally(), A.tally()]; s.until = s.hard ? now + THINK + 6000 : null; }
+  const gone = (row, me, now) => { const s = row.state; return s.pot && !s.hard && s.game !== "eki" && s.phase === "play" && s.shots.length && s.m.turn !== me ? now - Math.max(s.at || 0, (row.seen || {})[s.p[1 - me].pid] || 0) : 0; };
+  function deal(s, now) { const M = s.game === "eki" ? { dump: () => ({ t0: 0, go: [0, 0], score: [0, 0], over: null }) } : fresh(s); if (!s.game) { M.turn = s.first; M.fair = !!s.fair; M.seed = s.hard || s.mix || M.L.wind ? Math.floor(Math.random() * 2e9) : 0; } s.m = M.dump(); s.shots = []; s.phase = "play"; s.round++; s.gone = false; s.at = now; s.q = [A.tally(), A.tally()]; s.until = s.hard ? now + THINK + 6000 : null; }
   const real = s => s.shots.filter(q => !q.late).length, month = d => d.slice(0, 7), before = m => { const [y, k] = m.split("-").map(Number); return k > 1 ? `${y}-${String(k - 1).padStart(2, "0")}` : `${y - 1}-12`; };
 
   function late(s, now) { const M = fresh(s).load(s.m), w = M.turn; M.pass(); s.shots.push({ w, late: 1 }); s.m = M.dump(); s.until = now + THINK + 2500; }
 
   async function handle(b, store, now = Date.now(), ip = "") {
     if (!b || typeof b !== "object" || typeof b.key !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(b.key)) return err("Нет ключа игрока", 400);
-    const at = ["state", "shot", "late", "emo"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
+    const at = ["state", "shot", "late", "emo", "go"].includes(b.a) && isCode(b.code) ? store.room(b.code) : null; if (at) at.catch(() => {});      // asked at the same time as the player, half the waiting
     const raw = (await store.hash("asyk:" + b.key)).slice(0, 16), pid = await store.who(raw) || raw, own = p => p === pid || p === raw, a = b.a;
 
     /* the animations a player has switched on, seen by the friend too: only those that are really theirs */
@@ -148,9 +149,9 @@
 
     /* ---- duel ---- */
     if (a === "create") {
-      if (!field(b.arena)) return err("Нет такой арены"); const stake = STAKES.includes(b.stake) ? b.stake : 0; if (stake && await bagOf(pid) < stake) return err(POOR); await store.cleanup(now);
+      if (!field(b.arena)) return err("Нет такой арены"); const game = Q.NETS.includes(b.game) ? b.game : ""; if (b.game && !game) return err("Такой аркады нет"); const stake = STAKES.includes(b.stake) ? b.stake : 0; if (stake && await bagOf(pid) < stake) return err(POOR); await store.cleanup(now);
       for (let i = 0; i < 6; i++) {
-        const c = code(), s = { arena: b.arena, hard: !!b.hard, mix: !!b.mix, fair: !!b.fair, kn: !!b.kn, lv: !!b.lv, stake, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await seat()] };
+        const c = code(), s = { arena: b.arena, game, hard: !game && !!b.hard, mix: !game && !!b.mix, fair: !!b.fair, kn: !!b.kn, lv: !!b.lv, stake, phase: "wait", round: 0, first: Math.random() < .5 ? 0 : 1, wins: [0, 0], m: null, shots: [], p: [await seat()] };
         if (await store.roomNew(c, s, { [pid]: now })) return ok({ view: view({ code: c, state: s, version: 0, seen: { [pid]: now } }, own, now) });
       }
       return err("Не получилось создать игру, попробуйте ещё раз", 500);
@@ -161,28 +162,35 @@
       if (me < 0) return err("Вы не в этой игре"); if (!Number.isInteger(b.e) || b.e < 0 || b.e > 49 || s.phase !== "play" && s.phase !== "over") return err("Сейчас нельзя", 400);
       if (now - Math.floor(((row.seen || {})["e" + me] || 0) / 100) < 2000) return ok({ x: 0 }); const x = now * 100 + b.e; await store.seen(c, "e" + me, x); await store.notify(c, row.version, { w: me, x }); return ok({ x });
     }
-    if (["join", "state", "shot", "late", "again", "leave"].includes(a)) {
+    if (["join", "state", "shot", "late", "again", "leave", "go"].includes(a)) {
       const c = String(b.code || "").toUpperCase(); if (!isCode(c)) return err("Код состоит из 5 букв и цифр");
       for (let n = 0; n < 5; n++) {
         const row = at && !n ? await at : await store.room(c); if (!row) return err("Игра с таким кодом не найдена", 404);
-        const s = row.state, me = s.p.findIndex(p => own(p.pid)), sid = me < 0 ? pid : s.p[me].pid; let end = null, pay = null;
-        if (a === "state") { if (me < 0) return err("Вы не в этой игре"); if (gone(row, me, now) > AWAY) { s.wins[me]++; s.left = 1 - me; s.phase = "left"; s.gone = true; pay = [me, 1 - me]; } else { if (now - ((row.seen || {})[sid] || 0) > 8000) { await store.seen(c, sid, now); (row.seen = row.seen || {})[sid] = now; } return ok({ view: view(row, own, now) }); } }
-        if (a === "join") {
+        const s = row.state, me = s.p.findIndex(p => own(p.pid)), sid = me < 0 ? pid : s.p[me].pid; let end = null, pay = null, fin = false;
+        if (me >= 0 && s.game === "eki" && s.phase === "play" && s.m.t0 && a !== "leave" && now > s.m.t0 + 62500) { Object.assign(s.m, Q.sum(s.shots)); fin = true; }      // both throw at once for a minute, then the server plays it all again and counts
+        if (fin); else if (a === "state") { if (me < 0) return err("Вы не в этой игре"); if (gone(row, me, now) > AWAY) { s.wins[me]++; s.left = 1 - me; s.phase = "left"; s.gone = true; pay = [me, 1 - me]; } else { if (now - ((row.seen || {})[sid] || 0) > 8000) { await store.seen(c, sid, now); (row.seen = row.seen || {})[sid] = now; } return ok({ view: view(row, own, now) }); } }
+        if (fin); else if (a === "join") {
           if (me >= 0 && s.cup && s.phase === "wait" && s.p.length > 1) {      // a hard match of a tournament begins when both are here
             s.here = s.here || [0, 0]; const met = s.here[1 - me] && now - ((row.seen || {})[s.p[1 - me].pid] || 0) < 45000; if (s.here[me] && !met) { await store.seen(c, sid, now); return ok({ view: view(row, own, now) }); }
             s.here[me] = 1; if (met) deal(s, now);
           } else if (me >= 0) return ok({ view: view(row, own, now) });
           else if (s.p.length > 1) return err("В этой игре уже двое");
-          else if (s.mix && !b.ev || s.stake && !b.kn || s.arena === "live" && !b.lv) return err(OLD);      // a page opened before the update doesn't know the events
+          else if (s.mix && !b.ev || s.stake && !b.kn || s.arena === "live" && !b.lv || s.game && !b.arc) return err(OLD);      // a page opened before the update doesn't know the events
           else if (s.hard && !b.hard || s.stake && b.stake !== s.stake) return { status: 200, json: { ok: false, hard: !!s.hard, stake: s.stake || 0, error: "Это сложная дуэль. Обновите страницу, чтобы сыграть" } };      // it goes into the open table, or asyks are at stake: the friend agrees first
           else if (s.stake && await bagOf(pid) < s.stake) return err(POOR);
           else { s.p.push(await seat()); s.fair = !!s.fair && !!b.fair; s.kn = !!s.kn && !!b.kn; s.lv = !!s.lv && !!b.lv; await bet(s); deal(s, now); row.seen = Object.assign({}, row.seen, { [pid]: now }); }
-        } else {
+        } else if (a !== "state") {
           if (me < 0) return err("Вы не в этой игре"); if (b.fair) (s.know = s.know || [0, 0])[me] = 1;      // a room older than the answering turn: from the next game on, once both pages know it
-          if (a === "shot") {
+          if (a === "go") {                               // Екі жақ begins when both phones say they are looking
+            if (s.game !== "eki" || s.phase !== "play" || b.round !== s.round || s.m.go[me]) return ok({ view: view(row, own, now) }); s.m.go[me] = 1; if (s.m.go[1 - me]) { s.m.t0 = now + 3600; s.at = now; }
+          } else if (a === "shot" && s.game === "eki") {
+            const q = Q.good("eki", b.shot), t = (now - s.m.t0) * .24; if (b.round !== s.round || s.phase !== "play" || !s.m.t0) return ok({ view: view(row, own, now) }); if (!q) return err("Неверный бросок", 400); if (q.n > t + 120 || q.n < t - 600) return err("Бросок опоздал");
+            if (s.shots.length > 160 || s.shots.some(z => z.w === me && Math.abs(z.n - q.n) < 60)) return ok({ view: view(row, own, now) }); s.shots.push(Object.assign({ w: me }, q)); s.at = now;
+          } else if (a === "shot") {
             if (b.round !== s.round || b.n < s.shots.length) return ok({ view: view(row, own, now) });       // sent twice, already counted
             if (s.phase !== "play" || s.m.turn !== me || b.n !== s.shots.length) return err("Сейчас не ваш ход");
             if (s.hard && now > s.until + 2500) late(s, now);
+            else if (s.game) { const q = Q.good(s.game, b.shot); if (!q) return err("Неверный бросок", 400); if (b.dye) s.p[me].dye = dye(b.dye); const M = fresh(s).load(s.m); M.play(q); s.shots.push(Object.assign({ w: me }, q)); s.m = M.dump(); s.at = now; }
             else if (!goodShot(b.shot)) return err("Неверный бросок", 400);
             else { const q = { x: b.shot.x, ang: b.shot.ang, pow: b.shot.pow, clk: b.shot.clk, cur: b.shot.cur || 0, lob: b.shot.lob ? 1 : 0 }; if (b.dye) s.p[me].dye = dye(b.dye); if (s.kn && kind(b.kind)) (s.m.kinds = s.m.kinds || ["usual", "usual"])[me] = b.kind; const M = fresh(s).load(s.m); const r = M.play(q); if (s.q) A.count(s.q[me], r); s.shots.push(Object.assign({ w: me }, q, s.kn ? { k: M.kinds[me] } : {})); s.m = M.dump(); s.at = now; if (s.hard) s.until = now + THINK + Math.round(M.T.n / 240 * 1000) + 3500; }      // the friend first sees the throw
           } else if (a === "late") {                      // the clock ran out: own phone says so at once, the friend's may two seconds later
@@ -194,8 +202,9 @@
             if (!s.stake || s.want[1 - me]) { s.want = null; s.first = 1 - s.first; if (s.know && s.know[0] && s.know[1]) s.fair = true; await bet(s); deal(s, now); }
           } else if (a === "leave") {
             if (s.hard && s.phase === "play" && real(s) >= ENOUGH) { s.wins[1 - me]++; end = [1 - me, me]; s.gone = true; } if (s.pot && s.phase === "play" && real(s)) { if (!s.gone) s.wins[1 - me]++; s.gone = true; pay = [1 - me, me]; } s.left = me; s.phase = "left"; }
-          if ((a === "shot" || a === "late") && s.m.over) { const w = s.m.over === "win" ? 0 : 1; s.phase = "over"; s.until = null; s.wins[w]++; end = [w, 1 - w]; if (s.pot) pay = end; }
-        }
+          }
+          if ((a === "shot" || a === "late" || fin) && s.m.over === "draw") { s.phase = "over"; s.until = null; }      // only an arcade can end so: nobody wins, everybody keeps their asyks
+          else if ((a === "shot" || a === "late" || fin) && s.m.over) { const w = s.m.over === "win" ? 0 : 1; s.phase = "over"; s.until = null; s.wins[w]++; end = [w, 1 - w]; if (s.pot) pay = end; }
         const seen = Object.assign({}, row.seen, { [sid]: now });
         if (await store.roomSet(c, s, row.version, seen)) {
           if (end && s.q) for (const i of end) { const q = s.q[i]; await earn(await store.who(s.p[i].pid) || s.p[i].pid, today, `${c}-${s.round}`, Object.assign({}, q, { duel: 1, win: i === end[0] ? 1 : 0 })); }
