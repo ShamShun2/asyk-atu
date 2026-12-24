@@ -20,7 +20,7 @@
     const share4 = () => invite(link("p", prof.code), "Это мой профиль в «Асық ату». Добавляйся в друзья!");
 
     /* the head of a profile, its numbers and its shelf */
-    const head4 = p => el("div", { cls: "pf" }, ava(p.dye, 76), el("div", {}, el("b", { text: p.name }), el("span", { text: `${tr(RANKS[rank(p.points)][1])}, ${points(p.points || 0)}` }), p.on && el("em", { text: "Сейчас в игре" })));
+    const head4 = p => el("div", { cls: "pf" }, ava(p.dye, 76), el("div", {}, el("b", { cls: p.name.length > 11 ? "l" : "", text: p.name }), el("span", { text: `${tr(RANKS[rank(p.points)][1])}, ${points(p.points || 0)}` }), p.on && el("em", { text: "Сейчас в игре" })));
     const nums = p => nums5([["Уровни", [tile(tr("{0} из {1}", p.stars, LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", p.levels, LEVELS.length), "уровней"), tile(p.dayTop, "рекорд уровня дня"), tile(p.trek, "полей в походе, рекорд")]], ["Дуэли", [tile(p.duels ? tr("{0} из {1}", p.wins, p.duels) : "0", p.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(p.top, "побед подряд")]], ["Аркады и турниры", [tile(p.arcs, "побед в аркадах"), tile(p.cups, "турниров выиграно")]]]);
     function shelf(p) {
       const l = dyesOf(p).reverse(), n = p.owned.filter(x => x.startsWith("fx-")).length, show1 = l.slice(0, 10); return el("div", { cls: "shelf" }, el("label", { text: tr("Коллекция: сақа {0} из {1}, анимаций {2}", l.length, DYE.length, n) }), el("div", {}, ...show1.map(d => { const c = ava(d[0], 50); c.setAttribute("title", tr(d[2])); return c; }), l.length > 10 && el("span", { text: "+" + (l.length - 10) })));
