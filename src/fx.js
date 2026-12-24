@@ -12,8 +12,8 @@
     let demo = null, sparks = [], tail = [], ents = [], party = null, lastHit = -9, wish2buy = "", busyBuy = false;
     /* whose looks these are: k is the number of a player in the match, 0 is always me when there is no network */
     const mine = () => { const w = Asyk.wear(save.fx); for (const k in w) if (!bag.own(w[k])) delete w[k]; return w; };
-    const worn = k => demo ? { [demo.kind]: demo.id } : rep ? rep.friend ? {} : mine() : net ? net.me === k ? mine() : net.view && net.view.p[k] ? Asyk.wear(net.view.p[k].fx) : {} : k ? {} : mine();
-    const dye1 = k => !net || k === net.me ? save.dye : Online.dyeOf(k), using = kind => mode === "arc" ? Arc.worn(kind) : M && worn(M.turn)[kind];
+    const worn = k => demo ? { [demo.kind]: demo.id } : rep ? rep.friend ? {} : mine() : net ? net.me === k && !net.off ? mine() : net.view && net.view.p[k] ? Asyk.wear(net.view.p[k].fx) : {} : k ? {} : mine();
+    const dye1 = k => !net || k === net.me && !net.off ? save.dye : Online.dyeOf(k), using = kind => mode === "arc" ? Arc.worn(kind) : M && worn(M.turn)[kind];
 
     /* ---------- light painted once: round glows of three colours ---------- */
     const glows = {}; function glow(q, x, y, r, rgb, al) { let c = glows[rgb]; if (!c) { c = glows[rgb] = document.createElement("canvas"); c.width = c.height = 96; const p = c.getContext("2d"), l = p.createRadialGradient(48, 48, 0, 48, 48, 48); l.addColorStop(0, `rgba(${rgb},1)`); l.addColorStop(.35, `rgba(${rgb},.45)`); l.addColorStop(1, `rgba(${rgb},0)`); p.fillStyle = l; p.fillRect(0, 0, 96, 96); } q.globalAlpha = al; q.drawImage(c, x - r, y - r, 2 * r, 2 * r); }

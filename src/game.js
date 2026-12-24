@@ -44,7 +44,7 @@
   let twist = false, wish2 = false, locked = false, cur = 0, mist = 0, rim = 0, bird = null, prey = null;      // twist: the button is on; locked: the aim is set, the second movement gives the twist; mist 0..1; rim: the circle as drawn
   let aside = 0, sx = 0, ang = 0, pow = 0, drag = null, ai = null, outs = 0, lesson = false, ctrlKeys = false, page = -1;
   let Online = null, Fx = null, Arc = null, net = null, day = null, bot = null, trek = null, gain = 0, shown = -1;           // online.js fills these in on the site: a duel with a friend, the level of the day
-  const me = () => rep && M ? M.turn : net ? net.me : 0, foeName = () => net ? net.watch ? net.names[M.turn] : net.foe : tr(M.L.foe || M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const me = () => rep && M ? M.turn : net ? net.off && M.turn === net.me ? 1 - net.me : net.me : 0, foeName = () => net ? net.watch ? net.names[M.turn] : net.actor || net.foe : tr(M.L.foe || M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   /* ---------- layout ---------- */
   function measure() {
@@ -159,9 +159,9 @@
   function dress() { for (const b of M.T.bones) if (b.roll === undefined) { b.roll = 9; b.home = true; b.ph = 0; b.z = 0; b.dye = b.khan ? "gold" : b.white ? "white" : b.boom ? "boom" : M.L.goal === "twins" ? "t" + b.num : save.set; } }
   function hud() {
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
-    const a = Math.max(0, me()), b = 1 - a, eye = net && net.watch;
+    const a = Math.max(0, net && !rep ? net.me : me()), b = 1 - a, eye = net && net.watch, four = net && !rep && net.view && net.view.team;
     const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
-    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye && M.kinds[0] !== "usual" ? `<i class="kd">${kindPic(M.kinds[0])}</i>` : ""}${eye ? esc(net.names[0]) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
+    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye && M.kinds[0] !== "usual" ? `<i class="kd">${kindPic(M.kinds[0])}</i>` : ""}${eye ? esc(net.names[0]) : four ? esc(Online.sideNames(net.view, a, true)) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : four ? net.foe : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
     else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else if (L.boss) $("goal").innerHTML = `<div class="side"><b>${tr("Великан: {0} из {1}", M.score[0], M.need)}</b><p>${pip(M.score[0], M.need, "b khan")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
@@ -216,13 +216,13 @@
   }
   $("kind").onclick = () => { Snd.tap(); if (state === "aim" && canKind()) { drag = null; pow = 0; kindSheet(); } };
   function turn() {
-    take();
+    if (net) Online.seat4(); take();
     ang = 0; pow = cur = mist = 0; drag = prey = null; locked = false; twist = wish2 && !M.near; lob = wish3 && !M.near; guide = help && M.turn === me() ? { n: 0, best: null } : null; outs = gain = 0; ctrlKeys = false; air(); if (M.near) sx = 0;
     saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: net && M.turn !== me() ? Online.dyeOf(M.turn) : M.turn !== me() ? foeDye() : save.dye };
     const mine = M.turn === me(); show("left", mine && level !== 0); show("right", mine && level !== 0); place(); hud();
     state = mine ? "aim" : net ? "net" : "think"; ai = null; t0 = clock; dirty = true; knob();
     if (teach && M.log.length) { lesson = true; taughtAt = ""; teacher(M.near ? "hit" : "miss"); } else if (word) { say(word, 3000); word = ""; } else if (!mine) say(M.near ? tr("{0} бросает ещё раз", foeName()) : tr("Ходит {0}", foeName()), 1800); else if (M.near) say(tr("Ещё бросок, теперь с края круга"), 2600); else if (M.L.duel && M.score[0] + M.score[1]) say(tr("Ваш ход"), 1500);
-    if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(net && net.watch ? tr("Последний ход, бросает {0}. Для победы нужно очков: {1}", foeName(), n) : tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
+    if (M.last && !M.near) { const n = M.score[1 - M.turn] - M.score[M.turn] + 1; say(net && (net.watch || net.off) ? tr("Последний ход, бросает {0}. Для победы нужно очков: {1}", foeName(), n) : tr(mine ? "Ваш последний ход! Асыки снова в круге, для победы нужно очков: {0}" : "Последний ход соперника. Ему для победы нужно очков: {0}", n), 5000); }
     else if (M.L.mix && M.ev && !M.near && (mine || M.leg & 1)) say(tr(MOOD[M.ev][1]), 3200);
     if (M.L.goal === "hat" && mine) shuffle();
   }
