@@ -1,1 +1,1 @@
-import "https://raw.githubusercontent.com/ShamShun2/asyk-atu/a0cc6295fb1ab74b7aaaa8df9d7ef540c9676f5d/server/index.ts";
+import "https://raw.githubusercontent.com/ShamShun2/asyk-atu/47e0514fcda44d8fbd714416b39cc52d368e78b7/server/index.ts";
