@@ -100,7 +100,7 @@
       }
       const WRONG = Object.assign(WRONG2, { bank: "Сначала от стены, асык вернулся", stay: "Сақа не осталась в круге, асыки вернулись" });
       /* the row of the map that leads here */
-      const row = (page1, cur) => BOOKS[3] ? `<button class="neo${save.tips.city ? "" : " new"}" aria-pressed="${cur}" data-p="${page1}" aria-label="${tr("Ночной Алматы")}, ${tr("Уровни {0}", `${CITY + 1}–${LEVELS.length}`)}"><span><b>${tr("Ночной Алматы")}</b><small>${tr("Новая история, сезон {0}", seasonOf(cur ? page1 : 0) || 1)}</small></span><em>${CITY + 1}–${LEVELS.length}</em></button>` : "";
+      const row = (page1, cur) => BOOKS[3] ? `<button class="neo${save.tips.city ? "" : " new"}" aria-pressed="${cur}" data-p="${page1}" aria-label="${tr("Ночной Алматы")}, ${tr("Уровни {0}", `${CITY + 1}–${LEVELS.length}`)}"><span><b>${tr("Ночной Алматы")}</b><small>${cur ? tr("Новая история, сезон {0}", seasonOf(page1) || 1) : tr("Новая история, 4 сезона")}</small></span><em>${CITY + 1}–${LEVELS.length}</em></button>` : "";
       const seasonOf = p => { const q = PAGES[p]; return !q || q[0] < CITY ? 0 : Math.min(4, 1 + Math.floor((q[0] - CITY) / 24)); };
       const seasonLine = p => { const n = seasonOf(p); return n ? `<p class="ssn"><b>${tr("Сезон {0}", n)}</b> ${S.SEASONS[n - 1][kk()]}</p>` : ""; };
       const list = () => Object.keys(S.S).map(Number).sort((a, b) => key(a) - key(b)), key = l => { for (const a in AFTER) if (AFTER[a] === l) return +a + .5; return l; };
