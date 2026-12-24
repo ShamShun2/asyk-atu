@@ -546,13 +546,13 @@
     return isles[id] = ground(place, { w, h, s: V.s, cx: w / 2, cy: h / 2 }, r, [], 0, { only: part });
   }
   /* what moves over a field and has a picture of its own: balls of a juggler, fish, a toy train; a falling star draws its tail behind it */
-  const PIC = { fish: 4.1, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
+  const PIC = { fish: 4.1, bee: 4.0, tloco: 4.9, twagon1: 4.9, twagon2: 4.9 }; function moved(g, V, m, x, y, D) {
     const s = V.s, way = m.run ? Math.sign(m.run) : m.orb ? (-Math.sin(D.clk * m.w + m.ph) * m.w >= 0 ? 1 : -1) : 1;
     if (m.pic === "meteor") {
       const a = m.run ? [way, 0] : [-Math.sin(D.clk * m.w + m.ph) * Math.sign(m.w), Math.cos(D.clk * m.w + m.ph) * Math.sign(m.w) * K], n = 13; g.save(); g.globalCompositeOperation = "lighter"; for (let i = n; i >= 0; i--) { const d = i * m.r * .62 * s, px = x - a[0] * d, py = y - a[1] * d - 1.5 * s, q = m.r * (1.5 - i * .085) * s, e = g.createRadialGradient(px, py, 0, px, py, q); e.addColorStop(0, i < 2 ? "rgba(255,250,220,.75)" : `rgba(255,${190 - i * 7},90,${.42 - i * .028})`); e.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = e; g.beginPath(); g.arc(px, py, q, 0, TAU); g.fill(); } g.restore();
       if (has("star")) turn(g, "star", x, y - 1.5 * s, m.r / 2.7 * s, D.calm ? 0 : D.clk * 3 * way); return;
     }
-    if (!has(m.pic)) return; const hop = D.calm ? 0 : m.pic === "fish" ? Math.sin(D.clk * 5 + m.ph) * .7 * s : m.pic[0] === "j" ? Math.abs(Math.sin(D.clk * 4 + m.ph)) * 3 * s : 0;
+    if (!has(m.pic)) return; const hop = D.calm ? 0 : m.pic === "fish" ? Math.sin(D.clk * 5 + m.ph) * .7 * s : m.pic === "bee" ? 4 * s + Math.sin(D.clk * 9 + m.ph) * 1.2 * s : m.pic[0] === "j" ? Math.abs(Math.sin(D.clk * 4 + m.ph)) * 3 * s : 0;
     g.globalAlpha = .75; g.drawImage(shadow, x - m.r * 1.4 * s, y - m.r * .55 * s, m.r * 3.2 * s, m.r * 1.8 * s); g.globalAlpha = 1; put(g, m.pic, x, y + m.r * .75 * s - hop, m.r / (PIC[m.pic] || 4.6) * s, 1, way < 0);
   }
 
@@ -581,9 +581,9 @@
     if (D.bricks && D.bricks.length) { const l = D.bricks.slice().sort((a, b) => a.y - b.y); for (const part of [1, 0]) for (const r of l) brick(g, V.cx + r.x * V.s, Y(r), r.r * V.s, D.snow, part); }
     const P = D.props || [], blob = p => { g.globalAlpha = .8 * (p.al == null ? 1 : p.al); g.drawImage(shadow, X(p) - p.sh * .46 * V.s, Y(p) - p.sh * .30 * V.s, p.sh * 1.16 * V.s, p.sh * .68 * V.s); g.globalAlpha = 1; }; for (const p of P) if (p.flat && has(p.n)) { if (p.sh) blob(p); g.globalAlpha = p.al == null ? 1 : p.al; if (p.turn == null) put(g, p.n, X(p), Y(p), p.u * V.s, 1, p.flip); else turn(g, p.n, X(p), Y(p), p.u * V.s, p.turn, K); g.globalAlpha = 1; }
     if (D.under) D.under(g); for (const p of P) if (!p.flat && p.sh) blob(p);
-    for (const b of L) { if (b.sunk && !b.pit || b.dumb && !b.help || b.ball || b.nest !== undefined || D.egg && b.white) continue; g.globalAlpha = 1; if ((b.fade || 0) < .99 && !b.sink) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
+    for (const b of L) { if (b.sunk && !b.pit || b.dumb && !b.help && !b.mirage || b.ball || b.nest !== undefined || D.egg && b.white) continue; g.globalAlpha = 1; if ((b.fade || 0) < .99 && !b.sink && !b.mirage && !(b.al < .5)) { g.save(); g.globalAlpha = 1 - (b.fade || 0); boneShadow(g, X(b), Y(b), V.s, b.a, b.k, b.z); g.restore(); } }
     const tall = P.filter(p => !p.flat && has(p.n)).sort((a, b) => a.y - b.y); let nt = 0; const stand = y => { while (nt < tall.length && tall[nt].y <= y) { const p = tall[nt++]; if (p.draw) { p.draw(g, V, X, Y); continue; } g.globalAlpha = p.al == null ? 1 : p.al; if (p.turn) turn(g, p.n, X(p), Y(p) - (p.z || 0) * V.s, p.u * V.s, p.turn); else put(g, p.n, X(p), Y(p) - (p.z || 0) * V.s, p.u * V.s, 1, p.flip); g.globalAlpha = 1; } };
-    for (const b of L) { stand(b.y); if (b.sunk && !b.pit || b.dumb && !b.help || b.ball || b.nest !== undefined || D.egg && b.white) continue; const q = b.sink || 0; g.globalAlpha = (1 - (b.fade || 0)) * (1 - q * q); if (g.globalAlpha < .01) continue; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k * (1 - q * .55), b.dye, b.z); if (b.boom && !b.fade) fuse(g, X(b), Y(b) - (b.z || 0) * V.s * .7, V.s, D.calm ? 0 : D.time + b.id); }
+    for (const b of L) { stand(b.y); if (b.sunk && !b.pit || b.dumb && !b.help && !b.mirage || b.ball || b.nest !== undefined || D.egg && b.white) continue; const q = b.sink || 0; g.globalAlpha = (1 - (b.fade || 0)) * (1 - q * q) * (b.al === undefined ? 1 : b.al); if (g.globalAlpha < .01) continue; bone(g, X(b), Y(b), V.s, b.a, b.roll, b.k * (1 - q * .55), b.dye, b.z); if (b.boom && !b.fade) fuse(g, X(b), Y(b) - (b.z || 0) * V.s * .7, V.s, D.calm ? 0 : D.time + b.id); }
     stand(1e9); g.globalAlpha = 1;
     if (D.ropes) for (const [a, b, l] of D.ropes) {   // a rope between two asyks: the looser, the more it bends
       const ax = X(a), ay = Y(a) - (a.z || 0) * V.s * .8, bx = X(b), by = Y(b) - (b.z || 0) * V.s * .8, d = Math.hypot(a.x - b.x, a.y - b.y), w = Math.sqrt(Math.max(0, l * l - d * d)) * .42 * (a.id & 1 ? 1 : -1) * V.s, n = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / n * w, ny = (bx - ax) / n * w * K, way = (o = 0) => { g.beginPath(); g.moveTo(ax + o, ay + o); g.bezierCurveTo(ax + (bx - ax) * .3 + nx + o, ay + (by - ay) * .3 + ny + o, ax + (bx - ax) * .7 - nx * .7 + o, ay + (by - ay) * .7 - ny * .7 + o, bx + o, by + o); g.stroke(); };
