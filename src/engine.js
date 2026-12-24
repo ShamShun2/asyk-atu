@@ -1584,7 +1584,7 @@
     const shape = Math.floor(rnd() * 4), turn = rnd() * PI2, free = (x, y, d) => set.every(p => len(p[0] - x, p[1] - y) >= d);
     if (shape === 0) for (const p of ring(n, 17 + rnd() * 3, turn)) set.push(p);
     if (shape === 1) { const k = Math.min(n, 7); for (const p of row(k, 8.4, -5)) set.push(p); for (let i = k; i < n; i++) set.push([(i - k - (n - k - 1) / 2) * 14, 9]); }
-    if (shape === 2) for (let i = 0, rowN = 1, y = 9; set.length < n; rowN++, y -= 9.5) for (let k = 0; k < rowN && set.length < n; k++) set.push([(k - (rowN - 1) / 2) * 12.5, y]);
+    if (shape === 2) for (let rowN = 1, y = 9; set.length < n; rowN++, y -= 9.5) for (let k = 0; k < rowN && set.length < n; k++) set.push([(k - (rowN - 1) / 2) * 12.5, y]);
     for (let i = 0; i < 900 && set.length < n; i++) { const a = rnd() * PI2, q = Math.sqrt(rnd()) * (R - 12), x = cos(a) * q, y = sin(a) * q - 2; if (y < 13 && free(x, y, 10.5)) set.push([x, y]); }
     const L = { name: "Уровень дня", daily: true, attack: true, place, drag: { felt: .95, steppe: .6, ice: 1.2, jailau: .95, sand: .6, night: .9 }[place], R, line: 76 + Math.floor(rnd() * 5), throws: 5, set: set.map(p => [fix(p[0], 100), fix(p[1], 100)]) }, side = rnd() < .5 ? -1 : 1;
     if (rnd() < .6) { let far = 0; L.set.forEach((p, i) => { if (p[1] < L.set[far][1]) far = i; }); L.set[far].push(1); L.khan = true; }

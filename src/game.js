@@ -40,7 +40,7 @@
 
   const press1 = () => { Snd.wake(); Snd.tap(); };
   let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
-  let bones = [], saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
+  let saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
   let word = "";                                       // what to say when the next throw begins
   let drop = false;                                    // the asyks come down anew for the last turn of a duel
   let lob = false, wish3 = false, warned = false, help = false, guide = null, fails = {};      // lob: навес, over the stones; guide: the throw shown after three lost tries
@@ -577,10 +577,10 @@
   /* ---------- begin ---------- */
   const m = /^#phone(\d+)$/.exec(location.hash); if (m) { app.style.cssText = `width:${m[1]}px;height:min(100%,${Math.round(m[1] * 1.95)}px);margin:0 auto`; }     // a phone-sized preview on a computer
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  let newLook;
+  let newLook; const lean4 = navigator.deviceMemory <= 2 || !!(navigator.connection && navigator.connection.saveData);      // a phone with little memory, or one that saves its traffic, keeps the small sheet of asyks
   /* The page opens with small pictures inside it. The sharp sheet of asyks and the sheet of things come right after; if they don't, the game goes on with what it has and asks again later */
   async function fine(n) {
-    try { const [a, t] = await Promise.all([loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i.decode ? i.decode().catch(() => {}) : 0)); Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); Art.things(await loadImg(GFX.show), SHOW, 1); Art.things(await loadImg(GFX.more), MORE, 1); newLook(); Art.things(await loadImg(GFX.third), THIRD, 1); pics = 1; newLook(); }
+    try { const [a, t] = await Promise.all([lean4 ? null : loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i && i.decode ? i.decode().catch(() => {}) : 0)); if (a) Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); Art.things(await loadImg(GFX.show), SHOW, 1); Art.things(await loadImg(GFX.more), MORE, 1); newLook(); Art.things(await loadImg(GFX.third), THIRD, 1); pics = 1; newLook(); }
     catch (e) { if ((n || 0) < 6) setTimeout(() => fine((n || 0) + 1), 4000 * ((n || 0) + 1)); }
   }
   const names = Object.keys(ASSETS);

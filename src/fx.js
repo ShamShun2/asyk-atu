@@ -119,7 +119,7 @@
     /* ---------- what the levels ask of the page ---------- */
     /* what stands in place of the stones or the bricks: the picture, how far down its foot is, its size for one unit of the radius, how many there are */
     const SKIN = { baursak: ["baursak", .75, .172, 2], kese: ["kese", .8, .15, 2], stump: ["stump", .7, .2, 0], post: ["post", .3, .34, 0], podium: ["podium", .75, .2, 0], cube: ["cube", .8, .2, 2], hive: ["hive", .7, .165, 0], snag: ["snag", .5, .30, 0], tek: ["tek", .7, .21, 2], rod: ["rod", .7, .5, 0] }; let beaten = -1; let rung1 = []; const sprung = {};
-    let rang = -9, fall = null; function props() {
+    let rang = -9; function props() {
       if (!M || !M.T) return null; const L = M.L, T = M.T, o = []; Neon.props(o, L, T);
       for (const q of T.mills) if (L.place === "suasty") o.push({ n: "whirl", flat: 1, x: q[0], y: q[1], u: q[2] * 1.35 / 11, turn: calm ? 0 : T.clk * q[3] * 1.1 }); else o.push({ n: "mill", flat: 1, x: q[0], y: q[1], u: q[2] / 15, turn: T.clk * q[3], sh: q[2] * 2.2 });
       for (const q of T.gifts) o.push({ n: "gift" + (q.kind - 1), x: q.x, y: q.y + 2.6, u: .80, sh: 13, z: calm ? 0 : Math.max(0, Math.sin(clock * 3 + q.id * 2) - .9) * 9 });
@@ -166,7 +166,7 @@
     /* a twister of dust and dry leaves, and which way it throws */
     function twister(g, V, x, y, q) {
       const T1 = calm ? .6 : clock, n = 54, dir = q[3] > 0 ? 1 : -1; for (const front of [false, true]) for (let i = 0; i < n; i++) { const h = Math.pow(i / n, 1.2), a = i * 2.39996 + dir * T1 * (9 - 4 * h), s = Math.sin(a); if (s > 0 !== front) continue; const R = q[2] * (.28 + .95 * Math.pow(h, 1.1)), z = h * q[2] * 3.1; if (!Art.has("puff0")) return; g.globalAlpha = (front ? .62 : .40) * (1 - h * .55); Art.put(g, "puff" + i % 3, x + (Math.cos(a) * R + (calm ? 0 : Math.sin(T1 * 2 + h * 4) * h * 2.4)) * V.s, y + (s * R * .42 - z) * V.s, (.75 + .8 * h) * q[2] / 8 * V.s, 1, i & 1); }
-      g.globalAlpha = 1; g.save(); g.translate(x, y); g.scale(1, K); g.lineCap = g.lineJoin = "round"; const a0 = Math.PI / 2, a1 = -Math.PI / 2 + q[3], r = (q[2] + 2.6) * V.s, e = [Math.cos(a1) * r * 1.55, Math.sin(a1) * r * 1.55], b = [Math.cos(a1) * r * .9, Math.sin(a1) * r * .9], c = [Math.cos(a1), Math.sin(a1)]; for (const [col, w] of [["rgba(20,8,4,.6)", 2.6], ["#ffe27a", 1.3]]) { g.strokeStyle = col; g.lineWidth = w * V.s; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(e[0], e[1]); g.moveTo(e[0] - (c[0] * 2.6 - c[1] * 2) * V.s, e[1] - (c[1] * 2.6 + c[0] * 2) * V.s); g.lineTo(e[0], e[1]); g.lineTo(e[0] - (c[0] * 2.6 + c[1] * 2) * V.s, e[1] - (c[1] * 2.6 - c[0] * 2) * V.s); g.stroke(); } g.restore();
+      g.globalAlpha = 1; g.save(); g.translate(x, y); g.scale(1, K); g.lineCap = g.lineJoin = "round"; const a1 = -Math.PI / 2 + q[3], r = (q[2] + 2.6) * V.s, e = [Math.cos(a1) * r * 1.55, Math.sin(a1) * r * 1.55], b = [Math.cos(a1) * r * .9, Math.sin(a1) * r * .9], c = [Math.cos(a1), Math.sin(a1)]; for (const [col, w] of [["rgba(20,8,4,.6)", 2.6], ["#ffe27a", 1.3]]) { g.strokeStyle = col; g.lineWidth = w * V.s; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(e[0], e[1]); g.moveTo(e[0] - (c[0] * 2.6 - c[1] * 2) * V.s, e[1] - (c[1] * 2.6 + c[0] * 2) * V.s); g.lineTo(e[0], e[1]); g.lineTo(e[0] - (c[0] * 2.6 + c[1] * 2) * V.s, e[1] - (c[1] * 2.6 - c[0] * 2) * V.s); g.stroke(); } g.restore();
     }
     /* a shield of leather and bronze that stands in front of an asyk, on the side a knock does nothing from */
     function shield(g, V, x, y, k, a, al) {

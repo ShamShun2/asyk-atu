@@ -1,7 +1,7 @@
     /* ---------- the night city: how its rules look, the scenes between the places, who speaks there ---------- */
     const CITY = HOMEL + 100, inCity = l => l > CITY && l < 900, AFTER = { 336: 902, 360: 903, 384: 904, 412: 905 };
     const Neon = (() => {
-      const at = (x, y, z) => [V.cx + x * V.s, V.cy + y * V.s * K - (z || 0) * V.s], S = Scenes, C = Cast, kk = () => kaz() ? 1 : 0, INK = ["#ff3fb4", "#35d6ff"], hue = k => `rgba(${[1, 3, 5].map(i => parseInt(INK[k].slice(i, i + 2), 16)).join()}`;
+      const at = (x, y, z) => [V.cx + x * V.s, V.cy + y * V.s * K - (z || 0) * V.s], S = Scenes, C = Cast, kk = () => kaz() ? 1 : 0, INK = ["#ff3fb4", "#35d6ff"];
       const speaker = l => { const p = LEVELS[l - 1] && LEVELS[l - 1].place; return S.BY[p] || "ersin"; };
       function face(c, who, look) { const g = c.getContext("2d"), k = c.height / 150, f = C.figure(who, look, k); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(f, (c.width - f.width) / 2, 0); }
       const pick = (l, n) => l[n % l.length][kk()], greet = (l, n) => S.LINES[l] ? S.LINES[l][kk()] : pick(S.OPEN, l + n), foe = l => S.FOE[l] || "";
@@ -18,7 +18,7 @@
       }
       function step0() {
         const { q, n } = on, a = q.l[n], b = $("scb"); on.t = performance.now(); $("scene").classList.toggle("card0", n < 0); $("sce").textContent = tr(q.end ? "Конец сезона {0}" : "Серия {0}", q.end || q.e) + " · " + q.t[kk()];
-        if (n < 0) { $("scn").textContent = ""; $("sct").textContent = ""; } else { const c = C.CAST[a[0]]; $("scn").textContent = c.name[kk()]; b.style.setProperty("--c", c.c); $("sct").textContent = a[2 + kk()]; if (!(a[0] in on.side)) { const o = n && q.l[n - 1][0]; on.side[a[0]] = o ? -on.side[o] || 1 : -1; } for (let i = n - 1, o = null; i >= 0; i--) if (q.l[i][0] !== a[0] && on.side[q.l[i][0]] !== on.side[a[0]]) { on.prev = q.l[i]; break; } else on.prev = null; }
+        if (n < 0) { $("scn").textContent = ""; $("sct").textContent = ""; } else { const c = C.CAST[a[0]]; $("scn").textContent = c.name[kk()]; b.style.setProperty("--c", c.c); $("sct").textContent = a[2 + kk()]; if (!(a[0] in on.side)) { const o = n && q.l[n - 1][0]; on.side[a[0]] = o ? -on.side[o] || 1 : -1; } for (let i = n - 1; i >= 0; i--) if (q.l[i][0] !== a[0] && on.side[q.l[i][0]] !== on.side[a[0]]) { on.prev = q.l[i]; break; } else on.prev = null; }
         $("scd").innerHTML = q.l.map((_, i) => `<i class="${i <= n ? "on" : ""}"></i>`).join(""); $("scg").textContent = tr(n < 0 ? "Смотреть" : n < q.l.length - 1 ? "Дальше" : !on.then ? "Закрыть" : q.end ? LEVELS[Math.floor(key(on.l))] ? "Дальше" : "К уровням" : "Играть"); raf++; draw(raf);
       }
       function next1() { if (!on) return; Snd.tap(); if (on.n < on.q.l.length - 1) { on.n++; step0(); } else done(); }
