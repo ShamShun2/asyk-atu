@@ -103,6 +103,8 @@
     /* the low string of the qobyz, soft: it only keeps time */
     beat() { if (!ready()) return; ping(98, .34, .10, 0, "triangle"); ping(147, .22, .05, .01); },
     /* a call: two voices that open up */
+    /* the night city begins: a soft chord that opens upwards */
+    city() { if (!ready()) return; [131, 196, 233, 294, 392].forEach((f, i) => ping(f, 1.5 - i * .12, .07 - i * .006, i * .09, i ? "triangle" : "sine")); },
     call() { if (!ready()) return; ping(220, .42, .16, 0, "triangle"); ping(330, .5, .13, .07, "triangle"); ping(440, .6, .07, .12); burst(500, 1.6, .2, .35); },
     horn() { if (!ready()) return; for (const [at, len] of [[0, .16], [.24, .42]]) for (const [f, v] of [[415, .10], [523, .08]]) { ping(f, len, v, at, "square"); ping(f * 1.004, len, v * .7, at, "sawtooth"); } },
     boom() { if (!ready()) return; burst(160, .8, .28, 1.1); burst(2400, .7, .22, .45); ping(90, .22, .4); },

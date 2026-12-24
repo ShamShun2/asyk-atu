@@ -21,6 +21,7 @@
 
     /* ---------- on the ground, under the asyks ---------- */
     function under(q) {
+      Neon.under(q);
       if (mode === "game" && M && M.L.once) for (const p of M.L.pits) if (!M.T.pits.includes(p)) { const [x, y] = at(p[0], p[1] + .4); q.save(); q.beginPath(); q.ellipse(x, y, p[2] * V.s, p[2] * K * V.s, 0, 0, 6.2832); q.clip(); Art.bone(q, x, y, V.s * .86, 1 + p[0], 9, .82, save.set || "bone", 0); q.restore(); q.strokeStyle = "#ffd76a"; q.lineWidth = .9 * V.s; q.globalAlpha = .9; q.beginPath(); q.ellipse(x, y, (p[2] + .8) * V.s, (p[2] + .8) * K * V.s, 0, 0, 6.2832); q.stroke(); q.globalAlpha = 1; }
       const G = mode === "game" && M && Array.isArray(M.gold) && state !== "fly" && M.T.bones.find(b => b.gold && !b.out); if (G) { const [x, y] = at(G.x, G.y, G.z), t = calm ? .5 : .5 + .5 * Math.sin(clock * 4.2); q.save(); q.globalCompositeOperation = "lighter"; glow(q, x, y, (10 + 4 * t) * V.s, "255,190,60", .55 + .3 * t); q.translate(x, y); q.scale(1, K); q.rotate(calm ? 0 : clock * .7); q.fillStyle = "#ff9d1c"; for (let i = 0; i < 8; i++) { q.rotate(.7854); q.globalAlpha = .28 + .2 * t; q.beginPath(); q.moveTo(-.9 * V.s, 5 * V.s); q.lineTo(0, (11 + 3 * t) * V.s); q.lineTo(.9 * V.s, 5 * V.s); q.fill(); } q.restore(); q.globalAlpha = 1; }
       const id = tail.length > 1 && tail.id; if (id === "ushqyn" || id === "aiaz") {
@@ -51,7 +52,7 @@
       q.save(); q.globalCompositeOperation = "lighter"; q.lineJoin = q.lineCap = "round"; for (const [c, w, a] of [["#5a7bff", 6, .22], ["#9fc4ff", 2.6, .55], ["#ffffff", 1, 1]]) { q.strokeStyle = c; q.globalAlpha = a * al; for (const [L, k] of [[P, 1], [br, .55]]) { q.lineWidth = w * k * V.s; q.beginPath(); L.forEach((p, i) => i ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1])); q.stroke(); } } glow(q, x, y, 17 * V.s, "150,190,255", .8 * al); q.restore(); q.globalAlpha = 1;
     }
     function over() {
-      g.setTransform(1, 0, 0, 1, 0, 0); if (car()) blink(); if (zaps.length) flashes(); if (calls.length) ringing(); if (M && M.L && M.L.beat) throb();
+      g.setTransform(1, 0, 0, 1, 0, 0); Neon.over(); if (car()) blink(); if (zaps.length) flashes(); if (calls.length) ringing(); if (M && M.L && M.L.beat) throb();
       const G = mode === "game" && M && Array.isArray(M.gold) && ["aim", "net", "think", "foe"].includes(state) && M.T.bones.find(b => b.gold); if (G) { const [x, y] = at(G.x + 4.6, G.y - 4.8); g.beginPath(); g.arc(x, y, 3.1 * V.s, 0, 6.2832); g.fillStyle = "#ffd23f"; g.fill(); g.lineWidth = .7 * V.s; g.strokeStyle = "#5a3300"; g.stroke(); g.fillStyle = "#2b1600"; g.font = `800 ${3.7 * V.s}px Unbounded,"Golos Text",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("+" + Asyk.GOLD, x, y + .2 * V.s); }
       for (const f of sparks) if (f.id === "naizagai") { const t = clock - f.t, a = calm ? (t < .3 ? .8 : 0) : t < .07 ? 1 : t < .12 ? .25 : t < .24 ? .9 : Math.max(0, 1 - (t - .24) / .22); if (a > .01) { const [x, y] = at(f.x, f.y); bolt(g, x, y, f.s + (t > .12 ? 7 : 0), a); } }
       for (const f of sparks) if (f.id === "qoshqar" || f.id === "muzdaq") struck(f, (clock - f.t) / .95);
@@ -119,7 +120,7 @@
     /* what stands in place of the stones or the bricks: the picture, how far down its foot is, its size for one unit of the radius, how many there are */
     const SKIN = { baursak: ["baursak", .75, .172, 2], kese: ["kese", .8, .15, 2], stump: ["stump", .7, .2, 0], post: ["post", .3, .34, 0], podium: ["podium", .75, .2, 0], cube: ["cube", .8, .2, 2], hive: ["hive", .7, .165, 0], snag: ["snag", .5, .30, 0], tek: ["tek", .7, .21, 2], rod: ["rod", .7, .5, 0] }; let beaten = -1; let rung1 = []; const sprung = {};
     let rang = -9, fall = null; function props() {
-      if (!M || !M.T) return null; const L = M.L, T = M.T, o = []; 
+      if (!M || !M.T) return null; const L = M.L, T = M.T, o = []; Neon.props(o, L, T);
       for (const q of T.mills) if (L.place === "suasty") o.push({ n: "whirl", flat: 1, x: q[0], y: q[1], u: q[2] * 1.35 / 11, turn: calm ? 0 : T.clk * q[3] * 1.1 }); else o.push({ n: "mill", flat: 1, x: q[0], y: q[1], u: q[2] / 15, turn: T.clk * q[3], sh: q[2] * 2.2 });
       for (const q of T.gifts) o.push({ n: "gift" + (q.kind - 1), x: q.x, y: q.y + 2.6, u: .80, sh: 13, z: calm ? 0 : Math.max(0, Math.sin(clock * 3 + q.id * 2) - .9) * 9 });
       if (L.skin) for (const b of T.bricks) o.push(SKIN[L.skin] ? { n: SKIN[L.skin][0] + b.id % 2, x: b.x, y: b.y + SKIN[L.skin][1] * b.r, u: b.r * SKIN[L.skin][2], sh: b.r * 3 } : L.skin === "jug" ? { n: "jug" + b.id % 2, x: b.x, y: b.y + 2.2, u: .80, sh: 10 } : { n: "snowman", x: b.x, y: b.y + 3, u: 1.04, sh: 13 });
