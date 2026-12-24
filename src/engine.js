@@ -21,7 +21,7 @@
     balqash: { mu: 108, sakaMu: 84, e: .50 }, shym:   { mu: 84,  sakaMu: 64, e: .52 }, almaty: { mu: 104, sakaMu: 84, e: .50 }, astana: { mu: 80,  sakaMu: 62, e: .56 },
     uly:     { mu: 102, sakaMu: 82, e: .52 }, jana:   { mu: 86,  sakaMu: 66, e: .52 }, bazar:  { mu: 94,  sakaMu: 72, e: .52 }, aral:   { mu: 104, sakaMu: 80, e: .50 },
   };
-  const VMAX = 205, WIND = 11, CURL = 200, SEE = 3, SOFT = .72;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes; SOFT: what is left of the speed when a lobbed сақа comes down
+  const HUGE = [1.4, 1.9], VMAX = 205, WIND = 11, CURL = 200, SEE = 3, SOFT = .72;     // CURL: how hard a full twist pulls sideways; SEE: seconds before the fog closes; SOFT: what is left of the speed when a lobbed сақа comes down
 
   /* Two phones and the server must get the very same throw from the same numbers. Browsers differ in the last digit of
      Math.sin and Math.hypot, and knocks blow that up, so the rules use only + - * / and sqrt, which are exact everywhere. */
@@ -314,6 +314,8 @@
   /* Four сақа to choose from before a level or a duel. m: weight, v: how fast it flies, s: how far a throw may go astray, e and r: how much it bounces off asyks and off stones.
      Nobody wins more with one of them in the long run (tools/kinds.js), each is only better at something */
   const KINDS = { usual: { m: 1, v: 1, s: 1, e: 1, r: 1 }, heavy: { m: 1.22, v: .95, s: 2.2, e: 1, r: 1 }, light: { m: .92, v: 1.02, s: .35, e: 1, r: 1 }, lead: { m: 1.45, v: .95, s: 1.1, e: .62, r: .1 } };
+  /* Приёмы. eki: a miss is thrown again; jel: a strong wind for the rival's next turn; dau: a giant сақа; dal: a sure hand, the throw goes exactly along the line; tas: three stones in the rival's way; qar: whoever knocks something out takes a point from the rival as well */
+  const TRICKS = ["eki", "jel", "dau", "dal", "tas", "qar"], STONES = [[-13, 60, 5], [0, 60, 5], [13, 60, 5]], GOLD = 3, GALE = 4, picked = l => { const o = []; for (const k of Array.isArray(l) ? l : []) if (TRICKS.includes(k) && !o.includes(k) && o.length < 2) o.push(k); for (const k of TRICKS) if (o.length < 2 && !o.includes(k)) o.push(k); return o; };
   const kindOf = k => Object.prototype.hasOwnProperty.call(KINDS, k) ? KINDS[k] : KINDS.usual;
 
   function bone(x, y, a, o) { return Object.assign({ x, y, a, vx: 0, vy: 0, w: 0, m: 1, k: 1, out: false }, o); }
@@ -339,7 +341,7 @@
     copy() {
       const t = Object.create(Table.prototype);
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
-      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.kind = this.kind; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m)); t.bricks = this.bricks; t.pits = this.pits; t.gates = this.gates; t.flow = this.flow; t.gifts = this.gifts; t.mills = this.mills; t.rung = this.rung; t.free = this.free; t.plus = 0;
+      t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.kind = this.kind; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m)); t.bricks = this.bricks; t.pits = this.pits; t.gates = this.gates; t.flow = this.flow; t.gifts = this.gifts; t.mills = this.mills; t.rung = this.rung; t.free = this.free; t.plus = 0; t.huge = this.huge;
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; if (this.at) { t.clk = this.at; t.drift(0); } return t;
     }
     drift(dt) { this.clk += dt; for (const m of this.movers) this.go(m); if (this.L.ride && this.bones) for (const b of this.bones) if (b.ride) this.carried(b); }
@@ -359,7 +361,7 @@
       ang = fix(ang, 1e4); pow = fix(pow, 1e3); this.clk = fix(this.clk, 1e3); this.drift(0); lob = lob && this.high ? 1 : 0; cur = this.L.hop || lob ? 0 : fix(cur || 0, 100); this.last = { x, ang, pow, clk: this.clk, cur, lob }; this.n = 0; this.close = near;
       const v = this.speed(pow);
       this.saka = bone(x, this.lineY(near), ang * .6 + .5, { m: 2.3 * this.kind.m, k: 1.22, e: this.kind.e, r: this.kind.r, saka: true });
-      this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = cur ? 26 * cur : 9 * (x >= 0 ? 1 : -1); this.saka.curl = cur; this.saka.rol = this.lie || 0; this.saka.c = cos(this.saka.a) * ARM * 1.22; this.saka.s = sin(this.saka.a) * ARM * 1.22;
+      if (this.huge) { this.saka.big = 1; this.saka.k *= HUGE[0]; this.saka.m *= HUGE[1]; } this.saka.vx = sin(ang) * v; this.saka.vy = -cos(ang) * v; this.saka.w = cur ? 26 * cur : 9 * (x >= 0 ? 1 : -1); this.saka.curl = cur; this.saka.rol = this.lie || 0; this.saka.c = cos(this.saka.a) * ARM * this.saka.k; this.saka.s = sin(this.saka.a) * ARM * this.saka.k;
       if (this.L.hop) this.saka.fly = this.hop(near, pow);          // it lands only after this much way
       if (lob) { this.saka.fly = this.reach(near, pow); this.saka.lob = 1; }
       this.events.length = 0; this.t = 0;
@@ -491,11 +493,16 @@
   /* Opponent: tries aims at the standing asyks, keeps the best, then its hand shakes by sd degrees. */
   function tryAim(T, near, rnd) {
     if (T.at) T = T.copy();                          // asyks that move: aim at where they will be when the hand lets go
-    const b = T.bones[Math.floor(rnd() * T.bones.length)], x = (Math.floor(rnd() * 7) - 3) * 8;
+    let b = T.bones[Math.floor(rnd() * T.bones.length)]; const x = (Math.floor(rnd() * 7) - 3) * 8; if (T.L.rule === "ret" && !b.gold && rnd() < .85) for (const q of T.bones) if (q.num && q.num < b.num) b = q;
     let to = b.x; if (T.walls.length && rnd() < .4) { const w = T.walls[Math.floor(rnd() * T.walls.length)]; to = 2 * (w.x + w.dx / 2) - to; }      // by way of a rock face
     const wide = (rnd() - .5) * 8, pow = .45 + rnd() * .5, lob = T.L.curl && T.high && rnd() < .2 ? 1 : 0, cur = !lob && T.L.curl && rnd() < .45 ? fix((rnd() < .5 ? -1 : 1) * (.35 + rnd() * .65), 100) : 0, far = T.lineY(near) - b.y;
     const ang = Math.atan2(to + wide - x - (cur ? T.bend(far, pow, cur) : 0), far), got = T.simulate(x, near, ang, pow, cur, lob);
-    return { x, ang, pow, cur, lob, v: got.length + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + (got.some(g => g.id === T.mark) ? .8 : 0) + rnd() * .3 };
+    return { x, ang, pow, cur, lob, v: fruit(T, got) + got.filter(g => g.khan).length * (T.L.worth ? T.L.worth - 1 : 3) + got.filter(g => g.gold).length * (GOLD - 1) + (got.some(g => g.id === T.mark) ? .8 : 0) + rnd() * .3 };
+  }
+  /* how many of them count by the rule of the game */
+  function fruit(T, got) {
+    const R = T.L.rule; if (R === "aq" && got.some(g => g.white)) return -4; if (R !== "ret") return got.length;
+    let v = got.filter(g => !g.num).length; for (const b of T.bones.filter(q => q.num).sort((x, y) => x.num - y.num)) { if (!got.some(g => g.id === b.id)) break; v++; } return v;
   }
   function shake(a, near, sd, rnd) {
     return { x: a.x, cur: a.cur, lob: a.lob, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * (a.lob ? 1.4 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
@@ -511,10 +518,30 @@
     constructor(i) {
       this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.stage = 0; this.L0 = this.L; this.T = new Table(this.L);
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
-      this.seed = this.L.seed || 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; this.kinds = ["usual", "usual"]; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
+      this.seed = this.L.seed || 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; this.kinds = ["usual", "usual"]; this.used = [[], []]; this.tk = ""; this.curse = null; this.gold = 0; this.base = this.T.rocks; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
       this.air();
     }
     lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
+    /* A game of a series has a rule of its own (L.rule). In «по порядку» the numbers of the asyks grow from the seed, in «белый асык» the white one walks to a new place before every throw */
+    lay() {
+      const R = this.L.rule; if (R === "ret") { const B = this.T.bones.filter(b => b.id < 90), rnd = this.lot(4001), o = this.L.set.map((_, i) => i + 1); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } for (const b of B) b.num = o[b.id]; }
+      if (R === "aq") { const b = this.T.bones.find(q => q.white), W = this.L.walk; if (b) { const free = W.filter(w => !this.T.bones.some(o => o !== b && !o.gold && len(o.hx - w[0], o.hy - w[1]) < 7.5)), l = free.length ? free : W, w = l[Math.floor(this.lot(this.count * 3 + 5003)() * l.length)]; b.x = b.hx = w[0]; b.y = b.hy = w[1]; } }
+    }
+    /* the number that counts now in «по порядку»: always the smallest one still standing, for both players */
+    get next() { let n = 99; for (const b of this.T.bones) if (b.num && b.num < n) n = b.num; return n; }
+    /* the golden asyk: comes once in a game, when one of the two is close to the goal and it is the other one's turn. It never stays where it was: after every throw it is somewhere else */
+    shine(first) {
+      const T = this.T, k = LOBE + ARM, rnd = this.lot(this.count * 5 + 7001); let b = T.bones.find(q => q.gold);
+      for (let i = 0; i < 80; i++) {
+        const x = fix((rnd() - .5) * 48, 100), y = fix(5 + rnd() * 20, 100); if (len(x, y) > this.L.R * .6 || b && len(x - b.hx, y - b.hy) < 9 || T.bones.some(o => o !== b && len(o.hx - x, o.hy - y) < (o.white ? 12 : k + o.k * k + .6)) || this.base.some(r => len(r.x - x, r.y - y) < r.r + k + 1)) continue;
+        if (!b) { b = this.nugget(x, y); T.bones.push(b); } b.x = b.hx = x; b.y = b.hy = y; this.gold = [x, y]; return true;
+      }
+      return false;
+    }
+    nugget(x, y) { const b = bone(x, y, PI / 2, { m: 1, k: this.L.small || 1, gold: true, id: 90 }); b.hx = x; b.hy = y; b.ha = b.a; return b; }
+    /* Приёмы: a player brings two of the six and may use each once a game. Four help his own throw, two wait for the rival's next turn */
+    trick(k) { const u = this.used[this.turn]; if (this.over || !TRICKS.includes(k) || u.includes(k) || u.length > 1) return false; this.arm(k); return true; }
+    arm(k) { this.tk = k || ""; this.T.huge = k === "dau"; this.air(); }
     /* What is special about this throw. A level names it itself; in a duel with events (mix) one event is drawn for a pair of turns,
        so both players throw under the same one. The very first turn is calm, and the pair starts with the other player: who throws first has the better odds anyway. The answering turn is calm */
     mood() {
@@ -523,11 +550,11 @@
         const rnd = this.lot(this.leg), all = EVENTS.filter(e => e !== this.ev && (e !== "ring" || far < L.R - 3)); this.drawn = this.leg; this.ev = this.leg && rnd() < .8 ? all[Math.floor(rnd() * all.length)] : "";
       }
       const e = this.ev, p = L.side ? this.side[this.turn] : -1; this.fog = !!L.fog || e === "fog"; this.grip = p === 9 || e === "alshy" ? "alshy" : p === 0 ? "buk" : "";
-      T.boost = this.grip === "alshy" ? 1.2 : 1; T.kind = kindOf(L.bag ? L.bag[this.count % L.bag.length] : this.kinds[this.turn]); this.sharp = L.goal === "one" ? 0 : (this.grip === "buk" ? .3 : 1) * T.kind.s; T.lie = p > 0 ? p : 0; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
-      if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan && !b.white); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
+      T.boost = this.grip === "alshy" ? 1.2 : 1; T.kind = kindOf(L.bag ? L.bag[this.count % L.bag.length] : this.kinds[this.turn]); this.sharp = L.goal === "one" ? 0 : (this.grip === "buk" ? .3 : 1) * T.kind.s; T.lie = p > 0 ? p : 0; if (this.tk === "dal") this.sharp = 0; const c = this.curse; T.rocks = c && c.tas && c.w === this.turn && !this.near ? this.base.concat(STONES.map(q => ({ x: q[0], y: q[1], r: q[2], put: 1 }))) : this.base; T.R = L.shrink ? this.rim : e === "ring" ? Math.max(far, L.R * .62) : L.R; T.mark = -1;
+      if (L.eagle || e === "eagle") { const l = T.bones.filter(b => L.eagle === "khan" ? b.khan : !b.khan && !b.white && !b.gold); if (l.length) T.mark = l[Math.floor(this.lot(this.count * 2 + 1)() * l.length)].id; }
     }
     /* the next part of a level with a giant: another defence, the same circle */
-    part(n) { this.stage = n; if (n) this.L = Object.assign({}, this.L0, { rocks: undefined, movers: undefined, bricks: undefined, ride: undefined, pits: undefined, gates: undefined, slope: 0 }, this.L0.stages[n - 1]); const clk = this.T.clk; this.T = new Table(this.L); this.T.clk = clk; this.T.drift(0); }
+    part(n) { this.stage = n; if (n) this.L = Object.assign({}, this.L0, { rocks: undefined, movers: undefined, bricks: undefined, ride: undefined, pits: undefined, gates: undefined, slope: 0 }, this.L0.stages[n - 1]); const clk = this.T.clk; this.T = new Table(this.L); this.base = this.T.rocks; this.T.clk = clk; this.T.drift(0); }
     /* hats: who stands where after so many throws. Worked out anew from the beginning each time, so nothing has to be remembered; swaps are what the eye has to follow */
     juggle() {
       const B = this.T.bones, home = this.homes || (this.homes = B.map(b => [b.hx, b.hy])), at = B.map((_, i) => i); let l = [];
@@ -547,14 +574,14 @@
     /* a hard duel: the wind changes with every throw and grows from the seed, so both phones and the server feel the same one.
        -3..3, never twice in a row the same */
     air() {
-      if (this.L.goal === "hat") this.juggle(); this.mood(); if (!this.L.wind) return; let h = this.seed % 2147483646 + 1, w = 3; const rnd = () => (h = (h * 16807) % 2147483647); rnd(); rnd();
+      if (this.L.goal === "hat") this.juggle(); if (this.L.rule) this.lay(); this.mood(); const c = this.curse, gale = c && c.jel && c.w === this.turn && !this.near ? c.jel : 0; if (!this.L.wind) { this.breeze = gale; this.T.wind = gale * WIND; return; } let h = this.seed % 2147483646 + 1, w = 3; const rnd = () => (h = (h * 16807) % 2147483647); rnd(); rnd();
       for (let i = 0; i <= this.count; i++) w = (w + 1 + Math.floor(rnd() / 64) % 6) % 7;
-      this.breeze = w - 3; this.T.wind = this.breeze * WIND;
+      this.breeze = gale || w - 3; this.T.wind = this.breeze * WIND;
     }
     /* Caspian: after a throw the wave carries every standing asyk to its next place. The places come round again, so nothing gets lost */
     surge() { const W = this.L.wave; if (!W) return; const a = W[(this.count - 1) % W.length], b = W[this.count % W.length]; for (const q of this.T.bones) { q.x = q.hx += b[0] - a[0]; q.y = q.hy += b[1] - a[1]; } }
     get worth() { return this.L.worth || 1; }
-    value(got) { return this.L.boss ? got.filter(b => b.khan).length : got.length + got.filter(b => b.khan).length * (this.worth - 1); }
+    value(got) { return this.L.boss ? got.filter(b => b.khan).length : got.length + got.filter(b => b.khan).length * (this.worth - 1) + got.filter(b => b.gold).length * (GOLD - 1); }
     get khan() { return this.khans >= this.kings; }
     get kings() { return this.L.set.filter(p => p[2] === 1).length; }
     /* which of the knocked-out asyks count: with numbers only the next ones in turn, the white one never */
@@ -569,18 +596,21 @@
        with a last turn, bonus throw included. More points than the first one has win, a tie is not enough. leg is even while the one who began is throwing.
        Eleven and not fifteen, because on a full row the one who answers would win too often (tools/fair-sim.js) */
     after(w, n, near) {
+      if (this.tk === "eki" && !n) return false;      // the second throw: from the same place
       const answer = this.leg & 1, more = n && !near, lead = this.score[w] - this.score[1 - w]; this.near = false; let end = null;
       if (this.last ? lead > 0 : answer && this.score[w] >= this.need) end = w; else if (more && (this.last || this.score[w] < this.need)) this.near = true; else if (this.last) end = 1 - w;
       if (end !== null) { this.over = end ? "lose" : "win"; return false; } if (this.near) return false;
       this.turn = 1 - w; this.leg++; if (this.score[w] < this.need) return false;
-      this.last = 1; const all = new Table(this.L).bones, cut = (all.length - 11) / 2; this.T.bones = all.filter((_, i) => i >= cut && i < all.length - cut); this.moved = {}; return true;
+      this.last = 1; const all = new Table(this.L).bones, line = all.filter(b => !b.white), cut = Math.max(0, (line.length - (this.L.back || 11)) / 2); this.T.bones = line.filter((_, i) => i >= cut && i < line.length - cut).concat(all.filter(b => b.white)); this.moved = {}; if (this.gold) this.gold = -1; return true;
     }
     /* call when everything has stopped; returns what happened */
     finish() {
       if (this.T.saka) this.side[this.turn] = this.T.pose();
       let lost = false, wrong = 0; if (this.L.goal) { const out = this.T.bones.filter(b => b.out), good = this.count1(out); lost = out.some(b => b.white); for (const b of out) if (!b.white && !good.includes(b)) { b.out = b.sunk = false; wrong++; } }
+      const spoilt = this.L.rule === "aq" && this.T.bones.some(b => b.out && b.white); if (spoilt) for (const b of this.T.bones) b.out = b.sunk = false;      // the white one is out: nothing of this throw counts, everybody goes back
+      if (this.L.rule === "ret") { let q = this.next; const good = this.T.bones.filter(b => b.out && b.num).sort((x, y) => x.num - y.num).filter(b => b.num === q && (q = Math.min(99, ...this.T.bones.filter(o => o.num > b.num).map(o => o.num)), true)); for (const b of this.T.bones) if (b.out && b.num && !good.includes(b)) { b.out = b.sunk = false; wrong++; } }
       const extra = this.T.plus; this.T.plus = 0; if (extra && !this.L.duel) this.throws += extra; const got = this.T.settle(), n = got.length, wasNear = this.near, w = this.turn, prey = got.some(b => b.id === this.T.mark);
-      this.score[w] += this.value(got) + (prey && this.L.duel ? 1 : 0); if (prey && !this.L.duel && !this.L.attack) { this.throws++; if (!w) this.points += 100; } this.khans += got.filter(b => b.khan).length;
+      this.score[w] += this.value(got) + (prey && this.L.duel ? 1 : 0); const steal = this.tk === "qar" && n && this.score[1 - w] > 0 ? 1 : 0; if (steal) { this.score[w]++; this.score[1 - w]--; } if (got.some(b => b.gold)) this.gold = -1; if (prey && !this.L.duel && !this.L.attack) { this.throws++; if (!w) this.points += 100; } this.khans += got.filter(b => b.khan).length;
       if (w === 0) { this.points += n * 100 + (n > 1 ? (n - 1) * 100 : 0) + (this.L.attack ? got.filter(b => b.khan).length * 100 : 0); this.best = Math.max(this.best, n); }
       if (!wasNear && !this.L.duel) this.throws--;
       const done = this.score[w] >= this.need && (this.L.attack || !this.L.khan || this.khan);
@@ -598,17 +628,23 @@
       if (lost) { this.over = "lose"; this.near = false; this.fault = "white"; } if (this.L.goal === "keep" && this.T.bricks.length < this.L.bricks.length) { this.over = "lose"; this.near = false; this.fault = "jug"; }
       if (this.L.goal === "exact" && this.score[0] > this.need) { this.over = "lose"; this.fault = "many"; } if (this.L.goal === "clean" && !n && !wasNear && !this.over) { this.over = "lose"; this.fault = "miss"; }
       if (this.over === "win" && !this.L.duel) this.points += this.throws * 150;
-      const taken = this.over || set ? null : this.carry(); this.count++; this.miss[w] = 0; this.surge();
+      const again = this.tk === "eki" && !n; if (this.tk) this.spend(w); if (this.L.gold && !this.over && !set) set = this.fill();
+      const taken = this.over || set ? null : this.carry(); this.count++; this.next1(); this.miss[w] = 0; this.surge();
       if (this.L.shrink && !n) { let far = 0; for (const b of this.T.bones) far = Math.max(far, len(b.hx, b.hy)); this.rim = Math.min(this.rim, Math.max(far + 4.5, this.rim - this.L.shrink)); }
-      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken, set, wrong };
+      this.air(); return { n, got, who: w, bonus: this.near && !this.over, prey, taken, set, wrong, spoilt, steal, again };
     }
+    /* the field is almost empty and nobody has won: everybody is set up again */
+    fill() { const B = this.T.bones; if (B.filter(b => !b.white && !b.gold).length > 1) return false; const g = B.filter(b => b.gold); this.T.bones = new Table(this.L).bones.filter(b => !g.some(o => len(o.hx - b.hx, o.hy - b.hy) < 6)).concat(g); this.moved = {}; return true; }
+    spend(w) { const k = this.tk; this.used[w].push(k); this.tk = ""; this.T.huge = false; if (k !== "jel" && k !== "tas") return; const c = this.curse && this.curse.w === 1 - w ? this.curse : { w: 1 - w }; c[k] = k === "tas" ? 1 : this.lot(this.count * 7 + 11)() < .5 ? -GALE : GALE; this.curse = c; }
+    /* what happens on the field between two throws of such a game */
+    next1() { const c = this.curse; if (c && c.on) this.curse = null; if (this.curse && !this.near && this.curse.w === this.turn) this.curse.on = 1; if (this.L.rule) this.lay(); if (this.L.gold && !this.over && this.gold !== -1 && !this.last) { const t = this.turn, d = Math.max(this.need - GOLD, Math.ceil(this.need * .6)); if (this.gold ? true : !this.near && this.score[1 - t] >= d && this.score[1 - t] >= this.score[t]) this.shine(); } }
     /* the time for a throw ran out: the turn goes over, the third time in a row the match is lost */
-    pass() { const w = this.turn; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
+    pass() { const w = this.turn; this.tk = ""; this.T.huge = false; if (this.fair) this.after(w, 0, true); else { this.near = false; this.turn = 1 - w; this.leg++; } this.count++; this.next1(); if (++this.miss[w] >= 3) this.over = w === 0 ? "lose" : "win"; this.air(); }
     /* the whole match in a few numbers, for the server and for coming back after a reload */
-    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, this.kinds.some(k => k !== "usual") ? { kinds: this.kinds.slice() } : {}, this.stage ? { stage: this.stage } : {}, this.L.bricks ? { bricks: this.T.bricks.map(b => b.id) } : {}, this.L.gifts ? { gifts: this.T.gifts.map(b => b.id) } : {}, this.T.rung ? { rung: 1 } : {}, this.L.shrink ? { rim: this.rim } : {}, this.L.side ? { side: this.side.slice() } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
-    load(d) { if (d.stage && this.L0.stages && d.stage <= this.L0.stages.length) this.part(d.stage); if (d.gifts) this.T.gifts = this.T.gifts.filter(b => d.gifts.includes(b.id)); if (d.rung) { this.T.rung = true; this.T.walls = this.T.free; } if (d.bricks) this.T.bricks = this.T.bricks.filter(b => d.bricks.includes(b.id)); this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.kinds = (d.kinds || ["usual", "usual"]).slice(); if (d.rim) this.rim = d.rim; if (d.side) this.side = d.side.slice(); this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); if (this.L.wave) { const n = this.count; for (this.count = 1; this.count <= n; this.count++) this.surge(); this.count = n; } for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
+    dump() { return Object.assign(this.fair ? { fair: 1, last: this.last } : {}, this.kinds.some(k => k !== "usual") ? { kinds: this.kinds.slice() } : {}, this.stage ? { stage: this.stage } : {}, this.L.bricks ? { bricks: this.T.bricks.map(b => b.id) } : {}, this.L.gifts ? { gifts: this.T.gifts.map(b => b.id) } : {}, this.T.rung ? { rung: 1 } : {}, this.L.shrink ? { rim: this.rim } : {}, this.L.side ? { side: this.side.slice() } : {}, this.used[0].length + this.used[1].length ? { used: this.used.map(u => u.slice()) } : {}, this.curse ? { curse: Object.assign({}, this.curse) } : {}, this.gold ? { gold: this.gold } : {}, { alive: this.T.bones.map(b => b.id), score: this.score.slice(), turn: this.turn, near: this.near, khans: this.khans, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, miss: this.miss.slice(), leg: this.leg, ev: this.ev, drawn: this.drawn, moved: Object.assign({}, this.moved) }); }
+    load(d) { if (d.stage && this.L0.stages && d.stage <= this.L0.stages.length) this.part(d.stage); if (d.gifts) this.T.gifts = this.T.gifts.filter(b => d.gifts.includes(b.id)); if (d.rung) { this.T.rung = true; this.T.walls = this.T.free; } if (d.bricks) this.T.bricks = this.T.bricks.filter(b => d.bricks.includes(b.id)); if (Array.isArray(d.gold) && d.alive.includes(90)) this.T.bones.push(this.nugget(d.gold[0], d.gold[1])); this.T.bones = this.T.bones.filter(b => d.alive.includes(b.id)); this.score = d.score.slice(); for (const k of ["turn", "near", "khans", "throws", "points", "best", "over"]) this[k] = d[k]; this.seed = d.seed || 0; this.count = d.count || 0; this.miss = (d.miss || [0, 0]).slice(); this.leg = d.leg || 0; this.fair = !!d.fair; this.last = d.last || 0; this.kinds = (d.kinds || ["usual", "usual"]).slice(); if (d.rim) this.rim = d.rim; if (d.side) this.side = d.side.slice(); this.ev = d.ev || ""; this.drawn = d.drawn; this.moved = Object.assign({}, d.moved); this.used = d.used ? d.used.map(u => u.slice()) : [[], []]; this.curse = d.curse ? Object.assign({}, d.curse) : null; this.gold = d.gold || 0; if (this.L.wave) { const n = this.count; for (this.count = 1; this.count <= n; this.count++) this.surge(); this.count = n; } for (const b of this.T.bones) { const p = this.moved[b.id]; if (p) { b.x = b.hx = p[0]; b.y = b.hy = p[1]; } } this.air(); return this; }
     /* plays one throw to the end at once: the server's way */
-    play(s) { this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
+    play(s) { if (s.tr) this.trick(s.tr); this.T.clk = s.clk; this.T.launch(s.x, this.near, s.ang, s.pow, s.cur, s.lob); while (this.T.tick()); return this.finish(); }
     stars() {
       if (this.over !== "win") return 0;
       if (this.L.duel) { const d = this.score[0] - this.score[1]; return d >= Math.ceil(this.need * .6) ? 3 : d >= 2 ? 2 : 1; }
@@ -632,6 +668,13 @@
   const hard = k => HARD[k] || (HARD[k] = Object.assign({}, ARENAS[k], { hard: true, wind: true, worth: 3, kingM: 1.8, kingK: .84, set: LINE, tip: "Хан в середине стоит 3 очка. Следите за ветром" })), HARD = {};
   /* a duel with events: the same arena, but from the second round on something happens every now and then. A twist is allowed everywhere */
   const mixed = (k, h) => MIXED[h ? "h" + k : k] || (MIXED[h ? "h" + k : k] = Object.assign({}, h ? hard(k) : ARENAS[k], { mix: true, curl: true })), MIXED = {};
+  /* the games of a series, each with a rule of its own; "" is the plain game. Every one of them has the golden asyk and the tricks */
+  const RULES = ["shashu", "diirmen", "aq", "ret"], RULED = {
+    shashu: L => ({ tip: "В ряду две хлопушки: заденьте, и они раскидают соседей. Игра до 10", duel: 10, back: 13, set: L.set.map((p, i) => i === 3 || i === 11 ? [p[0], p[1], 3] : p) }),
+    diirmen: L => ({ tip: "Жернова уносят сақа в сторону. Обойдите их или закрутите. Игра до 8", mills: L.place === "burkit" ? [[-15, 40, 8, 3.2], [15, 40, 8, -3.2]] : [[-16, 50, 9, 3.2], [16, 50, 9, -3.2]] }),
+    aq: L => ({ tip: "Кто выбьет белого, у того весь бросок не в счёт. Белый каждый раз стоит в новом месте. Игра до 7", duel: 7, back: 13, set: L.set.concat([[0, 10, 2]]), walk: [[-22, 10], [-11, 10], [0, 10], [11, 10], [22, 10]] }),
+    ret: () => ({ tip: "В счёт идёт только асык с самым маленьким номером, он светится. Игра до 5", duel: 5, back: 7, small: .8, set: row(9, 8.4) }) };
+  const party = (k, h, x, rule) => { const id = [k, h ? 1 : 0, x ? 1 : 0, rule || ""].join(); if (PARTY[id]) return PARTY[id]; const L = x ? mixed(k, h) : h ? hard(k) : ARENAS[k]; return PARTY[id] = Object.assign({}, L, { curl: true, gold: true, rule: rule || "" }, rule ? RULED[rule](L) : {}); }, PARTY = {};
   /* The level of the day grows from the date, so everybody gets the same one. day = "2026-12-23" */
   function daily(day) {
     let h = 7; for (const c of day) h = (h * 131 + c.charCodeAt(0)) % 2147483647; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd();
@@ -711,5 +754,5 @@
   const fest = (day, owned) => { const mark = "ny-" + day.slice(5, 7) + day.slice(8), n = owned.filter(i => /^ny-\d{4}$/.test(i)).length; return { seen: day >= FEST.show && day <= FEST.to, on: day >= FEST.from && day <= FEST.to, mark, n, done: owned.includes(mark), next: FEST.gifts[n] || null }; };
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, RULES, party, TRICKS, picked, GOLD, STONES, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
 })(typeof module !== "undefined" ? module.exports : globalThis);

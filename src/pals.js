@@ -43,7 +43,7 @@
       if (p.me) { mineIs(p); return void cabinet(); } const again = () => profile(ref, back), kids = [];
       if (p.nick) kids.push(el("div", { cls: "pf" }, ava("red", 76), el("div", {}, el("b", { text: p.name }), el("span", { text: "Прозвище из «Найти игру»" }))), el("p", { text: "Имя и профиль откроются, когда согласятся оба." }));
       else if (p.closed) kids.push(el("div", { cls: "pf" }, ava("red", 76), el("div", {}, el("b", { text: p.name }), el("span", { text: "Профиль закрыт" }))), el("p", { text: "Его видят только друзья." }));
-      else { kids.push(head4(p)); if (p.vs && p.vs[0] + p.vs[1]) kids.push(el("p", { cls: "mid", text: tr("Ваш счёт друг с другом: {0}:{1}", p.vs[0], p.vs[1]) })); }
+      else { kids.push(head4(p)); if (p.vs && p.vs[0] + p.vs[1]) kids.push(el("p", { cls: "mid", text: tr("Вы {0}, {1} {2}.", p.vs[0], p.name, p.vs[1]) })); }
       if (p.rel === "yes") kids.push(big("Играть вместе", () => { press1(); play4(p, () => shown4(p, ref, back)); }));
       else if (p.rel === "sent") kids.push(el("p", { cls: "mid", text: "Заявка отправлена. Когда её примут, вы станете друзьями." }));
       else kids.push(act(big(p.rel === "got" ? "Принять заявку" : "Добавить в друзья"), () => ask4(ref, back, q => shown4(q, ref, back))));

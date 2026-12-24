@@ -1,8 +1,8 @@
   /* ---------- the best throw once more, slowly ----------
      Not a film: the asyks as they stood and the four numbers of the throw. The rules play it again, so a link to a friend is short and nothing is stored anywhere */
   let best = null, pre = null, rep = null;
-  const where = () => net ? { a: net.view.arena, h: net.view.hard ? 1 : 0, x: net.view.mix ? 1 : 0 } : bot ? { a: bot.arena, h: bot.hard ? 1 : 0, x: bot.mix ? 1 : 0 } : day ? { d: day.day } : trek ? { t: [trek.seed, trek.k, trek.n] } : { l: level };
-  const ground0 = r => r.a ? (r.x ? Asyk.mixed(r.a, r.h) : r.h ? Asyk.hard(r.a) : Asyk.ARENAS[r.a]) : r.d ? Asyk.daily(r.d) : r.t ? Asyk.trek(...r.t) : LEVELS[r.l];
+  const where = () => net ? Object.assign({ a: net.view.arena, h: net.view.hard ? 1 : 0, x: net.view.mix ? 1 : 0 }, net.view.nw ? { n: 1, u: M.L.rule } : {}) : bot ? { a: bot.arena, h: bot.hard ? 1 : 0, x: bot.mix ? 1 : 0, n: 1, u: M.L.rule } : day ? { d: day.day } : trek ? { t: [trek.seed, trek.k, trek.n] } : { l: level };
+  const ground0 = r => r.a && r.n ? Asyk.party(r.a, r.h, r.x, r.u) : r.a ? (r.x ? Asyk.mixed(r.a, r.h) : r.h ? Asyk.hard(r.a) : Asyk.ARENAS[r.a]) : r.d ? Asyk.daily(r.d) : r.t ? Asyk.trek(...r.t) : LEVELS[r.l];
   function noteBest(r) { const v = r.n + r.got.filter(b => b.khan).length; if (r.n && pre && (!best || v > best.v)) best = { v, n: r.n, r: pre.r, m: pre.m, s: M.T.last, c: save.dye }; }
   const repBtn = () => { if (!best) return null; const b = document.createElement("button"); b.className = "soft wide"; b.textContent = tr("Повтор лучшего броска"); b.onclick = () => { press1(); replay(best); }; return b; };
   function replay(b, friend) {
@@ -10,8 +10,8 @@
     mode = "game"; level = -1; if (from) show(from, false); show("menu", false); show("hud", false); goalCard(false); Snd.hush(); again1();
   }
   function again1() {                                    // from the beginning
-    const b = rep.b; M = new Match(ground0(b.r)); M.log = []; M.load(b.m); ghosts = []; dust = []; floats = []; bird = null; prey = null; mist = 0; slow = jolt = flash = 0; rep.path = []; rep.done = false; rep.hot = 0; rim = M.T.R; dress(); for (const q of M.T.bones) { q.roll = 9; q.z = 0; }
-    sx = b.s.x; ang = pow = cur = 0; lob = !!b.s.lob; twist = locked = false; guide = null; drag = null; outs = gain = 0; saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22, roll: M.T.lie || 0, ph: 0, z: 0, dye: b.c || "red" }; M.T.clk = Math.max(0, b.s.clk - 1); state = "show"; t0 = clock; knob(); show("left", false); show("right", false); show("lock", false); $("say").classList.remove("on");
+    const b = rep.b; M = new Match(ground0(b.r)); M.log = []; M.load(b.m); if (b.s.tr) M.trick(b.s.tr); ghosts = []; dust = []; floats = []; bird = null; prey = null; mist = 0; slow = jolt = flash = 0; rep.path = []; rep.done = false; rep.hot = 0; rim = M.T.R; dress(); for (const q of M.T.bones) { q.roll = 9; q.z = 0; }
+    sx = b.s.x; ang = pow = cur = 0; lob = !!b.s.lob; twist = locked = false; guide = null; drag = null; outs = gain = 0; saka = { saka: true, x: sx, y: M.T.lineY(M.near), a: .5, k: 1.22 * (b.s.tr === "dau" ? 1.4 : 1), roll: M.T.lie || 0, ph: 0, z: 0, dye: b.c || "red" }; M.T.clk = Math.max(0, b.s.clk - 1); state = "show"; t0 = clock; knob(); show("left", false); show("right", false); show("lock", false); $("say").classList.remove("on");
     $("rept").textContent = tr(rep.friend ? "Бросок друга" : "Лучший бросок"); $("reps").textContent = rep.friend && b.w ? b.w : ""; $("ragain").hidden = true; $("rsend").hidden = !!rep.friend || !Online; $("rclose").textContent = tr(rep.friend ? "Играть" : "Закрыть"); show("rep", true); measure();
   }
   function showing() {

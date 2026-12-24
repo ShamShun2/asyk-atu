@@ -12,7 +12,7 @@
       };
       (async () => {
         while (seek === s) {
-          const r = await call("find", { game: s.game, code: s.code, name: id.name || "", ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, dye: save.dye, fx: save.fx }); if (seek !== s) { if (r.ok && !s.code) call("leave", { code: r.view.code }); return; }
+          const r = await call("find", { game: s.game, code: s.code, name: id.name || "", ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, nw: 1, dye: save.dye, fx: save.fx }); if (seek !== s) { if (r.ok && !s.code) call("leave", { code: r.view.code }); return; }
           if (r.ok && r.view.phase !== "wait" && r.view.phase !== "left") { seek = null; Snd.bonus(); if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} return enter(r.view); } oops(r.ok ? "" : r.error); if (r.ok) s.code = r.view.phase === "left" ? "" : r.view.code;
           const t = Date.now() - s.t; if (t > ALONE) alone(); if (t > GIVEUP && !document.hidden) { stop(); info.textContent = tr("Сейчас никого нет. Загляните позже или позовите друга."); return; } await rest(2600);
         }

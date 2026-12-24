@@ -21,6 +21,7 @@
 
     /* ---------- on the ground, under the asyks ---------- */
     function under(q) {
+      const G = mode === "game" && M && Array.isArray(M.gold) && state !== "fly" && M.T.bones.find(b => b.gold && !b.out); if (G) { const [x, y] = at(G.x, G.y, G.z), t = calm ? .5 : .5 + .5 * Math.sin(clock * 4.2); q.save(); q.globalCompositeOperation = "lighter"; glow(q, x, y, (10 + 4 * t) * V.s, "255,190,60", .55 + .3 * t); q.translate(x, y); q.scale(1, K); q.rotate(calm ? 0 : clock * .7); q.fillStyle = "#ff9d1c"; for (let i = 0; i < 8; i++) { q.rotate(.7854); q.globalAlpha = .28 + .2 * t; q.beginPath(); q.moveTo(-.9 * V.s, 5 * V.s); q.lineTo(0, (11 + 3 * t) * V.s); q.lineTo(.9 * V.s, 5 * V.s); q.fill(); } q.restore(); q.globalAlpha = 1; }
       const id = tail.length > 1 && tail.id; if (id === "ushqyn" || id === "aiaz") {
         q.save(); q.globalCompositeOperation = "lighter"; const n = tail.length, A = id === "ushqyn" ? ["255,96,20", "255,190,70"] : ["70,150,255", "190,235,255"];
         for (let i = 0; i < n; i++) { const p = tail[i], u = (i + 1) / n, [x, y] = at(p[0], p[1], p[2] * .7), w = (id === "ushqyn" && !calm ? Math.sin(clock * 30 + i) * .8 : 0); glow(q, x + w * V.s, y, (3 + 7 * u) * V.s, A[0], .34 * u * p[3]); glow(q, x, y, (1.4 + 3.6 * u) * V.s, A[1], .42 * u * p[3]); } q.restore(); q.globalAlpha = 1;
@@ -41,6 +42,7 @@
     }
     function over() {
       g.setTransform(1, 0, 0, 1, 0, 0);
+      const G = mode === "game" && M && Array.isArray(M.gold) && ["aim", "net", "think", "foe"].includes(state) && M.T.bones.find(b => b.gold); if (G) { const [x, y] = at(G.x + 4.6, G.y - 4.8); g.beginPath(); g.arc(x, y, 3.1 * V.s, 0, 6.2832); g.fillStyle = "#ffd23f"; g.fill(); g.lineWidth = .7 * V.s; g.strokeStyle = "#5a3300"; g.stroke(); g.fillStyle = "#2b1600"; g.font = `800 ${3.7 * V.s}px Unbounded,"Golos Text",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("+" + Asyk.GOLD, x, y + .2 * V.s); }
       for (const f of sparks) if (f.id === "naizagai") { const t = clock - f.t, a = calm ? (t < .3 ? .8 : 0) : t < .07 ? 1 : t < .12 ? .25 : t < .24 ? .9 : Math.max(0, 1 - (t - .24) / .22); if (a > .01) { const [x, y] = at(f.x, f.y); bolt(g, x, y, f.s + (t > .12 ? 7 : 0), a); } }
       for (const f of sparks) if (f.id === "qoshqar" || f.id === "muzdaq") struck(f, (clock - f.t) / .95);
       sparks = sparks.filter(f => clock - f.t < .95);

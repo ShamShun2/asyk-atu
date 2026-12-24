@@ -28,7 +28,7 @@
       if (b.table) { const t = (await store.tables(pid)).find(x => x.code === b.table), l = t ? t.members.map(m => m.pid).sort() : [], p = Number.isInteger(b.i) && l[b.i]; return p ? { pid: p, name: t.members.find(m => m.pid === p).name } : null; }
       return null;
     };
-    const pair = (l, x) => l.find(f => f.a === pid && f.b === x || f.b === pid && f.a === x), rel = f => !f ? "" : f.state === "yes" ? "yes" : f.a === pid ? "sent" : f.state === "ask" ? "got" : "";
+    const vs = async p => { const r = await store.pair(pid, p); return r.slice(0, 2); }, pair = (l, x) => l.find(f => f.a === pid && f.b === x || f.b === pid && f.a === x), rel = f => !f ? "" : f.state === "yes" ? "yes" : f.a === pid ? "sent" : f.state === "ask" ? "got" : "";
     const facts = async (p, r) => {
       const [st, tr, sea, w] = await Promise.all([store.stat(p), store.trek(p), store.season(month, p), store.wallet(p)]), s = st || {};
       return { name: r.name || "Игрок", code: r.code, dye: r.dye, kit: r.kit, stars: r.stars, levels: r.levels, run: r.run, arcs: r.arcs, duels: s.duels || 0, wins: s.wins || 0, top: s.top || 0, cups: s.cups || 0, days: s.days || 0, dayTop: s.day_top || 0, trek: tr ? tr.best : 0, points: sea ? sea.points : 0, owned: w ? w.owned.filter(x => !x.startsWith("ny-")) : [] };
@@ -37,7 +37,7 @@
     const look = async (t, list) => {                   // somebody else's profile, or only the name when it isn't open to me
       if (await store.blocked(pid, t.pid)) return null; const f = pair(list || await store.pals(pid), t.pid), z = rel(f), r = await store.prof(t.pid), mask = z !== "yes" && (t.mask || f && (f.a === pid ? f.nb : f.na)) || "";
       if (mask) return { name: mask, nick: true, rel: z }; if (!r || !r.open || r.open === 2 && z !== "yes") return { name: r && r.open && r.name || t.name || "Игрок", closed: true, rel: z };
-      return Object.assign(await facts(t.pid, r), { rel: z }, z === "yes" ? { on: now - at(r) < HERE, vs: f.a === pid ? [f.wa, f.wb] : [f.wb, f.wa] } : {});
+      return Object.assign(await facts(t.pid, r), { rel: z }, z === "yes" ? { on: now - at(r) < HERE, vs: await vs(t.pid) } : {});
     };
     const calls = async () => {                         // only those who still wait
       const l = (await store.calls(pid)).filter(c => now - Date.parse(c.at) < 864e5).slice(0, 5), P = l.length ? await store.profs(l.map(c => c.src)) : [], out = [];
@@ -50,9 +50,9 @@
       return out;
     };
     const everybody = async () => {
-      const [L, B] = await Promise.all([store.pals(pid), store.blocks(pid)]), ids = L.map(f => f.a === pid ? f.b : f.a), P = ids.length ? await store.profs(ids) : [], of = f => P.find(p => p.pid === (f.a === pid ? f.b : f.a)) || { name: "Игрок", dye: "" };
+      const [L, B, V] = await Promise.all([store.pals(pid), store.blocks(pid), store.pairs(pid)]), ids = L.map(f => f.a === pid ? f.b : f.a), P = ids.length ? await store.profs(ids) : [], of = f => P.find(p => p.pid === (f.a === pid ? f.b : f.a)) || { name: "Игрок", dye: "" };
       const row = f => { const r = of(f), mask = f.a === pid ? f.nb : f.na; return { id: f.id, name: mask || r.name || "Игрок", dye: mask ? "" : r.dye, nick: !!mask }; };
-      return { me: { name: me.name, code: me.code, open: me.open }, friends: L.filter(f => f.state === "yes").map(f => { const r = of(f); return { code: r.code, name: r.name || "Игрок", dye: r.dye, stars: r.stars || 0, on: now - at(r) < HERE, vs: f.a === pid ? [f.wa, f.wb] : [f.wb, f.wa] }; }).sort((x, y) => y.on - x.on || x.name.localeCompare(y.name)), got: L.filter(f => f.b === pid && f.state === "ask").map(row), sent: L.filter(f => f.a === pid && f.state !== "yes").map(row), blocks: B.map(q => ({ id: q.id, name: q.name })), calls: await calls() };
+      return { me: { name: me.name, code: me.code, open: me.open }, friends: L.filter(f => f.state === "yes").map(f => { const r = of(f); return { code: r.code, name: r.name || "Игрок", dye: r.dye, stars: r.stars || 0, on: now - at(r) < HERE, vs: V[f.a === pid ? f.b : f.a] || [0, 0] }; }).sort((x, y) => y.on - x.on || x.name.localeCompare(y.name)), got: L.filter(f => f.b === pid && f.state === "ask").map(row), sent: L.filter(f => f.a === pid && f.state !== "yes").map(row), blocks: B.map(q => ({ id: q.id, name: q.name })), calls: await calls() };
     };
 
     if (a === "profdel") { await store.socialWipe(pid); return ok({}); }

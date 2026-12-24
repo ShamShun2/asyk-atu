@@ -60,7 +60,7 @@ const store = {
   digits() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0"); },
   async codeSet(raw: string, mail: string, hash: string, until: number) { must(await db.from("asyk_codes").upsert({ raw, mail, hash, tries: 0, until: new Date(until).toISOString() })); },
   async codeTry(raw: string, _now: number) { return must(await db.rpc("asyk_code_try", { r: raw }))[0] ?? null; },
-  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; must(await db.rpc("asyk_social_link", { r: raw, p: r.who })); return [r.who, r.old]; },
+  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; must(await db.rpc("asyk_social_link", { r: raw, p: r.who })); must(await db.rpc("asyk_pair_link", { r: raw, p: r.who })); return [r.who, r.old]; },
   // profiles and friends (social.sql)
   async prof(pid: string) { return must(await db.from("asyk_profiles").select("*").eq("pid", pid).maybeSingle()); },
   async profBy(code: string) { return must(await db.from("asyk_profiles").select("*").eq("code", code).maybeSingle()); },
@@ -71,7 +71,10 @@ const store = {
   async palAsk(x: string, y: string, nx: string | null, ny: string | null, lim: number, top: number) { return must(await db.rpc("asyk_pal_ask", { x, y, nx, ny, lim, top })); },
   async palSet(id: number, state: string) { must(await db.from("asyk_friends").update({ state, at: new Date().toISOString() }).eq("id", id)); },
   async palDel(id: number) { must(await db.from("asyk_friends").delete().eq("id", id)); },
-  async palWon(w: string, l: string) { const r = await db.rpc("asyk_pal_won", { w, l }); if (r.error) console.error("asyk pal", r.error.code); },
+  // the score of two players, whoever they are to each other (pairs.sql): wins of x, wins of y, and how many x has won in a row (below zero: y has)
+  async pair(x: string, y: string) { if (x === y) return [0, 0, 0]; const [a, b] = x < y ? [x, y] : [y, x], r = await db.from("asyk_pairs").select("wa,wb,run").eq("a", a).eq("b", b).maybeSingle(), q = r.data; if (r.error) console.error("asyk pair", r.error.code); return !q ? [0, 0, 0] : a === x ? [q.wa, q.wb, q.run] : [q.wb, q.wa, -q.run]; },
+  async pairs(pid: string) { const o: any = {}; for (const r of must(await db.from("asyk_pairs").select("a,b,wa,wb").or(`a.eq.${pid},b.eq.${pid}`).limit(1000))) o[r.a === pid ? r.b : r.a] = r.a === pid ? [r.wa, r.wb] : [r.wb, r.wa]; return o; },
+  async pairWon(w: string, l: string) { const r = await db.rpc("asyk_pair_won", { w, l }); if (r.error) console.error("asyk pair", r.error.code); },
   async arc(p: string) { const r = await db.rpc("asyk_arc", { p }); if (r.error) console.error("asyk arc", r.error.code); },
   async blocked(x: string, y: string) { return must(await db.from("asyk_blocks").select("id").or(`and(who.eq.${x},whom.eq.${y}),and(who.eq.${y},whom.eq.${x})`).limit(1)).length > 0; },
   async blocks(pid: string) { return must(await db.from("asyk_blocks").select("id,name").eq("who", pid).order("id", { ascending: false })); },
@@ -80,7 +83,7 @@ const store = {
   async calls(dst: string) { return must(await db.from("asyk_calls").select("id,src,kind,code,at").eq("dst", dst).order("at", { ascending: false }).limit(10)); },
   async callPut(src: string, dst: string, kind: string, code: string, at: string) { must(await db.from("asyk_calls").upsert({ src, dst, kind, code, at }, { onConflict: "src,dst" })); },
   async callDel(dst: string, id: number) { if (Number.isInteger(id)) must(await db.from("asyk_calls").delete().eq("id", id).eq("dst", dst)); },
-  async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); },
+  async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); must(await db.rpc("asyk_pair_wipe", { p })); },
   async unlink(raw: string) { must(await db.from("asyk_devices").delete().eq("raw", raw)); },
   async wipe(pid: string) { must(await db.rpc("asyk_wipe", { p: pid })); },
   async send(to: string, code: string, lang: string) {
