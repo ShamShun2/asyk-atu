@@ -76,7 +76,7 @@
     }
     if (a === "gift") {                                  // New Year: one present a day, and which one depends only on how many days the player has come
       for (let n = 0; n < 4; n++) {
-        const w = await store.wallet(pid), had = w ? w.owned : [], f = A.fest(today, had); if (!f.on) return err("Подарки открываются с 31 декабря по 7 января"); if (f.done || !f.next) return err("Сегодняшний подарок уже открыт. Приходите завтра");
+        const w = await store.wallet(pid), had = w ? w.owned : [], f = A.fest(today, had); if (!f.on) return err("Подарки открываются с 28 декабря по 3 января"); if (f.done || !f.next) return err("Сегодняшний подарок уже открыт. Приходите завтра");
         const g = f.next, owned = had.concat(f.mark, g.item && !had.includes(g.item) ? g.item : []); if (await store.gift(pid, w, g.coins || 0, g.bag || 0, owned)) return ok({ gift: g, n: f.n + 1, purse: await purse() });
       }
       return err("Сервер занят, попробуйте ещё раз", 409);

@@ -707,7 +707,7 @@
   const BOX = { cost: 60, back: 20, items: { jusan: [12, 0], tobylgy: [12, 0], shyrganaq: [12, 0], boztorgai: [12, 0], kokjiek: [12, 0], muztau: [7, 1], qyzgaldaq: [7, 1], naizagai: [7, 1], tolqyn: [7, 1], jalyn: [5, 2], samuryq: [5, 2], altynadam: [2, 3] } };
 
   /* New Year: a present for each day the player comes, whatever days they are. The server marks a day in what is owned as "ny-MMDD". The days are Almaty's */
-  const FEST = { show: "2026-12-24", from: "2026-12-31", to: "2027-01-07", item: "shyrsha", gifts: [{ coins: 40 }, { bag: 5 }, { item: "shyrsha" }, { coins: 60 }, { bag: 10 }, { coins: 80 }, { bag: 10 }, { coins: 100, bag: 10 }] };
+  const FEST = { show: "2026-12-24", from: "2026-12-28", to: "2027-01-03", item: "shyrsha", gifts: [{ coins: 40, bag: 5 }, { coins: 60 }, { item: "shyrsha" }, { bag: 10 }, { coins: 80 }, { bag: 10 }, { coins: 100, bag: 10 }] };
   const fest = (day, owned) => { const mark = "ny-" + day.slice(5, 7) + day.slice(8), n = owned.filter(i => /^ny-\d{4}$/.test(i)).length; return { seen: day >= FEST.show && day <= FEST.to, on: day >= FEST.from && day <= FEST.to, mark, n, done: owned.includes(mark), next: FEST.gifts[n] || null }; };
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
