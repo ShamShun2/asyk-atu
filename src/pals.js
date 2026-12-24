@@ -21,14 +21,18 @@
 
     /* the head of a profile, its numbers and its shelf */
     const head4 = p => el("div", { cls: "pf" }, ava(p.dye, 76), el("div", {}, el("b", { text: p.name }), el("span", { text: `${tr(RANKS[rank(p.points)][1])}, ${points(p.points || 0)}` }), p.on && el("em", { text: "Сейчас в игре" })));
-    const nums = p => el("div", { cls: "st" }, tile(tr("{0} из {1}", p.stars, LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", p.levels, LEVELS.length), "уровней"), tile(p.duels ? tr("{0} из {1}", p.wins, p.duels) : "0", p.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(p.arcs, "побед в аркадах"), tile(p.top, "побед подряд"), tile(p.cups, "турниров выиграно"), tile(p.trek, "полей в походе, рекорд"), tile(p.dayTop, "рекорд уровня дня"));
+    const nums = p => nums5([["Уровни", [tile(tr("{0} из {1}", p.stars, LEVELS.length * 3), "звёзд"), tile(tr("{0} из {1}", p.levels, LEVELS.length), "уровней"), tile(p.dayTop, "рекорд уровня дня"), tile(p.trek, "полей в походе, рекорд")]], ["Дуэли", [tile(p.duels ? tr("{0} из {1}", p.wins, p.duels) : "0", p.duels ? "дуэлей выиграно" : "дуэлей сыграно"), tile(p.top, "побед подряд")]], ["Аркады и турниры", [tile(p.arcs, "побед в аркадах"), tile(p.cups, "турниров выиграно")]]]);
     function shelf(p) {
       const l = dyesOf(p).reverse(), n = p.owned.filter(x => x.startsWith("fx-")).length, show1 = l.slice(0, 10); return el("div", { cls: "shelf" }, el("label", { text: tr("Коллекция: сақа {0} из {1}, анимаций {2}", l.length, DYE.length, n) }), el("div", {}, ...show1.map(d => { const c = ava(d[0], 50); c.setAttribute("title", tr(d[2])); return c; }), l.length > 10 && el("span", { text: "+" + (l.length - 10) })));
     }
-    /* the top of my own cabinet */
+    /* my own profile */
     function mine4() {
-      if (!prof || !prof.open) return [el("div", { cls: "pf" }, ava(save.dye, 76), el("div", {}, el("b", { text: id.name || "Игрок" }), el("span", { text: "Профиль пока видите только вы" }))), act(big("Открыть профиль и друзей"), () => intro(null, cabinet)), el("p", { cls: "gap" })];
-      const box = el("div", { hidden: true }, ...share4()), n = id.pn || 0; return [head4(Object.assign({}, prof, { dye: save.dye })), big(id.asks ? tr("Друзья, новых заявок: {0}", id.asks) : tr("Друзья: {0}", n), () => { press1(); friends(cabinet); }), el("div", { cls: "two" }, soft("Моя ссылка", () => { Snd.tap(); box.hidden = !box.hidden; }), soft("Имя и кто видит", () => { Snd.tap(); intro(null, cabinet); })), box, el("p", { cls: "mid", text: tr("Код профиля: {0}", prof.code) }), shelf(Object.assign({}, prof, { stars: total(), run: save.run.top, owned: save.purse.owned }))];
+      const open1 = !!(prof && prof.open), me = open1 ? prof : { name: id.name || tr("Игрок"), points: cab ? cab.points : 0 };
+      return [head4(Object.assign({}, me, { dye: save.dye, on: false })), four(mine5()), el("p", { cls: "gap" }),
+        open1 ? big(id.asks ? tr("Друзья, новых заявок: {0}", id.asks) : tr("Друзья: {0}", id.pn || 0), () => { press1(); friends(cabinet); }) : big("Открыть профиль и друзей", () => { press1(); intro(null, cabinet); }),
+        el("p", { cls: "mid gap", text: open1 ? tr("Код профиля: {0}", prof.code) : "Профиль пока видите только вы" }),
+        el("div", { cls: "two" }, soft("Статистика", () => { Snd.tap(); stats(room); }), soft("Настройки", () => { Snd.tap(); setup(room); })), el("p", { cls: "gap" }), shelf({ stars: total(), run: save.run.top, owned: save.purse.owned }),
+        cab && cab.mail && !cab.email && el("p", { cls: "or", text: "Прогресс хранится только на этом телефоне." }), cab && cab.mail && !cab.email && soft("Привязать почту", () => { Snd.tap(); post5(room); })];
     }
 
     /* somebody's profile */
@@ -43,7 +47,8 @@
       if (p.rel === "yes") kids.push(big("Играть вместе", () => { press1(); play4(p, () => shown4(p, ref, back)); }));
       else if (p.rel === "sent") kids.push(el("p", { cls: "mid", text: "Заявка отправлена. Когда её примут, вы станете друзьями." }));
       else kids.push(act(big(p.rel === "got" ? "Принять заявку" : "Добавить в друзья"), () => ask4(ref, back, q => shown4(q, ref, back))));
-      if (!p.nick && !p.closed) kids.push(el("p", { cls: "gap" }), nums(p), shelf(p));
+      if (!p.nick && !p.closed) kids.push(el("p", { cls: "gap" }), four(p), el("p", { cls: "gap" }), shelf(p));
+      if (!p.nick && !p.closed) kids.push(soft("Статистика", () => { Snd.tap(); const b5 = () => shown4(p, ref, back); card(tr("Статистика: {0}", p.name), under(b5, nums(p))); closing(b5); }));
       kids.push(el("div", { cls: "two" }, p.rel === "yes" && soft("Удалить из друзей", () => { Snd.tap(); sure4("Удалить из друзей?", tr("{0} пропадёт из вашего списка, а вы из списка друга. Уведомления не будет.", p.name), "Удалить", async () => { const r = await call("paldel", ref); if (!r.ok) return oops(r.error); heard4(r.pals); friends(); }, again); }), soft("Заблокировать", () => { Snd.tap(); block4(ref, p.name, again); })));
       card("Профиль", under(back, kids)); closing(back);
     }

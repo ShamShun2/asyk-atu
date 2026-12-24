@@ -16,7 +16,7 @@
   const plural = (n, a, b, c) => tr(n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c), still = [];
   function speak() {                                   // words written in the page itself
     if (!still.length) { const w = document.createTreeWalker(app, 4); while (w.nextNode()) if (/[А-яЁё]/.test(w.currentNode.data)) still.push([w.currentNode, "", w.currentNode.data]); app.querySelectorAll("[aria-label]").forEach(e => still.push([e, "aria-label", e.getAttribute("aria-label")])); }
-    for (const [n, k, t] of still) k ? n.setAttribute(k, tr(t)) : n.data = tr(t); document.documentElement.lang = save.lang; $("lang").querySelectorAll("span").forEach((e, i) => e.className = (i ? "ru" : "kk") === save.lang ? "on" : "");
+    for (const [n, k, t] of still) k ? n.setAttribute(k, tr(t)) : n.data = tr(t); document.documentElement.lang = save.lang;
   }
   /* days in a row: any game played to its end counts, a day is Almaty's, like the level of the day */
   let skew = 0; const dayOf = back => new Date(Date.now() + skew + 5 * 36e5 - (back || 0) * 864e5).toISOString().slice(0, 10), streak = () => save.run.day >= dayOf(1) ? save.run.n : 0;
@@ -407,8 +407,15 @@
   $("play").addEventListener("pointerdown", () => Snd.wake()); [["go1", "solo"], ["go2", "pals"], ["go3", "arc"], ["up", "home"]].forEach(([id, p]) => { $(id).onclick = () => { press1(); menu(p); }; });
   $("home").onclick = () => { Snd.tap(); Snd.hush(); menu(); }; $("again").onclick = () => { Snd.tap(); start(level); }; $("oagain").onclick = () => { Snd.tap(); start(level); }; $("ohint").onclick = () => { Snd.tap(); start(level, true); }; $("orep").onclick = () => { press1(); replay(best); }; $("omenu").onclick = () => { Snd.tap(); menu(); };
   $("left").onclick = () => shift(-1); $("right").onclick = () => shift(1);
-  const mutes = document.querySelectorAll(".mute"); function mute() { Snd.on = !save.mute; mutes.forEach(b => { b.classList.toggle("off", save.mute); b.setAttribute("aria-label", tr(save.mute ? "Включить звук" : "Выключить звук")); }); }
-  mutes.forEach(b => b.onclick = () => { save.mute = !save.mute; keep(); mute(); press1(); });
+  function mute() { Snd.on = !save.mute; $("m2").classList.toggle("off", save.mute); $("m2").setAttribute("aria-label", tr(save.mute ? "Включить звук" : "Выключить звук")); }
+  const hush = () => { save.mute = !save.mute; keep(); mute(); press1(); }; $("m2").onclick = hush;
+  /* the settings: the sound and the language are here for every build, the site adds the profile and the mail to the same card (cabinet.js) */
+  function prefs(again) {
+    const d = document.createElement("div"); d.id = "prefs"; d.innerHTML = `<button class="sw" id="m1" aria-pressed="${!save.mute}"><span>${tr("Звук")}</span><i>${tr(save.mute ? "Нет" : "Да")}</i></button><label>Тіл, язык</label><div class="seg" id="lang">${[["kk", "Қазақша"], ["ru", "Русский"]].map(([l, t]) => `<button data-l="${l}" lang="${l}" aria-pressed="${save.lang === l}">${t}</button>`).join("")}</div>`;
+    d.firstChild.onclick = () => { hush(); again(); }; d.lastChild.onclick = e => { const b = e.target.closest("button"); if (!b) return; press1(); if (b.dataset.l === save.lang) return; tongue(b.dataset.l); again(); }; return d;
+  }
+  function tongue(l) { save.lang = l; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }
+  function settings() { Online ? Online.settings() : Fx.panel("Настройки", [prefs(settings)]); }
 
   /* ---------- help and the choice of сақа ---------- */
   function pic(name, dye, size) { const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(Art.big(name, dye, size), 0, 0, size, size); return c; }
@@ -433,7 +440,7 @@
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
-  $("blearn").onclick = () => { press1(); learn = true; start(0); }; $("bcheck").onclick = () => { press1(); Fx.check(); }; $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
+  $("blearn").onclick = () => { press1(); learn = true; start(0); }; $("bcheck").onclick = () => { press1(); Fx.check(); }; $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("bset").onclick = () => { press1(); settings(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
   /* ---------- fog, the eagle, the narrowing circle ---------- */

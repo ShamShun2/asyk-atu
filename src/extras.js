@@ -3,7 +3,7 @@
     let looked = 0, busy = false, toastT = 0; const ready = () => save.purse.day === dayOf() ? save.purse.list.filter(q => q.got >= q.n).length : 0;
     function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3600); }
     function chips() { trekChip(); festChip(); $("coins").textContent = save.purse.coins; $("sm3").textContent = save.purse.day === dayOf() ? tr("Задания дня: {0} из {1}", ready(), 3) : tr("Сақа, асыки и задания дня"); flag(); if (Date.now() - looked > 12e4) fresh(); }
-    function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "От 3 до 8 друзей, проигравший выбывает"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); flag4(); }
+    function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "От 3 до 8 друзей"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); flag4(); }
     function got(p, quiet) {
       if (p.now) { const d = p.now - Date.now(); skew = Math.abs(d) > 9e4 ? d : 0; if (Math.abs(skew - (id.skew || 0)) > 9e4) { id.skew = skew; keepId(); } delete p.now; }
       const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins; save.purse = p;
