@@ -331,9 +331,9 @@
   function roll(b, dt) {
     if (!(b.roll > -1e9)) { b.roll = 9; b.ph = b.ph || 0; b.z = b.z || 0; }      // never a throw that cannot end
     if (b.sunk) { b.sink = Math.min(1, (b.sink || 0) + dt * 4); if (b.pit) { b.x += (b.pit[0] - b.x) * Math.min(1, dt * 14); b.y += (b.pit[1] - b.y) * Math.min(1, dt * 14); } b.z = 0; b.a += dt * 9; b.roll = Math.round(b.roll / 3) * 3; return; }
-    const v = Math.hypot(b.vx, b.vy), per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a);
-    if (b.saka) { b.roll = v > 26 || b.fly > 0 ? b.rol : b.roll + (Math.round(b.rol / 3) * 3 - b.roll) * Math.min(1, dt * 16); if (b.fly > 0) { const u = 1 - b.fly / b.way; b.z = 1 + 4 * u * (1 - u) * b.way * .24; } else if (v > 26) { b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); } else b.z *= Math.max(0, 1 - dt * 12); }      // the rules decide how it turns over
-    else if (b.fly > 0) { const u = 1 - b.fly / b.way; b.roll -= v * dt * .5; b.z = 1 + 4 * u * (1 - u) * b.way * .24; }
+    const v = Math.hypot(b.vx, b.vy), air = b.fly > 0 && v > 0, per = -b.vx * Math.sin(b.a) + b.vy * Math.cos(b.a);
+    if (b.saka) { b.roll = v > 26 || air ? b.rol : b.roll + (Math.round(b.rol / 3) * 3 - b.roll) * Math.min(1, dt * 16); if (air) { const u = 1 - b.fly / b.way; b.z = 1 + 4 * u * (1 - u) * b.way * .24; } else if (v > 26) { b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); } else b.z *= Math.max(0, 1 - dt * 12); }      // the rules decide how it turns over
+    else if (air) { const u = 1 - b.fly / b.way; b.roll -= v * dt * .5; b.z = 1 + 4 * u * (1 - u) * b.way * .24; }
     else if (v > 26) { b.roll -= per * dt / (4.4 * b.k) / .5236; b.ph += v * dt * .13; b.z = Math.abs(Math.sin(b.ph)) * Math.min(4.6, v * .027); }
     else { const to = Math.round(b.roll / 3) * 3; b.roll += (to - b.roll) * Math.min(1, dt * 16); b.z *= Math.max(0, 1 - dt * 12); }
   }
