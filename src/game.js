@@ -53,8 +53,8 @@
   /* Android can lay its own buttons over the page: the game opened from its icon has the whole glass, and the phone reports no safe area there. So the room left by the page is measured
      against the glass, and where the page reaches the edge with the phone's buttons, 48 points are kept free for them. Gives the side and the width in points of the page */
   function edge(e) {
-    if (!/Android/.test(e.ua) || !e.sw || !e.sh || !e.iw) return ["bottom", 0]; const flat = e.iw > e.ih && Math.min(e.sw, e.sh) < 600, k = flat ? e.ih / e.sh : e.iw / e.sw; if (!(k > .4 && k < 1.6)) return ["bottom", 0];
-    const left = flat ? e.sw - e.iw / k : e.sh - e.ih / k; return [flat ? e.turn === 270 ? "left" : "right" : "bottom", left < (e.full ? 70 : flat ? -1 : 40) ? Math.round(48 * k) : 0];
+    if (!/Android/.test(e.ua) || !e.sw || !e.sh || !e.iw) return ["bottom", 0]; const flat = e.iw > e.ih && Math.min(e.sw, e.sh) < 600, k = flat ? e.ih / e.sh : e.iw / e.sw; if (!(k > .4 && k < 1.6) || flat && !e.full) return ["bottom", 0];
+    const left = flat ? e.sw - e.iw / k : e.sh - e.ih / k; return [flat ? e.turn === 270 ? "left" : "right" : "bottom", left < (e.full ? 70 : 40) ? Math.round(48 * k) : 0];
   }
   let kept0 = "bottom0";
   function clear() {

@@ -2769,8 +2769,19 @@ const KK = Object.assign(Object.create(null), {
   const me = () => rep && M ? M.turn : net ? net.off && M.turn === net.me ? 1 - net.me : net.me : 0, foeName = () => net ? net.watch ? net.names[M.turn] : net.actor || net.foe : tr(M.L.foe || M.L.name), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   /* ---------- layout ---------- */
+  /* Android can lay its own buttons over the page: the game opened from its icon has the whole glass, and the phone reports no safe area there. So the room left by the page is measured
+     against the glass, and where the page reaches the edge with the phone's buttons, 48 points are kept free for them. Gives the side and the width in points of the page */
+  function edge(e) {
+    if (!/Android/.test(e.ua) || !e.sw || !e.sh || !e.iw) return ["bottom", 0]; const flat = e.iw > e.ih && Math.min(e.sw, e.sh) < 600, k = flat ? e.ih / e.sh : e.iw / e.sw; if (!(k > .4 && k < 1.6) || flat && !e.full) return ["bottom", 0];
+    const left = flat ? e.sw - e.iw / k : e.sh - e.ih / k; return [flat ? e.turn === 270 ? "left" : "right" : "bottom", left < (e.full ? 70 : 40) ? Math.round(48 * k) : 0];
+  }
+  let kept0 = "bottom0";
+  function clear() {
+    const [side, n] = edge({ ua: navigator.userAgent, iw: innerWidth, ih: innerHeight, sw: screen.width, sh: screen.height, turn: screen.orientation ? screen.orientation.angle : 0, full: !!document.fullscreenElement || !!window.matchMedia && matchMedia("(display-mode: fullscreen)").matches }), s = app.style, now1 = side + n; if (now1 === kept0) return; kept0 = now1;
+    s.height = n && side === "bottom" ? `calc(100% - ${n}px)` : ""; s.width = n && side !== "bottom" ? `calc(100% - ${n}px)` : ""; s.marginLeft = n && side === "left" ? n + "px" : "";
+  }
   function measure() {
-    const r = app.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; W = Math.round(r.width); H = Math.round(r.height); D = Math.min([2, 1.5, 1.2][save.lite | 0] || 2, Math.max(1, devicePixelRatio || 1));
+    clear(); const r = app.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; W = Math.round(r.width); H = Math.round(r.height); D = Math.min([2, 1.5, 1.2][save.lite | 0] || 2, Math.max(1, devicePixelRatio || 1));
     cv.width = Math.round(W * D); cv.height = Math.round(H * D); app.classList.toggle("wide", W > H * 1.05); app.classList.toggle("tiny", H < 610 && W <= H * 1.05); app.classList.toggle("short", H < (W > H * 1.05 ? 620 : 700));
     paint();
   }
