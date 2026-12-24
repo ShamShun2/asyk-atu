@@ -24,11 +24,9 @@
     function room() { card("Мой профиль", mine4()); }
     const seen5 = () => !id.open ? "Видите только вы" : id.open === 1 ? "Видят все, с кем играю" : "Видят только друзья", bound = () => cab ? cab.email : id.acc ? tr("Привязана") : "";
     /* one place for the sound, the language, the profile and the mail */
-    let from6 = null;
-    function setup(back) {
-      if (back !== undefined) from6 = back;
+    function setup() {
       const row = (a, b, f) => el("button", { cls: "sw go", on: () => { Snd.tap(); f(); } }, el("span", {}, tr(a)), el("i", {}, b)), top = !$("net").hidden && $("nt").textContent === tr("Настройки") ? $("net").scrollTop : 0;
-      card("Настройки", [prefs(setup), row("Профиль", tr(seen5()), () => intro(setup, setup)), row("Почта", bound() || tr("Не привязана"), () => post5(setup))]); if (from6) deeper(from6); $("net").scrollTop = top;
+      card("Настройки", [prefs(setup), row("Профиль", tr(seen5()), () => intro(setup, setup)), row("Почта", bound() || tr("Не привязана"), () => post5(setup))]); $("net").scrollTop = top;
     }
     /* the mail: bind it, leave, or delete everything */
     let from5 = null;

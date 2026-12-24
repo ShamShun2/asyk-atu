@@ -20,7 +20,8 @@
     let festT = "";
     function festChip() {                                // the button on the first screen, and the card by itself once a day
       const f = festNow(); let b = $("go0"); if (!f.seen || !f.on && f.n || f.on && f.done && !f.next) { if (b) b.remove(); return; }
-      if (!b) { b = el("button", { cls: "way ny", id: "go0" }, el("i", {}), el("span", {}, el("b", { text: "" }), el("small", { text: "" }))); b.onclick = () => { press1(); festCard(); }; $("tot").after(b); festT = ""; } const t = f.on ? f.done ? "Следующий завтра" : "Подарок дня ждёт вас" : tr("Подарки каждый день с {0}", festDate(F3.from)), key = t + save.lang + Art.has("gift0");
+      if (!b) { b = el("button", { cls: "way ny", id: "go0" }, el("i", {}), el("span", {}, el("b", { text: "" }), el("small", { text: "" }))); b.onclick = () => { press1(); festCard(); }; festT = ""; } const at = f.on ? $("tot") : $("bdye"); if (b.previousElementSibling !== at) at.after(b);      // the gifts stand first while they can be opened, before that they wait below everything
+      const t = f.on ? f.done ? "Следующий завтра" : "Подарок дня ждёт вас" : tr("Подарки каждый день с {0}", festDate(F3.from)), key = t + save.lang + Art.has("gift0");
       if (festT !== key) { festT = key; b.querySelector("b").textContent = tr("Новый год"); b.querySelector("small").textContent = tr(t); b.classList.toggle("on", f.on && !f.done); if (Art.has("gift0")) b.querySelector("i").style.setProperty("--i", `url(${festArt(52, 52, k => Art.put(k, "gift0", 26, 42, 2.7, 1)).toDataURL()})`); }
       if (f.on && !f.done && f.next && save.purse.day === dayOf() && id.fest !== f.mark && pane === "home" && !fresh9() && $("net").hidden && $("sheet").hidden && !Fx.card()) { id.fest = f.mark; keepId(); festCard(); }
     }

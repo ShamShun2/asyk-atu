@@ -31,7 +31,7 @@
       return [head4(Object.assign({}, me, { dye: save.dye, on: false })), four(mine5()), el("p", { cls: "gap" }),
         open1 ? big(id.asks ? tr("Друзья, новых заявок: {0}", id.asks) : tr("Друзья: {0}", id.pn || 0), () => { press1(); friends(cabinet); }) : big("Открыть профиль", () => { press1(); intro(null, cabinet); }),
         el("p", { cls: "mid gap", text: open1 ? tr("Код профиля: {0}", prof.code) : "Профиль пока видите только вы" }),
-        el("div", { cls: "two" }, soft("Статистика", () => { Snd.tap(); stats(room); }), soft("Настройки", () => { Snd.tap(); setup(room); })), cab && cab.boss && el("p", { cls: "gap" }), cab && cab.boss && soft("Игроки", () => { Snd.tap(); crowd9(room); }), el("p", { cls: "gap" }), shelf({ stars: total(), run: save.run.top, owned: save.purse.owned }),
+        soft("Статистика", () => { Snd.tap(); stats(room); }), cab && cab.boss && el("p", { cls: "gap" }), cab && cab.boss && soft("Игроки", () => { Snd.tap(); crowd9(room); }), el("p", { cls: "gap" }), shelf({ stars: total(), run: save.run.top, owned: save.purse.owned }),
         cab && cab.mail && !cab.email && el("p", { cls: "or", text: "Прогресс хранится только на этом телефоне." }), cab && cab.mail && !cab.email && soft("Привязать почту", () => { Snd.tap(); post5(room); })];
     }
 
