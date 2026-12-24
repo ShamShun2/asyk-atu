@@ -30,7 +30,7 @@ for n in I:                                                # what stands far fro
     if n.startswith("spruceS"): I[n]=gain(I[n],1.35,.38)
     elif n.startswith(("spruce","larch")): I[n]=gain(I[n],1.25,.28)
     elif n in("fir","ship","bell"): I[n]=gain(I[n],1.2,.25)
-    elif n.startswith(("ice0","ice1","balbal","doll")) or n=="ram": I[n]=gain(I[n],1.25,.28)
+    elif n.startswith(("ice0","ice1","balbal","doll","fish")) or n=="ram": I[n]=gain(I[n],1.25,.28)
     elif n in("apple","loco","wagon","rocket") or n.startswith(("ram","rider")): I[n]=gain(I[n],1.1,.15)
 x=y=h=0; M={}
 for n in sorted(I,key=lambda n:-I[n].height):
