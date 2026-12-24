@@ -52,3 +52,11 @@
 
 - Скины (серебро, барс, лава, чешуя, войлок, лёд, янтарь, фарфор) рисует `tools/gfx/mats.py`: `part` все положения, `join` лист `x_ИМЯ.webp`, `four` и `skins` картинки для коллекции. Лист догружается, когда такой асык впервые виден. Цены стоят в `SHOP` в `src/engine.js`.
 - Анимации рисует `tools/gfx/fxart.py`, лист `gfx/show.webp` собирает `pack.py … show`, движение в `src/fx.js`, цены в `FX`.
+
+## Найти игру, двое на двое, новогодние подарки, проверка телефона
+
+- «Найти игру»: `src/find.js`, действие `find` в `server/asyk.js`. Вместо имён прозвища, эмоции только дружелюбные, без ставки и без очков сезона. Кто полторы минуты не бросает, проигрывает. Проверить: `node tools/find-test.js index.html`, на сайте `tools/live-find.html?g=duel|kokpar|qamal|eki`.
+- Двое на двое: правила `server/team.js`, экран `src/team.js`. Поле знает две стороны, как в дуэли, кто из друзей бросает, решает сервер. Проверить: `node tools/team-test.js index.html`, на сайте `tools/live-team.html`.
+- Турнир в аркаде: поле `game` в `cupnew`. При ничьей матч играют ещё раз. Проверить: `node tools/cup-arcade-test.js index.html`, на сайте `tools/live-team.html?cup=kokpar|qamal|eki`.
+- Новогодние подарки: дни и призы `FEST` в `src/engine.js`, карточка `src/fest.js`, выдаёт сервер (`gift`). Проверить: `node tools/fest-test.js index.html`.
+- Проверка звука и скорости под «?»: `src/check.js`. Там же игра сама уменьшает чёткость, если телефон не успевает. Проверить: `node tools/check-test.js index.html`.

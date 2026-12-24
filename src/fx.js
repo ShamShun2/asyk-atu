@@ -129,13 +129,13 @@
 
     /* ---------- a look before buying: the real throw on the felt, then back to the shop ---------- */
     const DEMO = { name: "Посмотреть", tip: "Посмотреть", place: "felt", curl: true, R: 33, line: 80, need: 9, throws: 5, set: [[-12, 2], [0, -4], [12, 2], [-6, -14], [6, -14], [0, 10]] };
-    function look(kind, id) { shut(); show("sheet", false); demo = { kind, id, t: clock, step: 0 }; tail = []; sparks = []; open(DEMO, tr(WARES[id][0])); show("goal", false); show("again", false); turn(); state = "demo"; demo.t = clock; for (const b of ["left", "right", "lob", "curl", "kind"]) show(b, false); $("say").classList.remove("on"); }
+    function look(kind, id, then) { shut(); show("sheet", false); demo = { kind, id, then, t: clock, step: 0 }; tail = []; sparks = []; open(DEMO, tr(WARES[id][0])); show("goal", false); show("again", false); turn(); state = "demo"; demo.t = clock; for (const b of ["left", "right", "lob", "curl", "kind"]) show(b, false); $("say").classList.remove("on"); }
     function act() {
       const t = clock - demo.t, k = demo.kind; if (demo.step === 0 && t > .5) { demo.step = 1; if (k === "win") { saka = null; party = feastOf(demo.id, save.dye); } else if (k === "enter") { enter(demo.id, 30, save.dye); demo.len = ents[0].len + .4; } else shoot(.02, .92, 0, 0); demo.t = clock; return; }
       if (demo.step === 1 && (k === "enter" ? t > demo.len : k === "win" ? t > party.len : (state === "aim" || state === "wait" || t > 6))) { demo.step = 2; party = null; demo.t = clock; state = "demo"; for (const b of ["left", "right", "lob", "curl", "kind"]) show(b, false); $("say").classList.remove("on"); }
       if (demo.step === 2 && t > .5) endDemo();
     }
-    function endDemo() { demo = party = null; ents = []; show("goal", true); menu("home"); if (Online) sheet("dyes"); wish2buy = ""; shop(); }
+    function endDemo() { const then = demo && demo.then; if (then) { demo = party = null; ents = []; show("goal", true); return then(); } demo = party = null; ents = []; show("goal", true); menu("home"); if (Online) sheet("dyes"); wish2buy = ""; shop(); }
 
     /* ---------- cards ---------- */
     let box = null; const card = () => !!box, shut = () => { if (!box) return false; box.remove(); box = null; settle(); return true; };
@@ -155,10 +155,11 @@
     /* the way to it from the collection */
     const shopRow = D => { const n = Object.keys(Asyk.FX).filter(bag.own).length; D.append(el("button", { cls: "boxb fxb", onclick: () => { press1(); wish2buy = ""; shop(); } }, el("i", { cls: "fxi", "aria-hidden": "true" }), el("span", {}, el("b", { text: "Анимации" }), el("small", { text: tr("След, удар, победа и выход. Собрано {0} из {1}", n, Object.keys(Asyk.FX).length) })))); };
 
-    Fx = { under, over, props, event, trail, hit, card, shut, shop, shopRow, look: () => !!demo, length: 0, busy: () => !!(demo || party || ents.length || sparks.length || tail.length),
+/*check.js*/
+    Fx = { check, pulse, sized, under, over, props, event, trail, hit, card, shut, shop, shopRow, look: () => !!demo, length: 0, busy: () => !!(demo || party || ents.length || sparks.length || tail.length),
       /* a match has just been laid out: whoever has bought it comes in with a show, but not when somebody returns into a running game */
       opened() { party = null; ents = []; sparks = []; tail = []; rang = -9; if (demo || !M.L.duel || rep || net && !(net.view && !net.view.shots.length)) return; const y = M.L.line * .62, far = -M.L.R * .5;
         if (!net) return enter(mine().enter, y, save.dye); for (const k of [0, 1]) { const me1 = net.watch ? !k : k === net.me; enter(worn(k).enter, me1 ? y : far, dye1(k), k === net.me ? "" : net.view.p[k].name); } },
       /* the winner's own way to rejoice, before the card with the result */
       fest() { if (demo || party) return false; const w = M.over === "win" ? 0 : 1, id = net || !w ? worn(w).win : ""; if (!id) return false; party = feastOf(id, dye1(w)); Fx.length = party.len; return true; },
-      menu() { shut(); party = null; ents = []; if (demo) { demo = null; show("goal", true); } } };
+      menu() { if (demo && demo.then) probe = null; shut(); party = null; ents = []; if (demo) { demo = null; show("goal", true); } } };

@@ -26,7 +26,7 @@
     const a = save.run, t = dayOf(); if (a.day >= t) return ""; const old = a.top; a.n = streak() + 1; a.day = t; a.top = Math.max(a.top, a.n); keep(); const got = DYE.find(d => d[3] && d[3] > old && d[3] <= a.top);
     return got ? tr("{0} подряд! Открыт редкий сақа: {1}.", days(a.n), tr(got[2]).toLowerCase()) : "";
   }
-  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (d.purse && Array.isArray(d.purse.owned) && Array.isArray(d.purse.list)) save.purse = Object.assign({ bag: 20, top: 20 }, d.purse); if (d.tips) for (const k of ["lob", "kind"]) if (d.tips[k]) save.tips[k] = 1; if (Array.isArray(d.tales)) for (const l of d.tales) if (Story.tale(l) && !save.tales.includes(l)) save.tales.push(l); if ("quiet" in d) save.quiet = !!d.quiet; if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; if (SETS.some(x => x[0] === d.set)) save.set = d.set; if (d.lang === "kk" || d.lang === "ru") save.lang = d.lang; save.mute = !!d.mute; if (KIND[d.kind]) save.kind = d.kind; if (d.fx) save.fx = Asyk.wear(d.fx); for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); blend(d.run); } };
+  const load = d => { if (d && Array.isArray(d.stars)) { LEVELS.forEach((_, i) => { save.stars[i] = Math.max(save.stars[i], d.stars[i] | 0); save.best[i] = Math.max(save.best[i], (d.best || [])[i] | 0); }); if (d.purse && Array.isArray(d.purse.owned) && Array.isArray(d.purse.list)) save.purse = Object.assign({ bag: 20, top: 20 }, d.purse); if (d.tips) for (const k of ["lob", "kind"]) if (d.tips[k]) save.tips[k] = 1; if (Array.isArray(d.tales)) for (const l of d.tales) if (Story.tale(l) && !save.tales.includes(l)) save.tales.push(l); if ("quiet" in d) save.quiet = !!d.quiet; if (DYE.some(x => x[0] === d.dye)) save.dye = d.dye; if (SETS.some(x => x[0] === d.set)) save.set = d.set; if (d.lang === "kk" || d.lang === "ru") save.lang = d.lang; save.mute = !!d.mute; if (KIND[d.kind]) save.kind = d.kind; if (d.fx) save.fx = Asyk.wear(d.fx); if ([1, 2].includes(d.lite)) save.lite = d.lite; for (const k in save.stat) save.stat[k] = Math.max(save.stat[k], (d.stat || {})[k] | 0); blend(d.run); } };
   try { load(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
   addEventListener("storage", e => { if (e.key !== KEY || !e.newValue) return; try { load(JSON.parse(e.newValue)); } catch (x) { return; } if (mode === "menu" && V && $("sheet").hidden && $("net").hidden) menu(); });      // another tab of the same player: the best of both stays
@@ -48,7 +48,7 @@
 
   /* ---------- layout ---------- */
   function measure() {
-    const r = app.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; W = Math.round(r.width); H = Math.round(r.height); D = Math.min(2, Math.max(1, devicePixelRatio || 1));
+    const r = app.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; W = Math.round(r.width); H = Math.round(r.height); D = Math.min([2, 1.5, 1.2][save.lite | 0] || 2, Math.max(1, devicePixelRatio || 1));
     cv.width = Math.round(W * D); cv.height = Math.round(H * D); app.classList.toggle("wide", W > H * 1.05); app.classList.toggle("tiny", H < 610 && W <= H * 1.05); app.classList.toggle("short", H < (W > H * 1.05 ? 620 : 700));
     paint();
   }
@@ -161,7 +161,7 @@
     const L = M.L, pip = (n, of, c) => Array.from({ length: of }, (_, k) => `<i class="${c}${k < n ? " on" : ""}"></i>`).join("");
     const a = Math.max(0, net && !rep ? net.me : me()), b = 1 - a, eye = net && net.watch, four = net && !rep && net.view && net.view.team;
     const row2 = k => M.last && M.turn === k && !M.over ? `<span class="fin">${tr("Последний ход: нужно {0}", M.score[1 - k] - M.score[k] + 1)}</span>` : pip(M.score[k], L.duel, "b");
-    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye && M.kinds[0] !== "usual" ? `<i class="kd">${kindPic(M.kinds[0])}</i>` : ""}${eye ? esc(net.names[0]) : four ? esc(Online.sideNames(net.view, a, true)) : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${esc(eye ? net.names[1] : four ? net.foe : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
+    if (L.duel) $("goal").innerHTML = `<div class="side ${M.turn === a ? M.last && !M.over ? "act last" : "act" : ""}"><b>${eye && M.kinds[0] !== "usual" ? `<i class="kd">${kindPic(M.kinds[0])}</i>` : ""}${eye ? esc(net.names[0]) : four ? `<em>${esc(Online.sideNames(net.view, a, true))}</em>` : tr("Вы")} ${M.score[a]}</b><p>${row2(a)}</p></div><div class="side foe ${M.turn === b ? M.last && !M.over ? "act last" : "act" : ""}"><b>${M.score[b]} ${four ? `<em>${esc(net.foe)}</em>` : esc(eye ? net.names[1] : foeName())}${M.kinds[b] !== "usual" ? `<i class="kd" title="${tr(KIND[M.kinds[b]][0])}">${kindPic(M.kinds[b])}</i>` : ""}</b><p>${row2(b)}</p></div>`;
     else if (L.goal === "one") $("goal").innerHTML = `<div class="side"><b>${tr("Одним броском: {0}", M.need)}</b><p>${pip(M.score[0], M.need, "b")}</p></div><div class="side foe"><b>${tr("Попытка {0}", M.tries || 1)}</b><p>${pip(M.throws, 1, "s")}</p></div>`;
     else if (L.attack) $("goal").innerHTML = `<div class="side"><b>${tr("Очки: {0}", M.points)}</b><p>${pip(M.khans, M.kings, "b khan")}${pip(M.score[0] - M.khans, M.need - M.kings, "b")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
     else if (L.boss) $("goal").innerHTML = `<div class="side"><b>${tr("Великан: {0} из {1}", M.score[0], M.need)}</b><p>${pip(M.score[0], M.need, "b khan")}</p></div><div class="side foe"><b>${tr("Броски: {0}", M.throws)}</b><p>${pip(M.throws, Math.max(L.throws, M.throws), "s")}</p></div>`;
@@ -421,7 +421,7 @@
     b.append(t, n); return b;
   }
   const note = t => { $("dnote").textContent = t; };
-  function redye() { $("poses").textContent = ""; if (M) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
+  function redye() { $("poses").textContent = ""; if (M && M.T) for (const b of M.T.bones) if (!b.khan && !b.white) b.dye = save.set; if (!$("sheet").hidden && !$("dyes").hidden) sheet("dyes"); dirty = true; }
   function sheet(kind) {
     const top = $("sheet").scrollTop; $("st").textContent = tr(kind === "help" ? "Как играть" : kind === "tales" ? "Рассказы аташки" : "Коллекция"); $("tales").hidden = kind !== "tales"; $("help").hidden = kind !== "help"; $("hmarch").hidden = !save.purse.march; $("dyes").hidden = $("today").hidden = kind === "help" || kind === "tales"; $("kinds").hidden = true; show("sheet", true); if (kind === "tales") { tales(); $("sheet").scrollTop = 0; }
     if (kind === "help" && !$("poses").children.length) [["alshy", "Алшы", "на гладкий бок, +50 очков"], ["taike", "Тәйке", "на бок с ямкой"], ["buk", "Бүк", "спинкой вверх"], ["shik", "Шік", "на спинку"]].forEach(p => { const d = document.createElement("div"); d.append(pic(p[0], save.dye, 184)); d.insertAdjacentHTML("beforeend", `<b>${p[1]}</b><span>${tr(p[2])}</span>`); $("poses").append(d); });
@@ -433,7 +433,7 @@
     }
     if (!$("sheet").contains(document.activeElement) || kind === "help") $("close").focus({ preventScroll: true });
   }
-  $("blearn").onclick = () => { press1(); learn = true; start(0); }; $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
+  $("blearn").onclick = () => { press1(); learn = true; start(0); }; $("bcheck").onclick = () => { press1(); Fx.check(); }; $("btale").onclick = () => { press1(); sheet("tales"); }; $("bhelp").onclick = () => sheet("help"); $("bdye").onclick = () => { press1(); wish = ""; sheet("dyes"); if (Online) Online.fresh(); }; $("lang").onclick = () => { press1(); save.lang = save.lang === "kk" ? "ru" : "kk"; keep(); $("poses").textContent = ""; speak(); mute(); menu(); }; $("close").onclick = () => show("sheet", false);
   $("sheet").onclick = e => { if (e.target.id === "sheet") show("sheet", false); };
 
   /* ---------- fog, the eagle, the narrowing circle ---------- */
@@ -451,7 +451,7 @@
   /* ---------- the loop ---------- */
   let prev = 0, bad = 0, lick = 0;                     // lick: when the flame of the fire was last painted; it alone doesn't need sixty pictures a second
   function frame(now) {
-    requestAnimationFrame(frame); try { draw(now); bad = 0; } catch (e) { console.error(e); if (++bad > 2) { bad = 0; menu(); } }      // never a frozen picture
+    requestAnimationFrame(frame); try { if (Fx) { Fx.pulse(now - prev); Fx.sized(); } draw(now); bad = 0; } catch (e) { console.error(e); if (++bad > 2) { bad = 0; menu(); } }      // never a frozen picture
   }
   function motes(dt) {                                 // dust, splinters, words that rise, the shake
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 90 * dt; if (p.q) { p.a += p.w * dt; if (!p.z) { p.w *= .5; p.vx *= .8; p.vy *= .8; if (p.vz < -14) p.vz *= -.32; } } p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; p.l -= dt * 1.9; } dust = dust.filter(p => p.l > 0);

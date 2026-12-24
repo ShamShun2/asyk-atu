@@ -16,7 +16,7 @@
         el("p", { cls: "mid", role: "status", text: !ready4(v) ? "Нужно четверо. Можно и втроём, тогда один бросает за двоих." : one ? "Вас трое: можно начинать, один бросает за двоих, или подождать четвёртого." : v.boss ? "Все в сборе!" : "" }), v.boss ? ready4(v) && act(big("Начать игру"), askTeam("teamgo")) : el("p", { cls: "mid", text: tr("Игру начнёт {0}.", v.team[0].name) }), was && el("p", { cls: "mid", text: tr("Счёт партий: {0}:{1}", v.wins[v.me], v.wins[1 - v.me]) }), el("p", { cls: "gap" }), quit4()], leave);
     }
     function teamEnd(v, win, gift) {
-      const k = win ? v.me : 1 - v.me; card(win ? "Жеңіс! Победа" : tr("Победили: {0}", sideNames(v, k)), [el("div", { cls: "big2", text: `${M.score[v.me]}:${M.score[1 - v.me]}` }), win && el("p", { cls: "mid", text: tr("Победили: {0}", sideNames(v, k)) }), el("p", { cls: "mid", text: tr("Счёт партий: {0}:{1}", v.wins[v.me], v.wins[1 - v.me]) }), gift && el("p", { cls: "mid", text: gift }), emoRow(), el("div", { id: "tmbox" }, teams(v)), el("p", { cls: "gap" }), act(big("Ещё партию"), askTeam("again")), quit4()], leave);
+      const k = win ? v.me : 1 - v.me; card(win ? "Жеңіс! Победа" : tr("Победили: {0}", sideNames(v, k)), [el("div", { cls: "big2", text: `${M.score[v.me]}:${M.score[1 - v.me]}` }), win && el("p", { cls: "mid", text: tr("Победили: {0}", sideNames(v, k)) }), el("p", { cls: "mid", text: tr("Счёт партий: {0}:{1}", v.wins[v.me], v.wins[1 - v.me]) }), gift && el("p", { cls: "mid", text: gift }), emoRow(), el("div", { id: "tmbox" }, teams(v)), el("p", { cls: "gap" }), act(big("Ещё партию"), askTeam("again")), el("p", { cls: "gap" }), quit4()], leave);
     }
     /* before every turn: is it me who throws for my side, and what to call the one who does */
     function seat4() {
