@@ -16,6 +16,7 @@
   const isCode = c => typeof c === "string" && /^[A-Z0-9]{5}$/.test(c), num = (v, a, b) => typeof v === "number" && isFinite(v) && v >= a && v <= b;
   const plain = s => ({ x: s.x, ang: s.ang, pow: s.pow, clk: s.clk, cur: s.cur || 0, lob: s.lob ? 1 : 0 });      // the numbers of a throw and nothing else from the phone
   const goodShot = s => s && num(s.x, -24, 24) && s.x % 8 === 0 && num(s.ang, -1.4, 1.4) && num(s.pow, .02, 1) && num(s.clk, 0, 1e7) && (s.cur == null || num(s.cur, -1, 1)) && [undefined, null, 0, 1].includes(s.lob);
+  const goodPlay = (s, L) => s && num(s.x, -24, 24) && s.x % 4 === 0 && num(s.ang, L.free ? -3.15 : -1.4, L.free ? 3.15 : 1.4) && num(s.pow, .02, 1) && num(s.clk, 0, 1e7) && (s.cur == null || num(s.cur, -1, 1)) && (s.tap == null || Array.isArray(s.tap) && s.tap.length <= 90 && s.tap.every((q, i) => Array.isArray(q) && q.length === 2 && Number.isInteger(q[0]) && q[0] >= (i ? s.tap[i - 1][0] : 0) && q[0] < 9000 && Math.abs(q[1]) === 1));      // a throw of the land of games: any direction where the game has it, and the taps on the way
   const day = (now, back = 0) => new Date(now + 5 * 36e5 - back * 864e5).toISOString().slice(0, 10);       // Almaty
 
   const address = m => { m = String(m == null ? "" : m).trim().toLowerCase(); return m.length <= 100 && /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m) ? m : null; };
@@ -102,8 +103,8 @@
       const d = b.day, bad = () => err("Неверный результат", 400); if (d !== today && d !== day(now, 1)) return err("Этот день уже закончился");
       const L = b.arena ? field(b.arena) && (b.nw ? A.party(b.arena, !!b.hard, !!b.mix, A.RULES.includes(b.rl) ? b.rl : "") : rules(b.arena, !!b.hard, !!b.mix)) : num(b.level, 0, A.LEVELS.length - 1) ? A.LEVELS[Math.floor(b.level)] : null;
       if (!L || !Array.isArray(b.shots) || !b.shots.length || b.shots.length > SHOTS) return bad();
-      const M = new A.Match(L), t = A.tally(); if (kind(b.kind)) { M.kinds = [b.kind, "usual"]; M.air(); } if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.fair = !!b.fair; M.air(); } if (L.goal === "hat") { M.seed = whole(b.seed, 2147483646); M.air(); } M.tries = whole(b.tries, 999) || 1;
-      for (const s of b.shots) { const w = M.turn; if (M.over) return bad(); if (s && s.late) { if (!L.hard) return bad(); M.pass(); if (!w) t.run = 0; } else { if (!goodShot(s)) return bad(); if (!w && b.arena && kind(s.k) && M.kinds[0] !== s.k) { M.kinds[0] = s.k; M.air(); } const r = M.play(s); if (!w) A.count(t, r); } }
+      const M = new A.Match(L), t = A.tally(); if (kind(b.kind)) { M.kinds = [b.kind, "usual"]; M.air(); } if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.fair = !!b.fair; M.air(); } if (L.goal === "hat" || L.game) { M.seed = whole(b.seed, 2147483646); M.air(); } M.tries = whole(b.tries, 999) || 1;
+      for (const s of b.shots) { const w = M.turn; if (M.over) return bad(); if (s && s.late) { if (!L.hard) return bad(); M.pass(); if (!w) t.run = 0; } else { if (!(L.game ? goodPlay(s, L) : goodShot(s))) return bad(); if (!w && b.arena && kind(s.k) && M.kinds[0] !== s.k) { M.kinds[0] = s.k; M.air(); } const r = M.play(s); if (!w) A.count(t, r); } }
       if (!M.over) return bad(); t.win = M.over === "win" ? 1 : 0; t.stars = !b.arena && M.stars() === 3 ? 1 : 0; t.duel = L.duel ? 1 : 0;
       await earn(pid, d, "g" + (await store.hash(JSON.stringify(b.shots))).slice(0, 12), t); return ok({ purse: await purse() });
     }

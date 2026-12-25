@@ -32,6 +32,11 @@ if sys.argv[3:]==["party"]:                                # the sheet of the th
     for i in range(3): S[f"splat{i}"]=(32,0,0,250)
     for i in range(4): S[f"ball{i}"]=(24,0,11.4,200)
     for i in range(5): S[f"crown{i}"]=(36,0,5.0,240)
+if sys.argv[3:]==["oyin"]:                                 # the land of games
+    S={"pin":(6.4,0,4.2,96),"pinlie":(5.4,0,0,80),"stone0":(11.6,0,1.1,160),"stone1":(11.6,0,1.5,160),"dart0":(9.6,1.3,4.6,110),"dart1":(9.6,1.3,4.6,110),"spring0":(15.4,0,6.4,200),"spring1":(15.4,0,5.2,200),"hub":(7.4,0,1.9,100),"blade":(15.2,7.2,0,200),"mole":(16,0,4.6,200),"gflag":(10.2,3.2,7.0,120),"broom":(13,3.4,6.6,160),"gcup":(11,0,0,140)}
+    for i in range(4): S[f"bump{i}"]=(12.6,0,1.6,180)
+    try: S.update(eval(open(SRC+"/more.txt").read()))
+    except FileNotFoundError: pass
 NAME=sys.argv[3] if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])

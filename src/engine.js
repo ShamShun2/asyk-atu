@@ -1079,7 +1079,7 @@
       if (L.ride) { L.ride.forEach(([from, to, ...how]) => { for (const b of this.bones) if (b.id >= from && b.id <= to) { b.ride = how; b.bx = b.x; b.by = b.y; b.ba = b.a; } }); this.drift(0); }
     }
     copy() {
-      const t = Object.create(Table.prototype);
+      const t = Object.create(Object.getPrototypeOf(this));
       t.L = this.L; t.S = this.S; t.R = this.R; t.rocks = this.rocks; t.events = [];
       t.walls = this.walls; t.pools = this.pools; t.clk = this.clk; t.gx = this.gx; t.wind = this.wind; t.boost = this.boost; t.kind = this.kind; t.mark = this.mark; t.movers = this.movers.map(m => Object.assign({}, m)); t.bricks = this.bricks; t.pits = this.pits; t.gates = this.gates; t.flow = this.flow; t.gifts = this.gifts; t.mills = this.mills; t.rung = this.rung; t.free = this.free; t.plus = 0; t.huge = this.huge; t.jumps = this.jumps; t.bars = this.bars; t.arms = this.arms; t.pads = this.pads; t.lit = this.lit; t.ropes = this.ropes; t.guns = this.guns; t.clams = this.clams; t.isles = this.isles; t.marks = this.marks; t.odd = this.odd; t.rim = this.rim; t.floes = this.floes.length ? this.floes.map(q => Object.assign({}, q)) : this.floes; t.whirls = this.whirls; t.prev = this.prev; t.most = this.most; t.moon = this.moon; t.tiles = this.tiles && this.tiles.map(q => Object.assign({}, q)); t.hue = this.hue; t.banked = t.met = t.alarm = false; t.pole = this.pole; t.puff = this.puff; t.slick = this.slick; t.sparks = this.sparks; t.prevs = this.prevs; t.trails = this.trails; t.path = null; t.high0 = this.high0; t.duty = this.duty;
       t.bones = this.bones.map(b => Object.assign({}, b)); t.saka = null; if (this.at) { t.clk = this.at; t.drift(0); } return t;
@@ -1375,6 +1375,7 @@
 
   /* Opponent: tries aims at the standing asyks, keeps the best, then its hand shakes by sd degrees. */
   function tryAim(T, near, rnd) {
+    if (T.G) return root.Asyk.idea(T, rnd);
     if (T.at) T = T.copy();                          // asyks that move: aim at where they will be when the hand lets go
     let b = T.bones[Math.floor(rnd() * T.bones.length)]; for (let i = 0; i < 9 && b.dumb; i++) b = T.bones[Math.floor(rnd() * T.bones.length)]; const x = (Math.floor(rnd() * 7) - 3) * 8; if (T.L.rule === "ret" && !b.gold && rnd() < .85) for (const q of T.bones) if (q.num && q.num < b.num) b = q;
     let to = b.x; if (T.walls.length && rnd() < .4) { const w = T.walls[Math.floor(rnd() * T.walls.length)]; to = 2 * (w.x + w.dx / 2) - to; }      // by way of a rock face
@@ -1388,6 +1389,7 @@
     let v = got.filter(g => !g.num).length; for (const b of T.bones.filter(q => q.num).sort((x, y) => x.num - y.num)) { if (!got.some(g => g.id === b.id)) break; v++; } return v;
   }
   function shake(a, near, sd, rnd) {
+    if (a.tap) return root.Asyk.waver(null, a, sd, rnd);
     return { x: a.x, cur: a.cur, lob: a.lob, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * (a.lob ? 1.4 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
   }
   function think(T, near, sd, rnd, tries = 26) {
@@ -1399,11 +1401,13 @@
   /* The match around the table: whose turn, how many throws are left, who won. */
   class Match {
     constructor(i) {
-      this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.stage = 0; this.L0 = this.L; this.T = new Table(this.L);
+      if ((typeof i === "object" ? i : LEVELS[i]).game && !(this instanceof Match.Game)) return new Match.Game(i);      // the land of games: play.js
+      this.i = i; this.L = typeof i === "object" ? i : LEVELS[i]; this.stage = 0; this.L0 = this.L; this.T = this.table();
       this.throws = this.L.throws || 0; this.score = [0, 0]; this.turn = this.L.first || 0; this.near = false; this.khans = 0; this.points = 0; this.best = 0; this.over = null;
       this.seed = this.L.seed || 0; this.count = 0; this.miss = [0, 0]; this.leg = 0; this.ev = ""; this.side = [-1, -1]; this.rim = this.L.R; this.moved = {}; this.fair = false; this.last = 0; this.kinds = ["usual", "usual"]; this.used = [[], []]; this.tk = ""; this.curse = null; this.gold = 0; this.base = this.T.rocks; if (this.L.wave) for (const q of this.T.bones) { q.x = q.hx += this.L.wave[0][0]; q.y = q.hy += this.L.wave[0][1]; }
       this.pan = [[0, 0], [0, 0]]; this.breath = this.L.breath || 0; this.shots = 0; this.pair = 0; this.flair = ""; this.cols = this.L.cols ? [this.L.cols.slice(), this.L.cols.slice()] : null; this.menu = this.L.orders ? [0, 1].map(() => ({ i: 0, r: this.L.orders[0].slice() })) : null; this.air();
     }
+    table() { return new Table(this.L); }
     lot(k) { let h = (this.seed % 2147483646 + 1 + k * 7919) % 2147483646 + 1; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; rnd(); rnd(); rnd(); return rnd; }
     /* A game of a series has a rule of its own (L.rule). In «по порядку» the numbers of the asyks grow from the seed, in «белый асык» the white one walks to a new place before every throw */
     lay() {
@@ -1640,7 +1644,7 @@
   const TASKS = [[["day", 1], ["duel", 1]], [["out", 20], ["win", 3], ["stars", 2]], [["pair", 2], ["khan", 1], ["chain", 1]]], COIN = 20;
   function quests(day) { const n = Math.round(Date.parse(day + "T00:00:00Z") / 864e5); return TASKS.map((l, i) => { const t = l[Math.floor(n / [1, 1, 2][i] + i) % l.length]; return { id: t[0], n: t[1] }; }); }
   const tally = () => ({ out: 0, pair: 0, khan: 0, chain: 0, run: 0 });
-  function count(t, r) { t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
+  function count(t, r) { if (r.game) return; t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, qorgasyn: 260, tanba: 280, qulja: 340, qola: 420, zerger: 600, barys: 700, janartau: 800, aidahar: 900, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380, kiiz: 450, muz: 550, kariptas: 650, kese: 750,
     qobyz: 160, graffiti: 200, sauran: 240, tengri: 280, kolenke: 320, neon: 360, injy: 420, baursaq: 140, sen: 200, disko: 300 };
@@ -1659,4 +1663,5 @@
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
   root.Asyk = { VER, RULES, party, TRICKS, picked, GOLD, STONES, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  if (typeof module !== "undefined") require("./play.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

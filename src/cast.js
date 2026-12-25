@@ -58,10 +58,10 @@
     for (const m of [-1, 1]) if (look === "smile") glow(g, `M${m * 5} -18 Q${m * 11} -27 ${m * 17} -18`, "#8fe6ff", 2.2); else if (look === "sad") glow(g, `M${m * 5} -24 Q${m * 11} -16 ${m * 17} -24`, "#8fe6ff", 2.2); else if (look === "wow") glow(g, `M${m * 11} -27 A5.5 5.5 0 1 0 ${m * 11 + .1} -27`, "#8fe6ff", 2); else glow(g, `M${m * 6} -${look === "cool" ? 19 : 22} L${m * 16} -${look === "cool" ? 19 : 22}`, "#8fe6ff", 3.4); glow(g, look === "talk" ? "M-12 -4 L-7 -8 L-2 -2 L3 -8 L8 -2 L12 -5" : "M-9 -4 L9 -4", "#ffd23f", 1.6); P(g, "M-20 -34 L-6 -38", null, "rgba(255,255,255,.3)", 2.4);
   }
   /* one of them on a sheet of its own, lit from the left and the right by the signs of the street */
-  function figure(id, look, k, rim = ["#ff3fb4", "#35d6ff"]) {
-    const o = document.createElement("canvas"), W = 120, H = 172; o.width = Math.ceil(W * k); o.height = Math.ceil(H * k); const g = o.getContext("2d"), q = CAST[id] || CAST.ersin; g.scale(k, k); g.translate(W / 2, 74); g.lineCap = g.lineJoin = "round";
-    if (q.ata) { g.save(); g.translate(0, 8); g.scale(.86, .86); root.Story.ata(g, look === "smile" ? "play" : look === "cool" ? "talk" : look === "sad" || look === "wow" ? "tell" : look); g.restore(); } else if (q.robot) robot(g, look); else if (q.mask) masked(g, look, q.light); else base(g, q, look);
+  function figure(id, look, k, rim) {
+    rim = rim || (CAST[id] || {}).rim || ["#ff3fb4", "#35d6ff"]; const o = document.createElement("canvas"), W = 120, H = 172; o.width = Math.ceil(W * k); o.height = Math.ceil(H * k); const g = o.getContext("2d"), q = CAST[id] || CAST.ersin; g.scale(k, k); g.translate(W / 2, 74); g.lineCap = g.lineJoin = "round";
+    if (q.ata) { g.save(); g.translate(0, 8); g.scale(.86, .86); root.Story.ata(g, look === "smile" ? "play" : look === "cool" ? "talk" : look === "sad" || look === "wow" ? "tell" : look); g.restore(); } else if (q.robot) robot(g, look); else if (q.draw) q.draw(g, look); else if (q.mask) masked(g, look, q.light); else base(g, q, look);
     g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = "source-atop"; const l = g.createLinearGradient(0, 0, W, 0), c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(); l.addColorStop(.06, `rgba(${c(rim[0])},.42)`); l.addColorStop(.34, `rgba(${c(rim[0])},0)`); l.addColorStop(.66, `rgba(${c(rim[1])},0)`); l.addColorStop(.94, `rgba(${c(rim[1])},.42)`); g.fillStyle = l; g.fillRect(0, 0, W, H); const d = g.createLinearGradient(0, H * .55, 0, H); d.addColorStop(0, "rgba(8,4,24,0)"); d.addColorStop(1, "rgba(8,4,24,.6)"); g.fillStyle = d; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; return o;
   }
-  root.Cast = { CAST, figure };
+  root.Cast = { CAST, figure, tools: { P, el, lg, rg, glow, eye, mouth, base, SKIN, WEAR, HORN, BODY, SLIM } };
 })(typeof module !== "undefined" ? module.exports : globalThis);
