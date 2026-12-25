@@ -100,7 +100,7 @@
     }
     /* ---------- how a player comes into a duel ---------- */
     function entrance(ent) {
-      const t = clock - ent.t, y0 = ent.y, dye = ent.dye; if (t > ent.len) { dirty = true; return; } { const q = at(0, y0 + 11.5), w = ent.name ? tr("{0} в игре", ent.name) : tr("Вы в игре"); g.globalAlpha = near(t - .15, .25) * near(ent.len - t, .3); g.font = `800 ${5.2 * V.s}px Unbounded, "Golos Text", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 1.8 * V.s; g.strokeStyle = "rgba(4,16,20,.8)"; g.strokeText(w, q[0], q[1]); g.fillStyle = "#ffd76a"; g.fillText(w, q[0], q[1]); g.globalAlpha = 1; }
+      const t = clock - ent.t, y0 = ent.y, dye = ent.dye; if (t > ent.len) { dirty = true; return; }
       if (ent.id === "kolik") drive(ent, t); else if (ent.id === "zymyran") landing(ent, t); else if (ent.id === "tulpar") {
         const u = t / ent.len, W = V.w / V.s / 2 + 24, x = -W + 2 * W * u, p = at(x, y0), n = Math.floor(t * 7.6); Art.shade(g, p[0], p[1], 27 * V.s, 10 * V.s); Art.mover(g, p[0], p[1] - 3 * V.s, 7.4 * V.s, { horse: 1 }, 1, clock, calm); 
         if (!calm && ent.n !== n) { ent.n = n; Snd.rock(26 + (n & 1) * 22); for (let i = 0; i < 5; i++) dust.push({ x: x - 7 - Math.random() * 7, y: y0 + 2 + Math.random() * 3, z: 1, vx: -14 - Math.random() * 16, vy: (Math.random() - .5) * 8, vz: 16 + Math.random() * 18, r: .7 + Math.random() * 1.5, o: .5, l: 1.2, c: ["#d9b988", "#b98f5c"][i & 1] }); }
@@ -117,6 +117,16 @@
         g.globalAlpha = a * .8; Art.shade(g, x + V.s, y + V.s, (26 - z * .06) * V.s, (17 - z * .04) * V.s); g.globalAlpha = 1; if (a > .02) { g.globalAlpha = a; Art.bone(g, x, y, V.s, f < 1 && !calm ? t * 22 : .5, f < 1 && !calm ? t * 30 % 12 : 9, 1.9, dye, z / .7); g.globalAlpha = 1; }
       }
     }
+    /* The way into a match is a scene of its own: the rival first, then we, one after another, and the field belongs to them alone. The words, the score and the buttons wait until the last one has come (the class «entry»),
+       who has come stands on a plate below the line, where nothing drives or lands. A tap goes on to the next. Nobody aims, thinks or loses time meanwhile */
+    let stage = null; const cut9 = () => net && net.until && net.until - Date.now() < 14500;      // a hard duel gives six seconds more for the first throw; if they are gone already, the show gives way
+    function news() { if (!net) return true; const k = `${net.code}-${net.round}-${net.me}`, n9 = "asyk-atu-in"; try { const l = (localStorage.getItem(n9) || "").split(" ").filter(Boolean); if (l.includes(k)) return false; localStorage.setItem(n9, l.concat(k).slice(-8).join(" ")); } catch (e) {} return !cut9(); }      // once for each game, also when the page is opened again in the middle
+    function quit9() { stage = null; app.classList.remove("entry"); show("came", false); }
+    function ahead() {
+      ents = []; const q = stage.list[++stage.i]; if (!q || cut9()) { const l = stage.then; quit9(); t0 = clock; dirty = true; said(); for (const f of l) f(); if (net) Online.pump(); return; }
+      enter(...q); $("came").firstChild.textContent = q[3] ? tr("{0} в игре", q[3]) : tr("Вы в игре"); show("came", true); const c = $("came"), low = px(0, M.L.line - 6)[1], room = H - roomy() - 14 - c.offsetHeight; c.style.top = Math.round(Math.max(Math.min(low, room), (low + room) / 2)) + "px"; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); dirty = true;
+    }
+    const step9 = () => { if (stage && !ents.some(e => clock - e.t <= e.len)) ahead(); return !!stage; }, skip = () => { if (stage && ents[0] && clock - ents[0].t > .25) { Snd.tap(); ahead(); } };
     const enter = (id, y, dye, name) => { if (id) ents.push({ id, t: clock, y, dye, name: name || "", len: { tulpar: 1.9, barys: 1.7, quiyn: 2.3, kolik: 2.6, zymyran: 2.6 }[id] || 1.7 }); };
 
     /* ---------- what the levels ask of the page ---------- */
@@ -244,10 +254,14 @@
     const shopRow = D => { const n = Object.keys(Asyk.FX).filter(bag.own).length; D.append(el("button", { cls: "boxb fxb", onclick: () => { press1(); wish2buy = ""; shop(); } }, el("i", { cls: "fxi", "aria-hidden": "true" }), el("span", {}, el("b", { text: "Анимации" }), el("small", { text: tr("След, удар, победа и выход. Собрано {0} из {1}", n, Object.keys(Asyk.FX).length) })))); };
 
 /*check.js*/
-    Fx = { check, pulse, beat: onbeat, sized, under, over, props, event, trail, hit, card, shut, shop, shopRow, look: () => !!demo, length: 0, car, tap, hoots: hooting, busy: () => !!(car() && hooting() || demo || party || ents.length || sparks.length || bubs.length || tail.length),
+    Fx = { check, pulse, beat: onbeat, sized, under, over, props, event, trail, hit, card, shut, shop, shopRow, look: () => !!demo, length: 0, car, tap, hoots: hooting, busy: () => !!(stage || car() && hooting() || demo || party || ents.length || sparks.length || bubs.length || tail.length),
       /* a match has just been laid out: whoever has bought it comes in with a show, but not when somebody returns into a running game */
-      opened() { party = null; ents = []; sparks = []; bubs = []; zaps = []; tail = []; rang = -9; if (demo || !M.L.duel || rep || net && !(net.view && !net.view.shots.length)) return; const y = M.L.line * .62, far = -M.L.R * .5;
-        if (!net) return enter(mine().enter, y, save.dye); for (const k of [0, 1]) { const me1 = net.watch ? !k : k === net.me; enter(worn(k).enter, me1 ? y : far, dye1(k), k === net.me ? "" : net.view.p[k].name); } },
+      opened() {
+        party = null; ents = []; sparks = []; bubs = []; zaps = []; tail = []; rang = -9; quit9(); if (demo || !M.L.duel || rep || net && !(net.view && !net.view.shots.length)) return; const y = M.L.line * .62, far = -M.L.R * .5, all = [];
+        if (!net) all.push([mine().enter, y, save.dye, ""]); else for (const k of [0, 1]) { const me1 = net.watch ? !k : k === net.me; all[me1 ? 1 : 0] = [worn(k).enter, me1 ? y : far, dye1(k), k === net.me ? "" : net.view.p[k].name]; }
+        const list = all.filter(q => q[0]); if (list.length && news()) { stage = { list, i: -1, then: [] }; app.classList.add("entry"); ahead(); }
+      },
+      staged: () => !!stage, skip, stage: step9, then(f) { if (stage) stage.then.push(f); else f(); },
       /* the winner's own way to rejoice, before the card with the result */
       fest() { if (demo || party) return false; const w = M.over === "win" ? 0 : 1, id = net || !w ? worn(w).win : ""; if (!id) return false; party = feastOf(id, dye1(w)); Fx.length = party.len; return true; },
-      menu() { if (demo && demo.then) probe = null; shut(); party = null; ents = []; if (demo) { demo = null; show("goal", true); } } };
+      menu() { quit9(); if (demo && demo.then) probe = null; shut(); party = null; ents = []; if (demo) { demo = null; show("goal", true); } } };
