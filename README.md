@@ -5,6 +5,7 @@
 - `index.html`: готовая игра одним файлом, её и показывает сайт.
 - `src/`: исходники. `engine.js` правила и физика, `lands.js` земли уровней с 49-го, `art.js` рисование, `story.js` рассказы аташки, `sound.js` звук, `game.js` экраны, `online.js` игра по сети, `cabinet.js` статистика и кабинет по почте, `extras.js` задания дня, монеты и турнир, `trek.js` поход, `replay.js` и `share.js` повтор и ссылка на бросок, `box.js` сундук, `kk.js` казахский словарь.
 - `server/`: функция Supabase `asyk` и схема таблиц (`schema.sql`, затем `cabinet.sql`, `season.sql`, `extras.sql`, `stake.sql` и `trek.sql`). Письма с кодом идут через ящик Gmail из секретов `ASYK_MAIL_USER` и `ASYK_MAIL_PASS`; без них работает всё, кроме привязки почты.
+- Загрузочный экран: `src/load.html` и `src/load.css`, картинки `gfx/ld_*.webp`. Стоит в странице первым; сборка вставляет между частями `LP(доля)`, и орнамент круга загорается по мере загрузки. Посмотреть отдельно: `tools/loading.html?see=360x740@1.2:.4`.
 - Собрать: `python3 tools/build.py index.html site`.
 
 ## Рассказы аташки

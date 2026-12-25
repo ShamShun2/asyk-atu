@@ -1,5 +1,5 @@
 {
-  "id": "./", "name": "Асық ату", "short_name": "Асық ату", "description": "Выбивайте асыки из круга: 212 уровней, дуэль с другом и уровень дня.", "lang": "ru", "dir": "ltr",
+  "id": "./", "name": "Асық ату", "short_name": "Асық ату", "description": "Выбивайте асыки из круга: 412 уровней, дуэль с другом и уровень дня.", "lang": "ru", "dir": "ltr",
   "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#06282c", "theme_color": "#06282c", "categories": ["games"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
