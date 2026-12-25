@@ -8,8 +8,13 @@ site=len(sys.argv)>2; trial=site and sys.argv[2]=="trial"
 if trial: h=h.replace("/*engine.js*/</script>","window.ASYK_TRIAL=1;/*engine.js*/</script>").replace("/*kk.js*/","/*kk.js*//*trial-kk.js*/").replace("<title>Асық ату</title>","<title>Асық ату: проба</title><meta name=\"robots\" content=\"noindex\">")
 SKINS=("zerger","barys","janartau","aidahar","kiiz","muz","kariptas","kese","shyrsha","sauran","tengri","kolenke","qobyz","injy","neon","graffiti","baursaq","sen","disko")
 U="https://shamshun2.github.io/asyk-atu/"
-# the sharp sheets: beside the page on the site (?v= the content, so an old copy is never shown), inside the file otherwise
-link=lambda n:"gfx/"+n+".webp?v="+hashlib.md5(open(G+n+".webp","rb").read()).hexdigest()[:8] if site else raw(n)
+# the sharp sheets: beside the page on the site, inside the file otherwise. Where a thing lies on a sheet is written in the page, so a page must get exactly the sheet it was built with:
+# every sheet is a file of its own, named after its content, and is never written over or taken away. A page that was opened before an update keeps finding its own
+def link(n):
+    if not site: return raw(n)
+    b=open(G+n+".webp","rb").read(); f="gfx/v/"+n+"."+hashlib.md5(b).hexdigest()[:8]+".webp"; os.makedirs(G+"v",exist_ok=True)
+    if not os.path.exists(R+"/"+f): open(R+"/"+f,"wb").write(b)
+    return f
 h=h.replace("/*engine.js*/","/*engine.js*//*play.js*//*play2.js*//*play3.js*//*play4.js*//*arcade.js*/").replace("/*cast.js*/","/*cast.js*//*cast5.js*//*cast6.js*//*cast7.js*//*cast8.js*/").replace("/*scenes.js*/","/*scenes.js*//*scenes5.js*//*scenes6.js*//*scenes7.js*//*scenes8.js*/").replace("/*kk.js*/","/*kk.js*//*kk5.js*/").replace("/*COIN*/",raw("coin"))
 import subprocess
 NLEV=subprocess.run(["node","-p","require('./src/engine.js').Asyk.LEVELS.length"],capture_output=True,text=True,check=True,cwd=R).stdout.strip()
