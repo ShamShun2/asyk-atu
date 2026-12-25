@@ -41,7 +41,7 @@
   const pageOf = i => PAGES.findIndex(p => i < p[1]), bookOf = p => BOOKS.findIndex(b => PAGES[p][0] < b[1]), opened = i => i <= next() || i >= WAY && (i < WAY + 12 || !((i - WAY) % 4) || save.stars[i - 1] > 0 || save.stars[i] > 0);      // past the hundred every land has its first level open
 
   const press1 = () => { Snd.wake(); Snd.tap(); };
-  let W = 0, H = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
+  let W = 0, H = 0, tall = 0, D = 1, V = null, bg = null, mode = "menu", M = null, level = 0, dirty = true;
   let saka = null, ghosts = [], dust = [], floats = [], state = "idle", t0 = 0, clock = 0, slow = 0, flash = 0, jolt = 0;
   let word = "";                                       // what to say when the next throw begins
   let drop = false;                                    // the asyks come down anew for the last turn of a duel
@@ -63,8 +63,10 @@
     const [side, n] = edge({ ua: navigator.userAgent, iw: innerWidth, ih: innerHeight, sw: screen.width, sh: screen.height, turn: screen.orientation ? screen.orientation.angle : 0, full: !!document.fullscreenElement || !!window.matchMedia && matchMedia("(display-mode: fullscreen)").matches }), s = app.style, now1 = side + n; if (now1 === kept0) return; kept0 = now1;
     s.height = n && side === "bottom" ? `calc(100% - ${n}px)` : ""; s.width = n && side !== "bottom" ? `calc(100% - ${n}px)` : ""; s.marginLeft = n && side === "left" ? n + "px" : "";
   }
+  /* the pull for a full throw is measured by the page as it is without the room kept for the phone's buttons: that room moves the picture, never the hand (tools/aim-test.js) */
+  const roomy = () => { const n = +kept0.replace(/\D/g, "") || 0; if (/^bottom/.test(kept0) && n) return n; return /Android/.test(navigator.userAgent) && W < H && !!window.matchMedia && matchMedia("(display-mode: standalone)").matches ? Math.round(48 * innerWidth / (screen.width || innerWidth)) : 0; };
   function measure() {
-    clear(); const r = app.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; W = Math.round(r.width); H = Math.round(r.height); D = Math.min([2, 1.5, 1.2][save.lite | 0] || 2, Math.max(1, devicePixelRatio || 1));
+    clear(); const r = app.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; W = Math.round(r.width); H = Math.round(r.height); tall = H + roomy(); D = Math.min([2, 1.5, 1.2][save.lite | 0] || 2, Math.max(1, devicePixelRatio || 1));
     cv.width = Math.round(W * D); cv.height = Math.round(H * D); app.classList.toggle("wide", W > H * 1.05); app.classList.toggle("tiny", H < 610 && W <= H * 1.05); app.classList.toggle("short", H < (W > H * 1.05 ? 620 : 700));
     paint();
   }
@@ -450,7 +452,7 @@
   }
 
   /* ---------- controls: pull back like a slingshot, or push forward, both work ---------- */
-  const full = () => Math.max(95, Math.min(165, H * .2)), lim = 1.2;
+  const full = () => Math.max(95, Math.min(165, tall * .2)), lim = 1.2;
   function setAim(x, y) { aimAt(x, y); if (teach) teacher(); }
   function aimAt(x, y) {
     if (locked) { cur = Math.max(-1, Math.min(1, Math.round((x - drag.x) / Math.max(56, Math.min(90, W * .2)) * 20) / 20)); dirty = true; return; }
