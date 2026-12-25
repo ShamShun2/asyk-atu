@@ -79,7 +79,7 @@
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;
     } else {
-      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
+      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : L.game ? 154 : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
       bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !Neon.own(L) && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post, isles: L.isles, rings: (L.isles || L.game) && [], clear: Fx.car() && Fx.car().clear }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); if (L.game) Oyin.board(); place();
     }
@@ -179,7 +179,7 @@
     const go = (i, k) => () => { Snd.tap(); part9 = [i, k]; tales(); }, row1 = document.createElement("div"), row2 = document.createElement("div"); row1.className = "bks"; row2.className = "seg";
     BOOKS.forEach(([a, b], i) => { const e = document.createElement("button"), l = inside([a, b]); e.setAttribute("aria-pressed", i === bk); if (i >= 3) e.className = i === 4 ? "neo toy" : "neo"; const sum = `${l.filter(heard).length}/${l.length}`; e.innerHTML = i >= 3 ? `<b>${tr(i === 4 ? "Страна игр" : "Ночной Алматы")}</b><em>${sum}</em>` : `<b>${a + 1}–${b}</b><small>${sum}</small>`; const k = parts[i].findIndex(q => inside(q).some(l => !heard(l))); e.onclick = go(i, k < 0 ? 0 : k); row1.append(e); });
     parts[bk].forEach(([a, b], k) => { const e = document.createElement("button"); e.setAttribute("aria-pressed", k === pt); e.textContent = bk >= 3 ? k + 1 : `${a + 1}–${b}`; if (bk >= 3) e.setAttribute("aria-label", tr(bk === 4 ? "Часть {0}" : "Сезон {0}", k + 1)); e.onclick = go(bk, k); row2.append(e); }); B.append(row1, row2);
-    if (bk >= 3) { const h = document.createElement("h3"); h.textContent = `${tr(bk === 4 ? "Часть {0}" : "Сезон {0}", pt + 1)}. ${Scenes.SEASONS[pt + (bk - 3) * 4][kaz1 === "kk" ? 1 : 0]}`; B.append(h); }
+    if (bk >= 3) { const h = document.createElement("h3"); if (bk === 4) h.className = "toy"; h.textContent = `${tr(bk === 4 ? "Часть {0}" : "Сезон {0}", pt + 1)}. ${Scenes.SEASONS[pt + (bk - 3) * 4][kaz1 === "kk" ? 1 : 0]}`; B.append(h); }
     const all = inside(parts[bk][pt]), open = all.filter(heard);
     for (const l of open) { const b = document.createElement("button"), k = document.createElement("b"); k.textContent = l === END || l >= HOME ? "★" : l; b.append(k, bk >= 3 ? Neon.name(l) : Story.tale(l)[kaz1][0]); b.onclick = () => { Snd.tap(); tell(l); }; B.append(b); }
     if (open.length < all.length) { const p = document.createElement("p"); p.textContent = tr("Открыто {0} из {1}. Новые рассказы ждут на следующих уровнях.", open.length, all.length); B.append(p); }

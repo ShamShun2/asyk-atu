@@ -261,7 +261,7 @@
       /* ---------- where it is joined to the page ---------- */
       const live = () => { const k = M.L.game; return state === "fly" || state === "back" || k === "dart" || k === "pin" || k === "golf" || k === "bil" || fallen.length > 0; };
       return {
-        fresh, how, asked: asked1, card: card1, event, spin: spinOn, flown, landed, hud: hud1, chip: chip1, result, lose: lose1, lead: lead1, live, board() { const L = M.L; if (BOARD[L.game]) BOARD[L.game](bg.getContext("2d"), L, M.T); lineKey = ""; },
+        fresh, how, asked: asked1, card: card1, event, spin: spinOn, flown, landed, hud: hud1, chip: chip1, result, lose: lose1, lead: lead1, live, back(g, L) { if (BOARD[L.game]) BOARD[L.game](g, L, new Match(L).T); }, board() { const L = M.L; if (BOARD[L.game]) BOARD[L.game](bg.getContext("2d"), L, M.T); lineKey = ""; },
         base: () => M.T.G.from(M.T, sx), wide: () => M.L.wide || 24, step: () => M.L.step || 8, dumb: () => M.L.game === "kerl" || M.L.game === "dart", from: m => { const T = M.T; return T.G.from(T, m); }, taps: () => !!M.T.G.tap,
         under(g) { UNDER[M.L.game](g, M.T); golden(g); aimLine(g); }, over(g) { stick(g); if (OVER[M.L.game]) OVER[M.L.game](g, M.T); fallen = fallen.filter(f => clock - f.t0 < .5); }, props(o) { PROPS[M.L.game](o, M.T); },
       };

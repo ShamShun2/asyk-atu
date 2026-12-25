@@ -1,7 +1,7 @@
 /* Асық ату: the story of the land of games, levels 413-512, in four parts. Ата's old chest of games is opened before the New Year, the asyks roll in, and everybody with them. Everybody in it is made up */
 (function (root) {
   "use strict";
-  const C = root.Scenes; C.SEASONS.push(["Игры на меткость", "Мергендік ойындары"], ["Двор и стол", "Аула мен үстел"], ["Игры степи", "Дала ойындары"], ["Аташкин автомат", "Атаның автоматы"]);
+  const C = root.Scenes || require("./scenes.js").Scenes; C.SEASONS.push(["Игры на меткость", "Мергендік ойындары"], ["Двор и стол", "Аула мен үстел"], ["Игры степи", "Дала ойындары"], ["Аташкин автомат", "Атаның автоматы"]);
   Object.assign(C.S, {
     413: { s: 5, e: 1, place: "jana", t: ["Сундук игр", "Ойындар сандығы"], l: [
       ["ata", "smile", "Скоро Новый год. Достану-ка я сверху один старый сундук.", "Жаңа жыл жақын. Жоғарыдан бір ескі сандықты алып берейінші."],
