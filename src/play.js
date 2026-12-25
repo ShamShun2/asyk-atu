@@ -267,6 +267,7 @@
     },
     ready(M, T) { T.base1 = M.score[0]; },
     finish(M, T, s) { const L = M.L, g = T.g; M.throws--; M.points += s.sc; const r = { n: Math.min(9, Math.floor(s.sc / 100)), p: s.sc }; M.score[0] = L.ask === "lamps" ? g.lit.filter(Boolean).length : L.boss ? L.boss[4] - g.hp : M.score[0] + s.sc; M.end(M.score[0] >= M.need); return r; },
+    stars(M) { const n = M.throws + (M.L.throws < 3 ? 1 : 0); return n >= 2 ? 3 : n >= 1 ? 2 : 1; },      // with two balls the first one has to do it all for three stars
     value(t) { return t.saka.sc / 100 + t.g.lit.filter(Boolean).length; },
     idea(T, rnd) { return { x: pickX(T, rnd), ang: (rnd() - .5) * .9, pow: rnd(), cur: 0 }; },
     /* somebody who watches the сақа come down and taps when it is over the flipper; auto.sd: how late or early in seconds */
@@ -326,9 +327,9 @@
   ]);
   const B3 = [[-12, -8, 5.2, 20], [12, -8, 5.2, 20], [0, 10, 5.2, 30]];
   put("gpin", "pin", { wide: 8, sharp: .6, limit: 12000 }, [
-    { name: "Первый шар", ask: "points", need: 1000, throws: 3, bumps: B3, lamps: [[-22, -22], [0, -28], [22, -22]], tip: "Сақа катится вниз. Тапайте слева и справа, лапки её подбросят" },
-    { name: "Все лампы", ask: "lamps", need: 7, throws: 3, bumps: [[0, -10, 5.6, 30], [-17, 12, 4.6, 20], [17, 12, 4.6, 20]], lamps: [[-26, -14], [-14, -30], [0, -32], [14, -30], [26, -14], [-26, 32], [26, 32]], tip: "Зажгите все семь ламп. Они горят до конца уровня" },
-    { name: "Трубы", ask: "points", need: 2500, throws: 4, bumps: [[-13, 4, 5, 25, 7, 1.1], [13, -14, 5, 25, 7, -1.3]], tubes: [[-26, 24, 24, -26, -50, 60], [26, 24, -24, -26, 50, 60]], lamps: [[-8, -30], [8, -30], [0, 24]], tip: "Кто закатится в трубу, вылетит наверху. Бамперы ездят" },
+    { name: "Первый шар", ask: "points", need: 3000, throws: 3, bumps: B3, lamps: [[-22, -22], [0, -28], [22, -22]], tip: "Сақа катится вниз. Тапайте слева и справа, лапки её подбросят" },
+    { name: "Все лампы", ask: "lamps", need: 7, throws: 2, bumps: [[0, -10, 5.6, 30], [-17, 12, 4.6, 20], [17, 12, 4.6, 20]], lamps: [[-26, -14], [-14, -30], [0, -32], [14, -30], [26, -14], [-26, 32], [26, 32]], tip: "Зажгите все семь ламп. Они горят до конца уровня" },
+    { name: "Трубы", ask: "points", need: 5500, throws: 4, bumps: [[-13, 4, 5, 25, 7, 1.1], [13, -14, 5, 25, 7, -1.3]], tubes: [[-26, 24, 24, -26, -50, 60], [26, 24, -24, -26, 50, 60]], lamps: [[-8, -30], [8, -30], [0, 24]], tip: "Кто закатится в трубу, вылетит наверху. Бамперы ездят" },
     { name: "Пружинка", ask: "boss", boss: [0, -10, 7.2, .9, 12, 15], need: 12, throws: 4, bumps: [[-20, 20, 4.6, 20], [20, 20, 4.6, 20]], lamps: [[-12, -30], [12, -30]], tip: "Попадите в Пружинку двенадцать раз. Она бегает туда и обратно" },
   ]);
 /*levels end*/
