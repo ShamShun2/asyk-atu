@@ -17,8 +17,9 @@
     /* bronze under a green crust, a large argali bone gone brown with age, one with lead poured in, one with a carved sign */
     qola: { c: ["#e8a244", "#6b9a74", "#2f7a66"], u: "#f0a03a", a: .9 }, qulja: { c: "#c98f55", k: 1.07 }, qorgasyn: { c: null, o: "#8f9aa6", m: 4 }, tanba: { c: "#c9b07c", o: "#3b1d0c", m: 3 } };      // the last three are rare: light runs over them from top to bottom
   /* made of something else through and through: each has a sheet of its own, loaded when it is first seen. c: the paint of the bone until then */
-  Object.assign(DYES, { shyrsha: { x: 1, c: "#d0201c" }, zerger: { x: 1, c: "#aeb6c4" }, barys: { x: 1, c: "#d9d4c8" }, janartau: { x: 1, c: "#d2451c" }, aidahar: { x: 1, c: "#1f8a4c" }, kiiz: { x: 1, c: "#e4d8c4" }, muz: { x: 1, c: "#7cc8ee" }, kariptas: { x: 1, c: "#ee8420" }, kese: { x: 1, c: "#eef2fb" } });
-  const SKINS = ["zerger", "barys", "janartau", "aidahar", "kiiz", "muz", "kariptas", "kese", "shyrsha"], POSES = ["buk", "alshy", "shik", "taike"];
+  Object.assign(DYES, { shyrsha: { x: 1, c: "#d0201c" }, zerger: { x: 1, c: "#aeb6c4" }, barys: { x: 1, c: "#d9d4c8" }, janartau: { x: 1, c: "#d2451c" }, aidahar: { x: 1, c: "#1f8a4c" }, kiiz: { x: 1, c: "#e4d8c4" }, muz: { x: 1, c: "#7cc8ee" }, kariptas: { x: 1, c: "#ee8420" }, kese: { x: 1, c: "#eef2fb" },
+    sauran: { x: 1, c: "#5f9c98" }, tengri: { x: 1, c: "#d0705c" }, kolenke: { x: 1, c: "#e09a3a" }, qobyz: { x: 1, c: "#7a3f1c" }, injy: { x: 1, c: "#dcd3ee" }, neon: { x: 1, c: "#4a2a86" }, graffiti: { x: 1, c: "#c8589a" }, baursaq: { x: 1, c: "#dc9638" }, sen: { x: 1, c: "#a9cbe4" }, disko: { x: 1, c: "#8f93b8" } });
+  const SKINS = ["zerger", "barys", "janartau", "aidahar", "kiiz", "muz", "kariptas", "kese", "shyrsha", "sauran", "tengri", "kolenke", "qobyz", "injy", "neon", "graffiti", "baursaq", "sen", "disko"], POSES = ["buk", "alshy", "shik", "taike"];
   const IVORY = "#f8ecd0";
   let mk, img, meta, shadow, more, coming = {};
   /* asks for one more sheet, once; after a failure again in a while */

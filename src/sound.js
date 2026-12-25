@@ -116,6 +116,8 @@
     drum(v) { if (!ready()) return; const k = Math.min(1, v / 130); ping(118, .26, .35 + .3 * k); ping(176, .14, .2 * k + .08); burst(300, 1.2, .07, .3 + .3 * k); },
     rock(v) { if (!ready()) return; const k = Math.min(1, v / 130); burst(700, .9, .09, .3 + .7 * k); ping(210, .1, .3 * k + .1); },
     throw(p) { if (ready()) play("air", .1 + .12 * p, .9 + .3 * p); },
+    splash(k) { if (!ready()) return; burst(620, .8, .30, .26, "bandpass", 2400); burst(3200, .6, k ? .5 : .24, k ? .20 : .10, "highpass"); ping(210, .10, .16); },
+    strum() { if (!ready()) return; [147, 220, 294, 440].forEach((f, i) => { ping(f, .9 - i * .1, .15, i * .045, "triangle"); ping(f * 2.01, .4, .05, i * .045); }); },
     out(i) { if (ready()) play("o" + Math.min(i, 4), .3); },
     tap() { if (ready()) play("tap", .16); },
     bonus() { if (ready()) { play("o0", .2); play("o2", .2, 1, .13); } },

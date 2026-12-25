@@ -94,8 +94,96 @@ def bauble():                                              # New Year: mirror gl
         a=V(.42,.018,.020)*(1-g)[:,None]+gd*.40*g[:,None]; a=a*(1-sn)[:,None]+V(.92,.95,.99)*sn[:,None]; fr=(1-np.clip(-(Nw@FV),0,1))**2.5
         em=(chrome(Nw,FV,red,(.05,.01,.02))*.62*deep[:,None]+chrome(Nw,FV,V(1,1,1),(0,0,0))*.10+fr[:,None]*V(.50,.05,.05)*.6)*((1-g)*(1-sn))[:,None]+chrome(Nw,FV,gd)*(.85*g)[:,None]+(sp*(.55*sn+.20*(1-sn)))[:,None]*V(1,1,1); return a*(1-.0*sn)[:,None],np.where(sn>.5,.25,1.3),np.where(sn>.5,20,120),em*(.35+.65*ao)[:,None]
     return bump,mat
-MATS=dict(shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
-NB={"shyrsha","zerger","kiiz","kese"}                                  # these need to know which side of the bone a point lies on
+# ---- the places past the hundredth level: each gives the сақа or the asyks what it is made of
+_G=None
+def hdist(a,b):                                           # the distance to the horn, looked up: the same picture, several times sooner
+    global _G; st=.06; M_=300
+    if _G is None: k=np.arange(-M_,M_+2,dtype=F)*st; A_,B_=np.meshgrid(k,k,indexing="ij"); _G=np.concatenate([dist(x,y,HORN) for x,y in zip(np.array_split(A_.ravel(),60),np.array_split(B_.ravel(),60))]).reshape(A_.shape).astype(F)
+    x=np.clip(a/st+M_,0,2*M_-.01); y=np.clip(b/st+M_,0,2*M_-.01); i=x.astype(int); j=y.astype(int); f=x-i; g=y-j; return (_G[i,j]*(1-f)+_G[i+1,j]*f)*(1-g)+(_G[i,j+1]*(1-f)+_G[i+1,j+1]*f)*g
+def cyl(q,rows): return q[:,0],(np.arctan2(q[:,2],q[:,1])/(2*np.pi)+.5)*rows      # along the bone, and round it: rows meet without a seam
+def poly(u,v,P):                                          # distance to a closed outline, below nought inside
+    P=np.asarray(P,F); d=np.full(len(u),1e9,F); s=np.ones(len(u),F); p=np.stack([u,v],-1); n=len(P)
+    for i in range(n):
+        a,b=P[i],P[(i+1)%n]; e=b-a; w=p-a; h=np.clip((w@e)/(e@e),0,1); d=np.minimum(d,((w-h[:,None]*e)**2).sum(-1)); c=(a[1]>v)!=(b[1]>v); x=e[0]*(v-a[1])/(e[1] if e[1] else 1e-9)+a[0]; s=np.where(c&(u<x),-s,s)
+    return s*np.sqrt(d)
+def seg(u,v,L):
+    d=np.full(len(u),1e9,F)
+    for ax,ay,bx,by,r in L: p=np.stack([u-ax,v-ay],-1); e=np.array([bx-ax,by-ay],F); h=np.clip((p@e)/(e@e),0,1); d=np.minimum(d,np.linalg.norm(p-h[:,None]*e,axis=1)-r)
+    return d
+def sauran():                                              # bricks of clay, and among them glazed ones that draw rhombs
+    ROW=30; BW=2.0
+    def br(q):
+        x,y=cyl(q,ROW); r=np.floor(y); s=x/BW+.5*(r%2); c=np.floor(s); fx=np.abs(s-c-.5); fy=np.abs(y-r-.5); joint=np.maximum(ss(.40,.46,fx),ss(.32,.44,fy)); k=c*2+(r%2); a=np.abs((k+100)%10-5)+np.abs((r%10)-5); i=M._hash(c.astype(np.int64)+50,r.astype(np.int64),np.zeros(len(q),np.int64)); return joint,a,i
+    def bump(q): j,a,i=br(q); g=(a==4)|(a==0); return -.30*j+.10*g*(1-j)+.10*(fbm(q*2.2,3)-.5)*(1-.7*g)
+    def mat(q,N,Nw,ao):
+        j,a,i=br(q); tq=(a==4)*1.; co=(a==0)*1.; en=ss(10.6,11.0,np.abs(q[:,0])); tq=np.maximum(tq,en); co=co*(1-en); g=(tq+co)*(1-j*.85); clay=V(.66,.405,.235)*(.72+.55*i+.35*(fbm(q*1.5,3)-.5))[:,None]; gl=V(.02,.50,.52)*tq[:,None]+V(.02,.10,.46)*co[:,None]; gl=gl*(.75+.5*i)[:,None]; wear=ss(.66,.72,fbm(q*.8+5,3))*.7; g=g*(1-wear)
+        al=(clay*(1-g)[:,None]+gl*g[:,None])*(1-.55*j)[:,None]; em=chrome(Nw,FV,V(.55,1,1))*(.30*g*(1-j)*ao)[:,None]; return al,.06+1.1*g,np.where(g>.4,70,8),em
+    return bump,mat
+def tengri():                                              # red rock at sunrise, snow on every crest
+    def sn(q): return ss(.30,.44,A.ridge(q)*.75+.85*(fbm(q*.42+3,4)-.5)+.10*(fbm(q*2.2,3)-.5)+.16)
+    def rk(q): return fbm(q*V(.55,.9,.9)+7,4)
+    def bump(q): s=sn(q); r=np.abs(fbm(q*.62+2,4)-.5)*2; return (1-s)*(1.25*r+.22*(fbm(q*2.6,3)-.5))+s*(.55+.12*(fbm(q*.9,3)-.5))
+    def mat(q,N,Nw,ao):
+        s=sn(q); n=rk(q); st=.5+.5*np.sin(q[:,0]*1.1+q[:,2]*.9+5*n); up=ss(-9,9,q[:,0]*.75+4*(n-.5)); warm=V(.80,.235,.115)*(1-up)[:,None]+V(.60,.13,.21)*up[:,None]; a=warm*(.55+.55*n+.25*st)[:,None]; a=a*(1-s)[:,None]+V(.93,.90,.95)*s[:,None]; lit=np.clip(Nw@SUN,0,1); em=(s*lit**1.5)[:,None]*V(.20,.10,.045)+((1-s)*lit)[:,None]*V(.10,.025,.01)+(s*(1-lit)*.10)[:,None]*V(.35,.35,.95); return a,.12+.25*s,22,em
+    return bump,mat
+def lantern():                                             # paper with a light inside it, and black figures of the shadow theatre
+    WING=[(0,.9),(1.2,1.5),(2.6,2.7),(4.4,3.5),(6.6,3.3),(7.6,2.3),(6.4,2.5),(7.2,1.3),(5.9,1.6),(6.4,.4),(5.0,.9),(5.2,-.3),(3.9,.3),(3.8,-.9),(2.5,-.1),(1.5,-.6),(1.0,-1.3),(1.7,-3.4),(.6,-3.0),(0,-3.7)]      # an eagle with its wings spread, one half of it
+    def fig(q,N):
+        u,v,ok,top=face(q,N); h=np.minimum(poly(np.abs(u),v-.1,WING),np.hypot(u*1.15,v-1.7)-.95); o=hdist(v,u)-.62; d=np.where(top,h,o); f=np.where(ok,ss(.16,-.12,d),0); x=np.abs(q[:,0]); wood=np.maximum(ss(.28,.12,np.abs(x-9.0)),np.maximum(ss(.20,.08,np.abs(x-9.9)),ss(11.2,11.5,x))); return f,wood
+    def bump(q,N): f,w=fig(q,N); return .30*w+.07*(fbm(q*3,3)-.5)+.05*np.sin(q[:,0]*4.2)
+    def mat(q,N,Nw,ao):
+        f,w=fig(q,N); r=np.hypot(q[:,0]*.62,0); core=np.exp(-(q[:,0]/8.5)**2)*(.55+.45*np.clip(-(Nw@FV),0,1)); fib=.86+.30*(fbm(q*V(3.2,1.2,1.2),4)-.5)+.12*(vnoise(q*5)-.5); rib=1-.16*ss(.75,.95,np.sin(q[:,0]*4.2)); g=core*fib*rib; k=np.clip(f+w,0,1); em=g[:,None]*(V(1.35,.62,.13)+V(.25,.42,.28)*(core**3)[:,None])*(1-k)[:,None]; a=V(.70,.44,.20)*(1-k)[:,None]*.35+V(.055,.028,.022)*f[:,None]+V(.16,.045,.028)*(w*(1-f))[:,None]; em=em+(w*.25)[:,None]*chrome(Nw,FV,V(1,.55,.35)); return a,.10+.8*w,40,em
+    return bump,mat
+def wood():                                                # the qobyz: dark carved wood, bone inlay, two strings of horsehair
+    def orn(q,N):
+        u,v,ok,top=face(q,N); d=hdist(v,u); cut_=np.where(ok&~top,sf(d,.50,.4),0); x=np.abs(q[:,0]); inlay=np.maximum(sf(np.abs(x-8.7),.34,.12),sf(np.abs(x-10.9),.22,.12)); y=np.abs(np.abs(v)-.95); st=np.where(ok&top&(x<11.6),sf(y,.26,.14),0); br=np.where(ok&top,sf(np.maximum(np.abs(np.abs(u)-5.2)-.42,np.abs(v)-2.4),0,.2),0); return cut_,inlay,st,br
+    def bump(q,N): c,i,s,b=orn(q,N); return -.55*c+.10*i+.55*s*(.8+.2*np.sin(q[:,0]*9))+.42*b*(1-s)+.06*(fbm(q*V(.8,4,4),3)-.5)
+    def mat(q,N,Nw,ao):
+        c,i,s,b=orn(q,N); w=q+.8*(fbm(q*.35,2)[:,None]-.5); rg=np.sin(np.hypot(w[:,1]*1.0+3.5,w[:,2]*1.15-2.2)*5.2+3.5*fbm(q*V(.12,.6,.6),2)); gr=fbm(q*V(.55,5,5)+3,3); a=V(.36,.135,.048)*(.80+.24*rg+.75*(gr-.5))[:,None]; a=a*(1-.78*c)[:,None]; bone=V(.88,.80,.64)*(1+.3*(gr-.5))[:,None]; k=np.clip(i+b,0,1)*(1-s); a=a*(1-k)[:,None]+bone*k[:,None]; a=a*(1-s)[:,None]+V(.80,.72,.58)*(.55+.45*np.sin(q[:,0]*9))[:,None]*s[:,None]; em=chrome(Nw,FV,V(1,.62,.40),(.03,.02,.01))*(.20*(1-c)*(1-s)*ao)[:,None]; return a,.75*(1-s*.7),54,em
+    return bump,mat
+def nacre():                                               # mother of pearl: the colour turns with the slope
+    def bump(q): return .10*(fbm(q*.45,2)-.5)+.02*np.sin(fbm(q*.20+2,2)*60)
+    def mat(q,N,Nw,ao):
+        c=np.clip(-(Nw@FV),0,1); f=fbm(q*.17+2,2); t=c*1.15+f*1.5+q[:,0]*.035; ph=2*np.pi*(t[:,None]+V(0,.33,.67)); ir=.5+.5*np.cos(ph); line=.5+.5*np.sin(f*70); a=V(.90,.87,.88)*(1-.07*line)[:,None]*(.80+.22*ir); R=chrome(Nw,FV,V(1,1,1),(.26,.24,.30)); em=R*(.15+.26*ir)*(.35+.65*ao)[:,None]+((1-c)**1.6)[:,None]*(V(.34,.20,.40)+.30*ir)*.55; return a*.74,1.1,80,em
+    return bump,mat
+def neon():                                                # black lacquer with burning tubes
+    def tubes(q,N):
+        u,v,ok,top=face(q,N); d=np.where(ok,hdist(v,u),9.); x=np.abs(q[:,0]); return d,np.minimum(np.abs(x-8.9),np.abs(x-10.3)),np.abs(x-9.6)
+    def bump(q,N): d,r,_=tubes(q,N); t=np.minimum(d,r); return .55*np.sqrt(np.clip(1-(t/.50)**2,0,1))
+    def mat(q,N,Nw,ao):
+        d,r,_=tubes(q,N); lit=lambda t:(ss(.40,.20,t),np.exp(-np.clip(t-.25,0,None)*1.05)); (h,hg),(c,cg)=lit(d),lit(r); flick=.92+.16*(vnoise(q*.8)-.5); em=(h*flick)[:,None]*V(1.20,.52,.95)+(hg**1.15*.62)[:,None]*V(1.0,.05,.50)+c[:,None]*V(.55,1.10,1.20)+(cg*.52)[:,None]*V(.0,.55,.95); k=np.clip(h+c,0,1); em=em+chrome(Nw,FV,V(.72,.62,1.0),(.03,.02,.06))*(.34*(1-k)*ao)[:,None]; return np.zeros((len(q),3),F)+V(.022,.016,.040),1.2,90,em
+    return bump,mat
+def graffiti():                                            # concrete, and paint from a can over it
+    P=np.array([(1.0,.10,.50),(.05,.72,.95),(1.0,.80,.06),(.46,.16,.90),(.20,.86,.36),(1.0,.36,.08)],F); ST=[(3.5*(1 if i%2==0 else .43)*np.sin(i*np.pi/5),3.5*(1 if i%2==0 else .43)*np.cos(i*np.pi/5)) for i in range(10)]
+    def paint(q,N):
+        u,v,ok,top=face(q,N); w=q+.9*(np.stack([vnoise(q*.35),vnoise(q*.35+9),vnoise(q*.35+21)],-1)-.5); d1,d2,i=cell3(w*V(.155,.21,.21)+11); e=d2-d1; mk=ss(.42,.47,fbm(q*.26+6,2)+.10*(vnoise(q*2.6)-.5)+.06*ss(9,4,np.abs(q[:,0]))); s=np.where(ok&top,poly(u,v,ST),9.); return i,e,mk,s
+    def bump(q,N): return .16*(fbm(q*1.8,4,.6)-.5)-.45*ss(.20,.08,cell3(q*.75+3)[0])
+    def mat(q,N,Nw,ao):
+        i,e,mk,s=paint(q,N); n=fbm(q*2.4+3,4,.6); con=V(.52,.52,.53)*(.80+.55*(n-.5))[:,None]; col=P[np.clip((i*6).astype(int),0,5)]; fade=.72+.55*ss(.0,.45,e); a=col*fade[:,None]; line=ss(.085,.055,e); hi=ss(.16,.14,e)*ss(.10,.12,e)*(vnoise(q*.9)>.52); a=a*(1-line)[:,None]+V(.03,.02,.05)*line[:,None]; a=a*(1-.8*hi)[:,None]+.8*hi[:,None]*V(1,1,1); k=mk*(1-.35*ss(.60,.70,n)); a=con*(1-k)[:,None]+a*k[:,None]
+        o=ss(.62,.50,s); f=ss(.05,-.07,s); a=a*(1-o)[:,None]+V(1,1,1)*o[:,None]; o2=ss(.34,.22,s); a=a*(1-o2)[:,None]+V(.03,.02,.05)*o2[:,None]; a=a*(1-f)[:,None]+(V(1,.86,.10)*(1-ss(-2,2.4,q[:,1]*0+s*0+q[:,0]*.5))[:,None]+V(1,.30,.40)*ss(-2,2.4,q[:,0]*.5)[:,None])*f[:,None]; sp=np.maximum(k,o); return a*.92,.10+.35*sp,26,a*(.10*sp)[:,None]
+    return bump,mat
+def dough():                                               # baursaks: fried gold, darker on the ribs, a pale seam round the waist
+    def seam(q): w=.8*(fbm(q*.5+2,3)-.5); return ss(2.2,.5,np.abs(q[:,2]+.6*np.sin(q[:,0]*.5)+w*2))
+    def blis(q): d1,_,i=cell3(q*.55+5); return ss(.42,.12,d1)*(i>.45)
+    def bump(q): return .42*blis(q)+.34*(fbm(q*.7,3)-.5)+.07*(fbm(q*3.2,3)-.5)-.30*seam(q)*.4
+    def mat(q,N,Nw,ao):
+        s=seam(q); b=blis(q); br=np.clip(.52*A.ridge(q)+.95*(fbm(q*.42+8,4)-.32)+.22*b,0,1); a=V(.93,.56,.185)*(1-br)[:,None]+V(.50,.185,.045)*br[:,None]; a=a*(1-.62*s)[:,None]+V(.97,.80,.50)*(.62*s)[:,None]; a=a*(1+.18*(fbm(q*3,3)-.5))[:,None]; lit=np.clip(-(Nw@SUN)*.5+.5,0,1); return a,.30,18,a*(.10+.10*lit)[:,None]*V(1.2,.8,.4)
+    return bump,mat
+def floes():                                               # white plates of the river in spring, dark water between them
+    def fl(q): w=q+.8*(fbm(q*.5,2)[:,None]-.5); d1,d2,i=cell3(w*.225+17); return d2-d1,i
+    def bump(q): e,i=fl(q); p=ss(.06,.15,e); return p*(.80+.30*i+.10*(fbm(q*1.6,3)-.5))+(1-p)*.05*(fbm(q*1.2,2)-.5)
+    def mat(q,N,Nw,ao):
+        e,i=fl(q); p=ss(.07,.13,e); rim=ss(.24,.12,e)*p; n=fbm(q*.9+3,4); a=V(.93,.96,.99)*(1-.16*ss(.45,.7,n))[:,None]*(.90+.16*i)[:,None]; a=a*(1-.55*rim)[:,None]+V(.30,.70,.86)*(.55*rim)[:,None]; wat=V(.010,.085,.17); a=a*p[:,None]+wat*(1-p)[:,None]; L=np.clip(-(Nw@SUN)*.5+.5,0,1); em=(rim*(.10+.35*L))[:,None]*V(.12,.55,.75)+((1-p)*.55)[:,None]*chrome(Nw,FV,V(.35,.75,1.0),(.0,.03,.06)); return a,.35+.9*(1-p),np.where(p>.5,26,80),em
+    return bump,mat
+def mirror():                                              # small mirrors with the lamps of the dance floor in them
+    ROW=30; BW=1.22; LAMP=np.array([(1.0,.14,.62),(.10,.80,1.0),(1.0,.78,.16),(.62,.28,1.0)],F)
+    def tl(q): x,y=cyl(q,ROW); r=np.floor(y); s=x/BW; c=np.floor(s); return np.maximum(ss(.40,.46,np.abs(s-c-.5)),ss(.40,.46,np.abs(y-r-.5))),(c+60).astype(np.int64),r.astype(np.int64)
+    def bump(q): return -.22*tl(q)[0]
+    def mat(q,N,Nw,ao):
+        j,c,r=tl(q); h=np.stack([M._hash(c,r,np.full(len(q),k)) for k in (1,2,3,4)],-1); Nt=norm(Nw+.42*(h[:,:3]-.5)); R=Nt; refl=chrome(Nt,FV,V(.92,.95,1.05),(.06,.05,.11)); l=LAMP[np.clip((h[:,3]*4).astype(int),0,3)]; on=(h[:,0]*7.13%1>.60)*1.; em=refl*.80*(1-.62*on)[:,None]+l*(on*(.35+.75*h[:,1]))[:,None]; em=em*(1-.93*j)[:,None]*(.35+.65*ao)[:,None]; return np.zeros((len(q),3),F)+V(.06,.06,.08),1.3*(1-j),60,em
+    return bump,mat
+MATS=dict(sauran=sauran,tengri=tengri,kolenke=lantern,qobyz=wood,injy=nacre,neon=neon,graffiti=graffiti,baursaq=dough,sen=floes,disko=mirror,shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
+NB={"shyrsha","zerger","kiiz","kese","kolenke","qobyz","neon","graffiti"}                                  # these need to know which side of the bone a point lies on
 def one(name,yaw,roll,px,span=T.SPAN,oy=T.OY,ctr=0,ss_=2):
     bump,mat=MATS[name](); R=rotz(yaw)@rotx(roll); C=V(0,0,B.surf_low(rotx(roll))); D=lambda p:B.sdf((p-C)@R); I=np.eye(3,dtype=F)*.5
     def nrm(q): return norm(np.stack([B.sdf(q+I[i])-B.sdf(q-I[i]) for i in range(3)],-1))
@@ -140,7 +228,7 @@ if __name__=="__main__":
         for name in names:
             Z=126; rows=-(-T.YAW*T.ROLL//T.COLS); S=Image.new("RGBA",(T.COLS*Z,rows*Z))
             for k in range(T.YAW*T.ROLL): S.paste(Image.open(f"{OUT}/{name}/{k}.png"),(k%T.COLS*Z,k//T.COLS*Z)) if os.path.exists(f"{OUT}/{name}/{k}.png") else print("no",k,end=" ")
-            a=np.array(S).astype(F); m=a[...,3:]>40; mean=(a[...,:3]*m).sum((0,1))/m.sum(); u=np.where(a[...,3:]>2,a[...,:3],mean); o=Image.fromarray(np.concatenate([u,a[...,3:]],-1).clip(0,255).astype(np.uint8),"RGBA"); o.save(f"{OUT}/x_{name}.webp",quality=dict(janartau=46,kiiz=48,barys=55).get(name,62),alpha_quality=20,method=6,exact=True); print(name,os.path.getsize(f"{OUT}/x_{name}.webp")//1024,"KB")
+            a=np.array(S).astype(F); a[...,:3]=np.minimum(255,a[...,:3]*dict(disko=1.5,sauran=1.18).get(name,1)); m=a[...,3:]>40; mean=(a[...,:3]*m).sum((0,1))/m.sum(); u=np.where(a[...,3:]>2,a[...,:3],mean); o=Image.fromarray(np.concatenate([u,a[...,3:]],-1).clip(0,255).astype(np.uint8),"RGBA"); o.save(f"{OUT}/x_{name}.webp",quality=dict(janartau=46,kiiz=48,barys=55,disko=40,sauran=48,sen=46,tengri=50,graffiti=52).get(name,62),alpha_quality=20,method=6,exact=True); print(name,os.path.getsize(f"{OUT}/x_{name}.webp")//1024,"KB")
     if job=="four":                                        # the large pictures for the collection: four sides of one material
         for name in names:
             for k,roll in dict(buk=0,alshy=-np.pi/2,shik=np.pi,taike=np.pi/2).items(): img(one(name,-.45,roll,200,40.,0,1)).save(f"{OUT}/f_{name}_{k}.png"); print(name,k,flush=True)

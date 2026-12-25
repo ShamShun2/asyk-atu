@@ -6,16 +6,16 @@ raw=lambda n:"data:image/webp;base64,"+base64.b64encode(open(G+n+".webp","rb").r
 A={("atlas" if n=="atlas_s" else n):raw(n) for n in ("atlas_s","w_atlas","alshy","buk","shik","taike","rock0","rock1","rock2","m_buk","m_alshy","m_shik","m_taike")}
 site=len(sys.argv)>2; trial=site and sys.argv[2]=="trial"
 if trial: h=h.replace("/*engine.js*/</script>","window.ASYK_TRIAL=1;/*engine.js*/</script>").replace("/*kk.js*/","/*kk.js*//*trial-kk.js*/").replace("<title>Асық ату</title>","<title>Асық ату: проба</title><meta name=\"robots\" content=\"noindex\">")
-SKINS=("zerger","barys","janartau","aidahar","kiiz","muz","kariptas","kese","shyrsha")
+SKINS=("zerger","barys","janartau","aidahar","kiiz","muz","kariptas","kese","shyrsha","sauran","tengri","kolenke","qobyz","injy","neon","graffiti","baursaq","sen","disko")
 U="https://shamshun2.github.io/asyk-atu/"
 # the sharp sheets: beside the page on the site (?v= the content, so an old copy is never shown), inside the file otherwise
 link=lambda n:"gfx/"+n+".webp?v="+hashlib.md5(open(G+n+".webp","rb").read()).hexdigest()[:8] if site else raw(n)
 h=h.replace("/*engine.js*/","/*engine.js*//*arcade.js*/").replace("/*COIN*/",raw("coin"))
 import subprocess
 NLEV=subprocess.run(["node","-p","require('./src/engine.js').Asyk.LEVELS.length"],capture_output=True,text=True,check=True,cwd=R).stdout.strip()
-h=h.replace("/*ASSETS*/","const ATLAS="+open(G+"atlas.json").read()+",ASSETS={}"+",GFX="+json.dumps({n:link(n) for n in ("atlas","things","m_atlas","extra","show","more","third","skins")+tuple("x_"+x for x in SKINS)})+",THINGS="+open(G+"things.json").read()+",EXTRA="+open(G+"extra.json").read()+",SHOW="+open(G+"show.json").read()+",MORE="+open(G+"more.json").read()+",THIRD="+open(G+"third.json").read()+";")
+h=h.replace("/*ASSETS*/","const ATLAS="+open(G+"atlas.json").read()+",ASSETS={}"+",GFX="+json.dumps({n:link(n) for n in ("atlas","things","m_atlas","extra","show","more","third","party","skins")+tuple("x_"+x for x in SKINS)})+",THINGS="+open(G+"things.json").read()+",EXTRA="+open(G+"extra.json").read()+",SHOW="+open(G+"show.json").read()+",MORE="+open(G+"more.json").read()+",THIRD="+open(G+"third.json").read()+",PARTY="+open(G+"party.json").read()+";")
 G_=open(S+"game.js").read().replace("/*replay.js*/",open(S+"replay.js").read()).replace("/*online.js*/",open(S+("online.js" if site and not trial else "link.js")).read().replace("/*cabinet.js*/",open(S+"cabinet.js").read()+open(S+"extras.js").read()).replace("/*trek.js*/",open(S+"trek.js").read()).replace("/*share.js*/",open(S+"share.js").read()).replace("/*app.js*/",open(S+"app.js").read()).replace("/*crowd.js*/",open(S+"crowd.js").read()).replace("/*box.js*/",open(S+"box.js").read()).replace("/*fest.js*/",open(S+"fest.js").read()).replace("/*pals.js*/",open(S+"pals.js").read()+open(S+"players.js").read()).replace("/*team.js*/",open(S+"team.js").read()).replace("/*find.js*/",open(S+"find.js").read()))
-G_=G_.replace("/*neon.js*/",open(S+"neon.js").read().replace("/*neon2.js*/",open(S+"neon2.js").read())).replace("/*fx.js*/",open(S+"fx.js").read()).replace("/*check.js*/",open(S+"check.js").read()).replace("/*arc.js*/",open(S+"arc.js").read()).replace("/*trial.js*/",open(S+"trial.js").read() if trial else "")
+G_=G_.replace("/*neon.js*/",open(S+"neon.js").read().replace("/*neon2.js*/",open(S+"neon2.js").read())).replace("/*fx.js*/",open(S+"fx.js").read().replace("/*fxnew.js*/",open(S+"fxnew.js").read())).replace("/*check.js*/",open(S+"check.js").read()).replace("/*arc.js*/",open(S+"arc.js").read()).replace("/*trial.js*/",open(S+"trial.js").read() if trial else "")
 if trial: G_=G_.replace(open(S+"link.js").read(),"")
 for f in ("trial-kk.js",) if trial else (): h=h.replace("/*"+f+"*/","\n"+open(S+f).read())
 for f in ("engine.js","arcade.js","lands.js","art.js","story.js","cast.js","scenes.js","sound.js","kk.js","game.js"): h=h.replace("/*"+f+"*/","\n"+(G_ if f=="game.js" else open(S+f).read()))

@@ -26,6 +26,12 @@ if sys.argv[3:]==["more"]:                                 # the things of the s
 if sys.argv[3:]==["third"]:                                # the things of the third hundred
     S={"hive":(15.5,0,4.2,130),"bee":(13,0,2.6,96),"honey":(14.5,0,3.2,120),"snag":(12,.2,7.4,110),"tek0":(14.5,0,3,120),"tek1":(14.5,0,3,120),"rod":(9.6,0,7.8,90),"ncap":(13,1.2,2.6,100),
        "target":(21,0,.4,170),"clay0":(12.4,0,4.4,90),"clay1":(12.4,0,4.4,90),"reed":(15,0,5.9,110),"barrel":(13,0,3.4,120),"shead":(16,1.6,2.6,115),"sjoint":(16,1.6,2.6,115),"weight":(10.6,0,3.8,90),"floe0":(21,0,.3,150),"floe1":(21,0,.3,150),"lantern":(11,0,4.0,70),"pennant":(16,2.0,6.0,95)}
+if sys.argv[3:]==["party"]:                                # the sheet of the third set of animations
+    S={"drop":(6.2,0,3.0,40),"fly":(22,0,14.4,190)}
+    for i in range(2): S[f"note{i}"]=(15.5,[1.2,1.6][i],[5.2,5.6][i],120)
+    for i in range(3): S[f"splat{i}"]=(32,0,0,250)
+    for i in range(4): S[f"ball{i}"]=(24,0,11.4,200)
+    for i in range(5): S[f"crown{i}"]=(36,0,5.0,240)
 NAME=sys.argv[3] if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])
