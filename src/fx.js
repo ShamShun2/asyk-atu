@@ -140,7 +140,7 @@
       if (L.goal === "aim") for (const m of T.marks) o.push({ n: "target", flat: 1, x: m.x, y: m.y, u: m.r / 9.6 });
       if (T.rim) wall(o, T);
       if (L.goal === "kosh") o.push({ n: "feather", x: 0, y: -99, u: .01, sh: 0, draw: sides });
-      for (const q of T.floes) { const w = q.at >= 0, t = calm ? 0 : Math.sin(clock * .9 + q.id * 1.9), up = w ? 0 : t * .5; o.push({ n: w ? "floe1" : "floe0", flat: 1, x: q.x, y: q.y + up, u: q.r / 9.2 * (w ? .98 + .02 * t : 1), turn: q.id * 1.3 + (calm ? 0 : t * .04), al: w ? .72 : 1 }); }
+      for (const q of T.floes) { const w = q.at >= 0, t = calm ? 0 : Math.sin(clock * .9 + q.id * 1.9), up = w ? 0 : t * .5; if (Art.has("float0")) o.push({ n: w ? "float3" : "float" + q.id % 3, flat: 1, x: q.x, y: q.y + up, u: q.r / 9.2 * (w ? .98 + .02 * t : 1), flip: !!(q.id & 1), al: w ? .72 : 1 }); else o.push({ n: w ? "floe1" : "floe0", flat: 1, x: q.x, y: q.y + up, u: q.r / 9.2 * (w ? .98 + .02 * t : 1), turn: q.id * 1.3 + (calm ? 0 : t * .04), al: w ? .72 : 1 }); }
       for (const q of T.whirls) o.push({ n: "feather", x: T.eye(q), y: q[1] + 2, u: .01, sh: q[2] * 3.2, draw: (g, V, X, Y) => twister(g, V, X({ x: T.eye(q) }), Y({ y: q[1] }), q) });
       if (L.set.some(p => p[2] === 12)) for (const b of T.bones.concat(spare1())) if (b.guard !== undefined && !b.sunk) o.push({ n: "feather", x: b.x, y: b.y + (Math.cos(b.touched && b.guard0 !== undefined ? b.guard0 : T.look(b)) > 0 ? 3 : -3), u: .01, sh: 0, draw: (g, V, X, Y) => shield(g, V, X(b), Y(b) - (b.z || 0) * V.s, b.k, b.touched && b.guard0 !== undefined ? b.guard0 : T.look(b), 1 - (b.fade || 0)) });
       if (L.rs === "reed") T.rocks.forEach((r, i) => { const t = calm ? 0 : Math.sin(clock * 1.4 + i * 2) * .045, u = .24 + r.r * .135; r.see = r.see === undefined || state === "aim" && Math.abs(r.see - u) < .01 ? u : r.see + (u - r.see) * .06; o.push({ n: "reed", x: r.x, y: r.y + r.r * .7, u: r.see, sh: r.r * 3, turn: t }); if (r.r > 3) for (const m of [-1, 1]) o.push({ n: "reed", x: r.x + m * r.r * .55, y: r.y + r.r * .35, u: r.see * .8, turn: -t }); });
@@ -183,6 +183,7 @@
     }
     /* a shield of leather and bronze that stands in front of an asyk, on the side a knock does nothing from */
     function shield(g, V, x, y, k, a, al) {
+      if (Art.has("shld0")) { const f = (Math.PI / 2 - a) / 6.28318 * 16, i = Math.round(f); g.globalAlpha = Math.max(0, al); Art.turn(g, "shld" + ((i % 16) + 16) % 16, x, y, k * V.s, (f - i) * .3927 * .9); g.globalAlpha = 1; return; }
       const R = 7.1 * k * V.s, m = Math.PI / 2 - a, h = .82; g.save(); g.globalAlpha = Math.max(0, al); g.translate(x, y); g.lineCap = "butt"; const S = [["#2a1408", 0], ["#5a3018", .8], ["#8a4d22", 1.7], ["#a8622c", 2.6], ["#c07a38", 3.5], ["#ffd98a", 4.3]]; for (const [c, z] of S) { g.save(); g.translate(0, -z * k * V.s); g.scale(1, K); g.strokeStyle = c; g.lineWidth = (z > 4 ? 1.1 : 1.5) * k * V.s; g.beginPath(); g.arc(0, 0, R, m - h, m + h); g.stroke(); g.restore(); }
       if (Math.cos(a) > .2) for (const d of [-.5, 0, .5]) { const px = Math.cos(m + d) * R, py = Math.sin(m + d) * R * K - 2.1 * k * V.s; g.fillStyle = "#5a2f10"; g.beginPath(); g.arc(px, py, (d ? 1 : 1.5) * k * V.s, 0, 6.2832); g.fill(); g.fillStyle = "#ffe08a"; g.beginPath(); g.arc(px - .2 * V.s, py - .25 * V.s, (d ? .7 : 1.1) * k * V.s, 0, 6.2832); g.fill(); } g.restore();
     }

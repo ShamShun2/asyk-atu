@@ -1,6 +1,7 @@
 """things of the third hundred. usage: thirdart.py OUTDIR NAME..."""
 import sys, numpy as np
 from march import *
+from mats import chrome
 from things import W,mixc,pick,SKY
 from trialart import R2,ang,capsm
 from moreart import SK
@@ -33,11 +34,11 @@ def snag():
     def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(1.8,1.8,.35),4); a=mixc(W((.36,.33,.32)),W((.86,.82,.76)),f); a=mixc(a,W((.10,.30,.32)),ss(3.0,.4,p[:,2])*.75); r=R2(p); w=.5+.5*np.cos(r*4.2); a=np.where((i==2)[:,None],mixc(W((.10,.52,.56)),W((.92,1,.98)),w),a); return a,np.where(i==2,.8,.08),22,a*.05
     a=render(D,mat,110,220,12.,off=(.2,7.4),bump=bump,**SK); return a
 def tek(k):
-    """glass that a falling star has melted out of the ground"""
-    s=np.random.RandomState(3+k); n=norm(s.normal(size=(11,3)).astype(F)*V(1,1,.8)); d=(2.9+s.rand(11)*1.0).astype(F); C=V(0,0,3.1)
-    D=lambda p:np.maximum(((p-C)@n.T-d).max(1),-p[:,2])*.8-.12; bump=lambda p:.35*(fbm(p*.8+4*k,4)-.5)-.30*ss(.70,.80,vnoise(p*1.4+9*k))
-    def mat(p,N,ao): f=fbm(p*.45+6*k,4); a=mixc(W((.02,.10,.09)),W((.16,.46,.34)),ss(.35,.7,f)); a=mixc(a,W((.70,.96,.62)),ss(.68,.8,fbm(p*.9+3,3))*.5); return a,1.5,70,a*.35
-    return render(D,mat,130,130,14.5,off=(0,3.0),bump=bump,**SK)
+    """glass that a falling star has melted out of the ground; the planes close all round, so the stone is as wide as its circle"""
+    s=np.random.RandomState(3+k); a=np.arange(6)*np.pi/3+s.uniform(-.25,.25,6)+k*.5; n=np.concatenate([np.stack([np.cos(a),np.sin(a),s.uniform(-.1,.45,6)],1),np.stack([np.cos(a+.5)*.8,np.sin(a+.5)*.8,s.uniform(.7,1.2,6)],1),[[.12,-.1,1]]]).astype(F); n=norm(n); d=np.concatenate([s.uniform(3.9,4.7,6),s.uniform(3.5,4.3,6),[3.6]]).astype(F); C=V(0,0,2.4)
+    D=lambda p:np.maximum(((p-C)@n.T-d).max(1),-p[:,2])*.85-.10; bump=lambda p:.14*(fbm(p*.7+4*k,3)-.5)-.22*ss(.76,.84,vnoise(p*1.3+9*k))
+    def mat(p,N,ao): f=fbm(p*.34+6*k,3); a=mixc(W((.03,.20,.17)),W((.14,.56,.42)),ss(.3,.7,f)); a=mixc(a,W((.66,.98,.74)),ss(.02,.0,np.abs(fbm(p*.30+3,2)-.5))*.55); return a,1.7,60,a*.30+chrome(N,V(0,-(1-.84**2)**.5,-.84),V(.35,.85,.68),(0,0,0))*.16
+    return render(D,mat,130,130,14.5,off=(0,2.4),bump=bump,**SK)
 def rod():
     """a lightning rod: a post, a copper ball and a point"""
     base=lambda p:np.maximum(R2(p)-np.interp(p[:,2],[0,1.2,1.6],[3.2,2.7,1.0]),np.maximum(-p[:,2],p[:,2]-1.6)); pole=lambda p:capsule(p,(0,0,0),(0,0,13),.55,.42); b=lambda p:np.linalg.norm(p-V(0,0,13.2),axis=1)-1.5; tip=lambda p:capsule(p,(0,0,14.4),(0,0,18.4),.42,.06); rg=lambda p:np.minimum.reduce([np.hypot(R2(p)-.75,p[:,2]-z)-.3 for z in (4,8,11)])
@@ -54,7 +55,7 @@ def target():
     """a mark on the ground: plaited straw with painted rings"""
     D=lambda p:np.maximum(R2(p)-9.6,np.maximum(-p[:,2],p[:,2]-.9))*.8; bump=lambda p:.18*np.sin(R2(p)*9)*.5+.12*(vnoise(np.stack([ang(p)*24,R2(p)*3,0*p[:,2]],1))-.5)
     def mat(p,N,ao): r=R2(p); f=fbm(np.stack([ang(p)*9,r*3,0*r],1),3); i=np.clip((r/1.92).astype(int),0,4); C=np.stack([W((1,.80,.20)),W((.86,.14,.10)),W((.97,.94,.86)),W((.10,.42,.60)),W((.97,.94,.86))]).reshape(-1,3); a=C[i]*(.72+.42*f)[:,None]; a=np.where((r>9.0)[:,None],W((.66,.44,.18)),a); return a,.08,14,0*a
-    return render(D,mat,190,150,21.,off=(0,.4),bump=bump,**SK)
+    return render(D,mat,190,164,21.,off=(0,.1),bump=bump,**SK)
 def clay(k):
     """a block of a clay wall with a tooth on top"""
     s=3+k; q=lambda p:p; D=lambda p:np.minimum(rbox(p,(0,0,4.0),(4.3,2.7,4.0),.5),rbox(p,(0,.0,8.6),(2.2,2.3,1.9),.45))*.8; bump=lambda p:.35*(fbm(p*.8+9*s,4)-.5)+.12*(vnoise(p*4)-.5)-.18*ss(.10,.02,np.abs((p[:,2]%2.3)-1.15))*(p[:,2]<7.6)
@@ -84,7 +85,7 @@ def weight():
     """a bronze weight of a merchant"""
     D=lambda p:np.minimum(np.maximum(R2(p)-np.interp(p[:,2],[0,.7,5.4,6.4],[3.7,4.1,3.3,2.2]),np.maximum(-p[:,2],p[:,2]-6.4)),np.hypot(np.hypot(p[:,0],p[:,2]-7.4)-1.55,p[:,1])-.52)*.7; bump=lambda p:.12*(fbm(p*1.1,3)-.5)
     def mat(p,N,ao): f=fbm(p*.8,3); a=mixc(W((.52,.34,.12)),W((.95,.70,.30)),f); an=ang(p); o=(np.abs(p[:,2]-3.2)<1.1)&(np.abs(np.hypot((((an/(2*np.pi)*7)%1)-.5)*3.2,p[:,2]-3.2)-.72)<.2); a=np.where(o[:,None],W((.24,.13,.05)),a); return a,1.1,40,a*.05
-    return render(D,mat,100,130,10.6,off=(0,3.8),bump=bump,**SK)
+    return render(D,mat,100,146,10.6,off=(0,3.8),bump=bump,**SK)
 def floe(k):
     """a sheet of ice that floats, seen from above; k=1: a broken one, only pieces"""
     rr=lambda p:8.4+1.1*np.sin(ang(p)*3+1+2*k)+.8*np.sin(ang(p)*5+2.3)+.35*np.sin(ang(p)*11); base=lambda p:np.maximum(R2(p)-rr(p),np.abs(p[:,2]-.7)-.75)

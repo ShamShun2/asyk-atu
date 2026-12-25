@@ -185,10 +185,10 @@
     if (open.length < all.length) { const p = document.createElement("p"); p.textContent = tr("Открыто {0} из {1}. Новые рассказы ждут на следующих уровнях.", open.length, all.length); B.append(p); }
   }
   let part9 = null;                                    // the opened part of the list of tales: [book, page]
-  let pics = 0, picsG = 0, held9 = 0;                             // the sheet of the third hundred comes last: these levels wait for it a moment, at most three seconds
+  let pics = 0, picsG = 0, picsC = 0, held9 = 0;                             // the sheet of the third hundred comes last: these levels wait for it a moment, at most three seconds
   function begin(i, show1) {
     if (save.at !== i) { save.at = i; keep(); }
-    if ((i >= HOMEL && i < HOMEL + 100 && !pics && GFX.third || LEVELS[i].game && !picsG && GFX.oyin) && held9++ < 25) { const was = held9; return void setTimeout(() => { if (held9 === was && mode === "menu" || held9 === was && M) begin(i, show1); }, 120); } held9 = 0;
+    if ((i >= HOMEL && i < HOMEL + 100 && !pics && GFX.third || inCity(i + 1) && !LEVELS[i].game && !picsC && GFX.city || LEVELS[i].game && !picsG && GFX.oyin) && held9++ < 25) { const was = held9; return void setTimeout(() => { if (held9 === was && mode === "menu" || held9 === was && M) begin(i, show1); }, 120); } held9 = 0;
     help = !!show1; net = day = bot = trek = null; pane = "solo"; page = pageOf(i); open(i, `${i + 1}. ${LEVELS[i].duel && !LEVELS[i].foe ? tr("Дуэль: {0}", tr(LEVELS[i].name)) : tr(LEVELS[i].name)}`); hud(); teach = lesson || learn && !i ? 1 : 0; lesson = !!teach; learn = false; turn(); if (teach) teacher(); else if (!save.quiet && !M.L.game) voice(inCity(i + 1) ? Neon.greet(i + 1, ++visits) : Story.greet(i + 1, ++visits, kaz()), M.L.goal === "hat" ? tr("Запомните, где золотой") : M.L.goal || M.L.boss ? "" : tr(i === 1 && !save.stars[1] ? "Стрелки по бокам сдвигают сақа вдоль линии" : M.L.tip), M.L.goal === "hat" ? 3000 : 5600, inCity(i + 1) ? "talk" : "", inCity(i + 1) ? Neon.speaker(i + 1) : "");
   }
   /* the first lesson: he leads the hand through the first throws. Nothing is blocked, and a throw may go wrong like any other */
@@ -601,7 +601,9 @@
   let newLook; const lean4 = navigator.deviceMemory <= 2 || !!(navigator.connection && navigator.connection.saveData);      // a phone with little memory, or one that saves its traffic, keeps the small sheet of asyks
   /* The page opens with small pictures inside it. The sharp sheet of asyks and the sheet of things come right after; if they don't, the game goes on with what it has and asks again later */
   async function fine(n) {
-    try { const [a, t] = await Promise.all([lean4 ? null : loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i && i.decode ? i.decode().catch(() => {}) : 0)); if (a) Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); Art.things(await loadImg(GFX.show), SHOW, 1); Art.things(await loadImg(GFX.more), MORE, 1); newLook(); Art.things(await loadImg(GFX.third), THIRD, 1); pics = 1; newLook(); Art.things(await loadImg(GFX.oyin), OYIN, 1); picsG = 1; newLook(); Art.things(await loadImg(GFX.party), PARTY, 1); }
+    try { const [a, t] = await Promise.all([lean4 ? null : loadImg(GFX.atlas), loadImg(GFX.things)]); await Promise.all([a, t].map(i => i && i.decode ? i.decode().catch(() => {}) : 0)); if (a) Art.sheets(a); Art.things(t, THINGS); newLook(); Art.things(await loadImg(GFX.extra), EXTRA, 1); newLook(); Art.things(await loadImg(GFX.show), SHOW, 1); Art.things(await loadImg(GFX.more), MORE, 1); newLook(); 
+      const l0 = save.at + 1, late = [["third", THIRD, () => pics = 1], ["city", STREET, () => picsC = 1], ["oyin", OYIN, () => picsG = 1]], own = l0 > HOMEL + 200 ? 2 : l0 > HOMEL + 100 ? 1 : 0; late.unshift(...late.splice(own, 1));      // the sheet of the place where the player stopped comes first
+      for (const [n, m, ok] of late) { Art.things(await loadImg(GFX[n]), m, 1); ok(); newLook(); } Art.things(await loadImg(GFX.party), PARTY, 1); }
     catch (e) { if ((n || 0) < 6) setTimeout(() => fine((n || 0) + 1), 4000 * ((n || 0) + 1)); }
   }
   const names = Object.keys(ASSETS);
