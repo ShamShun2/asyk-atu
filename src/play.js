@@ -277,7 +277,7 @@
   /* ---------- the opponent and the hints ---------- */
   /* one more try of the opponent: an idea of the game, played to its end on a copy */
   function idea(T, rnd) { if (T.at) T = T.copy(); const a = T.G.idea(T, rnd), t = T.simulate(a.x, false, a.ang, a.pow, a.cur, 0, T.G.auto ? { sd: .03, rnd } : null); a.lob = 0; a.tap = t.last.tap; a.v = T.G.value(t, T) + rnd() * .01; return a; }
-  const waver = (T, a, sd, rnd) => Object.assign({}, a, { ang: a.ang + gauss(rnd) * sd * PI / 180, pow: clamp(a.pow + gauss(rnd) * sd * .008, .02, 1) });
+  const waver = (T, a, sd, rnd) => Object.assign({}, a, { ang: a.ang + gauss(rnd) * sd * PI / 180, pow: clamp(a.pow + gauss(rnd) * sd * .008, .02, 1) }, T.L.slip && a.tap && a.tap.length && rnd() < T.L.slip ? { tap: a.tap.slice(0, -1) } : null);
   Match.Game = Play; Object.assign(A, { Play, Field, GAMES, idea, waver, toy: { slow, go, tell, knock, bounce, still, aimAt, near, cross, clamp, fix, pickX, PI }, games: { PIN, LANE, TALL, frames, BX, B0, B1, MID, HOLES, HOUSE, RING, SHEET, HOG, CUP, FACE, BOARD, DR, PX, P0, PWALL, SLING, FL } });
 
   /* ---------- the places ---------- */
@@ -332,5 +332,5 @@
     { name: "Пружинка", ask: "boss", boss: [0, -10, 7.2, .9, 12, 15], need: 12, throws: 4, bumps: [[-20, 20, 4.6, 20], [20, 20, 4.6, 20]], lamps: [[-12, -30], [12, -30]], tip: "Попадите в Пружинку двенадцать раз. Она бегает туда и обратно" },
   ]);
 /*levels end*/
-  if (typeof module !== "undefined") require("./play2.js");
+  if (typeof module !== "undefined") { require("./play2.js"); require("./play3.js"); }
 })(typeof module !== "undefined" ? module.exports : globalThis);

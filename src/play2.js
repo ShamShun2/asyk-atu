@@ -169,6 +169,7 @@
     idea(T, rnd) { const w = T.who, [n, m, z, y0] = this.grid(w), x = pickX(T, rnd), y = this.from(T, x)[1], c = [(Math.floor(rnd() * n) + .5) * z - n * z / 2, (Math.floor(rnd() * m) + .5) * z + y0], a = aimAt(0, 0, c[0] - x, -Math.abs(c[1] - y)); return { x, ang: a, pow: .3 + rnd() * .5, cur: 0 }; },
   };
 
+  Object.assign(A.toy, { dice, mix });
   Object.assign(A.games, { TRAY, KERB, TALL2: TALL, HALF, COLS, ROWS, SQ, Y0, DIRS, CW, CH, SEA, BAY });
 /*levels*/
   for (const k of ["gflick", "gttt", "gdomi", "gchess", "gmem", "gsea"]) SURF[k] = { mu: 100, sakaMu: 60, e: .5 };

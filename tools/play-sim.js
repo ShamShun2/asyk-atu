@@ -3,7 +3,7 @@ const { Asyk: A } = require("../src/engine.js"); let s = 11; const rnd = () => (
 function game(i, who) {
   const M = new A.Match(i); M.seed = Math.floor(rnd() * 1e9); M.air(); let n = 0; while (!M.over && n++ < 200) {
     M.T.drift(rnd() * 3); const T = M.T, foe = M.turn === 1, W = foe ? null : WHO[who]; let a = null; for (let k = 0; k < (foe ? M.L.tries : W.t); k++) { const q = A.idea(T, rnd); if (!a || q.v > a.v) a = q; }
-    a = A.waver(T, a, foe ? M.L.sd : W.sd * (M.L.free ? .45 : 1), rnd); a.ang += A.gauss(rnd) * A.spread(a.pow) * .8 * M.sharp; if (T.L.sway) T.clk += A.gauss(rnd) * (foe ? .1 : W.late * 3); T.launch(a.x, false, a.ang, a.pow, a.cur); const auto = { sd: foe ? .03 : W.late, miss: foe ? 0 : W.late * 5, rnd }; if (!T.G.auto) T.queue = (a.tap || []).slice(); while (true) { if (T.G.auto) { const k = T.G.auto(T, auto); if (k) T.press(k); } if (!T.tick()) break; } M.finish();
+    a = A.waver(T, a, foe ? M.L.sd : W.sd * (M.L.free ? .45 : 1), rnd); a.ang += A.gauss(rnd) * A.spread(a.pow) * .8 * M.sharp; if (T.L.sway) T.clk += A.gauss(rnd) * (foe ? .1 : W.late * 3); T.launch(a.x, false, a.ang, a.pow, a.cur); const auto = { sd: foe ? .03 : W.late, miss: foe ? M.L.slip || 0 : W.late * 5, rnd }; if (!T.G.auto) T.queue = (a.tap || []).slice(); while (true) { if (T.G.auto) { const k = T.G.auto(T, auto); if (k) T.press(k); } if (!T.tick()) break; } M.finish();
   }
   return { w: M.over === "win", s: M.stars(), n, sc: M.score.slice() };
 }

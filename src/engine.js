@@ -1388,14 +1388,14 @@
     const R = T.L.rule, G = T.L.goal; if (got.alarm) return 0; const Q = T.duty; if (Q && G === "tower") return build(got, Q.left).length; if (Q && G === "ladder") return got.length >= Q.step ? 2 + got.length * .01 : got.length * .3; if (Q && G === "menu") return serve(got, T.L.orders, Q.i, Q.r).o.length; if (G === "lit") return got.filter(b => b.lit).length; if (G === "stay" && !got.stay || G === "bank" && !got.bank) return 0; if (G === "paint") return got.paint; if (R === "aq" && got.some(g => g.white)) return -4; if (R !== "ret") return got.length;
     let v = got.filter(g => !g.num).length; for (const b of T.bones.filter(q => q.num).sort((x, y) => x.num - y.num)) { if (!got.some(g => g.id === b.id)) break; v++; } return v;
   }
-  function shake(a, near, sd, rnd) {
-    if (a.tap) return root.Asyk.waver(null, a, sd, rnd);
+  function shake(a, near, sd, rnd, T) {
+    if (a.tap) return root.Asyk.waver(T, a, sd, rnd);
     return { x: a.x, cur: a.cur, lob: a.lob, ang: a.ang + gauss(rnd) * sd * (near ? .6 : 1) * (a.lob ? 1.4 : 1) * Math.PI / 180, pow: Math.min(1, Math.max(.2, a.pow + gauss(rnd) * .05)) };
   }
   function think(T, near, sd, rnd, tries = 26) {
     let best = null;
     for (let i = 0; i < tries; i++) { const a = tryAim(T, near, rnd); if (!best || a.v > best.v) best = a; }
-    return shake(best, near, sd, rnd);
+    return shake(best, near, sd, rnd, T);
   }
 
   /* The match around the table: whose turn, how many throws are left, who won. */

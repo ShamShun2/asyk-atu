@@ -10,7 +10,7 @@ const LONG = ["Нұрмұхаммедұлы", "Абдрахмановшщи", "�
 const real = window.fetch.bind(window), text = async p => (await real("../" + p + "?z=" + Date.now())).text(), mods = {};
 const crypto1 = { randomInt: n => crypto.getRandomValues(new Uint32Array(1))[0] % n, randomBytes: n => ({ toString: () => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("") }), createHash: () => { let t = ""; return { update(s) { t += s; return this; }, digest: () => { let a = [0x811c9dc5, 0x1000193, 0x9e3779b9, 0x85ebca6b, 5, 7, 11, 13]; for (let i = 0; i < t.length; i++) for (let k = 0; k < 8; k++) a[k] = Math.imul(a[k] ^ t.charCodeAt(i) + k, 0x01000193 + 2 * k) >>> 0; return a.map(x => x.toString(16).padStart(8, "0")).join(""); } }; } };      // not a real SHA: only equal must stay equal here
 async function loadServer() {
-  const T = {}; for (const p of ["src/engine.js", "src/play.js", "src/play2.js", "src/arcade.js", "server/team.js", "server/social.js", "server/players.js", "server/memory.js", "server/asyk.js"]) T[p.split("/")[1]] = await text(p);
+  const T = {}; for (const p of ["src/engine.js", "src/play.js", "src/play2.js", "src/play3.js", "src/arcade.js", "server/team.js", "server/social.js", "server/players.js", "server/memory.js", "server/asyk.js"]) T[p.split("/")[1]] = await text(p);
   const need = n => { n = n.split("/").pop(); if (n === "crypto") return crypto1; if (!mods[n]) { const m = mods[n] = { exports: {} }; new Function("module", "exports", "require", T[n])(m, m.exports, need); } return mods[n].exports; };
   return { S: need("asyk.js"), store: need("memory.js")(), A: need("engine.js").Asyk, Arc: need("arcade.js").Arcade };
 }
