@@ -689,6 +689,12 @@
     ggolf: room("#4f9a4a", "#2c6a34", "#0c2a18", ["#d6f29a", "#7fc04b"], (g, e, T) => { T.grass(1.1, ["#bfe99a", "#164a26", "#8cd06a", "#0e3a1c"], 1, 2.2); T.dust(.05, ["#ffd34a", "#ff8aa8", "#ffffff", "#9ad0ff"], .3, .35, .9); }),
     gdart: room("#7a4c2a", "#4d2c16", "#1c0d05", ["#ffe6b0", "#c0803a"], () => {}),
     gpin: room("#3a2478", "#1e1048", "#080418", ["#ffd76a", "#ff7ac8"], (g, e, T) => { T.dust(.12, ["#ffffff", "#8fe6ff", "#ffd76a", "#ff8ad4"], .15, .4, .7); }),
+    gflick: room("#6a7f58", "#42593e", "#1a2618", ["#ffe6b0", "#c98a4c"], (g, e, T) => { T.grass(.9, ["#8fae6c", "#26401f", "#a8c47e", "#1c3218"], 1, 2); T.dust(.04, ["#e8a23c", "#d8642c", "#f0d070"], .4, .8, .9); }),
+    gttt: room("#565a67", "#40434e", "#1c1e26", ["#ffffff", "#c8ccd8"], () => {}),
+    gdomi: room("#5f8a4e", "#3a6238", "#16281a", ["#ffffff", "#bfe3df"], (g, e, T) => { T.grass(1, ["#a4cc80", "#22451f", "#7fb060", "#183518"], 1, 2.2); T.dust(.05, ["#ffffff", "#ffd34a"], .3, .5, .9); }),
+    gchess: room("#8a7a68", "#5e5246", "#241d18", ["#fff0c8", "#b89060"], (g, e, T) => rug(g, e, T, ["#6b5d50", "#7a6b5c"], "#d8c4a0")),
+    gmem: room("#6a4326", "#432813", "#1a0d05", ["#ffe6b0", "#e08a7a"], () => {}),
+    gsea: room("#2f6f8f", "#1b4a68", "#081c2c", ["#e8fbff", "#6fd0ee"], (g, e, T) => { T.dust(.5, ["#ffffff", "#8fd8f4", "#0a2c44"], .2, .7, .3); }),
   });
   root.Lands = { LANDS, brush };
 })(typeof module !== "undefined" ? module.exports : globalThis);

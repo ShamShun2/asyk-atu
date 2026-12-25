@@ -643,5 +643,6 @@
   }
   /* made while the level opens, so that the first wisp of fog or the first look at the eagle doesn't hold a frame up */
   const warm = (V, R, mist, bird) => { if (mist) fog(null, V, R, 0); if (bird && !eagle) wings(); };
-  root.Art = { sheets, things, has, put, turn, soar, mover, shade: (g, x, y, w, h) => g.drawImage(shadow, x - w / 2, y - h / 2, w, h), warm, trim, init, ground, scene, hero, bone, boneShadow, big, K, DYES, rng };
+  const size = n => { const p = pics[n]; return [p[4], p[4] * p[3] / p[2]]; }, pic = (g, n, x, y, u) => { const p = pics[n], w = p[4] * u, h = w * p[3] / p[2]; g.drawImage(from[n] || sheet, p[0], p[1], p[2], p[3], x - w / 2, y - h / 2, w, h); };      // how big a picture is, and the picture round its middle
+  root.Art = { sheets, things, has, put, size, pic, turn, soar, mover, shade: (g, x, y, w, h) => g.drawImage(shadow, x - w / 2, y - h / 2, w, h), warm, trim, init, ground, scene, hero, bone, boneShadow, big, K, DYES, rng };
 })(typeof module !== "undefined" ? module.exports : globalThis);

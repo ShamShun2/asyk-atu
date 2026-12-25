@@ -15,7 +15,7 @@
       const thing = (x, y, sh, draw) => ({ n: "feather", x, y, u: .01, sh, draw }), sway = (w, p = 0) => calm ? 0 : Math.sin(clock * w + p), hue = who => who === me() ? save.dye : foeDye();
 
       /* what a game keeps on the page only: the turn of the balls, what has just been touched, how long ago */
-      let G9 = null, spin = {}, hot = {}, fallen = [], last9 = null; const fresh = () => { spin = {}; hot = {}; fallen = []; last9 = null; };
+      let G9 = null, spin = {}, hot = {}, fallen = [], last9 = null; const fresh = () => { spin = {}; hot = {}; fallen = []; last9 = null; fresh2(); };
       const since = k => hot[k] === undefined ? 9 : clock - hot[k];
 
       /* ---------- the boards, painted once ---------- */
@@ -89,21 +89,21 @@
       };
 
       /* ---------- the line of the throw: dots along the way the сақа will really go, as far as the player may see ---------- */
-      let lineKey = "", dots = null; const FAR = { bowl: () => 78, bil: () => 400, kerl: () => M.L.ask === "in" ? 400 : 66, golf: p => 26 + 74 * p, pin: () => 66 };
+      const TR2 = {}, EV2 = {}, LAND2 = {}, RES2 = {}, LOSE2 = {}, LIVE2 = {}, SPIN2 = {}; let lineKey = "", dots = null; const FAR = { bowl: () => 78, bil: () => 400, kerl: () => M.L.ask === "in" ? 400 : 66, golf: p => 26 + 74 * p, pin: () => 66 };
       function trace() {
-        const T = M.T, key = [sx, ang.toFixed(4), pow.toFixed(3), cur, M.count, M.shots, M.turn, M.L.game === "golf" && T.h.mills ? Math.floor(clock * 20) : 0].join(); if (key === lineKey) return dots; lineKey = key; const t = T.copy(), most = FAR[M.L.game](pow), kind = M.L.game; t.clk = T.clk; if (kind !== "bil") t.b = []; t.launch(sx, false, ang, pow, cur); const o = [], s0 = t.saka; let px = s0.x, py = s0.y, d = 0, D = 0, ball = null; o.push([px, py]);
-        while (t.tick()) { const s = t.saka, q = Math.hypot(s.x - px, s.y - py); d += q; D += q; px = s.x; py = s.y; if (d > 3.1) { d = 0; o.push([px, py]); } if (kind === "bil" && t.met) { const b = t.b.find(b => b.id === t.g.first); if (b) ball = [T.b.find(q => q.id === b.id), Math.atan2(b.vx, -b.vy)]; break; } if (kind === "bil" && t.banked && D > 190 || D > most || s.sunk || s.gut) break; } o.push([px, py]); dots = { o, ball, end: !t.moving() || t.done, x: px, y: py }; return dots;
+        const T = M.T, balls = M.L.game === "bil" || M.L.game === "flick", key = [sx, ang.toFixed(4), pow.toFixed(3), cur, M.count, M.shots, M.turn, M.L.game === "golf" && T.h.mills ? Math.floor(clock * 20) : 0].join(); if (key === lineKey) return dots; lineKey = key; const t = T.copy(), most = FAR[M.L.game](pow), kind = M.L.game; t.clk = T.clk; if (!balls && kind !== "domi") t.b = []; if (TR2[kind]) TR2[kind](t); t.launch(sx, false, ang, pow, cur); const o = [], s0 = t.saka; let px = s0.x, py = s0.y, d = 0, D = 0, ball = null; o.push([px, py]);
+        while (t.tick()) { const s = t.saka, q = Math.hypot(s.x - px, s.y - py); d += q; D += q; px = s.x; py = s.y; if (d > 3.1) { d = 0; o.push([px, py]); } if (kind === "domi" && t.met) break; if (balls && t.met) { const b = t.b.find(b => b.id === t.g.first); if (b) ball = [T.b.find(q => q.id === b.id), Math.atan2(b.vx, -b.vy)]; break; } if (kind === "bil" && t.banked && D > 190 || D > most || s.sunk || s.gut) break; } o.push([px, py]); dots = { o, ball, end: !t.moving() || t.done, x: px, y: py }; return dots;
       }
       const showing1 = () => saka && (state === "aim" || state === "foe") && pow > 0;
       function aimLine(g) {
-        if (!showing1()) return; const kind = M.L.game; if (kind === "dart") return; const q = trace(), n = q.o.length, foe = M.turn !== me(); on(g, () => { q.o.forEach(([x, y], i) => { if (i < 2) return; const a = kind === "bil" ? .95 : Math.max(.12, 1 - i / n * .8), r = .95 - Math.min(.45, i * .008); disc(g, x, y, r + .42, "#12080a", a * .5); disc(g, x, y, r, foe ? "#9ff0ea" : "#fff3c8", a); });
-          if (kind === "bil") { ring(g, q.x, q.y, 3.4, "#fff3c8", .5, .95); }
+        if (!showing1()) return; const kind = M.L.game; if (kind === "dart" || kind === "mem" || kind === "chess") return; const q = trace(), n = q.o.length, foe = M.turn !== me(); on(g, () => { q.o.forEach(([x, y], i) => { if (i < 2) return; const a = kind === "bil" || kind === "flick" ? .95 : Math.max(.12, 1 - i / n * .8), r = .95 - Math.min(.45, i * .008); disc(g, x, y, r + .42, "#12080a", a * .5); disc(g, x, y, r, foe ? "#9ff0ea" : "#fff3c8", a); });
+          if (kind === "bil" || kind === "flick") { ring(g, q.x, q.y, kind === "bil" ? 3.4 : 4.1, "#fff3c8", .5, .95); }
           if (q.end && (kind === "kerl" && M.L.ask === "in" || kind === "golf" && !M.L.duel) && kind === "kerl") { ring(g, q.x, q.y, 5.2, "#12080a", 1.6, .4); ring(g, q.x, q.y, 5.2, "#ffd23f", .9); } });
       }
       /* the free games: what hits the сақа stands behind it and is drawn back with the finger, so nobody has to guess which way it goes */
       function stick(g) {
-        if (!saka || state !== "aim" && state !== "foe" || !M.L.free) return; const p = pow, a = p ? ang : 0, [bx, by] = M.T.G.from(M.T, 0), u = Math.sin(a), v = -Math.cos(a), back = 5 + p * 15, foe = M.turn !== me(); if (!p && !drag) { on(g, () => { const t = calm ? .5 : .5 + .5 * Math.sin(clock * 3.4); ring(g, bx, by, 6.4 + t * 1.6, "#fff3c8", .6, .85 - t * .5); for (let i = 0; i < 4; i++) { const b = i * 1.5708 + .785, x = bx + Math.cos(b) * (9 + t), y = by + Math.sin(b) * (9 + t); poly(g, [[x + Math.cos(b) * 1.9, y + Math.sin(b) * 1.9], [x - Math.sin(b) * 1.3, y + Math.cos(b) * 1.3], [x + Math.sin(b) * 1.3, y - Math.cos(b) * 1.3]], "#fff3c8", .8); } }); return; }
-        const L1 = M.L.game === "bil" ? 58 : 40, P0 = [bx - u * back, by - v * back], P1 = [bx - u * (back + L1), by - v * (back + L1)], [x0, y0] = at(...P0, 1.6), [x1, y1] = at(...P1, 4.5), [q0, r0] = at(...P0), [q1, r1] = at(...P1), s = V.s, d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d; g.save(); g.lineCap = "round"; g.globalAlpha = .4; g.strokeStyle = "#000"; g.lineWidth = 1.9 * s; g.beginPath(); g.moveTo(q0 + s, r0 + s); g.lineTo(q1 + s, r1 + 2 * s); g.stroke(); g.globalAlpha = 1;
+        if (!saka || state !== "aim" && state !== "foe" || !M.L.free || M.L.game === "chess") return; const p = pow, a = p ? ang : 0, [bx, by] = M.T.G.from(M.T, 0), u = Math.sin(a), v = -Math.cos(a), back = 5 + p * 15, foe = M.turn !== me(); if (!p && !drag) { on(g, () => { const t = calm ? .5 : .5 + .5 * Math.sin(clock * 3.4); ring(g, bx, by, 6.4 + t * 1.6, "#fff3c8", .6, .85 - t * .5); for (let i = 0; i < 4; i++) { const b = i * 1.5708 + .785, x = bx + Math.cos(b) * (9 + t), y = by + Math.sin(b) * (9 + t); poly(g, [[x + Math.cos(b) * 1.9, y + Math.sin(b) * 1.9], [x - Math.sin(b) * 1.3, y + Math.cos(b) * 1.3], [x + Math.sin(b) * 1.3, y - Math.cos(b) * 1.3]], "#fff3c8", .8); } }); return; }
+        if (M.L.game === "flick") return; const L1 = M.L.game === "bil" ? 58 : 40, P0 = [bx - u * back, by - v * back], P1 = [bx - u * (back + L1), by - v * (back + L1)], [x0, y0] = at(...P0, 1.6), [x1, y1] = at(...P1, 4.5), [q0, r0] = at(...P0), [q1, r1] = at(...P1), s = V.s, d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d; g.save(); g.lineCap = "round"; g.globalAlpha = .4; g.strokeStyle = "#000"; g.lineWidth = 1.9 * s; g.beginPath(); g.moveTo(q0 + s, r0 + s); g.lineTo(q1 + s, r1 + 2 * s); g.stroke(); g.globalAlpha = 1;
         const body = (a0, b0, w0, w1, c) => { const X = k => x0 + (x1 - x0) * k, Y = k => y0 + (y1 - y0) * k; g.fillStyle = Array.isArray(c) ? (() => { const l = g.createLinearGradient(x0 - nx * w1, y0 - ny * w1, x0 + nx * w1, y0 + ny * w1); c.forEach((z, i) => l.addColorStop(i / (c.length - 1), z)); return l; })() : c; g.beginPath(); g.moveTo(X(a0) + nx * w0, Y(a0) + ny * w0); g.lineTo(X(b0) + nx * w1, Y(b0) + ny * w1); g.lineTo(X(b0) - nx * w1, Y(b0) - ny * w1); g.lineTo(X(a0) - nx * w0, Y(a0) - ny * w0); g.fill(); };
         if (M.L.game === "bil") { body(0, .02, .62 * s, .64 * s, "#3aa0e8"); body(.02, .06, .64 * s, .68 * s, ["#fff", "#e8e0d0", "#a89a80"]); body(.06, .64, .68 * s, 1.0 * s, ["#ffe0a8", "#e2ac64", "#8a5422"]); body(.64, .97, 1.0 * s, 1.25 * s, foe ? ["#6aa8ff", "#1f5fc4", "#0b2a66"] : ["#d8543f", "#8f1f18", "#3a0a08"]); body(.64, .66, 1.02 * s, 1.04 * s, "#ffd98a"); body(.80, .815, 1.12 * s, 1.14 * s, "#ffd98a"); body(.97, 1, 1.25 * s, 1.2 * s, "#1c120c"); }
         else { const m = (P0[0] + u * 1.2), n = (P0[1] + v * 1.2), [hx, hy] = at(m, n, 1.6); body(.0, 1, .4 * s, .5 * s, ["#ffffff", "#c8ccd8", "#6a7080"]); body(.7, 1, .9 * s, 1.0 * s, ["#d8543f", "#8f1f18", "#3a0a08"]); g.translate(hx, hy); g.transform(-v, u * K, u, v * K, 0, 0); g.fillStyle = "#30343e"; g.beginPath(); g.roundRect(-4.2 * s, -1.3 * s, 8.4 * s, 2.6 * s, .9 * s); g.fill(); g.fillStyle = "#dfe4ee"; g.beginPath(); g.roundRect(-4 * s, -1.2 * s, 8 * s, 1.5 * s, .7 * s); g.fill(); }
@@ -157,11 +157,11 @@
 
       /* ---------- above everything ---------- */
       const tapHint = (g, t, x, y, side) => { const s = V.s, q = calm ? .8 : .65 + .3 * Math.sin(clock * 7 + side); g.globalAlpha = q; g.font = `800 ${5 * s}px Unbounded,"Golos Text",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 1.6 * s; g.strokeStyle = "rgba(6,2,20,.85)"; g.strokeText(t, x, y); g.fillStyle = "#fff"; g.fillText(t, x, y); g.globalAlpha = 1; };
-      const OVER = {
-        bil(g) { if (!showing1()) return; const q = trace(); on(g, () => { if (q.ball) { const [b, a] = q.ball, u = Math.sin(a), v = -Math.cos(a); line(g, [[b.x + u * 3.6, b.y + v * 3.6], [b.x + u * 13, b.y + v * 13]], "#12080a", 1.5, .5); line(g, [[b.x + u * 3.6, b.y + v * 3.6], [b.x + u * 13, b.y + v * 13]], "#ffd23f", .8); poly(g, [[b.x + u * 15.4, b.y + v * 15.4], [b.x + u * 12.4 - v * 1.6, b.y + v * 12.4 + u * 1.6], [b.x + u * 12.4 + v * 1.6, b.y + v * 12.4 - u * 1.6]], "#ffd23f"); } }); },
+      let crossAt; const OVER = {
+        bil(g) { if (!showing1()) return; const q = trace(), R9 = M.L.game === "bil" ? 0 : 1; on(g, () => { if (q.ball) { const [b, a] = q.ball, u = Math.sin(a), v = -Math.cos(a); line(g, [[b.x + u * 3.6, b.y + v * 3.6], [b.x + u * 13, b.y + v * 13]], "#12080a", 1.5, .5); line(g, [[b.x + u * 3.6, b.y + v * 3.6], [b.x + u * 13, b.y + v * 13]], "#ffd23f", .8); poly(g, [[b.x + u * 15.4, b.y + v * 15.4], [b.x + u * 12.4 - v * 1.6, b.y + v * 12.4 + u * 1.6], [b.x + u * 12.4 + v * 1.6, b.y + v * 12.4 - u * 1.6]], "#ffd23f"); } }); },
         kerl(g) { const s = saka; if (!s || state !== "fly" || M.turn !== me() || s.off || !s.vx && !s.vy || s.y < -10) return; const [x, y] = at(0, 96); if (since("sweep") > .9) tapHint(g, tr("Тапайте, трите лёд"), x, y, 0); },
-        dart(g, T) {
-          if (!saka || state !== "aim" && state !== "foe" || !pow) return; const [x, y] = T.G.aim(T, sx, ang, pow, state === "foe" && ai && ai.at ? ai.at : T.clk), [X, Y] = at(x, y), s = V.s; g.save(); g.lineCap = "round"; for (const [c, w] of [["rgba(0,0,0,.65)", 1.9], ["#ffe14a", .9]]) { g.strokeStyle = c; g.lineWidth = w * s; g.beginPath(); g.ellipse(X, Y, 3.4 * s, 3.4 * s * K, 0, 0, TAU); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(X + a * 2 * s, Y + b * 2 * s * K); g.lineTo(X + a * 6 * s, Y + b * 6 * s * K); } g.stroke(); } const h = T.G.hit(x, y), t = h.p ? (h.k === 3 ? "×3 = " : h.k === 2 && h.s < 25 ? "×2 = " : "") + h.p : tr("Мимо"); g.font = `800 ${4.6 * s}px Unbounded,"Golos Text",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 1.5 * s; g.strokeStyle = "rgba(0,0,0,.8)"; g.strokeText(t, X, Y - 9 * s); g.fillStyle = "#ffe14a"; g.fillText(t, X, Y - 9 * s); g.restore();
+        dart: crossAt = function (g, T) {
+          if (!saka || state !== "aim" && state !== "foe" || !pow) return; const [x, y] = T.G.aim(T, sx, ang, pow, state === "foe" && ai && ai.at ? ai.at : T.clk), [X, Y] = at(x, y), s = V.s; g.save(); g.lineCap = "round"; for (const [c, w] of [["rgba(0,0,0,.65)", 1.9], ["#ffe14a", .9]]) { g.strokeStyle = c; g.lineWidth = w * s; g.beginPath(); g.ellipse(X, Y, 3.4 * s, 3.4 * s * K, 0, 0, TAU); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(X + a * 2 * s, Y + b * 2 * s * K); g.lineTo(X + a * 6 * s, Y + b * 6 * s * K); } g.stroke(); } if (M.L.game === "mem") return void g.restore(); const h = T.G.hit(x, y), t = h.p ? (h.k === 3 ? "×3 = " : h.k === 2 && h.s < 25 ? "×2 = " : "") + h.p : tr("Мимо"); g.font = `800 ${4.6 * s}px Unbounded,"Golos Text",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 1.5 * s; g.strokeStyle = "rgba(0,0,0,.8)"; g.strokeText(t, X, Y - 9 * s); g.fillStyle = "#ffe14a"; g.fillText(t, X, Y - 9 * s); g.restore();
         },
         pin(g, T) {
           const s = V.s; for (const i of [0, 1]) { const w = T.G.arm(i, T.fl[i]), [x0, y0] = at(w[0], w[1], 1.4), [x1, y1] = at(w[2], w[3], 1.4), a = Math.atan2(y1 - y0, x1 - x0), d = Math.hypot(x1 - x0, y1 - y0), cap = (o, c) => { g.save(); g.translate(x0, y0 + o); g.rotate(a); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 2.3 * s, 1.5708, -1.5708); g.lineTo(d, -1.5 * s); g.arc(d, 0, 1.5 * s, -1.5708, 1.5708); g.closePath(); g.fill(); g.restore(); }; cap(2.6 * s, "rgba(0,0,0,.45)"); cap(1.3 * s, "#8a1430"); const l = g.createLinearGradient(x0, y0 - 2 * s, x0, y0 + 2 * s); l.addColorStop(0, "#ff9ab0"); l.addColorStop(.5, "#ff4668"); l.addColorStop(1, "#d21f48"); cap(0, l); g.fillStyle = "#fff"; g.beginPath(); g.arc(x0, y0, 1.1 * s, 0, TAU); g.fill(); }
@@ -189,13 +189,13 @@
           case "lamp": hot["lamp" + e.i] = clock; Snd.note(5); puff(e.x, e.y, 8, 22); hud(); break;
           case "hurt": Snd.drum(90); puff(e.x, e.y, 12, 34); if (!e.hp) { Snd.boom(); puff(e.x, e.y, 40, 60); } hud(); break;
           case "drain": Snd.rock(60); say1(0, 78, tr("Шар ушёл"), "#ff8a70"); break;
-          default: return;
+          default: if (EV2[e.t]) EV2[e.t](e); return;
         }
       }
       const clampX = x => Math.max(-24, Math.min(24, x));
       /* a step on the page: how the сақа looks on its way */
-      function spinOn(dt) { const s = saka, k = M.L.game; if (!s) return; if (s.sunk) { s.sink = Math.min(1, (s.sink || 0) + dt * 4); if (s.pit) { s.x += (s.pit[0] - s.x) * Math.min(1, dt * 14); s.y += (s.pit[1] - s.y) * Math.min(1, dt * 14); } s.z = 0; return; } s.roll = k === "kerl" ? 9 : s.rol || 0; if (k === "dart") { const all = Math.hypot(s.to[0] - s.x0, s.to[1] - s.y0) || 1, u = 1 - s.fly / all; s.z = 4 * u * (1 - u) * 16; } else s.z = 0; }
-      function flown() { const s = saka; if (M.L.game === "dart") { s.x0 = s.x; s.y0 = s.y; } }
+      function spinOn(dt) { const s = saka, k = M.L.game; if (!s) return; if (s.sunk) { s.sink = Math.min(1, (s.sink || 0) + dt * 4); if (s.pit) { s.x += (s.pit[0] - s.x) * Math.min(1, dt * 14); s.y += (s.pit[1] - s.y) * Math.min(1, dt * 14); } s.z = 0; return; } s.roll = k === "kerl" ? 9 : s.rol || 0; if (SPIN2[k]) SPIN2[k](s, dt); else if (k === "dart") { const all = Math.hypot(s.to[0] - s.x0, s.to[1] - s.y0) || 1, u = 1 - s.fly / all; s.z = 4 * u * (1 - u) * 16; } else s.z = 0; }
+      function flown() { const s = saka; if (s.to) { s.x0 = s.x; s.y0 = s.y; } }
       /* the throw has ended: what the page says about it */
       function landed(r, who, was) {
         const L = M.L, k = L.game, mine = who === me(), T = M.T; if (k === "bowl") { for (const p of was) if (!p.up) fallen.push(Object.assign({}, p, { t0: clock })); if (r.strike) { say1(0, 10, tr("СТРАЙК!"), "#ffd76a", 1); Snd.bonus(); flash = 1; if (!calm) jolt = 1; puff(0, -14, 40, 60); } else if (r.spare) { say1(0, 10, tr(L.lays ? "Чисто!" : "СПЭР!"), "#ffd76a", 1); Snd.bonus(); puff(0, -14, 20, 40); } else if (r.n) say1(0, 6, "+" + r.n, "#fff3c8", 1); else if (mine) say1(0, 6, tr("Мимо!"), "#ff8a70"); }
@@ -203,7 +203,7 @@
         if (k === "kerl") { if (r.hog) word = tr("Не докатился до красной линии, камень убрали"); else if (r.more) word = tr("В кругах пусто: ещё по камню"); if (r.n > 0 && mine) { say1(0, 14, "+" + r.n, "#ffd76a", 1); Snd.bonus(); } }
         if (k === "golf") { if (r.dug) { hot.dig = clock; Snd.rock(50); } if (r.wet) word = tr("Сақа выловили. Бейте с прежнего места"); if (r.fresh) { word = tr("Лунка {0} из {1}", T.g.i + 1, L.holes.length); } }
         if (k === "dart") { if (r.bust) word = tr("Перебор: бросок не в счёт"); if (r.yes) { say1(0, 44, tr("Есть!"), "#ffd76a", 1); Snd.bonus(); } }
-        spin = k === "bil" ? spin : {};
+        if (LAND2[k]) LAND2[k](r, who, was, mine); spin = k === "bil" ? spin : {};
       }
 
       /* ---------- the score at the top ---------- */
@@ -248,9 +248,9 @@
       /* ---------- the end of a level in words ---------- */
       function result(win, n) {
         const L = M.L, k = L.game, s = M.score, T = M.T, more = n === 3 || !win ? "" : " " + tr(L.duel ? "Три звезды даются за большой отрыв." : L.st ? "Три звезды: {0} очков." : k === "golf" ? "Три звезды: останьтесь с двумя ударами." : k === "pin" ? "Три звезды: останьтесь с двумя шарами." : k === "kerl" ? "Три звезды: останьтесь с двумя камнями." : "Три звезды: останьтесь с двумя бросками.", L.st && L.st[1]); if (L.duel) return (k === "dart" ? tr(win ? "Сопернику осталось {0}." : "Вам осталось {0}.", T.g.rest[win ? 1 : 0]) : k === "bil" ? tr(win ? "Чёрный забит." : "Соперник забил чёрный первым.") : tr("Счёт {0}:{1}.", s[0], s[1])) + more; if (win) return tr("Очки: {0}", M.points) + "." + more;
-        return tr({ bowl: L.lays ? "Чисто сбито {0} из {1}." : "Набрано {0} из {1}.", bil: L.lit ? "Набрано {0} из {1}." : "Забито {0} из {1}.", kerl: "Камней на месте {0} из {1}.", golf: "Пройдено лунок {0} из {1}.", dart: L.nums ? "Чисел закрыто {0} из {1}." : L.rest ? "Снято {0} из {1}." : "Набрано {0} из {1}.", pin: L.ask === "lamps" ? "Зажжено ламп {0} из {1}." : L.ask === "boss" ? "Попаданий {0} из {1}." : "Набрано {0} из {1}." }[k], s[0], M.need);
+        if (RES2[k]) return tr(RES2[k](L), s[0], M.need); return tr({ bowl: L.lays ? "Чисто сбито {0} из {1}." : "Набрано {0} из {1}.", bil: L.lit ? "Набрано {0} из {1}." : "Забито {0} из {1}.", kerl: "Камней на месте {0} из {1}.", golf: "Пройдено лунок {0} из {1}.", dart: L.nums ? "Чисел закрыто {0} из {1}." : L.rest ? "Снято {0} из {1}." : "Набрано {0} из {1}.", pin: L.ask === "lamps" ? "Зажжено ламп {0} из {1}." : L.ask === "boss" ? "Попаданий {0} из {1}." : "Набрано {0} из {1}." }[k], s[0], M.need);
       }
-      const lose1 = () => tr({ golf: "Удары кончились", kerl: "Камни кончились", pin: "Шары кончились" }[M.L.game] || "Броски кончились");
+      const lose1 = () => tr({ golf: "Удары кончились", kerl: "Камни кончились", pin: "Шары кончились" }[M.L.game] || LOSE2[M.L.game] || "Броски кончились");
 
       /* ---------- the hint after three lost tries: a throw that works, as a golden line ---------- */
       function lead1() {
@@ -258,11 +258,16 @@
       }
       function golden(g) { if (!guide || !guide.done || state !== "aim") return; on(g, () => { guide.path.forEach(([x, y], i) => { if (i % 2 === 0) disc(g, x, y, .8, "#ffd23f", .9); }); }); }
 
+      /* the arrows of a game where one chooses who goes, and a finger on one of them */
+      const own1 = () => M.T.G.mine(M.T, M.turn);
+      function shift1(d) { if (!M.L.pick) return false; const n = Math.min(13, own1().length); if (n < 2) return true; const i = ((sx / 4 + d) % n + n) % n; sx = (i > 6 ? i - n : i) * 4; const b = M.T.G.from(M.T, sx); saka.x = b[0]; saka.y = b[1]; Snd.tap(); dirty = true; return true; }
+      function touch1(X, Y) { if (!M.L.pick) return; const l = own1().slice(0, 13); let k = -1, top = 8; l.forEach((b, i) => { const d = Math.hypot(b.x - X, b.y - Y); if (d < top) { top = d; k = i; } }); if (k < 0) return; const x = (k > 6 ? k - l.length : k) * 4; if (((x - sx) / 4) % l.length) { sx = x; const b = M.T.G.from(M.T, sx); saka.x = b[0]; saka.y = b[1]; Snd.tap(); dirty = true; } }
+/*oyin2.js*/
       /* ---------- where it is joined to the page ---------- */
-      const live = () => { const k = M.L.game; return state === "fly" || state === "back" || k === "dart" || k === "pin" || k === "golf" || k === "bil" || fallen.length > 0; };
+      const live = () => { const k = M.L.game; return state === "fly" || state === "back" || k === "dart" || k === "pin" || k === "golf" || k === "bil" || fallen.length > 0 || !!LIVE2[k] && LIVE2[k](); };
       return {
         fresh, how, asked: asked1, card: card1, event, spin: spinOn, flown, landed, hud: hud1, chip: chip1, result, lose: lose1, lead: lead1, live, back(g, L) { if (BOARD[L.game]) BOARD[L.game](g, L, new Match(L).T); }, board() { const L = M.L; if (BOARD[L.game]) BOARD[L.game](bg.getContext("2d"), L, M.T); lineKey = ""; },
-        base: () => M.T.G.from(M.T, sx), wide: () => M.L.wide || 24, step: () => M.L.step || 8, dumb: () => M.L.game === "kerl" || M.L.game === "dart", from: m => { const T = M.T; return T.G.from(T, m); }, taps: () => !!M.T.G.tap,
+        base: () => M.T.G.from(M.T, sx), wide: () => M.L.wide || 24, step: () => M.L.step || 8, dumb: () => ["kerl", "dart", "flick", "chess"].includes(M.L.game), slide: () => !M.L.free || !!M.L.pick, shift: d => shift1(d), touch: (x, y) => touch1(x, y), from: m => { const T = M.T; return T.G.from(T, m); }, taps: () => !!M.T.G.tap,
         under(g) { UNDER[M.L.game](g, M.T); golden(g); aimLine(g); }, over(g) { stick(g); if (OVER[M.L.game]) OVER[M.L.game](g, M.T); fallen = fallen.filter(f => clock - f.t0 < .5); }, props(o) { PROPS[M.L.game](o, M.T); },
       };
     })();

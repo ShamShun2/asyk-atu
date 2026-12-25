@@ -2,7 +2,7 @@
 const S = require("../server/asyk.js"), A = require("../src/engine.js").Asyk, assert = require("assert"), store = require("../server/memory.js")(), boot = require("./harness.js"); const [, , page, only, lang] = process.argv;
 (async () => {
   const p = await boot(page, 384, 760, "https://example.test/asyk-atu/", { hook: 1, fetch: async () => ({ json: async () => ({ ok: false }) }), setup: w => { w.localStorage.setItem("asyk-atu-1", JSON.stringify({ stars: Array(412).fill(1), quiet: true, lang: lang || "ru" })); const st = w.setTimeout; w.setTimeout = (f, ms) => st(f, ms > 1000 && ms < 11000 ? ms / 60 : ms); } }), ui = p.win.__ui, M = () => ui("M"), st = () => ui("state"), day = S.day(Date.now());
-  const run = (f, label, most = 12000) => { let i = 0; while (!f()) { p.step(1); if (++i > most) throw Error("stuck: " + label + " state " + st()); } };
+  const run = (f, label, most = 12000) => { let i = 0; while (!f()) { p.step(1); if (++i > most) throw Error("stuck: " + label + " state " + st() + " " + p.errs.slice(0, 2).join(" ; ")); } };
   const list = only && only !== "all" ? only.split(",").map(Number) : A.LEVELS.map((L, i) => L.game ? i + 1 : 0).filter(Boolean); let shots = 0, bad = 0;
   for (const n of list) {
     let won = 0; const L0 = A.LEVELS[n - 1], seen = new Set();

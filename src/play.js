@@ -278,11 +278,12 @@
   /* one more try of the opponent: an idea of the game, played to its end on a copy */
   function idea(T, rnd) { if (T.at) T = T.copy(); const a = T.G.idea(T, rnd), t = T.simulate(a.x, false, a.ang, a.pow, a.cur, 0, T.G.auto ? { sd: .03, rnd } : null); a.lob = 0; a.tap = t.last.tap; a.v = T.G.value(t, T) + rnd() * .01; return a; }
   const waver = (T, a, sd, rnd) => Object.assign({}, a, { ang: a.ang + gauss(rnd) * sd * PI / 180, pow: clamp(a.pow + gauss(rnd) * sd * .008, .02, 1) });
-  Match.Game = Play; Object.assign(A, { Play, Field, GAMES, idea, waver, games: { PIN, LANE, TALL, frames, BX, B0, B1, MID, HOLES, HOUSE, RING, SHEET, HOG, CUP, FACE, BOARD, DR, PX, P0, PWALL, SLING, FL } });
+  Match.Game = Play; Object.assign(A, { Play, Field, GAMES, idea, waver, toy: { slow, go, tell, knock, bounce, still, aimAt, near, cross, clamp, fix, pickX, PI }, games: { PIN, LANE, TALL, frames, BX, B0, B1, MID, HOLES, HOUSE, RING, SHEET, HOG, CUP, FACE, BOARD, DR, PX, P0, PWALL, SLING, FL } });
 
   /* ---------- the places ---------- */
   Object.assign(SURF, { gbowl: { mu: 100, sakaMu: 30, e: .5 }, gbil: { mu: 100, sakaMu: 40, e: .5 }, gkerl: { mu: 60, sakaMu: 21, e: .5 }, ggolf: { mu: 100, sakaMu: 58, e: .5 }, gdart: { mu: 100, sakaMu: 80, e: .5 }, gpin: { mu: 100, sakaMu: 80, e: .5 } });
   const put = (place, game, base, list) => { for (const L of list) LEVELS.push(Object.assign({ name: "", place, game, set: [], R: 34, line: 84 }, base, L)); };
+  A.toy.put = put;
 /*levels*/
   put("gbowl", "bowl", { wide: 12, step: 4, curl: true, sharp: .5, frames: 3, throws: 3 }, [
     { name: "Первый страйк", need: 24, st: [32, 45], tip: "Три фрейма, в каждом до двух бросков. Страйк и спэр приносят добавку" },
@@ -331,4 +332,5 @@
     { name: "Пружинка", ask: "boss", boss: [0, -10, 7.2, .9, 12, 15], need: 12, throws: 4, bumps: [[-20, 20, 4.6, 20], [20, 20, 4.6, 20]], lamps: [[-12, -30], [12, -30]], tip: "Попадите в Пружинку двенадцать раз. Она бегает туда и обратно" },
   ]);
 /*levels end*/
+  if (typeof module !== "undefined") require("./play2.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);
