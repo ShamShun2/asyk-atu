@@ -6,7 +6,7 @@ const stars = n => ({ stars: Array.from({ length: 48 }, (_, i) => i < n ? 2 : 0)
   let p = await open(null), ui = p.win.__ui; const on = () => !p.$("tale").hidden, title = () => p.$("tt").textContent;
   ui("start(0)"); assert(on() && title() === "Сақа аташки" && ui("mode") === "menu"); p.$("tgo").click(); assert(!on() && ui("mode") === "game" && ui("level") === 0);
   ui("start(0)"); assert(!on(), "only once"); ui("start(1)"); assert(!on()); ui("start(4)"); assert(on() && title() === "Камень на пути"); ui("rise()"); assert(!on() && ui("mode") === "menu", "back leaves to the menu"); ui("start(4)"); assert(on(), "not heard yet, so it comes again");
-  p.$("tno").click(); assert(ui("mode") === "game" && ui("save.quiet")); ui("start(5)"); assert(!on(), "switched off"); ui("menu('solo')"); p.$("btale").click(); const list = () => [...p.$("tales").querySelectorAll("button")]; assert.equal(list().length, 3, "switch, 1, 5");
+  p.$("tno").click(); assert(ui("mode") === "game" && ui("save.quiet")); ui("start(5)"); assert(!on(), "switched off"); ui("menu('solo')"); p.$("btale").click(); const list = () => [...p.$("tales").children].filter(e => e.tagName === "BUTTON"); assert.equal(list().length, 3, "switch, 1, 5");
   list()[0].click(); assert(!ui("save.quiet")); list()[1].click(); assert(on() && !p.$("sheet").hidden && title() === "Сақа аташки" && p.$("tno").hidden); ui("rise()"); assert(!on() && !p.$("sheet").hidden); ui("rise()"); assert(p.$("sheet").hidden);
   assert.deepEqual(JSON.parse(p.win.localStorage.getItem("asyk-atu-1")).tales, [1, 5]); assert(!p.errs.length, p.errs[0]);
   // someone who has won 48 levels already meets the grandfather once, then hears about the new land; a tale not heard yet also comes on a level won long ago
