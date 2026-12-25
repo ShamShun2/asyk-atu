@@ -194,7 +194,7 @@
       }
       const clampX = x => Math.max(-24, Math.min(24, x));
       /* a step on the page: how the сақа looks on its way */
-      function spinOn(dt) { const s = saka, k = M.L.game; if (!s) return; if (s.sunk) { s.sink = Math.min(1, (s.sink || 0) + dt * 4); if (s.pit) { s.x += (s.pit[0] - s.x) * Math.min(1, dt * 14); s.y += (s.pit[1] - s.y) * Math.min(1, dt * 14); } s.z = 0; return; } s.roll = k === "kerl" ? 9 : s.rol || 0; if (SPIN2[k]) SPIN2[k](s, dt); else if (k === "dart") { const all = Math.hypot(s.to[0] - s.x0, s.to[1] - s.y0) || 1, u = 1 - s.fly / all; s.z = 4 * u * (1 - u) * 16; } else s.z = 0; }
+      function spinOn(dt) { const s = saka, k = M.L.game; if (!s || s.sunk === "stop") return; if (s.sunk) { s.sink = Math.min(1, (s.sink || 0) + dt * 4); if (s.pit) { s.x += (s.pit[0] - s.x) * Math.min(1, dt * 14); s.y += (s.pit[1] - s.y) * Math.min(1, dt * 14); } s.z = 0; return; } s.roll = k === "kerl" ? 9 : s.rol || 0; if (SPIN2[k]) SPIN2[k](s, dt); else if (k === "dart") { const all = Math.hypot(s.to[0] - s.x0, s.to[1] - s.y0) || 1, u = 1 - s.fly / all; s.z = 4 * u * (1 - u) * 16; } else s.z = 0; }
       function flown() { const s = saka; if (s.to) { s.x0 = s.x; s.y0 = s.y; } }
       /* the throw has ended: what the page says about it */
       function landed(r, who, was) {

@@ -40,7 +40,7 @@
       EV2.brick = e => { if (e.off) { Snd.out(outs++); puff(e.x, e.y, 12, 28); if (e.gold) { Snd.bonus(); say1(e.x, e.y - 6, tr("Окно!"), "#ffd76a", 1); flash = .5; } } else { dust4[e.id] = clock; Snd.clack(90); puff(e.x, e.y, 5, 14); } }; EV2.steel = () => Snd.rock(80); EV2.felt = e => { Snd.drum(50); puff(e.x, e.y, 3, 10); }; EV2.lost9 = e => { Snd.rock(60); say1(clampX(e.x), 80, tr("Упала!"), "#ff8a70", 1); };
       LAND2.kirp = (r, who, was, mine) => { if (r.k >= 6) say1(0, 24, tr("Керемет!") + " ×" + r.k, "#ffd76a", 1); if (r.miss && mine) word = tr("Мимо войлока"); else if (r.tired && mine) word = tr("Войлок отбил своё, бросайте снова"); };
       HUD.kirp = L => L.duel ? duo9() : side1(tr(L.gold ? "Окна: {0} из {1}" : "Кирпичи: {0} из {1}", M.score[0], M.need), L.gold ? pips(M.score[0], M.need, "b") : bar(M.score[0] / M.need)) + left1();
-      CHIP.kirp = L => tr(L.duel ? "Осталось: {0}" : L.gold ? "Нужны только светлые окна" : "Осталось: {0}", M.T.b.filter(b => b.hp < 9).length);
+      CHIP.kirp = L => tr(L.duel ? "Осталось: {0}" : L.gold ? "Нужны только светлые окна" : "Осталось: {0}", L.duel ? M.T.b.filter(b => b.hp < 9).length : Math.max(0, M.need - M.score[0]));
       HOW.kirp = [["tap", "Тап слева двигает войлок влево, тап справа вправо", 1], ["star", "Чем ближе к краю войлока попала сақа, тем косее она отскочит"], ["eye", "За один бросок войлок отбивает шесть раз"]];
       RES2.kirp = L => L.gold ? "Окон разбито {0} из {1}." : "Разбито {0} из {1}."; LIVE2.kirp = L => !!M.L.gold;
 
