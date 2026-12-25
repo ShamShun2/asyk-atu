@@ -124,7 +124,7 @@
     function quit9() { stage = null; app.classList.remove("entry"); show("came", false); }
     function ahead() {
       ents = []; const q = stage.list[++stage.i]; if (!q || cut9()) { const l = stage.then; quit9(); t0 = clock; dirty = true; said(); for (const f of l) f(); if (net) Online.pump(); return; }
-      enter(...q); $("came").firstChild.textContent = q[3] ? tr("{0} в игре", q[3]) : tr("Вы в игре"); show("came", true); const c = $("came"), low = px(0, M.L.line - 6)[1], room = H - roomy() - 14 - c.offsetHeight; c.style.top = Math.round(Math.max(Math.min(low, room), (low + room) / 2)) + "px"; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); dirty = true;
+      enter(...q); $("came").firstChild.textContent = q[3] ? tr("{0} в игре", q[3]) : tr("Вы в игре"); show("came", true); const c = $("came"), b9 = c.firstChild; for (let z = 19; z > 12; z--) { b9.style.fontSize = z + "px"; if (b9.scrollWidth <= b9.clientWidth) break; } const low = px(0, M.L.line - 6)[1], room = H - roomy() - 14 - c.offsetHeight; c.style.top = Math.round(Math.max(Math.min(low, room), (low + room) / 2)) + "px"; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); dirty = true;
     }
     const step9 = () => { if (stage && !ents.some(e => clock - e.t <= e.len)) ahead(); return !!stage; }, skip = () => { if (stage && ents[0] && clock - ents[0].t > .25) { Snd.tap(); ahead(); } };
     const enter = (id, y, dye, name) => { if (id) ents.push({ id, t: clock, y, dye, name: name || "", len: { tulpar: 1.9, barys: 1.7, quiyn: 2.3, kolik: 2.6, zymyran: 2.6 }[id] || 1.7 }); };
