@@ -137,7 +137,7 @@
     idea(T, rnd) { const b = T.b[Math.floor(rnd() * T.b.length)] || { x: 0, y: 0 }, x = pickX(T, rnd); return { x, ang: rnd() < .5 ? aimAt(x, T.L.line, b.x, b.y) : (rnd() - .5) * 1.5, pow: .3 + rnd() * .7, cur: 0 }; },
   };
 
-  Object.assign(A.games, { ROPE, RIDE, NIGHT, HAND5, FELT });
+  A.toy.dice9 = dice; Object.assign(A.games, { ROPE, RIDE, NIGHT, HAND5, FELT });
 /*levels*/
   for (const k of ["garqan", "gtenge", "gaqsui", "gbestas", "gkures", "ghantal"]) SURF[k] = { mu: 100, sakaMu: 60, e: .5 };
   put("garqan", "arqan", { free: 1, sharp: .22, limit: 2400 }, [

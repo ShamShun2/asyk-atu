@@ -701,6 +701,13 @@
     gbestas: room("#7a3c30", "#4d231e", "#1c0a08", ["#f6e6c4", "#c09a64"], (g, e, T) => rug(g, e, T, ["#642c26", "#743830"], "#e0b070")),
     gkures: room("#8a9a4e", "#5e7036", "#222c12", ["#f2dca8", "#c0925c"], (g, e, T) => { T.grass(1.2, ["#c0cc7a", "#3a4a1e", "#9cb054", "#2c3a16"], 1, 2.4); T.dust(.06, ["#ffffff", "#ffd34a", "#ff8a6a"], .3, .5, .9); }),
     ghantal: room("#2f6f6a", "#1c4a4a", "#0a1e20", ["#f6e6c4", "#c09a64"], (g, e, T) => rug(g, e, T, ["#255a57", "#2f6a65"], "#e8c070")),
+    gnash: room("#1d2248", "#141a36", "#070918", ["#fff0b0", "#8fb0ff"], () => {}),
+    gkirp: room("#3a2038", "#2a1830", "#0e0612", ["#ffd0a0", "#ff9a6a"], () => {}),
+    gjyl: room("#17362a", "#10261e", "#050e0a", ["#ffe6a0", "#8affc8"], () => {}),
+    gkran: room("#541c42", "#3a1430", "#14060e", ["#ffd0e2", "#ffd76a"], () => {}),
+    ghok: room("#143054", "#0e2440", "#050c18", ["#ffffff", "#8fd8ff"], () => {}),
+    glab: room("#2a2644", "#1c1a30", "#0a0814", ["#ffe0a8", "#c8a4ff"], () => {}),
+    gbirge: room("#c99a66", "#a87a4c", "#4a2f18", ["#ffe6c0", "#c09060"], () => {}),
   });
   root.Lands = { LANDS, brush };
 })(typeof module !== "undefined" ? module.exports : globalThis);

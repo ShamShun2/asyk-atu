@@ -13,7 +13,7 @@
     muztau: { c: ["#ffffff", "#a5e4ff", "#3f86c9"], o: "#1f5f9e", m: 1 }, qyzgaldaq: { c: ["#ffd23f", "#f0382c", "#3f9a3c"], o: "#5a0f14", m: 2 }, naizagai: { c: ["#6a3fd0", "#2b1c5e", "#140c30"], o: "#ffef6a", m: 0 }, tolqyn: { c: ["#e9dcae", "#2fb7bd", "#155a86"], o: "#0c3c62", m: 0 },
     jalyn: { c: ["#ffd84a", "#f2431f", "#3a0a08"], o: "#4a0c08", m: 1 }, samuryq: { c: ["#ffe27a", "#19b8a6", "#6a35c9"], o: "#38125f", m: 2 }, altynadam: { c: ["#fff3b0", "#ffc226", "#c07a08"], o: "#0f8f8a", m: 1 },
     boom: { c: ["#ffd23f", "#ff4a2a", "#a3121f"], o: "#fff6c8", m: 0 }, shade: "#3a3550", p1: "#ff6a78", p2: "#5ab0ff", t1: "#35c7d6", t2: "#ff7ac2", t3: "#8fd94a", t4: "#ff9a35", t5: "#a78bff",      // a cracker, and pairs of twins
-    white: "#ffffff", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 },
+    white: "#ffffff", dust9: "#8b8e9c", sirek: { c: null, o: "#c9281c", m: 0 }, smuiiz: { c: null, o: "#1c62b8", m: 1 }, sjuldyz: { c: "#fff4da", o: "#c98500", m: 2 }, sqara: { c: "#7a4a2a", o: "#ffe9bd", m: 2 },
     /* bronze under a green crust, a large argali bone gone brown with age, one with lead poured in, one with a carved sign */
     qola: { c: ["#e8a244", "#6b9a74", "#2f7a66"], u: "#f0a03a", a: .9 }, qulja: { c: "#c98f55", k: 1.07 }, qorgasyn: { c: null, o: "#8f9aa6", m: 4 }, tanba: { c: "#c9b07c", o: "#3b1d0c", m: 3 } };      // the last three are rare: light runs over them from top to bottom
   /* made of something else through and through: each has a sheet of its own, loaded when it is first seen. c: the paint of the bone until then */

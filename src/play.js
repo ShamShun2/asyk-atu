@@ -332,5 +332,5 @@
     { name: "Пружинка", ask: "boss", boss: [0, -10, 7.2, .9, 12, 15], need: 12, throws: 4, bumps: [[-20, 20, 4.6, 20], [20, 20, 4.6, 20]], lamps: [[-12, -30], [12, -30]], tip: "Попадите в Пружинку двенадцать раз. Она бегает туда и обратно" },
   ]);
 /*levels end*/
-  if (typeof module !== "undefined") { require("./play2.js"); require("./play3.js"); }
+  if (typeof module !== "undefined") { require("./play2.js"); require("./play3.js"); require("./play4.js"); }
 })(typeof module !== "undefined" ? module.exports : globalThis);
