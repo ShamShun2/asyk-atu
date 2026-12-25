@@ -1643,7 +1643,7 @@
   function count(t, r) { t.out += r.n; if (r.n > 1) t.pair++; t.khan += r.got.filter(b => b.khan).length; t.run = r.n ? t.run + 1 : 0; if (t.run > 2) { t.chain++; t.run = 0; } }
   /* what coins open: сақа and sets of asyks with ornaments */
   const SHOP = { irek: 120, muiiz: 180, jailaus: 200, juldyz: 240, qyran: 320, hansaqa: 500, qorgasyn: 260, tanba: 280, qulja: 340, qola: 420, zerger: 600, barys: 700, janartau: 800, aidahar: 900, sirek: 150, smuiiz: 220, sjuldyz: 300, sqara: 380, kiiz: 450, muz: 550, kariptas: 650, kese: 750,
-    qobyz: 480, graffiti: 560, sauran: 640, tengri: 720, kolenke: 780, neon: 850, injy: 950, baursaq: 420, sen: 520, disko: 700 };
+    qobyz: 160, graffiti: 200, sauran: 240, tengri: 280, kolenke: 320, neon: 360, injy: 420, baursaq: 140, sen: 200, disko: 300 };
   /* what asyks from the bag open: how a throw, a hit, a win and the way into a duel look. They change nothing in the game.
      In the list of what a player owns their names begin with "fx-", because some сақа are called the same. A few asyks always stay for games with a stake */
   const FX = { ushqyn: ["trail", 15], aiaz: ["trail", 15], qyzgaldaq: ["trail", 15], kempir: ["trail", 25], quiryq: ["trail", 25], altyn: ["hit", 20], naizagai: ["hit", 20], muzdaq: ["hit", 30], qoshqar: ["hit", 35], bi: ["win", 30], qyran: ["win", 30], jorga: ["win", 40], otshashu: ["win", 45], kiizui: ["win", 50], tulpar: ["enter", 40], aspan: ["enter", 40], quiyn: ["enter", 45], barys: ["enter", 50],
