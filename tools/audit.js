@@ -15,7 +15,7 @@ async function loadServer() {
   return { S: need("asyk.js"), store: need("memory.js")(), A: need("engine.js").Asyk, Arc: need("arcade.js").Arcade };
 }
 let S, store, A, Arcade;
-const keyOf = n => ("a0d17" + n).padEnd(32, "e").replace(/[^a-f0-9]/g, "b"), ask = async (n, a, b) => { const r = await S.handle(Object.assign({ key: keyOf(n), a, ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, tm: 1, nw: 1 }, b), store); if (!r.json.ok) throw Error(a + ": " + r.json.error); return JSON.parse(JSON.stringify(r.json)); };
+const keyOf = n => ("a0d17" + n).padEnd(32, "e").replace(/[^a-f0-9]/g, "b"), ask = async (n, a, b) => { const r = await S.handle(Object.assign({ key: keyOf(n), a, ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, duo: 1, tm: 1, nw: 1 }, b), store); if (!r.json.ok) throw Error(a + ": " + r.json.error); return JSON.parse(JSON.stringify(r.json)); };
 const best = (M, n) => { let b = null; for (let i = 0; i < n; i++) { const a = A.tryAim(M.T, M.near, Math.random); if (!b || a.v > b.v) b = a; } return { x: b.x, ang: b.ang, pow: b.pow, clk: 0, cur: b.cur || 0, lob: b.lob ? 1 : 0 }; };
 const TK = [["eki", "tas"], ["qar", "dau"]];
 /* a duel between players i and j played n throws far, or to the end (n = 99) */
@@ -25,6 +25,11 @@ async function duelRoom(i, j, n, o = {}) {
 }
 async function arcRoom(i, j, game, n) {
   let v = (await ask(i, "create", { name: LONG[0], arena: "felt", game })).view; const code = v.code; if (n < 0) return code; await ask(j, "join", { code, name: LONG[1] }); return code;
+}
+/* one of the five games of the land of games for two, played n throws far */
+async function duoRoom(i, j, game, n) {
+  let v = (await ask(i, "create", { name: LONG[0], arena: "felt", game })).view; const code = v.code; if (n < 0) return code; await ask(j, "join", { code, name: LONG[1] }); v = (await ask(i, "state", { code })).view;
+  for (let k = 0; k < n && v.phase === "play"; k++) { const M = A.duo(game, v.first).load(v.m), w = M.turn; let b = null; for (let t = 0; t < 8; t++) { const a = A.idea(M.T, Math.random); if (!b || a.v > b.v) b = a; } v = (await ask([i, j][w], "shot", { code, round: v.round, n: v.shots.length, shot: { x: b.x, ang: b.ang, pow: b.pow, clk: 0, cur: b.cur || 0 } })).view; } return code;
 }
 async function teamRoom(list, n) {
   let v = (await ask(list[0], "team", { name: LONG[0], arena: "live", mix: true })).view; const code = v.code; for (const k of list.slice(1)) await ask(k, "join", { code, name: LONG[list.indexOf(k)] }); if (n < 0) return code; await ask(list[0], "teamgo", { code }); v = (await ask(list[0], "state", { code })).view;
@@ -83,6 +88,8 @@ const STATES = {
   "duel-end": inRoom(1, () => duelRoom(1, 5, 99), null, F => F.$("nb").querySelector(".big2")), "duel-end-foe": inRoom(5, () => duelRoom(1, 5, 99), null, F => F.$("nb").querySelector(".big2")), "duel-stranger": [1, RICH, {}, async F => { await ask(1, "find", { name: "x", dye: "red" }); const v = (await ask(5, "find", { name: "y", dye: "blue" })).view; F.on(`id.key = "${keyOf(1)}"; id.room = "${v.code}"; back()`); await F.wait(() => F.$("net").hidden && F.ui("mode") === "game", "stranger"); F.step(8); await rest(100); }],
   "team-lobby": inRoom(1, () => { const l = three(); return teamRoom([1, l[0], l[1]], -1); }, null, F => F.$("nb").querySelector(".code")), "team-play": inRoom(1, () => { const l = three(); return teamRoom([1, l[0], l[1], l[2]], 5); }), "team-end": inRoom(1, () => { const l = three(); return teamRoom([1, l[0], l[1], l[2]], 99); }, null, F => F.$("nb").querySelector(".big2")),
   ...Object.fromEntries(["kokpar", "qamal", "eki"].flatMap(k => [[`arc-${k}-card`, rich(async F => { F.arc(`rules("${k}")`); await rest(60); })], [`arc-${k}`, rich(async F => { F.arc(`begin3("${k}", true)`); F.step(30); await rest(80); })], [`arc-${k}-two`, rich(async F => { F.arc(`begin3("${k}", false)`); F.step(260); await rest(80); })], [`arc-${k}-new`, rich(async F => { F.on(`id.room = null; arcade("${k}")`); await rest(60); })], [`arc-${k}-net`, inRoom(1, () => arcRoom(1, 5, k, 0), async F => { F.step(30); await rest(150); }, null)], [`arc-${k}-end`, rich(async F => { F.arc(`begin3("${k}", true)`); F.step(20); F.arc('A.G.score = [2, 1]; A.G.over = 0; A.ph = "over"; finish()'); await rest(400); })]])),
+  ...Object.fromEntries(["hok", "bil", "flick", "kerl", "arqan"].flatMap(k => [[`duo-${k}-card`, rich(async F => { F.arc(`rules5("${k}")`); await rest(60); })], [`duo-${k}-new`, rich(async F => { F.on(`id.room = null; arcade("${k}")`); await rest(60); })], [`duo-${k}-how`, inRoom(1, () => duoRoom(1, 5, k, 0), async F => { F.step(30); await rest(250); }, null)], ...[1, 5].flatMap(me => [[`duo-${k}-${me}`, inRoom(me, () => duoRoom(1, 5, k, 5), async F => { if (!F.$("how").hidden) F.$("hwg").click(); F.step(30); await rest(250); }, null)], [`duo-${k}-end-${me}`, inRoom(me, () => duoRoom(1, 5, k, 99), async F => { F.any = 1; for (let i = 0; i < 40 && F.$("net").hidden; i++) { F.step(20); await rest(50); } await rest(200); }, null)]])])),
+  "duo-lobby": inRoom(1, () => duoRoom(1, 5, "arqan", -1), null, F => F.$("nb").querySelector(".code")),
   "arc-lobby": inRoom(1, () => arcRoom(1, 5, "qamal", -1), null, F => F.$("nb").querySelector(".code")),
   "cup-lobby": [1, RICH, {}, async F => { const l = three(), c = await cupRoom([1, ...l], false); F.on(`id.cup = "${c}"; openCup("${c}")`); await F.wait(() => card(F), "cup"); await rest(80); }], "cup-table": [1, RICH, {}, async F => { const l = three(), c = await cupRoom([1, ...l, ++uid], true); F.on(`id.cup = "${c}"; openCup("${c}")`); await F.wait(() => F.doc.querySelector("#nb .pair"), "cup"); await rest(80); }],
 };
