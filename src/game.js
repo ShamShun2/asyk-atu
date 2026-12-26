@@ -79,7 +79,7 @@
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;
     } else {
-      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : L.game ? 154 + ({ nash: 22, kirp: 14, arqan: 12, hok: 6, lab: 6 }[L.game] || 0) : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
+      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : L.game ? 154 + ({ nash: 22, kirp: 14, arqan: L.net ? 22 : 12, hok: 6, lab: 6 }[L.game] || 0) : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
       bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !Neon.own(L) && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post, isles: L.isles, rings: (L.isles || L.game) && [], clear: Fx.car() && Fx.car().clear }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); if (L.game) Oyin.board(); place();
     }
@@ -244,7 +244,7 @@
     drag = null; pow = 0; if (net) { state = "net"; show("left", false); show("right", false); say(tr("Время вышло, ход переходит")); return Online.late(); }
     M.log.push({ late: 1 }); M.pass(); if (M.over) { state = "wait"; t0 = clock; } else { turn(); say(tr("Время вышло, ход переходит")); }
   }
-  let sayT = 0, sayMs = 0; function say(text, ms = 2600) { $("sayt").textContent = text; if (mode === "game" && !app.classList.contains("wide")) { const e = $("air").hidden ? $("goal") : $("air"), b = Math.round(e.getBoundingClientRect().bottom - app.getBoundingClientRect().top) + 8; $("say").style.top = b > ($("air").hidden ? 126 : 172) && b < H / 2 ? b + "px" : ""; } else $("say").style.top = ""; $("say").classList.remove("ata"); $("say").classList.add("on"); sayMs = ms; said(); }
+  let sayT = 0, sayMs = 0; let heldSay = null; function say(text, ms = 2600) { if (M && M.L.net && !$("how").hidden) { heldSay = [text, ms]; return; } $("sayt").textContent = text; if (mode === "game" && !app.classList.contains("wide")) { const e = $("air").hidden ? $("goal") : $("air"), b = Math.round(e.getBoundingClientRect().bottom - app.getBoundingClientRect().top) + 8; $("say").style.top = b > ($("air").hidden ? 126 : 172) && b < H / 2 ? b + "px" : ""; } else $("say").style.top = ""; $("say").classList.remove("ata"); $("say").classList.add("on"); sayMs = ms; said(); }
   const said = () => { clearTimeout(sayT); if (!Fx || !Fx.staged()) sayT = setTimeout(() => $("say").classList.remove("on"), sayMs); };      // while somebody is coming in, the words wait
 
   /* the grandfather speaks: his face, what he says and, under it, what the level is about */

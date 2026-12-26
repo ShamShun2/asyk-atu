@@ -250,9 +250,9 @@
       }
       /* before the first duel in such a game the rules come once, without a teller; later only a card */
       const rows9 = l => l.map(r => `<li class="${r[2] ? "new" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[r[0]]}</svg><span>${tr(r[1])}</span></li>`).join("");
-      function how9(force) { const L = M.L, k = "d" + L.game; if (!force && save.tips[k]) { card1(); return false; } save.tips[k] = 1; keep(); $("hwt").textContent = tr(L.name); $("hwp").textContent = tr(L.tip); $("hwl").innerHTML = rows9(HOW[L.game].slice(0, 3)); $("hwg").textContent = tr("Понятно"); $("hws").textContent = ""; $("hwf").hidden = $("hws").hidden = true; goalCard(false); show("how", true); $("hwg").focus({ preventScroll: true }); return true; }
+      function how9(force) { const L = M.L, k = "d" + L.game; if (!force && save.tips[k]) { card1(); return false; } save.tips[k] = 1; keep(); $("hwt").textContent = tr(L.name); $("hwp").textContent = tr(L.tip); $("hwl").innerHTML = rows9(HOW[L.game].slice(0, 3)); $("hwg").textContent = tr("Понятно"); $("hws").textContent = ""; $("hwf").hidden = $("hws").hidden = true; goalCard(false); show("how", true); if ($("say").classList.contains("on")) { heldSay = [$("sayt").textContent, 3500]; $("say").classList.remove("on"); } $("hwg").focus({ preventScroll: true }); return true; }
       const card1 = () => { show("goalc", true); $("goalt").textContent = tr(M.L.name); $("goalp").textContent = tr(M.L.tip); };
-      $("hwg").onclick = () => { press1(); show("how", false); dirty = true; };
+      $("hwg").onclick = () => { press1(); show("how", false); dirty = true; if (heldSay) { const h = heldSay; heldSay = null; if (net) say(...h); } };
 
       /* ---------- the end of a level in words ---------- */
       function result(win, n) {
