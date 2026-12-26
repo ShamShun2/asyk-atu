@@ -77,7 +77,7 @@
     end(done) { if (done) this.over = "win"; else if (this.throws <= 0) this.over = "lose"; }
     stars() { const L = this.L; if (this.over !== "win") return 0; if (this.T.G.stars) return this.T.G.stars(this); if (L.st) return this.score[0] >= L.st[1] ? 3 : this.score[0] >= L.st[0] ? 2 : 1; if (L.duel) { const d = this.score[0] - this.score[1], q = L.lead || [2, 4]; return d >= q[1] ? 3 : d >= q[0] ? 2 : 1; } return this.throws >= 2 ? 3 : this.throws >= 1 ? 2 : 1; }
     dump() { const T = this.T; return { game: this.L.game, g: deep(T.g), b: deep(T.b), alive: [], score: this.score.slice(), turn: this.turn, near: false, khans: 0, throws: this.throws, points: this.points, best: this.best, over: this.over, seed: this.seed, count: this.count, shots: this.shots, miss: [0, 0], leg: 0 }; }
-    load(d) { this.T.g = deep(d.g); this.T.b = deep(d.b); this.score = d.score.slice(); for (const k of ["turn", "throws", "points", "best", "over", "seed", "count", "shots"]) this[k] = d[k]; this.air(); }
+    load(d) { this.T.g = deep(d.g); this.T.b = deep(d.b); this.score = d.score.slice(); for (const k of ["turn", "throws", "points", "best", "over", "seed", "count", "shots"]) this[k] = d[k]; this.air(); return this; }
   }
 
   /* ---------- Боулинг: ten pins at the end of a lane, gutters on both sides, the frames are counted as they really are ---------- */

@@ -59,7 +59,7 @@
       for (const f of sparks) if (f.id === "naizagai") { const t = clock - f.t, a = calm ? (t < .3 ? .8 : 0) : t < .07 ? 1 : t < .12 ? .25 : t < .24 ? .9 : Math.max(0, 1 - (t - .24) / .22); if (a > .01) { const [x, y] = at(f.x, f.y); bolt(g, x, y, f.s + (t > .12 ? 7 : 0), a); } }
       for (const f of sparks) if (f.id === "qoshqar" || f.id === "muzdaq") struck(f, (clock - f.t) / .95);
       over3(); sparks = sparks.filter(f => clock - f.t < life(f));
-      if (state === "fly" && saka && mode === "game") { if (!tail.length) tail.id = using("trail"); tail.push([saka.x, saka.y, saka.z || 0, 1, tail.k = (tail.k || 0) + 1]); if (tail.length > (tail.id === "kempir" || tail.id === "neon" ? 30 : 20)) tail.shift(); } else if (tail.length) { tail.shift(); if (tail.length) tail.shift(); }
+      if (state === "fly" && saka && mode === "game") { if (!tail.length) tail.id = using("trail"); const q9 = M.L.face ? Oyin.seen(saka) : saka; tail.push([q9.x, q9.y, saka.z || 0, 1, tail.k = (tail.k || 0) + 1]); if (tail.length > (tail.id === "kempir" || tail.id === "neon" ? 30 : 20)) tail.shift(); } else if (tail.length) { tail.shift(); if (tail.length) tail.shift(); }
       if (party) feast(); for (const e of ents) entrance(e); if (ents.length) ents = ents.filter(e => clock - e.t <= e.len); if (demo) act();
     }
     /* the blow of the ram; ice out of the ground */

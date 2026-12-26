@@ -7,11 +7,11 @@
       const q = c.getContext("2d"), t0 = performance.now(), spin = () => { if (seek !== s || !document.contains(c)) return; const t = (performance.now() - t0) / 1000; q.clearRect(0, 0, 260, 200); for (const m of [-1, 1]) { const x = 130 + m * 52, z = calm ? 0 : Math.abs(Math.sin(t * 2.2 + (m > 0 ? 1.57 : 0))) * 3; Art.shade(q, x + 4, 128, 118, 66); Art.bone(q, x, 118, 7.4, calm ? .5 : .5 + m * t * 1.4, 9, 1.1, m < 0 ? save.dye : foe1(), z); } requestAnimationFrame(spin); }; requestAnimationFrame(spin);
       const alone = () => {                              // nobody yet: a bot may be played meanwhile, or a friend asked
         if (s.bot) return; s.bot = true; info.textContent = tr("Пока никого нет, но мы ищем дальше.");
-        room.append(big(s.game ? "Сыграть с компьютером" : "Сыграть с ботом", () => { press1(); stop(); if (s.game) { show("net", false); Arc.bot(s.game); } else fight("batyr"); }), soft("Позвать друга", () => { Snd.tap(); stop(); s.game ? arcade(s.game) : duel(); }), el("p", { cls: "gap" }));
+        room.append(duo(s.game) ? "" : big(s.game ? "Сыграть с компьютером" : "Сыграть с ботом", () => { press1(); stop(); if (s.game) { show("net", false); Arc.bot(s.game); } else fight("batyr"); }), soft("Позвать друга", () => { Snd.tap(); stop(); s.game ? arcade(s.game) : duel(); }), el("p", { cls: "gap" }));
       };
       (async () => {
         while (seek === s) {
-          const r = await call("find", { game: s.game, code: s.code, ev: 1, arc: 1, nw: 1, ...myself(), name: id.name || "" }); if (seek !== s) { if (r.ok && !s.code) call("leave", { code: r.view.code }); return; }
+          const r = await call("find", { game: s.game, code: s.code, ev: 1, arc: 1, duo: 1, nw: 1, ...myself(), name: id.name || "" }); if (seek !== s) { if (r.ok && !s.code) call("leave", { code: r.view.code }); return; }
           if (r.ok && r.view.phase !== "wait" && r.view.phase !== "left") { seek = null; Snd.bonus(); if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} return enter(r.view); } oops(r.ok ? "" : r.error); if (r.ok) s.code = r.view.phase === "left" ? "" : r.view.code;
           const t = Date.now() - s.t; if (t > ALONE) alone(); if (t > GIVEUP && !document.hidden) { stop(); info.textContent = tr("Сейчас никого нет. Загляните позже или позовите друга."); return; } await rest(2600);
         }

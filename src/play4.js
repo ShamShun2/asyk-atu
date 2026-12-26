@@ -218,4 +218,5 @@
     { name: "Весь двор", ring9: ring9(12, 25).concat(ring9(7, 14, .4), [[0, 12, 1]]), her: 135, need: 20, throws: 12, tip: "Двадцать асыков на всех. Последний, серебряный, для неё" },
   ]);
 /*levels end*/
+  if (typeof module !== "undefined") require("./play5.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);
