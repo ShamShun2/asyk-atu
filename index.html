@@ -7260,7 +7260,7 @@ Object.assign(KK, {
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;
     } else {
-      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : L.game ? 154 + ({ nash: 22, kirp: 14, arqan: L.net ? 22 : 12, hok: 6, lab: 6 }[L.game] || 0) : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
+      const L = M.L, top = W > H * 1.05 && H < 620 ? 4 : L.goal === "gol" ? 172 : L.game ? 154 + ({ nash: 22, kirp: 14, arqan: L.net ? 22 : 12, hok: L.net ? 28 : 6, lab: 6 }[L.game] || 0) : 126, span = (L.R + 9 + L.line + 21) * K, s = Math.max(1, Math.min((H - top - 6) / span, W / (2 * L.R + 8))), left = H - top - 6 - span * s;
       V = { w: cv.width, h: cv.height, s: s * D, cx: W / 2 * D, cy: (top + left * .42 + (L.R + 9) * s * K) * D };
       bg = ground(L.place, V, L.R, M.T.rocks.filter(q => !q.bell && !Neon.own(L) && !L.fir && !L.anchors && (!L.rs || q.drum)), L.line, { pools: L.pools, slope: L.slope, walls: L.walls, pits: L.pits, pot: L.goal === "kazan" || L.place !== "altyn", gates: L.gates, flow: L.flow, bars: L.bars, post: L.post, isles: L.isles, rings: (L.isles || L.game) && [], clear: Fx.car() && Fx.car().clear }); Art.warm(V, L.R, L.fog || L.mix, L.eagle || L.mix); if (L.game) Oyin.board(); place();
     }
