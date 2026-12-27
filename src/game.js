@@ -81,6 +81,7 @@
   function ground(...a) { const k = JSON.stringify(a), s = mode === "menu" ? "m" : "g", o = kept[s]; if (o && o.k === k) return o.c; if (o) o.c.width = o.c.height = 0; return (kept[s] = { k, c: Art.ground(...a) }).c; }
   function paint() {
     if (mode === "arc") return Arc.paint(); if (mode === "menu") {
+      if (pane === "solo" && bg && V.box && V.w === cv.width && V.h === cv.height && !$("hero").offsetWidth) return;      // the road covers the picture, so it stays as it was
       const b = $("hero").getBoundingClientRect(), a = app.getBoundingClientRect(), box = { x: (b.left - a.left) * D, y: (b.top - a.top) * D, w: b.width * D, h: b.height * D };
       const s = Math.max(box.h / 88, Math.min(box.w, 560 * D) / 124); V = box.w ? { w: cv.width, h: cv.height, s, cx: box.x + box.w / 2, cy: box.y + box.h / 2 } : { w: cv.width, h: cv.height, s: Math.min(cv.width, 560 * D) / 124, cx: cv.width / 2, cy: cv.height * .3 };
       bg = ground("felt", V, 34, [], 0); V.box = box;

@@ -31,7 +31,7 @@ async function main() {
   if (process.env.SNAP) {                              // still pictures of every screen, for a layout check
     const snap = n => { draw = true; ev("pointermove", 0, 0); step(2); const d = dom.serialize().replace(/<script[\s\S]*?<\/script>/g, ""), cs = [...doc.querySelectorAll("canvas")]; let k = 0;
       fs.writeFileSync(`${process.env.SNAP}/${n}.html`, d.replace(/<canvas([^>]*)><\/canvas>/g, (_, a) => { const c = cs[k++]; return `<img${a.replace(/role="img"|aria-label="[^"]*"/g, "")} src="data:image/png;base64,${get(c).toBuffer("image/png").toString("base64")}">`; })); };
-    snap("menu0"); $('tab0').click(); snap("menuA"); doc.querySelector('[data-l="0"]').click(); step(62); snap("l1"); ev("pointerdown", w / 2, h * .75); ev("pointermove", w / 2 - 14, h * .75 + 80); snap("l1aim"); ev("pointerup", w / 2, h * .75);
+    snap("menu0"); $('go1').click(); snap("menuA"); doc.querySelector('[data-l="0"]').click(); step(62); snap("l1"); ev("pointerdown", w / 2, h * .75); ev("pointermove", w / 2 - 14, h * .75 + 80); snap("l1aim"); ev("pointerup", w / 2, h * .75);
     win.localStorage.setItem("asyk-atu-1", 1); $("home").click(); $("bhelp").click(); snap("help"); $("close").click(); $("bdye").click(); snap("dyes"); $("close").click();
     process.env.LV.split(",").forEach(n => { win.__go(+n); step(80); snap("lv" + n); });
     win.__go(5); step(5); const M = win.__M; M.over = "win"; M.score[0] = 3; M.throws = 1; M.points = 950; win.__end(); snap("win"); win.__go(5); win.__M.over = "lose"; win.__end(); snap("lose"); win.__menu(); snap("menu1"); process.exit(errs.length ? (console.log(errs), 1) : 0);
@@ -42,7 +42,7 @@ async function main() {
   let twisted = 0, lobs = 0;
   for (const lv of list.split(",").map(Number)) {
     for (let tryNo = 1; tryNo <= 6; tryNo++) {
-      win.localStorage.getItem("asyk-atu-1"); if (tryNo === 1) $("tab" + Math.floor((lv - 1) / 12)).click(); const btn = doc.querySelector(`[data-l="${lv - 1}"]`); if (tryNo === 1) { if (btn.disabled) throw new Error("locked " + lv); btn.click(); } else $("onext").click();
+      win.localStorage.getItem("asyk-atu-1"); if (tryNo === 1) $("go1").click(); const btn = doc.querySelector(`[data-l="${lv - 1}"]`); if (tryNo === 1) { if (btn.disabled) throw new Error("locked " + lv); btn.click(); } else $("onext").click();
       let shots = 0, sx = 0; let M = win.__M; step(4); if (tryNo === 1) { win.__shoot = "l" + lv + "-aim"; }
       while (!M.over) {
         until(() => M.over || (!M.turn && !M.T.saka), 6000); if (M.over) break; step(M.L.wave ? 84 : 70); if (M.T.saka || M.turn) continue;
@@ -59,7 +59,7 @@ async function main() {
     }
   }
   // lose level 1 on purpose, then restart
-  $("tab0").click(); doc.querySelector('[data-l="0"]').click(); step(4); let M = win.__M; while (!M.over) { until(() => M.over || !M.T.saka); step(70); if (!M.over && !M.T.saka) { tryShoot(1.1, .5); until(() => !M.T.saka); } }
+  $("go1").click(); doc.querySelector('[data-l="0"]').click(); step(4); let M = win.__M; while (!M.over) { until(() => M.over || !M.T.saka); step(70); if (!M.over && !M.T.saka) { tryShoot(1.1, .5); until(() => !M.T.saka); } }
   until(() => !$("over").hidden, 400); console.log("lose:", M.over, $("ot").textContent, "|", $("op").textContent, "| button", $("onext").textContent); $("onext").click(); step(5); if (win.__M === M || !$("over").hidden) throw new Error("restart failed"); console.log("restart ok, throws", win.__M.throws);
   $("home").click(); $("bhelp").click(); console.log("help poses", $("poses").children.length); $("close").click(); $("bdye").click(); console.log("dyes", [...$("dyes").children].map(b => b.textContent).join(" / ")); $("bset").click(); $("m1").click();
   console.log("saved", win.localStorage.getItem("asyk-atu-1")); console.log("bone knock tones", win.__osc); console.log("sounds played", win.__plays.length, "different", new Set(win.__plays.map(p => p[0])).size); console.log("errors:", errs.length ? errs : "none"); process.exit(errs.length ? 1 : 0);
