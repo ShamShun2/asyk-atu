@@ -27,7 +27,7 @@ def ride(ph,lean):
     def D(p): q,d1,b,d2=pair(p); return d1 if b is None else np.minimum(np.minimum(d1,d2),np.minimum(arm(q),hand(q)))*.8
     def pt(p): q,d1,b,d2=pair(p); return q if b is None else np.where((d2<d1)[:,None],b,q)
     def mat(p,N,ao): a_,s,g,e=mat0(pt(p),N,ao); q=M(p); A,H=arm(q)<.07,hand(q)<.07; a_=np.where(A[:,None],W((.10,.36,.62)),a_); a_=np.where((A&(q[:,2]<5.6))[:,None],W((1.,.80,.30)),a_); return np.where(H[:,None],W((.86,.60,.42)),a_),s,g,e
-    return render(D,mat,300,300,33.,se=se,off=(0,8.2),bump=(lambda p:b0(pt(p))) if b0 else None,relax=.7,**SF)
+    return render(D,mat,300 if not lean else 350,300,33. if not lean else 38.5,se=se,off=(0,8.2),bump=(lambda p:b0(pt(p))) if b0 else None,relax=.7,**SF)
 def person(coat,trim,cap,dirn,lean,arms,big=1.,bare=0):
     """a small figure made of soft parts. dirn: +1 looks at the player, -1 away. lean: how far he leans to the side he looks at. arms: 'rope' or 'grip'"""
     se=.62; T=lean

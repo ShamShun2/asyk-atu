@@ -454,7 +454,7 @@
   function reward(before) {
     const b = $("ostar"); b.textContent = ""; show("ostar", false); if (!before || TRIAL) return; const n = total(), fresh = DYE.filter(d => byStars(d) && has(d) && !before.includes(d)).pop(), d = fresh || DYE.filter(d => byStars(d) && !has(d)).sort((x, y) => x[1] - y[1])[0]; if (!d) return;
     const from = Math.max(0, ...DYE.filter(q => byStars(q) && q[1] < d[1]).map(q => q[1])), c = pic("buk", d[0], 132); b.className = fresh ? "new" : ""; b.append(c); const s = document.createElement("span"); b.append(s);
-    s.innerHTML = fresh ? `<small>${tr("Новая сақа за звёзды")}</small><b>${tr(d[2])}</b>` : `<small>${tr("До новой сақа")}</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.4 7 1-5.1 4.9 1.2 7-6.2-3.300-6.200 3.300 1.200-7L1.900 9.400l7-1z"/></svg>${tr("{0} из {1}", n, d[1])}</em><i><u style="width:${Math.round(Math.max(3, (n - from) / (d[1] - from) * 100))}%"></u></i>`;
+    s.innerHTML = fresh ? `<small>${tr("Новая сақа")}</small><b>${tr(d[2])}</b>` : `<small>${tr("До новой сақа")}</small><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.4 7 1-5.1 4.9 1.2 7-6.2-3.300-6.200 3.300 1.200-7L1.900 9.400l7-1z"/></svg>${tr("{0} из {1}", n, d[1])}</em><i><u style="width:${Math.round(Math.max(3, (n - from) / (d[1] - from) * 100))}%"></u></i>`;
     if (fresh) { const w = document.createElement("button"); w.className = "soft"; w.textContent = tr("Взять"); w.onclick = () => { Snd.bonus(); save.dye = d[0]; keep(); redye(); w.textContent = tr("Взята"); w.disabled = true; }; b.append(w); Snd.bonus(); }
     if (!Art.ready || !Art.ready("skins")) setTimeout(() => { if (b.contains(c)) c.replaceWith(pic("buk", d[0], 132)); }, 1500); show("ostar", true);
   }
