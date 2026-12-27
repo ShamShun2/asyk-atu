@@ -182,8 +182,65 @@ def mirror():                                              # small mirrors with 
     def mat(q,N,Nw,ao):
         j,c,r=tl(q); h=np.stack([M._hash(c,r,np.full(len(q),k)) for k in (1,2,3,4)],-1); Nt=norm(Nw+.42*(h[:,:3]-.5)); R=Nt; refl=chrome(Nt,FV,V(.92,.95,1.05),(.06,.05,.11)); l=LAMP[np.clip((h[:,3]*4).astype(int),0,3)]; on=(h[:,0]*7.13%1>.60)*1.; em=refl*.80*(1-.62*on)[:,None]+l*(on*(.35+.75*h[:,1]))[:,None]; em=em*(1-.93*j)[:,None]*(.35+.65*ao)[:,None]; return np.zeros((len(q),3),F)+V(.06,.06,.08),1.3*(1-j),60,em
     return bump,mat
-MATS=dict(sauran=sauran,tengri=tengri,kolenke=lantern,qobyz=wood,injy=nacre,neon=neon,graffiti=graffiti,baursaq=dough,sen=floes,disko=mirror,shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
-NB={"shyrsha","zerger","kiiz","kese","kolenke","qobyz","neon","graffiti"}                                  # these need to know which side of the bone a point lies on
+# ---------- the lights of the sky: given for stars won on the levels
+def _stars(q,N,L,LINK=()):                               # distance to the nearest star of a drawing on the four big sides, and to the lines between them
+    u,v,ok,top=face(q,N); d=np.full(len(q),9.,F); l=np.full(len(q),9.,F); big=np.zeros(len(q),F)
+    for x,y,r in L: e=np.hypot(u-x,v-y)/r; big=np.where(e<d,r,big); d=np.minimum(d,e)
+    for i,j in LINK:
+        a=np.array(L[i][:2],F); b=np.array(L[j][:2],F); ab=b-a; h=np.clip(((u-a[0])*ab[0]+(v-a[1])*ab[1])/(ab@ab),0,1); l=np.minimum(l,np.hypot(u-a[0]-h*ab[0],v-a[1]-h*ab[1]))
+    return np.where(ok,d,9.),np.where(ok,l,9.)
+def dusk():                                                # Шолпан, the evening star: a stone of the afterglow, and the star itself low over the edge
+    def bump(q): return .08*(fbm(q*.5,3)-.5)+.02*(fbm(q*3,2)-.5)
+    def mat(q,N,Nw,ao):
+        t=np.clip(.52+q[:,0]*.052+.30*(fbm(q*.30+3,3)-.5)+.10*Nw[:,2],0,1); C=np.array([(.055,.035,.20),(.36,.07,.34),(.86,.16,.26),(1.,.46,.18),(1.,.84,.50)],F); x=t*4; i=np.clip(x.astype(int),0,3); a=C[i]+(C[i+1]-C[i])*(x-i)[:,None]
+        st=((march_hash(np.floor(q*2.0).astype(np.int64),1)>.972)*(np.linalg.norm(q*2.0-np.floor(q*2.0)-.5,axis=1)<.26))*np.clip(1-2.2*t,0,1)
+        u,v,ok,top=face(q,N); X=u+5.4; Y=v-.2; r=np.hypot(X,Y); ray=np.exp(-r*.75)*np.exp(-np.minimum(np.abs(X),np.abs(Y))**2*22)+np.exp(-(r/.62)**2)*1.3+.30*np.exp(-(r/2.0)**2); ray=np.where(ok,ray,0)
+        return a*.80,1.1,70,a*.16+ray[:,None]*V(1,.94,.84)+(st*.9)[:,None]*V(.9,.9,1)+chrome(Nw,FV,V(1,.72,.75),(.06,.01,.10))*.20
+    return bump,mat
+def iron():                                                # Темірқазық, the pole star, "the iron stake": iron from the sky, with the crossed plates every such stone has inside
+    AX=[(1,0,.25),(.5,.87,-.2),(-.5,.87,.3)]
+    def pl(q):
+        o=np.zeros(len(q),F); w=q
+        for k,(x,y,z) in enumerate(AX): n=norm(V(x,y,z)); s=w@n*(.50+.09*k)+k*3.1; f=np.abs(s-np.floor(s)-.5); o=np.maximum(o,ss(.385,.43,f)*ss(.30,.36,vnoise(q*.30+k*11))*(.55+.45*march_hash(np.stack([np.floor(s).astype(np.int64)]*3,-1),k)))
+        return o
+    def bump(q): return .20*pl(q)+.05*(fbm(q*2.2,3)-.5)
+    def mat(q,N,Nw,ao):
+        o=pl(q); f=fbm(q*.8+5,3); a=V(.20,.24,.33)*(.75+.6*f)[:,None]; a=a*(1-o)[:,None]+V(.72,.80,.95)*o[:,None]; d,l=_stars(q,N,[(0,0,1.)]); return a*.62,1.1+.5*o,55,chrome(Nw,FV,V(.72,.84,1.05),(.02,.03,.07))*(.30+.35*o)[:,None]
+    return bump,mat
+DIP=[(-8.0,2.4,.62),(-4.9,1.5,.58),(-2.2,.6,.60),(.6,-.4,.56),(1.6,-3.1,.62),(6.4,-2.9,.66),(6.6,.6,.72)]; DIPL=[(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(6,3)]
+def dipper():                                              # Жетіқарақшы, the seven robbers: the Plough in gold on night lacquer
+    def bump(q,N): d,l=_stars(q,N,DIP,DIPL); return .50*np.sqrt(np.clip(1-(d/1.)**2,0,1))+.16*ss(.20,.08,l)
+    def mat(q,N,Nw,ao):
+        d,l=_stars(q,N,DIP,DIPL); g=np.maximum(ss(1.05,.9,d),ss(.21,.13,l)); f=fbm(q*.35+2,3); a=V(.012,.03,.13)*(.7+.9*f)[:,None]+V(.02,.05,.10)*np.clip(Nw[:,2],0,1)[:,None]; sm=((march_hash(np.floor(q*2.1).astype(np.int64),1)>.985)*(np.linalg.norm(q*2.1-np.floor(q*2.1)-.5,axis=1)<.30))*1.
+        a=a*(1-g)[:,None]+V(1,.70,.24)*(.80*g)[:,None]; halo=np.exp(-np.clip(d-1,0,9)**2*1.4); return a,1.2,80,(halo*.20)[:,None]*V(1,.75,.30)+(sm*.8*(1-g))[:,None]*V(.8,.9,1)+chrome(Nw,FV,V(1,.80,.42)*1.,(.1,.05,.0))*(.30*g)[:,None]+chrome(Nw,FV,V(.3,.45,.9),(0,.01,.04))*(.16*(1-g))[:,None]
+    return bump,mat
+PLE=((-.3,.1,1.),(3.2,.7,.78),(3.5,-.5,.52),(-2.3,-1.3,.70),(-4.6,.3,.86),(-3.0,1.7,.74),(-5.2,1.9,.50))
+def pleiad():                                              # Үркер, the Pleiades: the seven of them in blue mist
+    def bump(q): return .07*(fbm(q*.6,2)-.5)
+    def mat(q,N,Nw,ao):
+        f=fbm(q*.42+6,4); a=V(.012,.07,.24)*(.35+1.3*f)[:,None]; u,v,ok,top=face(q,N); em=np.zeros((len(q),3),F)
+        for x,y,k in PLE:
+            x*=1.55; y*=1.4; k*=1.7; X=u-x; Y=v-y; r=np.hypot(X,Y)/k; ray=np.exp(-r*1.25)*np.exp(-(np.minimum(np.abs(X),np.abs(Y))/k)**2*60)+np.exp(-(r/.40)**2)*1.5; em+=np.where(ok,ray,0)[:,None]*V(.92,.97,1)+np.where(ok,.55*np.exp(-(r/1.5)**2)*(.35+1.2*fbm(q*V(.5,1.6,1.6)+9,4)),0)[:,None]*V(.16,.50,1)
+        w=ss(.42,.75,fbm(q*.30+20,4)); st=((march_hash(np.floor(q*2.3).astype(np.int64),1)>.982)*(np.linalg.norm(q*2.3-np.floor(q*2.3)-.5,axis=1)<.27))*1.
+        return a,1.3,85,em+(w*.24)[:,None]*V(.10,.40,.90)+(st*.7)[:,None]*V(.8,.9,1)+chrome(Nw,FV,V(.45,.70,1.1),(0,.02,.08))*.20
+    return bump,mat
+def galaxy():                                              # Құс жолы, "the way of the birds": the Milky Way from end to end
+    def bump(q): return .08*(fbm(q*.6,3)-.5)
+    def mat(q,N,Nw,ao):
+        w=.9*(fbm(q*.28,3)-.5)*9; b=np.abs(q[:,1]*.62+q[:,2]*.70+q[:,0]*.18+w*.8); c=np.exp(-(b/4.6)**2); f=fbm(q*.55+4,5); g=fbm(q*.9+31,4); dust=ss(.50,.66,fbm(q*.62+50,5))*c; a=V(.022,.010,.06)*(.6+f)[:,None]
+        neb=(c*(.35+1.1*f))[:,None]*(V(.62,.20,.85)*(1-g)[:,None]+V(.16,.50,.95)*g[:,None])*1.0+((c**3)*(.2+1.1*f))[:,None]*V(1,.80,.70)*.75; neb=neb*(1-.78*dust)[:,None]; o=np.zeros(len(q),F)
+        for k,(z,t) in enumerate(((1.5,.982),(2.6,.975),(4.2,.965))): j=np.floor(q*z).astype(np.int64); r=march_hash(j,k+2); o=np.maximum(o,(r>t-.02*c)*np.exp(-(np.linalg.norm(q*z-j-.5,axis=1)/.22)**2)*(1.1-.2*k))
+        return a,1.3,80,neb+o[:,None]*V(.95,.95,1)+chrome(Nw,FV,V(.55,.50,1.0),(.01,0,.04))*.15
+    return bump,mat
+def sun():                                                 # Күн: boiling gold
+    def gr(q): w=q+1.0*(fbm(q*.55,3)[:,None]-.5)*V(1,1,1); d1,d2,i=cell3(w*.95); e1,e2,j=cell3(w*.36+9); return ss(.0,.42,d2-d1),i,ss(.0,.30,e2-e1)
+    def bump(q): g,i,G=gr(q); return .14*g+.22*G+.10*(fbm(q*2.0,3)-.5)
+    def mat(q,N,Nw,ao):
+        g,i,G=gr(q); b=fbm(q*.24+8,4); h=np.clip(.10+.34*g+.30*G+.9*(b-.42)+.12*i,0,1); C=np.array([(.50,.035,.0),(.95,.20,.01),(1.,.52,.03),(1.,.82,.24),(1.,.97,.66)],F); x=h*4; k=np.clip(x.astype(int),0,3); a=C[k]+(C[k+1]-C[k])*(x-k)[:,None]; L=np.clip(-(Nw@FV),0,1); rim=(1-L)**2.2
+        return a*.45,.25,24,a*(.60+.18*L)[:,None]+rim[:,None]*V(1,.38,.03)*.9
+    return bump,mat
+MATS=dict(sholpan=dusk,temirqazyq=iron,jetiqar=dipper,urker=pleiad,qusjoly=galaxy,kun=sun,sauran=sauran,tengri=tengri,kolenke=lantern,qobyz=wood,injy=nacre,neon=neon,graffiti=graffiti,baursaq=dough,sen=floes,disko=mirror,shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
+NB={"jetiqar","shyrsha","zerger","kiiz","kese","kolenke","qobyz","neon","graffiti"}                                  # these need to know which side of the bone a point lies on
 def one(name,yaw,roll,px,span=T.SPAN,oy=T.OY,ctr=0,ss_=2):
     bump,mat=MATS[name](); R=rotz(yaw)@rotx(roll); C=V(0,0,B.surf_low(rotx(roll))); D=lambda p:B.sdf((p-C)@R); I=np.eye(3,dtype=F)*.5
     def nrm(q): return norm(np.stack([B.sdf(q+I[i])-B.sdf(q-I[i]) for i in range(3)],-1))

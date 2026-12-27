@@ -30,6 +30,13 @@
     }
     /* the mail: bind it, leave, or delete everything */
     let from5 = null;
+    /* once, when there is something to lose: the progress lives in this browser only until a mail is bound */
+    let ask9 = 0; function mailTip() {
+      if (ask9 || save.tips.mail || id.acc || save.stars.filter(Boolean).length < 15) return; ask9 = setTimeout(() => {
+        ask9 = 0; if (save.tips.mail || id.acc || mode !== "menu" || pane !== "home" || ["net", "sheet", "tale", "over"].some(i => !$(i).hidden)) return; save.tips.mail = 1; keep();
+        card("Сохранить прогресс?", [el("p", { text: tr("У вас уже {0}. Они лежат только в этом телефоне и пропадут, если очистить браузер. Привяжите почту, и всё останется с вами.", `${total()} ${plural(total(), "звезда", "звезды", "звёзд")}`) }), big("Привязать почту", () => { Snd.tap(); post5(setup); }), el("p", { cls: "gap" }), soft("Не сейчас", () => { Snd.tap(); show("net", false); })]);
+      }, 1500);
+    }
     async function post5(back, note) {
       if (back) from5 = back; const again = () => post5(); if (!cab) { card("Почта", under(from5, [el("p", { text: "Загружаю…" })])); closing(from5); const on = now(), r = await call("cab", pack()); if (r.ok) took(r.cab); if (!on()) return; if (!r.ok) { card("Почта", under(from5, [el("p", { text: "Нет связи, почту сейчас не проверить." }), act(soft("Обновить"), again)])); return closing(from5); } }
       const kids = note ? [el("p", { cls: "mid", role: "status", text: note })] : [];
