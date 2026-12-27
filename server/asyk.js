@@ -68,7 +68,7 @@
 
     /* ---- coins: only for games that were repeated here throw by throw ---- */
     const earn = async (who, d, tag, t) => { const add = {}, need = {}; for (const q of A.quests(d)) { need[q.id] = q.n; add[q.id] = Math.min(999, t[q.id] | 0); } return await store.quest(d, who, tag, add, need, A.COIN); };
-    const purse = async () => { const [q, w, march] = await Promise.all([store.quests(today, pid), store.wallet(pid), store.march()]); return { day: today, now, march, list: A.quests(today).map(t => ({ id: t.id, n: t.n, got: Math.min(t.n, (q || {})[t.id] | 0) })), coins: w ? w.coins : 0, owned: w ? w.owned : [], bag: w && w.bag < LOW ? await bagOf(pid, w) : w ? w.bag : BAG, top: w ? w.bag_top : BAG }; };
+    const purse = async () => { const [q, w, march, lv] = await Promise.all([store.quests(today, pid), store.wallet(pid), store.march(), store.levels(pid)]); return { lv, day: today, now, march, list: A.quests(today).map(t => ({ id: t.id, n: t.n, got: Math.min(t.n, (q || {})[t.id] | 0) })), coins: w ? w.coins : 0, owned: w ? w.owned : [], bag: w && w.bag < LOW ? await bagOf(pid, w) : w ? w.bag : BAG, top: w ? w.bag_top : BAG }; };
     /* the bag of asyks for games with a stake. Whoever has almost nothing left gets five, once a day */
     const bagOf = async (who, w) => { w = w || await store.wallet(who); return !w ? BAG : w.bag < LOW && w.bag_day !== today ? await store.refill(who, today) : w.bag; };
     const bet = async s => {                             // what the next game is played for: never more than either has
@@ -100,13 +100,13 @@
       return err("Сервер занят, попробуйте ещё раз", 409);
     }
     if (a === "game") {                                  // a level or a match against a bot: the phone sends the throws, the result is worked out here
-      const d = b.day, bad = () => err("Неверный результат", 400); if (d !== today && d !== day(now, 1)) return err("Этот день уже закончился");
+      const d = b.day, bad = () => err("Неверный результат", 400), old = d !== today && d !== day(now, 1); if (old && (b.arena || typeof d !== "string")) return err("Этот день уже закончился");      // a level won long ago without the network still brings its own coins, only the tasks of that day are over
       const L = b.arena ? field(b.arena) && (b.nw ? A.party(b.arena, !!b.hard, !!b.mix, A.RULES.includes(b.rl) ? b.rl : "") : rules(b.arena, !!b.hard, !!b.mix)) : num(b.level, 0, A.LEVELS.length - 1) ? A.LEVELS[Math.floor(b.level)] : null;
       if (!L || !Array.isArray(b.shots) || !b.shots.length || b.shots.length > SHOTS) return bad();
       const M = new A.Match(L), t = A.tally(); if (kind(b.kind)) { M.kinds = [b.kind, "usual"]; M.air(); } if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.fair = !!b.fair; M.air(); } if (L.goal === "hat" || L.game) { M.seed = whole(b.seed, 2147483646); M.air(); } M.tries = whole(b.tries, 999) || 1;
       for (const s of b.shots) { const w = M.turn; if (M.over) return bad(); if (s && s.late) { if (!L.hard) return bad(); M.pass(); if (!w) t.run = 0; } else { if (!(L.game ? goodPlay(s, L) : goodShot(s))) return bad(); if (!w && b.arena && kind(s.k) && M.kinds[0] !== s.k) { M.kinds[0] = s.k; M.air(); } const r = M.play(s); if (!w) A.count(t, r); } }
       if (!M.over) return bad(); t.win = M.over === "win" ? 1 : 0; t.stars = !b.arena && M.stars() === 3 ? 1 : 0; t.duel = L.duel ? 1 : 0;
-      await earn(pid, d, "g" + (await store.hash(JSON.stringify(b.shots))).slice(0, 12), t); return ok({ purse: await purse() });
+      if (!old) await earn(pid, d, "g" + (await store.hash(JSON.stringify(b.shots))).slice(0, 12), t); const plus = !b.arena && M.over === "win" ? await store.level(pid, Math.floor(b.level), M.stars(), A.PAY) : 0; return ok({ plus, purse: await purse() });
     }
 
     /* ---- tournament: 3 to 8 friends, whoever loses is out. Empty places of the table are free passes ----
@@ -149,7 +149,7 @@
       s.m = Array.from({ length: size - 1 }, (_, i) => i < size / 2 ? { a: o[i], b: size / 2 + i < n ? o[size / 2 + i] : -1, w: null } : { a: null, b: null, w: null }); s.phase = "play";
     }
     if (a === "cupnew") {
-      if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const game = Q.NETS.includes(b.game) ? b.game : "", s = { arena: game ? "felt" : b.arena, game, hard: !game && !!b.hard, mix: !game && !!b.mix, fair: !!b.fair, kn: !!b.kn, phase: "wait", size: 0, p: [{ pid, name: clean(b.name), dye: dye(b.dye), fx: await looks() }], m: [] };
+      if (!field(b.arena)) return err("Нет такой арены"); await store.cleanup(now); const game = played(b.game) && (!duo(b.game) || b.duo) ? b.game : "", s = { arena: game ? "felt" : b.arena, game, hard: !game && !!b.hard, mix: !game && !!b.mix, fair: !!b.fair, kn: !!b.kn, phase: "wait", size: 0, p: [{ pid, name: clean(b.name), dye: dye(b.dye), fx: await looks() }], m: [] };
       for (let i = 0; i < 6; i++) { const c = code(); if (await store.cupNew(c, s)) return ok({ cup: cupView({ code: c, state: s, version: 0 }) }); } return err("Не получилось создать турнир, попробуйте ещё раз", 500);
     }
     /* a match of the tournament seen by somebody who doesn't play it: only to look, nothing they send can touch the game */
@@ -164,7 +164,7 @@
         const row = a === "cup" ? await settle(c, now) : await store.cup(c); if (!row) return err("Турнир с таким кодом не найден", 404); const s = row.state, me = s.p.findIndex(p => own(p.pid));
         if (a === "cup" || a === "cupin" && me >= 0) return me < 0 ? err("Вы не в этом турнире") : ok({ cup: cupView(row) });
         if (a === "cupin") {
-          if (s.phase !== "wait") return err("Этот турнир уже начался"); if (s.p.length > 7) return err("В этом турнире уже 8 игроков"); if (s.mix && !b.ev || s.fair && !b.fair || s.kn && !b.kn || s.arena === "live" && !b.lv || s.game && !b.arc) return err(OLD); if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложный турнир" } };
+          if (s.phase !== "wait") return err("Этот турнир уже начался"); if (s.p.length > 7) return err("В этом турнире уже 8 игроков"); if (s.mix && !b.ev || s.fair && !b.fair || s.kn && !b.kn || s.arena === "live" && !b.lv || s.game && !b.arc || duo(s.game) && !b.duo) return err(OLD); if (s.hard && !b.hard) return { status: 200, json: { ok: false, hard: true, error: "Это сложный турнир" } };
           s.p.push({ pid, name: clean(b.name), dye: dye(b.dye), fx: await looks() }); if (s.p.length === 8) begin(s);
         } else if (me < 0) return err("Вы не в этом турнире");
         else if (a === "cupgo") { if (s.phase !== "wait") return ok({ cup: cupView(row) }); if (me) return err("Начать может только тот, кто создал турнир"); if (s.p.length < 3) return err("Для турнира нужно хотя бы трое"); begin(s); }

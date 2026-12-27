@@ -1661,7 +1661,10 @@
   const FEST = { show: "2026-12-24", from: "2026-12-28", to: "2027-01-03", item: "shyrsha", gifts: [{ coins: 40, bag: 5 }, { coins: 60 }, { item: "shyrsha" }, { bag: 10 }, { coins: 80 }, { bag: 10 }, { coins: 100, bag: 10 }] };
   const fest = (day, owned) => { const mark = "ny-" + day.slice(5, 7) + day.slice(8), n = owned.filter(i => /^ny-\d{4}$/.test(i)).length; return { seen: day >= FEST.show && day <= FEST.to, on: day >= FEST.from && day <= FEST.to, mark, n, done: owned.includes(mark), next: FEST.gifts[n] || null }; };
 
+  /* coins for a level: what a win with one, two or three stars is worth. The server pays each level once, and later only for the stars that are new */
+  const PAY = [0, 3, 4, 5];
+
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, RULES, party, TRICKS, picked, GOLD, STONES, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, RULES, party, TRICKS, picked, GOLD, STONES, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, PAY, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
   if (typeof module !== "undefined") require("./play.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

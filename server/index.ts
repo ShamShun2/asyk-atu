@@ -31,6 +31,10 @@ const store = {
   async wallet(pid: string) { return must(await db.from("asyk_wallet").select("coins,owned,bag,bag_top,bag_day").eq("pid", pid).maybeSingle()); },
   async quests(d: string, pid: string) { return must(await db.from("asyk_quests").select("got").eq("day", d).eq("pid", pid).maybeSingle())?.got ?? null; },
   async quest(d: string, p: string, tag: string, add_: any, need: any, coin: number) { const r = await db.rpc("asyk_quest", { d, p, tag, add_, need, coin }); if (r.error) console.error("asyk quest", r.error.code); },
+  // coins for levels (levels.sql): how many stars of each level have been paid for
+  async levels(p: string) { return must(await db.from("asyk_paid").select("lv").eq("pid", p).maybeSingle())?.lv ?? ""; },
+  async level(p: string, i: number, s: number, pay: number[]) { return must(await db.rpc("asyk_level", { p, i, s, pay })) ?? 0; },
+  async found(p: string, item: string) { return !!must(await db.rpc("asyk_found", { p, item })); },
   async buy(p: string, item: string, cost: number) { return must(await db.rpc("asyk_buy", { p, item, cost })); },
   lot(n: number) { const lim = Math.floor(4294967296 / n) * n; for (;;) { const x = crypto.getRandomValues(new Uint32Array(1))[0]; if (x < lim) return x % n; } },
   async boxed(p: string, was: number, coins: number, owned: string[]) { return must(await db.from("asyk_wallet").update({ coins, owned }).eq("pid", p).eq("coins", was).select("pid")).length === 1; },      // only if nothing was bought or earned meanwhile
@@ -60,7 +64,7 @@ const store = {
   digits() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0"); },
   async codeSet(raw: string, mail: string, hash: string, until: number) { must(await db.from("asyk_codes").upsert({ raw, mail, hash, tries: 0, until: new Date(until).toISOString() })); },
   async codeTry(raw: string, _now: number) { return must(await db.rpc("asyk_code_try", { r: raw }))[0] ?? null; },
-  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; must(await db.rpc("asyk_social_link", { r: raw, p: r.who })); must(await db.rpc("asyk_rival_link", { r: raw, p: r.who })); return [r.who, r.old]; },
+  async link(raw: string, mail: string, lim: number) { const r = must(await db.rpc("asyk_link", { r: raw, m: mail, fresh: "u" + crypto.randomUUID().replaceAll("-", "").slice(0, 15), lim }))[0]; must(await db.rpc("asyk_social_link", { r: raw, p: r.who })); must(await db.rpc("asyk_rival_link", { r: raw, p: r.who })); must(await db.rpc("asyk_paid_link", { r: raw, p: r.who, pay: (globalThis as any).Asyk.PAY })); return [r.who, r.old]; },
   // profiles and friends (social.sql)
   async prof(pid: string) { return must(await db.from("asyk_profiles").select("*").eq("pid", pid).maybeSingle()); },
   async profBy(code: string) { return must(await db.from("asyk_profiles").select("*").eq("code", code).maybeSingle()); },
@@ -83,7 +87,7 @@ const store = {
   async calls(dst: string) { return must(await db.from("asyk_calls").select("id,src,kind,code,at").eq("dst", dst).order("at", { ascending: false }).limit(10)); },
   async callPut(src: string, dst: string, kind: string, code: string, at: string) { must(await db.from("asyk_calls").upsert({ src, dst, kind, code, at }, { onConflict: "src,dst" })); },
   async callDel(dst: string, id: number) { if (Number.isInteger(id)) must(await db.from("asyk_calls").delete().eq("id", id).eq("dst", dst)); },
-  async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); must(await db.rpc("asyk_rival_wipe", { p })); },
+  async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); must(await db.rpc("asyk_rival_wipe", { p })); must(await db.rpc("asyk_paid_wipe", { p })); },
   // who comes (players.sql). The count never stands in the way of the game
   visit(d: string, p: string, o: number, k: string, n: string) { later((async () => { const r = await db.rpc("asyk_visit", { d, p, o, k, n }); if (r.error) console.error("asyk visit", r.error.code); })()); },
   async visits(since: string) { return must(await db.rpc("asyk_visit_list", { since })); },
