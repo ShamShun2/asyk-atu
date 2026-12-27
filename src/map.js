@@ -1,12 +1,12 @@
   /* ----- one road through all the levels: a strip for every place, four levels on it, the way turns at the edge of the screen. The strips are gfx/m/<place>.webp (tools/mapart.js) and load as they come near.
      The road is built once for a language; after that only the levels that changed are drawn anew ----- */
-  const BANDS = []; LEVELS.forEach((L, i) => { const b = BANDS[BANDS.length - 1]; if (b && b.p === L.place) b.n++; else BANDS.push({ p: L.place, i, n: 1 }); });
+  const BANDS = []; LEVELS.forEach((L, i) => { const b = BANDS[BANDS.length - 1]; if (b && b.p === L.place) return b.n++; const cut = BOOKS.some(q => q[0] === i) || i >= HOMEL + 100 && [0, 24, 48, 72].includes((i - HOMEL) % 100); BANDS.push({ p: L.place, i, n: 1, cut, left: !cut && !b.left }); });      // cut: a new part or season, its road begins at the left
   const HB = 150, SX = [54, 138, 222, 306], SY = [92, 74, 78, 94], LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8.200a4.500 4.500 0 019 0V11" fill="none" stroke="currentColor" stroke-width="2.400"/><rect x="5" y="10.500" width="14" height="10" rx="2.200" fill="currentColor"/></svg>';
   const STRIP = typeof GFX === "object" && /^(https?:|gfx\/|\.)/.test(GFX.atlas || ""), CHAPS = ["", "", "", "Ночь", "Игры"];
   let built = "", spot = -1, shown9 = -2, tops = null, book9 = -1, rolling = 0;
   /* the way over strip k: in from the one above, through its levels, out to the one below; a new part begins its own road */
   function way9(k, first, last) {
-    const b = BANDS[k], left = k & 1, x = j => left ? SX[3 - j] : SX[j], e = q => q > 180 ? 374 : -14; let d = ""; const turn1 = (q, dy) => `C${e(q)} ${SY[3] + 30 + dy} ${e(q)} ${HB + SY[0] - 40 + dy} ${q} ${HB + SY[0] + dy}`;
+    const b = BANDS[k], left = b.left, x = j => left ? SX[3 - j] : SX[j], e = q => q > 180 ? 374 : -14; let d = ""; const turn1 = (q, dy) => `C${e(q)} ${SY[3] + 30 + dy} ${e(q)} ${HB + SY[0] - 40 + dy} ${q} ${HB + SY[0] + dy}`;
     d = first ? `M${x(0)} ${SY[0]}` : `M${x(0)} ${SY[3] - HB}` + turn1(x(0), -HB); for (let j = 1; j < b.n; j++) { const m = (x(j - 1) + x(j)) / 2; d += `C${m} ${SY[j - 1]} ${m} ${SY[j]} ${x(j)} ${SY[j]}`; } if (!last) d += turn1(x(3), 0);
     return `<svg viewBox="0 0 360 ${HB}" preserveAspectRatio="none" aria-hidden="true">${["r0", "r1", "r2"].map(c => `<path class="${c}" d="${d}"/>`).join("")}</svg>`;
   }
@@ -14,10 +14,10 @@
   const sum9 = b => save.stars.slice(BOOKS[b][0], BOOKS[b][1]).reduce((x, y) => x + y, 0), span9 = b => `${BOOKS[b][0] + 1}–${BOOKS[b][1]}`;
   function road(names) {
     const box = $("levels"); if (built !== save.lang) {
-      built = save.lang; tops = null; const line = i => i >= HOMEL + 100 ? Neon.seasonLine(pageOf(i)) : ""; let h = "";
-      BANDS.forEach((b, k) => { const o = BOOKS.findIndex(q => q[0] === b.i), s = line(b.i), first = k === 0 || o >= 0 || s && s !== line(b.i - 1), nx = BANDS[k + 1], last = !nx || BOOKS.some(q => q[0] === nx.i) || line(nx.i) !== s;
-        if (o >= 0) h += `<div class="mh c${o}"><span><b>${o === 3 ? tr("Ночной Алматы") : o === 4 ? tr("Страна игр") : tr("Уровни {0}", span9(o))}</b><small>${o === 3 ? tr("Уровни {0}", span9(o)) + ", " + tr("История в 4 сезонах").toLowerCase() : o === 4 ? tr("Уровни {0}", span9(o)) : ""}</small></span><em data-o="${o}"></em></div>`; if (s && first) h += s;
-        h += `<section class="bd${k & 1 ? " lf" : ""}" data-k="${k}">${STRIP ? `<img src="gfx/m/${b.p}.webp" alt="" loading="lazy" decoding="async">` : ""}${way9(k, first, last)}<h2>${tr(names[b.p])}</h2>`; for (let j = 0; j < b.n; j++) h += `<button data-l="${b.i + j}" class="n${j}"></button>`; h += "</section>"; });
+      built = save.lang; tops = null; let h = "";
+      BANDS.forEach((b, k) => { const o = BOOKS.findIndex(q => q[0] === b.i), s = b.cut && b.i >= HOMEL + 100 ? Neon.seasonLine(pageOf(b.i)) : "", nx = BANDS[k + 1];
+        if (o >= 0) h += `<div class="mh c${o}"><span><b>${o === 3 ? tr("Ночной Алматы") : o === 4 ? tr("Страна игр") : tr("Уровни {0}", span9(o))}</b><small>${o === 3 ? tr("Уровни {0}", span9(o)) + ", " + tr("История в 4 сезонах").toLowerCase() : o === 4 ? tr("Уровни {0}", span9(o)) : ""}</small></span><em data-o="${o}"></em></div>`; h += s;
+        h += `<section class="bd${b.left ? " rl" : ""}" data-k="${k}">${STRIP ? `<img src="gfx/m/${b.p}.webp" alt="" loading="lazy" decoding="async">` : ""}${way9(k, b.cut, !nx || nx.cut)}<h2>${tr(names[b.p])}</h2>`; for (let j = 0; j < b.n; j++) h += `<button data-l="${b.i + j}" class="n${j}"></button>`; h += "</section>"; });
       box.innerHTML = h; box.querySelectorAll(".bd img").forEach(q => { q.onerror = () => q.remove(); }); BANDS.forEach((b, k) => { const q = Art.tone(b.p), s = box.querySelector(`[data-k="${k}"]`); if (q) s.style.background = `linear-gradient(${q[0]},${q[1]})`; });
     }
     marks(); box.querySelectorAll("em[data-o]").forEach(e => { const b = +e.dataset.o; e.innerHTML = star(true) + tr("{0} из {1}", sum9(b), (BOOKS[b][1] - BOOKS[b][0]) * 3); });
