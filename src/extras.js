@@ -6,7 +6,7 @@
     function flag() { for (const b of ["bcup", "go2"]) $(b).classList.toggle("on", !!id.turn); $("scup").textContent = tr(id.turn ? "Вас ждёт матч" : "3–8 друзей"); $("sm2").textContent = tr(id.turn ? "Вас ждёт матч турнира" : "Дуэль, турнир, таблица и сезон"); flag4(); }
     function got(p, quiet, lvl = 0) {
       if (p.now) { const d = p.now - Date.now(); skew = Math.abs(d) > 9e4 ? d : 0; if (Math.abs(skew - (id.skew || 0)) > 9e4) { id.skew = skew; keepId(); } delete p.now; }
-      const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins - lvl; save.purse = p;
+      const old = save.purse, had = q => old.day === p.day && old.list.some(o => o.id === q.id && o.got >= o.n), n = p.list.filter(q => q.got >= q.n && !had(q)).length, plus = p.coins - old.coins - lvl; save.purse = p; save.gems = save.gems.filter(g => p.owned.includes("gem-" + g) || (id.games || []).some(q => q.gem === g));
       if (!has(DYE.find(x => x[0] === save.dye))) save.dye = "red"; if (!has(SETS.find(x => x[0] === save.set))) save.set = "bone"; keep(); if (!quiet && old.day && n && plus > 0) { toast(tr("Задание выполнено! Монет: +{0}, асыков: +{1}", plus, plus / 10)); Snd.bonus(); }
       if (mode === "menu") { chips(); dirty = true; } if (!$("sheet").hidden && !$("ctabs").hidden && !wish) sheet("dyes");
     }
@@ -21,9 +21,11 @@
     const PAY = Asyk.PAY, paid = i => Math.max(+(save.purse.lv || "")[i] || 0, ...(id.games || []).filter(g => g.pay && g.level === i).map(g => g.pay)), earned = () => [...save.purse.lv || ""].reduce((a, c) => a + PAY[+c], 0);
     function tell() {
       const n = bot || M.over !== "win" ? 0 : M.stars(), due = n && M.log.length <= 80 ? Math.max(0, PAY[n] - PAY[paid(level)]) : 0;
-      if ((ready() < 3 || due) && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : bot && s.k ? Object.assign(thin(s), { k: s.k }) : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1, nw: 1, rl: bot.rl }); else { g.level = level; if (M.tries) g.tries = M.tries; if (M.L.goal === "hat" || M.L.game) g.seed = M.seed; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; if (due) g.pay = n; const l = (id.games || []).concat(g), more = l.filter(q => !q.pay).slice(0, -6); id.games = l.filter(q => !more.includes(q)).slice(-40); keepId(); }
+      if ((ready() < 3 || due) && M.log.length <= 80) { const g = { day: dayOf(), shots: M.log.map(s => s.late ? { late: 1 } : bot && s.k ? Object.assign(thin(s), { k: s.k }) : thin(s)) }; if (bot) Object.assign(g, { arena: bot.arena, hard: !!bot.hard, mix: !!bot.mix, seed: M.seed, first: bot.first, fair: 1, nw: 1, rl: bot.rl }); else { g.level = level; if (M.tries) g.tries = M.tries; if (M.L.goal === "hat" || M.L.game) g.seed = M.seed; } if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; if (due) g.pay = n; const l = (id.games || []).concat(g), more = l.filter(q => !q.pay && !q.gem).slice(0, -6); id.games = l.filter(q => !more.includes(q)).slice(-40); keepId(); }
       setTimeout(fresh, 300); return due;
     }
+    /* a treasure is told of at once, with the throws so far: the game may be left or lost, what was found stays found */
+    function dug(gem) { const g = { day: dayOf(), level, gem, shots: M.log.map(s => thin(s)) }; if (M.tries) g.tries = M.tries; if (M.kinds[0] !== "usual") g.kind = M.kinds[0]; id.games = (id.games || []).concat(g); keepId(); setTimeout(fresh, 300); }
     async function buy(item) { const r = await call("buy", { item }); if (r.ok) { got(r.purse, true); Snd.bonus(); return ""; } return r.error; }
     async function buyFx(item) { const r = await call("fx", { item }); if (r.ok) { got(r.purse, true); return ""; } if (r.lost) setTimeout(fresh, 1500, true); return r.error; }
     function today(box, sum, part) {                           // the three tasks at the top of the collection

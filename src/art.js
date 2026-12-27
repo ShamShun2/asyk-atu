@@ -20,8 +20,10 @@
   Object.assign(DYES, { shyrsha: { x: 1, c: "#d0201c" }, zerger: { x: 1, c: "#aeb6c4" }, barys: { x: 1, c: "#d9d4c8" }, janartau: { x: 1, c: "#d2451c" }, aidahar: { x: 1, c: "#1f8a4c" }, kiiz: { x: 1, c: "#e4d8c4" }, muz: { x: 1, c: "#7cc8ee" }, kariptas: { x: 1, c: "#ee8420" }, kese: { x: 1, c: "#eef2fb" },
     sauran: { x: 1, c: "#5f9c98" }, tengri: { x: 1, c: "#d0705c" }, kolenke: { x: 1, c: "#e09a3a" }, qobyz: { x: 1, c: "#7a3f1c" }, injy: { x: 1, c: "#dcd3ee" }, neon: { x: 1, c: "#4a2a86" }, graffiti: { x: 1, c: "#c8589a" }, baursaq: { x: 1, c: "#dc9638" }, sen: { x: 1, c: "#a9cbe4" }, disko: { x: 1, c: "#8f93b8" },
     /* the lights of the sky, for stars won on the levels */
-    sholpan: { x: 1, c: "#d8553f" }, temirqazyq: { x: 1, c: "#5b6884" }, jetiqar: { x: 1, c: "#16245e" }, urker: { x: 1, c: "#2a63bd" }, qusjoly: { x: 1, c: "#4b3390" }, kun: { x: 1, c: "#ee8a1c" } });
-  const SKINS = ["zerger", "barys", "janartau", "aidahar", "kiiz", "muz", "kariptas", "kese", "shyrsha", "sauran", "tengri", "kolenke", "qobyz", "injy", "neon", "graffiti", "baursaq", "sen", "disko", "sholpan", "temirqazyq", "jetiqar", "urker", "qusjoly", "kun"], POSES = ["buk", "alshy", "shik", "taike"];
+    sholpan: { x: 1, c: "#d8553f" }, temirqazyq: { x: 1, c: "#5b6884" }, jetiqar: { x: 1, c: "#16245e" }, urker: { x: 1, c: "#2a63bd" }, qusjoly: { x: 1, c: "#4b3390" }, kun: { x: 1, c: "#ee8a1c" },
+    /* the prize for the seven treasures */
+    qazyna: { x: 1, c: "#1f8f8c" } });
+  const SKINS = ["zerger", "barys", "janartau", "aidahar", "kiiz", "muz", "kariptas", "kese", "shyrsha", "sauran", "tengri", "kolenke", "qobyz", "injy", "neon", "graffiti", "baursaq", "sen", "disko", "sholpan", "temirqazyq", "jetiqar", "urker", "qusjoly", "kun", "qazyna"], POSES = ["buk", "alshy", "shik", "taike"];
   const IVORY = "#f8ecd0";
   let mk, img, meta, shadow, more, coming = {};
   /* asks for one more sheet, once; after a failure again in a while */

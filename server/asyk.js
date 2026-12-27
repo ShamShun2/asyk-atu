@@ -105,6 +105,7 @@
       if (!L || !Array.isArray(b.shots) || !b.shots.length || b.shots.length > SHOTS) return bad();
       const M = new A.Match(L), t = A.tally(); if (kind(b.kind)) { M.kinds = [b.kind, "usual"]; M.air(); } if (b.arena) { M.seed = whole(b.seed, 2147483646); M.turn = b.first ? 1 : 0; M.fair = !!b.fair; M.air(); } if (L.goal === "hat" || L.game) { M.seed = whole(b.seed, 2147483646); M.air(); } M.tries = whole(b.tries, 999) || 1;
       for (const s of b.shots) { const w = M.turn; if (M.over) return bad(); if (s && s.late) { if (!L.hard) return bad(); M.pass(); if (!w) t.run = 0; } else { if (!(L.game ? goodPlay(s, L) : goodShot(s))) return bad(); if (!w && b.arena && kind(s.k) && M.kinds[0] !== s.k) { M.kinds[0] = s.k; M.air(); } const r = M.play(s); if (!w) A.count(t, r); } }
+      if (b.gem) { if (b.arena || !L.gem || L.gem[2] !== b.gem || !M.T.gem) return bad(); await store.found(pid, "gem-" + b.gem); return ok({ plus: 0, purse: await purse() }); }      // a treasure: the throws really came to it, whether the game was finished or not
       if (!M.over) return bad(); t.win = M.over === "win" ? 1 : 0; t.stars = !b.arena && M.stars() === 3 ? 1 : 0; t.duel = L.duel ? 1 : 0;
       if (!old) await earn(pid, d, "g" + (await store.hash(JSON.stringify(b.shots))).slice(0, 12), t); const plus = !b.arena && M.over === "win" ? await store.level(pid, Math.floor(b.level), M.stars(), A.PAY) : 0; return ok({ plus, purse: await purse() });
     }

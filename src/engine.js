@@ -1059,6 +1059,10 @@
   /* guests one after another, what each of them wants: who is taken, and what is left to bring then */
   const serve = (got, orders, i, left) => { const l = got.slice(), o = []; let r = left.slice(); for (let go = true; go && i < orders.length; ) { go = false; for (const b of l) { const k = r.indexOf(b.num); if (k >= 0) { r.splice(k, 1); l.splice(l.indexOf(b), 1); o.push(b); go = true; break; } } if (!r.length) { i++; r = (orders[i] || []).slice(); go = true; } } return { o, i, r }; };
   /* One table: the standing asyks, the rocks and the сақа. */
+  /* Жеті қазына: seven treasures of the steppe lie beside the circle on seven levels. [name, level, x, y]: where a сақа on the ground touches one, it is found.
+     They change nothing in how anything rolls and nothing in the result */
+  const GEMS = [["qyran", 40, 44, -16], ["suluaiel", 60, -44, -8], ["tazy", 133, 42, -22], ["juirik", 162, -46, 4], ["aqyl", 200, 47, -14], ["beren", 237, -45, 16], ["erjigit", 272, 45, 14]], GRAB = 7;
+  for (const [id, i, x, y] of GEMS) LEVELS[i].gem = [x, y, id];
   class Table {
     constructor(L) {
       this.L = L; this.S = SURF[L.place]; this.R = L.R;
@@ -1349,7 +1353,8 @@
       if (-vn > 6) this.events.push({ t: rock ? rock.drum ? "drum" : "rock" : "clack", v: -vn, x: bx, y: by });
     }
     /* one step of a throw; false when everything has stopped */
-    tick() { if (this.n >= LIMIT || !this.moving()) return false; this.n++; this.step(1 / 240); return true; }
+    tick() { if (this.n >= LIMIT || !this.moving()) return false; this.n++; this.step(1 / 240); if (this.L.gem && !this.gem) this.dig(); return true; }
+    dig() { const s = this.saka, G = this.L.gem; if (s && !s.sunk && !(s.fly > 0) && (s.x - G[0]) * (s.x - G[0]) + (s.y - G[1]) * (s.y - G[1]) < GRAB * GRAB) { this.gem = true; this.events.push({ t: "gem", x: G[0], y: G[1] }); } }
     moving() { return this.all().some(b => b.vx || b.vy || Math.abs(b.w) > .5 || b.fuse > 0) || !!(this.bolts && this.bolts.length); }
     /* After a throw: knocked-out bones are taken away, the rest go back to their places (federation rule). */
     settle() {
@@ -1665,6 +1670,6 @@
   const PAY = [0, 3, 4, 5];
 
   const VER = 1;                                     // goes up when a level or the physics change: a throw that was sent to a friend before would no longer be the same
-  root.Asyk = { VER, RULES, party, TRICKS, picked, GOLD, STONES, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, PAY, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
+  root.Asyk = { VER, RULES, party, TRICKS, picked, GOLD, STONES, KINDS, kindOf, quests, tally, count, SHOP, BOX, FX, CARE, wear, FEST, fest, COIN, PAY, hard, mixed, EVENTS, SEE, WIND, ARENAS, daily, trek, HAND, WILD, GEMS, LEVELS, WAY, sin, cos, len, Table, Match, SURF, LOBE, ARM, VMAX, spread, gauss, think, tryAim, shake };
   if (typeof module !== "undefined") require("./play.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

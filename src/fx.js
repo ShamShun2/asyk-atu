@@ -23,7 +23,7 @@
 
     /* ---------- on the ground, under the asyks ---------- */
     function under(q) {
-      Neon.under(q);
+      Neon.under(q); Gem.under(q);
       if (mode === "game" && M && M.L.once) for (const p of M.L.pits) if (!M.T.pits.includes(p)) { const [x, y] = at(p[0], p[1] + .4); q.save(); q.beginPath(); q.ellipse(x, y, p[2] * V.s, p[2] * K * V.s, 0, 0, 6.2832); q.clip(); Art.bone(q, x, y, V.s * .86, 1 + p[0], 9, .82, save.set || "bone", 0); q.restore(); q.strokeStyle = "#ffd76a"; q.lineWidth = .9 * V.s; q.globalAlpha = .9; q.beginPath(); q.ellipse(x, y, (p[2] + .8) * V.s, (p[2] + .8) * K * V.s, 0, 0, 6.2832); q.stroke(); q.globalAlpha = 1; }
       const G = mode === "game" && M && Array.isArray(M.gold) && state !== "fly" && M.T.bones.find(b => b.gold && !b.out); if (G) { const [x, y] = at(G.x, G.y, G.z), t = calm ? .5 : .5 + .5 * Math.sin(clock * 4.2); q.save(); q.globalCompositeOperation = "lighter"; glow(q, x, y, (10 + 4 * t) * V.s, "255,190,60", .55 + .3 * t); q.translate(x, y); q.scale(1, K); q.rotate(calm ? 0 : clock * .7); q.fillStyle = "#ff9d1c"; for (let i = 0; i < 8; i++) { q.rotate(.7854); q.globalAlpha = .28 + .2 * t; q.beginPath(); q.moveTo(-.9 * V.s, 5 * V.s); q.lineTo(0, (11 + 3 * t) * V.s); q.lineTo(.9 * V.s, 5 * V.s); q.fill(); } q.restore(); q.globalAlpha = 1; }
       const id = tail.length > 1 && tail.id; if (id === "ushqyn" || id === "aiaz") {

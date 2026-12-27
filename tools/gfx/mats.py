@@ -239,8 +239,24 @@ def sun():                                                 # Күн: boiling gol
         g,i,G=gr(q); b=fbm(q*.24+8,4); h=np.clip(.10+.34*g+.30*G+.9*(b-.42)+.12*i,0,1); C=np.array([(.50,.035,.0),(.95,.20,.01),(1.,.52,.03),(1.,.82,.24),(1.,.97,.66)],F); x=h*4; k=np.clip(x.astype(int),0,3); a=C[k]+(C[k+1]-C[k])*(x-k)[:,None]; L=np.clip(-(Nw@FV),0,1); rim=(1-L)**2.2
         return a*.45,.25,24,a*(.60+.18*L)[:,None]+rim[:,None]*V(1,.38,.03)*.9
     return bump,mat
-MATS=dict(sholpan=dusk,temirqazyq=iron,jetiqar=dipper,urker=pleiad,qusjoly=galaxy,kun=sun,sauran=sauran,tengri=tengri,kolenke=lantern,qobyz=wood,injy=nacre,neon=neon,graffiti=graffiti,baursaq=dough,sen=floes,disko=mirror,shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
-NB={"jetiqar","shyrsha","zerger","kiiz","kese","kolenke","qobyz","neon","graffiti"}                                  # these need to know which side of the bone a point lies on
+def qazyna():                                              # Жеті қазына, the prize for all seven treasures: turquoise enamel poured between threads of gold, seven stones set in it
+    GEM=[(0,0,1.75,1),(-5.0,2.5,1.0,0),(5.0,2.5,1.0,0),(-5.0,-2.5,1.0,0),(5.0,-2.5,1.0,0),(-9.4,0,1.25,1),(9.4,0,1.25,1)]
+    def parts(q,N):
+        u,v,ok,top=face(q,N); hd=dist(v,u*1.0,HORN*.98); th=np.where(ok,sf(np.abs(hd-.62),.20,.22),0); inn=np.where(ok,sf(hd,.52,.2),0)
+        ax=np.abs(q[:,0]); ring=np.maximum(sf(np.abs(ax-6.9),.24,.25),sf(np.abs(ax-7.9),.24,.25)); phi=np.arctan2(q[:,2],q[:,1]); bead=sf(np.abs(ax-7.4),.34,.25)*(np.sin(phi*22)>-.35)
+        d=np.full(len(q),9.,F); red=np.zeros(len(q),F)
+        for x,y,r,c in GEM: e=np.where(ok,np.hypot(u-x,v-y)-r,9); n=e<d; d=np.where(n,e,d); red=np.where(n,c,red)
+        st=sf(d,0,.2); bez=sf(np.abs(d-.24),.26,.22)*(1-st); fil=sf(np.abs(np.sin(q[:,0]*1.25+1.2*np.sin(phi*3))*.5+.5-.5),.055,.08)*(ax<6.6)*(1-np.clip(inn+th+st+bez,0,1))*.85
+        return th,inn,ring,bead,st,bez,red,d,fil
+    def bump(q,N): th,inn,ring,bead,st,bez,red,d,fil=parts(q,N); return .34*th+.40*ring+.42*bead+.46*bez+.62*st*np.sqrt(np.clip(-d/1.2,0,1))+.12*fil+.06*inn+.03*(fbm(q*2,3)-.5)
+    def mat(q,N,Nw,ao):
+        th,inn,ring,bead,st,bez,red,d,fil=parts(q,N); ends=ss(6.6,6.9,np.abs(q[:,0])); f=fbm(q*.5+3,3); gold=np.clip(np.maximum.reduce([th,inn,ring,bead,bez,ends,fil]),0,1)*(1-st)
+        sea=(V(.0,.20,.24)*(1-f)[:,None]+V(.01,.47,.46)*f[:,None])*(.75+.5*f)[:,None]; g=V(1.,.68,.22)*(1-.35*ss(.9,.4,ao))[:,None]; stone=np.where(red[:,None]>.5,V(.62,.03,.03),V(.02,.55,.62)); a=sea*(1-gold-st)[:,None]+g*.30*gold[:,None]+stone*st[:,None]*.8
+        em=chrome(Nw,FV,g,(.34,.17,.04))*(gold*.80*(.45+.55*np.clip(ao,0,1)))[:,None]+chrome(Nw,FV,V(.25,.85,.90),(0,.04,.05))*(.22*(1-gold-st))[:,None]+chrome(Nw,FV,np.where(red[:,None]>.5,V(1,.35,.3),V(.4,1,1)),(.02,.0,.0))*(.34*st)[:,None]+stone*(.35*st)[:,None]
+        return a,.9,70,em
+    return bump,mat
+MATS=dict(qazyna=qazyna,sholpan=dusk,temirqazyq=iron,jetiqar=dipper,urker=pleiad,qusjoly=galaxy,kun=sun,sauran=sauran,tengri=tengri,kolenke=lantern,qobyz=wood,injy=nacre,neon=neon,graffiti=graffiti,baursaq=dough,sen=floes,disko=mirror,shyrsha=bauble,janartau=lava,zerger=silver,barys=leopard,aidahar=dragon,kariptas=amber,muz=ice,kiiz=felt,kese=china)
+NB={"qazyna","jetiqar","shyrsha","zerger","kiiz","kese","kolenke","qobyz","neon","graffiti"}                                  # these need to know which side of the bone a point lies on
 def one(name,yaw,roll,px,span=T.SPAN,oy=T.OY,ctr=0,ss_=2):
     bump,mat=MATS[name](); R=rotz(yaw)@rotx(roll); C=V(0,0,B.surf_low(rotx(roll))); D=lambda p:B.sdf((p-C)@R); I=np.eye(3,dtype=F)*.5
     def nrm(q): return norm(np.stack([B.sdf(q+I[i])-B.sdf(q-I[i]) for i in range(3)],-1))
