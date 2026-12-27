@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>live cup</title><meta name="robots" content="noindex"><body style="font:14px monospace;white-space:pre-wrap;background:#fff;color:#111">
+<script>for (const n of ["engine", "play", "play2", "play3", "play4", "play5"]) document.write('<script src="../src/' + n + '.js?' + Date.now() + '"><\/script>')</script>
+<script>
+// three throw-away players play a whole tournament in one of the five games over the real server; the page repeats every throw. ?g=hok,bil,flick,kerl,arqan
+const API = "https://kzbiskmpmswegnovvpno.supabase.co/functions/v1/asyk", A = Asyk, out = t => { document.body.append(t + "\n"); }, hex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join(""), wire = x => JSON.stringify(x);
+const call = async (key, a, b) => (await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key, a, t: 1, ev: 1, fair: 1, kn: 1, lv: 1, arc: 1, duo: 1, tm: 1, nw: 1 }, b)) })).json(), ok = async (...q) => { const r = await call(...q); if (!r.ok) throw Error(q[1] + ": " + r.error); return r; };
+const one = async g => {
+  const K = [hex(), hex(), hex()], who = n => K["АБВ".indexOf(n.slice(-1))], code = (await ok(K[0], "cupnew", { name: "Проба А", arena: "felt", game: g })).cup.code; for (const i of [1, 2]) await ok(K[i], "cupin", { code, name: "Проба " + "АБВ"[i] }); let v = (await ok(K[0], "cupgo", { code })).cup, n = 0, games = 0; if (v.game !== g) throw Error("another game " + v.game);
+  while (v.phase === "play") { const i = v.m.findIndex(m => m.w == null && m.a != null && m.b != null), P = [v.p[v.m[i].a].name, v.p[v.m[i].b].name].map(who), room = (await ok(P[0], "cup", { code })).cup.m[i].room; let r = (await ok(P[0], "join", { code: room })).view; const M = A.duo(g, r.first), eye = K.find(k => !P.includes(k)), w1 = (await ok(eye, "watch", { code, i })).view; if (w1.me !== -1) throw Error("watch");
+    while (r.phase === "play") { const w = r.m.turn; let b = null; for (let k = 0; k < (w ? 4 : 10); k++) { const a = A.idea(M.T, Math.random); if (!b || a.v > b.v) b = a; } r = (await ok(P[w], "shot", { code: room, round: r.round, n: r.shots.length, shot: { x: b.x, ang: b.ang, pow: b.pow, clk: 3 + n, cur: b.cur || 0 } })).view; M.play(r.shots[r.shots.length - 1]); n++; if (wire(M.dump()) !== wire(r.m)) throw Error("not the same after " + n); }
+    if (r.m.over === "draw") { await ok(P[0], "again", { code: room }); continue; } games++; v = (await ok(K[0], "cup", { code })).cup; }
+  out(`${g}: champion ${v.p[v.champ].name}, matches ${games}, throws ${n}, all the same`);
+};
+Promise.all((new URLSearchParams(location.search).get("g") || "hok,bil,flick,kerl,arqan").split(",").map(g => one(g).catch(e => { out(g + " FAIL " + e.message); return 1; }))).then(l => { out(l.some(Boolean) ? "BAD" : "ALL OK"); document.title = "DONE"; });
+</script>
