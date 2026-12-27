@@ -8101,9 +8101,10 @@ Object.assign(KK, {
     async function late() {                              // the 15 seconds are over: ask the server to pass the turn
       const n = net; if (!n || n.sending || Date.now() - (n.lateAt || 0) < 2500) return; n.lateAt = Date.now(); if (n.watch) return ask(); const r = await call("late", { code: n.code, round: n.round, n: n.done }); if (net === n && r.ok) sync(r.view);
     }
+    const flat = x => JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => a[0] < b[0] ? -1 : 1)) : v);      // the database keeps the parts of an object in an order of its own
     function next() {
       const v = net.view; if (net.sending) { state = "hold"; return; }
-      if (v.round === net.round && v.shots.length === net.done) { const a = M.dump(), b = v.m; if (v.game ? JSON.stringify(a) !== JSON.stringify(b) : a.alive.join() !== b.alive.join() || a.score.join() !== b.score.join() || a.turn !== b.turn || a.near !== b.near || a.over !== b.over) { if (!v.hard) console.warn("asyk: match reloaded from the server"); M = new Match(rules(v)); M.log = []; M.turn = v.first; M.load(b); M.mine = v.shots.some(s => s.w === net.me && !s.late); dress(); const z = v.shots[v.shots.length - 1]; if (z && z.late && z.w === net.me) { turn(); say(tr("Время вышло, бросок не засчитан")); return; } } }
+      if (v.round === net.round && v.shots.length === net.done) { const a = M.dump(), b = v.m; if (v.game ? flat(a) !== flat(b) : a.alive.join() !== b.alive.join() || a.score.join() !== b.score.join() || a.turn !== b.turn || a.near !== b.near || a.over !== b.over) { if (!v.hard) console.warn("asyk: match reloaded from the server"); M = new Match(rules(v)); M.log = []; M.turn = v.first; M.load(b); M.mine = v.shots.some(s => s.w === net.me && !s.late); dress(); const z = v.shots[v.shots.length - 1]; if (z && z.late && z.w === net.me) { turn(); say(tr("Время вышло, бросок не засчитан")); return; } } }
       if (M.over) { state = "wait"; t0 = clock; return; } if (v.round !== net.round) return deal(v); turn(); pump();
     }
     function pot(win, n) {                               // whose bag is fuller now; the exact number comes from the server
