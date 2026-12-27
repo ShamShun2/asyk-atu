@@ -7,7 +7,7 @@ let h = 11; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647, S1 = 
 (async () => {
   const store = (mem.make || mem.store || mem)(), key = c => c.repeat(24), ask = b => S.handle(b, store, Date.UTC(2026, 11, 27, 10)); ok("seven of them", A.GEMS.length === 7 && new Set(A.GEMS.map(g => g[1])).size === 7);
   for (const [id, i, x, y] of A.GEMS) {
-    const L = A.LEVELS[i]; ok(`${i + 1} ${L.name}`, L.gem[2] === id && !L.duel && !L.game && !L.boss && L.throws > 4); ok("  beside the circle", Math.hypot(x, y) > L.R + 7 && Math.abs(x) < 50);
+    const L = A.LEVELS[i]; ok(`${i + 1} ${L.name}`, L.gem[2] === id && !L.duel && !L.game && !L.boss && L.throws > 4); ok("  beside the circle", Math.hypot(x, y) > L.R + 7 && Math.abs(x) < 32);
     let first = null, near = null, n = 0; const wind = clk => { const M = new A.Match(i); M.T.clk = clk; return M; };
     for (const X of S1) for (let a = -60; a <= 60; a++) for (const pow of [.6, .8, 1]) { const M = wind(3), s = { x: X, ang: a * .02, pow, clk: 3, cur: 0, lob: 0 }; M.play(s); if (M.T.gem) { n++; first = first || s; } }
     ok("  a throw from the line gets there", n > 25, `${(n / (7 * 121 * 3) * 100).toFixed(1)}% of a wide fan`);

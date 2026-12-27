@@ -1061,7 +1061,7 @@
   /* One table: the standing asyks, the rocks and the сақа. */
   /* Жеті қазына: seven treasures of the steppe lie beside the circle on seven levels. [name, level, x, y]: where a сақа on the ground touches one, it is found.
      They change nothing in how anything rolls and nothing in the result */
-  const GEMS = [["qyran", 40, 44, -16], ["suluaiel", 60, -44, -8], ["tazy", 133, 42, -22], ["juirik", 162, -46, 4], ["aqyl", 200, 47, -14], ["beren", 237, -45, 16], ["erjigit", 272, 45, 14]], GRAB = 7;
+  const GEMS = [["qyran", 40, 31, 32], ["suluaiel", 60, -31, 33], ["tazy", 133, -31, -29], ["juirik", 162, 30, 37], ["aqyl", 200, -31, 34], ["beren", 237, 31, 33], ["erjigit", 272, -30, -30]], GRAB = 7;
   for (const [id, i, x, y] of GEMS) LEVELS[i].gem = [x, y, id];
   class Table {
     constructor(L) {
