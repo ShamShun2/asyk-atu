@@ -35,7 +35,7 @@ let h = 11; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647, S1 = 
       if (k === 4) { ok("waits for the network", net().filter(g => g.gem).length === 2 && disk().gems.length === 4 && ui("Gem.count()") === 4); down = false; await ui("Online.fresh()"); await p.until(() => ui("save.purse.owned.filter(o=>o.startsWith('gem-')).length") === 4 && !net().some(g => g.gem), "later"); }
     }
     ui("M.over='win';end()"); ok("the prize on the card", !p.$("ostar").hidden && p.$("ostar").textContent.includes(T("Қазына"))); p.$("ostar").querySelector("button").click(); ok("worn", ui("save.dye") === "qazyna");
-    await p.until(() => ui("save.purse.owned.filter(o=>o.startsWith('gem-')).length") === 7, "all on the server"); const z = shelf(); ok("shelf is full", !z.querySelector(".no") && z.textContent.includes(T("Все семь сокровищ степи дома"))); p.$("cshop").click(); ok("in the shop too", p.$("dyes").textContent.includes("Жеті қазына"));
+    await p.until(() => ui("save.purse.owned.filter(o=>o.startsWith('gem-')).length") === 7, "all on the server"); const z = shelf(); ok("shelf is full", !z.querySelector(".no") && z.textContent.includes(T("Все семь сокровищ степи дома"))); p.$("cshop").click(); ok("in the shop too", p.$("dyes").textContent.includes(T("Жеті қазына")));
     ui("start(41)"); ui("M.over='win';end()"); ok("a level without one says nothing", p.$("ogem").hidden); ui("save.purse.owned=[];save.gems=[];start(60)"); ui("M.over='win';end()"); ok("a hint after a win", p.$("ogem").textContent === T("Здесь спрятано сокровище. Ищите блеск сбоку от круга"), p.$("ogem").textContent); ok("no errors", !p.errs.length, String(p.errs.slice(0, 2))); p.win.close();
   }
   console.log(bad ? bad + " BAD" : "ALL OK"); process.exit(bad ? 1 : 0);
