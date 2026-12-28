@@ -4,8 +4,11 @@
    launch, step(T, dt), tap(T, k) for a finger while it is on its way, finish(M, T) for the score, value(t, T) and idea(T, rnd) for the opponent and the hints */
 (function (root) {
   "use strict";
-  const A = typeof module !== "undefined" ? require("./engine.js").Asyk : root.Asyk, { Table, Match, LEVELS, SURF, sin, cos, len, gauss } = A, PI = 3.141592653589793, DT = 1 / 240, TAPS = 90;
+  const A = typeof module !== "undefined" ? require("./engine.js").Asyk : root.Asyk, { Table, Match, LEVELS, SURF, sin, cos, len, gauss } = A, PI = 3.141592653589793, DT = 1 / 240, TAPS = 90, SLOT = 6;
   const fix = (v, k = 1000) => Math.round(v * k) / k, deep = o => JSON.parse(JSON.stringify(o)), GAMES = {}, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+  /* a place from -22.5 to 22.5 by halves as one letter from # to ~, without the backslash */
+  const letter = x => { if (x === null) return "!"; const i = 35 + Math.round((clamp(x, -22.5, 22.5) + 22.5) * 2); return String.fromCharCode(i < 92 ? i : i + 1); }, place = c => { const i = c.charCodeAt(0); return (i > 92 ? i - 36 : i - 35) / 2 - 22.5; };
 
   /* ---------- what all the games share: round bodies that slide, knock and bounce. q: radius, m: weight ---------- */
   const slow = (b, mu, dt) => { const v = len(b.vx, b.vy), d = mu * dt; if (v <= d) { b.vx = b.vy = 0; return 0; } const f = 1 - d / v; b.vx *= f; b.vy *= f; return v - d; };
@@ -37,12 +40,15 @@
     all() { return this.saka ? [this.saka] : []; }
     lineY() { return this.L.line; }
     launch(x, near, ang, pow, cur) {
-      ang = fix(ang, 1e4); pow = fix(pow); cur = this.L.curl ? fix(cur || 0, 100) : 0; this.clk = fix(this.clk); this.last = { x, ang, pow, clk: this.clk, cur, lob: 0, tap: [] }; this.n = 0; this.t = 0; this.qi = 0; this.queue = []; this.done = false; this.hold = 0; this.events.length = 0; this.met = false;
+      ang = fix(ang, 1e4); pow = fix(pow); cur = this.L.curl ? fix(cur || 0, 100) : 0; this.clk = fix(this.clk); this.last = { x, ang, pow, clk: this.clk, cur, lob: 0, tap: [] }; this.n = 0; this.t = 0; this.qi = 0; this.queue = []; this.done = false; this.hold = 0; this.events.length = 0; this.met = false; this.wish = null; this.trail = null;
       const p = this.G.from(this, x); this.saka = { saka: true, id: -1, x: p[0], y: p[1], a: ang * .6 + .5, vx: 0, vy: 0, w: 0, m: 2.3, k: 1.22, q: 5, e: 1, r: 1, rol: 0, c: 0, s: 0, out: false, curl: cur, fly: 0 }; this.G.launch(this, this.saka, ang, pow, cur);
     }
-    press(k) { if (this.moving() && this.G.tap && this.last.tap.length + this.queue.length - this.qi < TAPS) this.queue.push([this.n, k]); }
+    press(k) { if (this.last && this.last.way !== undefined) return; if (this.moving() && this.G.tap && this.last.tap.length + this.queue.length - this.qi < TAPS) this.queue.push([this.n, k]); }
+    /* a finger that is held and led: SLOT steps apart one letter is written down, where the finger wants the thing to be, "!" when it has not come yet. The same letters play the throw again */
+    leads(trail) { this.last.way = ""; this.trail = trail === undefined ? null : trail; if (this.G.led) this.G.led(this); }
     tick() {
-      if (this.done || !this.saka) return false; while (this.qi < this.queue.length && this.queue[this.qi][0] <= this.n) { const k = this.queue[this.qi++][1]; this.last.tap.push([this.n, k]); if (this.G.tap) this.G.tap(this, k); }
+      if (this.done || !this.saka) return false; if (this.last.way !== undefined && this.n % SLOT === 0) { const c = this.trail === null ? letter(this.wish) : this.trail[this.n / SLOT] || "!"; this.last.way += c; if (c !== "!") this.G.lead(this, place(c)); }
+      while (this.qi < this.queue.length && this.queue[this.qi][0] <= this.n) { const k = this.queue[this.qi++][1]; this.last.tap.push([this.n, k]); if (this.G.tap) this.G.tap(this, k); }
       this.n++; this.step(DT); if (this.n >= this.limit) this.done = true; return true;
     }
     moving() { return !!this.saka && !this.done; }
@@ -53,7 +59,7 @@
     fold() {}
     pose() { return 0; }
     /* plays a throw on a copy; auto: somebody taps along, for the opponent, the hints and the tests */
-    simulate(x, near, ang, pow, cur, lob, auto) { const t = this.copy(); t.launch(x, near, ang, pow, cur); if (Array.isArray(auto)) t.queue = auto; for (;;) { if (auto && !Array.isArray(auto) && t.G.auto) { const k = t.G.auto(t, auto); if (k) t.press(k); } if (!t.tick()) break; } return t; }
+    simulate(x, near, ang, pow, cur, lob, auto) { const t = this.copy(); t.launch(x, near, ang, pow, cur); if (auto && auto.led) t.leads(); if (Array.isArray(auto)) t.queue = auto; for (;;) { if (auto && !Array.isArray(auto) && t.G.auto) { const k = t.G.auto(t, auto); if (k && auto.led) t.wish = t.g.to + k * t.G.pace; else if (k) t.press(k); } if (!t.tick()) break; } return t; }
     speed(pow) { return this.G.speed ? this.G.speed(this, pow) : 60 + 140 * pow; }
     stops(near, pow) { return this.G.stops ? this.G.stops(this, pow) : 0; }
     reach(near, pow) { return this.G.reach ? this.G.reach(this, pow) : 0; }
@@ -72,7 +78,7 @@
       const T = this.T, who = this.turn, r = Object.assign({ game: 1, n: 0, got: [], who, style: "", alarm: false, bonus: false, prey: false, taken: null, set: false, gone: [], wrong: 0, spoilt: false, steal: 0, again: false }, T.G.finish(this, T, T.saka) || {});
       T.saka = null; T.done = true; for (const b of T.b) { b.x = fix(b.x); b.y = fix(b.y); b.vx = b.vy = 0; } this.count++; this.shots++; if (!who) this.best = Math.max(this.best, r.n); if (this.over === "win" && !this.L.duel) this.points += this.throws * 150; this.air(); return r;
     }
-    play(s) { this.T.clk = s.clk; this.T.launch(s.x, false, s.ang, s.pow, s.cur, 0); this.T.queue = (s.tap || []).map(q => q.slice()); while (this.T.tick()); return this.finish(); }
+    play(s) { this.T.clk = s.clk; this.T.launch(s.x, false, s.ang, s.pow, s.cur, 0); this.T.queue = (s.tap || []).map(q => q.slice()); if (s.way !== undefined && this.T.G.lead) this.T.leads(s.way); while (this.T.tick()); return this.finish(); }
     /* the usual end of a level with a number of throws */
     end(done) { if (done) this.over = "win"; else if (this.throws <= 0) this.over = "lose"; }
     stars() { const L = this.L; if (this.over !== "win") return 0; if (this.T.G.stars) return this.T.G.stars(this); if (L.st) return this.score[0] >= L.st[1] ? 3 : this.score[0] >= L.st[0] ? 2 : 1; if (L.duel) { const d = this.score[0] - this.score[1], q = L.lead || [2, 4]; return d >= q[1] ? 3 : d >= q[0] ? 2 : 1; } return this.throws >= 2 ? 3 : this.throws >= 1 ? 2 : 1; }

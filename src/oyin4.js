@@ -33,27 +33,42 @@
       HOW.nash = [["tap", "Каждый тап пускает искру вверх. Искр на бросок пять", 1], ["back", "Наклон броска задаёт, куда скользит сақа, сила задаёт скорость", 1], ["eye", "Пыль качается. Стреляйте с упреждением"]];
       RES2.nash = () => "Рассеяно {0} из {1}."; LIVE2.nash = () => true;
 
+      /* ---------- a finger that is held and led, in place of taps: the felt goes along with it from wherever it was put down, so the hand never lies on what it steers; the garland turns to where the finger moves ----------
+         Arrows and A, D, W, S do the same. A finger that is lifted leaves everything as it is */
+      const LEAD = 1.25; let grip = null; const kept9 = {}, ways = () => M.T.G.lead ? 1 : M.T.G.side ? 2 : 0;
+      const wish9 = x => { const T = M.T, e = P.WALL.x - P.WALL.w; T.wish = Math.max(-e, Math.min(e, x)); }, turn9 = d => { const T = M.T; if (T.saka.turn && T.saka.next || T.queue.length > T.qi) return false; if (T.G.side(T, d)) T.press(11 + d); return true; };
+      function grab(e) { if (!ways()) return false; grip = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (ways() === 1) wish9(M.T.wish === null ? M.T.g.px : M.T.wish); return true; }
+      function drawn(e) {
+        if (!grip || e.pointerId !== grip.id) return; if (state !== "fly" || M.turn !== me() || !ways()) { grip = null; return; } const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
+        if (ways() === 1) { wish9(M.T.wish + dx * D / V.s * LEAD); grip.x = e.clientX; return; }
+        const a = Math.abs(dx), b = Math.abs(dy), far = Math.max(16, Math.min(24, W * .055)); if (Math.max(a, b) < far) return; if (turn9(a > b ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0)) { grip.x = e.clientX; grip.y = e.clientY; }
+      }
+      const KEY9 = { arrowup: 0, w: 0, "ц": 0, arrowright: 1, d: 1, "в": 1, arrowdown: 2, s: 2, "\u044b": 2, arrowleft: 3, a: 3, "ф": 3 };
+      function key9(k, down) { const d = KEY9[k]; if (d === undefined) return down && k === " " && !!ways(); if (!down) { delete kept9[d]; return false; } if (!ways()) return false; if (ways() === 2) turn9(d); else kept9[d] = 1; return true; }
+      function lead9(dt) { if (!M.T.G.lead || M.turn !== me() || !(kept9[1] || kept9[3])) return; const T = M.T; wish9((T.wish === null ? T.g.px : T.wish) + ((kept9[1] || 0) - (kept9[3] || 0)) * 95 * dt); }
+
       /* bricks */
-      UNDER.kirp = (g, T) => { const s = saka, px = state === "fly" ? T.g.px : s ? s.x : 0; for (const b of T.b) if (!b.off) shade(g, b.x + 1, b.y + 2.4, 11, 6); shade(g, px + 1, P.WALL.y + 1.6, 18, 5); if (s && !s.sunk) shade(g, s.x + 1, s.y + 2, 7, 4.4); };
-      PROPS.kirp = (o, T) => { const s = saka, px = state === "fly" ? T.g.px : s ? s.x : 0, hot = T.L.gold; for (const b of T.b) if (!b.off) o.push(thing(b.x, b.y, 0, g => { if (b.gold) glow(g, b.x, b.y, 10, "255,200,90", .45 + .15 * sway(3, b.id)); sprite(g, "brk" + (b.gold ? 3 : b.hp > 8 ? 4 : b.hp > 1 ? 1 : dust4[b.id] ? 2 : 0), b.x, b.y + 1.4, .98); })); o.push(thing(px, P.WALL.y + 3, 0, g => sprite(g, "roll", px, P.WALL.y + 2.6, 1))); };
-      OVER.kirp = (g, T) => { if (state === "fly" && M.turn === me() && T.last.tap.length < 2) { const [x, y] = at(-22, 90), [q] = at(22, 90); tapHint(g, "◀ " + tr("тап"), x, y, 0); tapHint(g, tr("тап") + " ▶", q, y, 3); } };
+      const SLIM = P.WALL.narrow / P.WALL.w, unled = T => state === "fly" && M.turn === me() && !(T.last.way || "").replace(/!/g, "");
+      UNDER.kirp = (g, T) => { const s = saka, px = state === "fly" ? T.g.px : s ? s.x : 0; for (const b of T.b) if (!b.off) shade(g, b.x + 1, b.y + 2.4, 11, 6); shade(g, px + 1, P.WALL.y + 1.6, 18 * SLIM, 5); if (s && !s.sunk) shade(g, s.x + 1, s.y + 2, 7, 4.4); };
+      PROPS.kirp = (o, T) => { const s = saka, px = state === "fly" ? T.g.px : s ? s.x : 0, hot = T.L.gold; for (const b of T.b) if (!b.off) o.push(thing(b.x, b.y, 0, g => { if (b.gold) glow(g, b.x, b.y, 10, "255,200,90", .45 + .15 * sway(3, b.id)); sprite(g, "brk" + (b.gold ? 3 : b.hp > 8 ? 4 : b.hp > 1 ? 1 : dust4[b.id] ? 2 : 0), b.x, b.y + 1.4, .98); })); o.push(thing(px, P.WALL.y + 3, 0, g => sprite(g, "roll", px, P.WALL.y + 2.2, SLIM))); };
+      OVER.kirp = (g, T) => { if (unled(T)) { const [x, y] = at(0, 91); tapHint(g, "◀ " + tr("Зажмите и ведите") + " ▶", x, y, 0, 3.6); } };
       EV2.brick = e => { if (e.off) { Snd.out(outs++); puff(e.x, e.y, 12, 28); if (e.gold) { Snd.bonus(); say1(e.x, e.y - 6, tr("Окно!"), "#ffd76a", 1); flash = .5; } } else { dust4[e.id] = clock; Snd.clack(90); puff(e.x, e.y, 5, 14); } }; EV2.steel = () => Snd.rock(80); EV2.felt = e => { Snd.drum(50); puff(e.x, e.y, 3, 10); }; EV2.lost9 = e => { Snd.rock(60); say1(clampX(e.x), 80, tr("Упала!"), "#ff8a70", 1); };
       LAND2.kirp = (r, who, was, mine) => { if (r.k >= 6) say1(0, 24, tr("Керемет!") + " ×" + r.k, "#ffd76a", 1); if (r.miss && mine) word = tr("Мимо войлока"); else if (r.tired && mine) word = tr("Войлок отбил своё, бросайте снова"); };
       HUD.kirp = L => L.duel ? duo9() : side1(tr(L.gold ? "Окна: {0} из {1}" : "Кирпичи: {0} из {1}", M.score[0], M.need), L.gold ? pips(M.score[0], M.need, "b") : bar(M.score[0] / M.need)) + left1();
       CHIP.kirp = L => tr(L.duel ? "Осталось: {0}" : L.gold ? "Нужны только светлые окна" : "Осталось: {0}", L.duel ? M.T.b.filter(b => b.hp < 9).length : Math.max(0, M.need - M.score[0]));
-      HOW.kirp = [["tap", "Тап слева двигает войлок влево, тап справа вправо", 1], ["star", "Чем ближе к краю войлока попала сақа, тем косее она отскочит"], ["eye", "За один бросок войлок отбивает шесть раз"]];
+      HOW.kirp = [["lead", "Когда сақа полетит, зажмите экран в любом месте и ведите палец вбок. Войлок поедет за ним", 1], ["star", "Чем ближе к краю войлока попала сақа, тем косее она отскочит"], ["eye", "За один бросок войлок отбивает шесть раз"]];
       RES2.kirp = L => L.gold ? "Окон разбито {0} из {1}." : "Разбито {0} из {1}."; LIVE2.kirp = L => !!M.L.gold;
 
       /* the garland */
       const cell9 = q => M.T.G.at(q[0], q[1]); UNDER.jyl = (g, T) => { const s = saka; g.save(); g.globalCompositeOperation = "lighter"; for (const q of T.g.l) { const [x, y] = cell9(q); glow(g, x, y, 12, LAMPS[(q[0] * 3 + q[1]) % 5], .55 + .2 * sway(4, q[0])); } if (state === "fly") T.g.t.forEach((q, i) => { const [x, y] = cell9(q); glow(g, x, y, 8, LAMPS[i % 5], .4); }); g.restore(); for (const q of T.L.stones || []) { const [x, y] = cell9(q); shade(g, x + 1, y + 1, 9, 6); } if (s) shade(g, s.x + .8, s.y + 1, 8, 5);
         if (state === "fly" && s && T.g.t.length) on(g, () => { const l = [[s.x, s.y]].concat(T.g.t.map(cell9)); for (let i = 1; i < l.length; i++) if (Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) < 16) { line(g, [l[i - 1], l[i]], "#0a1a12", 1.6, .7); line(g, [l[i - 1], l[i]], "#ffd98a", .7, .9); } }); if (showing1() && s) on(g, () => { const m = ang < -.5 ? -1 : ang > .5 ? 1 : 0, y = P.COIL.y0 + (P.COIL.ny - 1) * P.COIL.c; if (m) { line(g, [[s.x, 80], [s.x, y], [s.x + m * 10, y]], "#8fe6ff", 1, .9); poly(g, [[s.x + m * 14, y], [s.x + m * 9.6, y - 2.4], [s.x + m * 9.6, y + 2.4]], "#8fe6ff"); } else { line(g, [[s.x, 80], [s.x, y - 6]], "#8fe6ff", 1, .9); poly(g, [[s.x, y - 10], [s.x - 2.4, y - 5.6], [s.x + 2.4, y - 5.6]], "#8fe6ff"); } }); };
       PROPS.jyl = (o, T) => { for (const q of T.L.stones || []) { const [x, y] = cell9(q); o.push(thing(x, y, 0, g => sprite(g, "hold9", x, y + 1, .74))); } for (const q of T.g.l) { const [x, y] = cell9(q); o.push(thing(x, y, 0, g => sprite(g, "bulb" + (q[0] * 3 + q[1]) % 5, x, y + 1.2, 1.05, Math.abs(sway(2.6, q[0] + q[1])) * 1.4))); } if (state === "fly") T.g.t.forEach((q, i) => { const [x, y] = cell9(q); o.push(thing(x, y, 0, g => sprite(g, "bulb" + i % 5, x, y + 1, .8))); }); };
-      OVER.jyl = (g, T) => { if (state === "fly" && M.turn === me() && T.last.tap.length < 2) { const [x, y] = at(-22, 86), [q] = at(22, 86); tapHint(g, "↶ " + tr("тап"), x, y, 0); tapHint(g, tr("тап") + " ↷", q, y, 3); } };
+      OVER.jyl = (g, T) => { if (state === "fly" && M.turn === me() && !T.last.tap.length) { const [x, y] = at(0, 91); tapHint(g, tr("Зажмите и ведите"), x, y, 0, 3.6); } };
       EV2.turn9 = () => Snd.click(false); EV2.lamp9 = e => { Snd.note(1 + (e.n - 1) % 8); puff(e.x, e.y, 6, 18); say1(clampX(e.x), e.y - 6, "" + e.n, "#ffd76a"); }; EV2.crash = e => { Snd.rock(90); puff(e.x, e.y, 16, 32); say1(clampX(e.x), e.y - 8, tr(e.tail ? "Хвост!" : "Стена!"), "#ff8a70", 1); if (!calm) jolt = .7; };
       LAND2.jyl = (r, who, was, mine) => { if (r.n >= 6) say1(0, 24, tr("Керемет!") + " +" + r.n, "#ffd76a", 1); if (r.late) word = tr("Вот это забег! Лампы перегрелись"); };
       HUD.jyl = L => L.duel ? duo9() : side1(tr("Лампы: {0} из {1}", M.score[0], M.need), bar(M.score[0] / M.need)) + side1(tr("Забеги: {0}", M.throws), pips(M.throws, Math.max(L.throws, M.throws)), "foe cnt");
       CHIP.jyl = L => L.duel ? tr("Забег {0} из {1}", Math.floor(M.count / 2) + 1, L.duel) : tr(L.wrap ? "Край выводит на другую сторону" : "Лампы с прошлых забегов остаются ваши");
-      HOW.jyl = [["tap", "Тап слева поворачивает сақа влево от её хода, тап справа вправо", 1], ["star", "Каждая лампа удлиняет хвост. В хвост врезаться нельзя"], ["back", "Потянете слабее, сақа побежит медленнее"]];
+      HOW.jyl = [["lead", "Палец вбок, вверх или вниз, и сақа повернёт туда же. Отрывать его не нужно", 1], ["star", "Каждая лампа удлиняет хвост. В хвост врезаться нельзя"], ["back", "Потянете слабее, сақа побежит медленнее"]];
       RES2.jyl = () => "Собрано ламп {0} из {1}."; LOSE2.jyl = "Забеги кончились"; LIVE2.jyl = () => true;
 
       /* the hook: the сақа rides on it as its weight */

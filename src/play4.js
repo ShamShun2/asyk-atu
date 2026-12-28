@@ -28,21 +28,23 @@
   };
 
   /* ---------- Кирпичи: the сақа flies between the wall of bricks and a rolled-up felt at the bottom. A tap moves the felt to that side. Missed: the throw is over ---------- */
-  const WALL = { x: 31, y0: -42, y: 78, w: 8.4, bw: 5, bh: 2.7, step: 11, pads: 6 };
+  const WALL = { x: 31, y0: -42, y: 78, w: 8.4, bw: 5, bh: 2.7, step: 11, pads: 6, fast: 220, narrow: 7 };
   GAMES.kirp = {
     setup(T, L) { T.g = { px: 0, to: 0 }; T.b = L.wall.map((q, i) => ({ id: i, x: q[0], y: q[1], hp: q[2] === undefined ? 1 : q[2], gold: q[3] || 0 })); },
     from: (T, x) => [x, WALL.y - 5, .8], speed: (T, p) => 88 + 60 * p, stops: () => 60,
     launch(T, s, ang, pow) { const v = this.speed(T, pow); s.v = v; s.vx = sin(ang) * v; s.vy = -cos(ang) * v; s.q = 3.2; s.k = .72; s.w = 6; s.pads = 0; s.br = 0; T.g.px = T.g.to = s.x; },
     tap(T, k) { T.g.to = clamp(T.g.to + k * WALL.step, -WALL.x + WALL.w, WALL.x - WALL.w); },
+    /* led by a finger the felt goes where the finger wants it, evenly from letter to letter and never faster than WALL.fast */
+    pace: WALL.step, led(T) { T.g.led = 1; T.g.mv = 0; T.g.w = WALL.narrow; }, lead(T, x) { const g = T.g; g.to = clamp(x, -WALL.x + WALL.w, WALL.x - WALL.w); g.mv = Math.min(WALL.fast, Math.abs(g.to - g.px) * 40); },
     step(T, dt, s) {
-      const g = T.g, m = 130 * dt; g.px += clamp(g.to - g.px, -m, m); if (s.sunk) return T.rest(true, dt, .25); go(s, dt);
+      const g = T.g, w = g.w || WALL.w, m = (g.led ? g.mv : 130) * dt; g.px += clamp(g.to - g.px, -m, m); if (s.sunk) return T.rest(true, dt, .25); go(s, dt);
       if (s.x > WALL.x - s.q) { s.x = WALL.x - s.q; s.vx = -s.vx; tell(T, "rock", s.x, s.y, 20); } if (s.x < s.q - WALL.x) { s.x = s.q - WALL.x; s.vx = -s.vx; tell(T, "rock", s.x, s.y, 20); } if (s.y < WALL.y0 + s.q) { s.y = WALL.y0 + s.q; s.vy = -s.vy; tell(T, "rock", s.x, s.y, 20); }
       for (const b of T.b) { if (b.off) continue; const dx = s.x - b.x, dy = s.y - b.y, ax = clamp(dx, -WALL.bw, WALL.bw), ay = clamp(dy, -WALL.bh, WALL.bh), ox = dx - ax, oy = dy - ay; if (ox * ox + oy * oy >= s.q * s.q) continue; const px = WALL.bw + s.q - Math.abs(dx), py = WALL.bh + s.q - Math.abs(dy); if (px < py) { s.vx = Math.abs(s.vx) * sign(dx); s.x += px * sign(dx); } else { s.vy = Math.abs(s.vy) * sign(dy); s.y += py * sign(dy); } if (b.hp > 8) { tell(T, "steel", b.x, b.y, 40, { id: b.id }); break; } b.hp--; if (!b.hp) { b.off = 1; s.br++; } tell(T, "brick", b.x, b.y, 40, { id: b.id, off: b.off || 0, gold: b.gold }); break; }
-      if (s.vy > 0 && s.y > WALL.y - s.q - 1 && s.y < WALL.y + 2 && s.x > g.px - WALL.w - 2 && s.x < g.px + WALL.w + 2) { const u = clamp((s.x - g.px) / WALL.w, -1, 1) * .82, h = Math.sqrt(1 - u * u); s.vx = u * s.v; s.vy = -h * s.v; s.y = WALL.y - s.q - 1; s.pads++; tell(T, "felt", s.x, WALL.y, 40, { n: s.pads }); if (s.pads > (T.L.pads || WALL.pads)) { s.sunk = 2; s.vx = s.vy = 0; } }
+      if (s.vy > 0 && s.y > WALL.y - s.q - 1 && s.y < WALL.y + 2 && s.x > g.px - w - 2 && s.x < g.px + w + 2) { const u = clamp((s.x - g.px) / w, -1, 1) * .82, h = Math.sqrt(1 - u * u); s.vx = u * s.v; s.vy = -h * s.v; s.y = WALL.y - s.q - 1; s.pads++; tell(T, "felt", s.x, WALL.y, 40, { n: s.pads }); if (s.pads > (T.L.pads || WALL.pads)) { s.sunk = 2; s.vx = s.vy = 0; } }
       if (s.y > 94) { s.sunk = 1; s.vx = s.vy = 0; tell(T, "lost9", s.x, 90, 60); } if (T.b.every(b => b.off || b.hp > 8) || T.L.gold && T.b.every(b => b.off || !b.gold)) { s.sunk = 3; s.vx = s.vy = 0; } T.rest(false, dt);
     },
     finish(M, T, s) {
-      const L = M.L, w = M.turn, gold = T.b.filter(b => b.off && b.gold).length, r = { n: L.gold ? gold : s.br, k: s.br, miss: s.sunk === 1 ? 1 : 0, tired: s.sunk === 2 ? 1 : 0 }; M.score[w] += r.n; if (!w) M.points += s.br * 25; T.b = T.b.filter(b => !b.off); T.g.px = T.g.to = 0;
+      const L = M.L, w = M.turn, gold = T.b.filter(b => b.off && b.gold).length, r = { n: L.gold ? gold : s.br, k: s.br, miss: s.sunk === 1 ? 1 : 0, tired: s.sunk === 2 ? 1 : 0 }; M.score[w] += r.n; if (!w) M.points += s.br * 25; T.b = T.b.filter(b => !b.off); T.g = { px: 0, to: 0 };
       if (L.duel) { if (!T.b.some(b => b.hp < 9) || M.count >= 13) M.over = M.score[0] > M.score[1] ? "win" : "lose"; else M.turn = 1 - w; } else { M.throws--; M.end(M.score[0] >= M.need); } return r;
     },
     stars: M => M.L.duel ? byLead(M, 4, 10) : byThrows(M),
@@ -61,7 +63,9 @@
     ready(M, T) { const g = T.g; if (g.s !== M.seed) { g.s = M.seed; g.n = 0; g.l = []; } g.t = []; g.p = null; while (g.l.length < (T.L.lamps || 3)) this.lamp(T); },
     from: (T, x) => [Math.round(x / COIL.c) * COIL.c, 84, .72], speed: (T, p) => 26 + 24 * p, stops: () => 20,
     launch(T, s, ang, pow) { const g = T.g; s.v = this.speed(T, pow); s.q = 3; s.k = .72; s.w = 0; s.i = clamp(Math.round((s.x - COIL.x0) / COIL.c), 0, COIL.nx - 1); s.j = COIL.ny; s.d = 0; s.u = 0; s.turn = ang < -.5 ? -1 : ang > .5 ? 1 : 0; s.next = 0; s.ate = 0; g.p = [s.i, s.j]; g.t = []; s.x = COIL.x0 + s.i * COIL.c; s.y = COIL.y0 + s.j * COIL.c; },
-    tap(T, k) { const s = T.saka; if (s.sunk) return; if (!s.turn) s.turn = k; else if (!s.next) s.next = k; tell(T, "turn9", s.x, s.y, 0, { k }); },
+    /* which side to turn to go up, right, down or left (0..3), after the turns already asked for; 0: it goes there anyway, or straight back, or two turns wait */
+    side(T, d) { const s = T.saka, q = (d - s.d - s.turn - s.next + 12) % 4; return s.sunk || s.turn && s.next ? 0 : q === 1 ? 1 : q === 3 ? -1 : 0; },
+    tap(T, k) { const s = T.saka; if (s.sunk) return; if (k > 10) k = this.side(T, k - 11); if (!k) return; if (!s.turn) s.turn = k; else if (!s.next) s.next = k; tell(T, "turn9", s.x, s.y, 0, { k }); },
     step(T, dt, s) {
       const g = T.g; if (s.sunk) return T.rest(true, dt, .45); s.u += s.v * dt / COIL.c;
       if (s.u >= 1) { s.u -= 1; g.t.unshift([s.i, s.j]); const D = DIR[s.d]; s.i += D[0]; s.j += D[1]; if (s.wrap9) { s.i += s.wrap9[0]; s.j += s.wrap9[1]; s.wrap9 = null; } g.p = [s.i, s.j]; const h = g.l.findIndex(q => q[0] === s.i && q[1] === s.j); if (h >= 0) { g.l.splice(h, 1); s.ate++; tell(T, "lamp9", ...this.at(s.i, s.j), 40, { n: s.ate }); this.lamp(T); } g.t.length = Math.min(g.t.length, s.ate + 1); if (s.j < COIL.ny && s.turn) { s.d = (s.d + s.turn + 4) % 4; s.turn = s.next; s.next = 0; } }
@@ -180,13 +184,13 @@
   ]);
   const wall = (l, y0, xs = six) => l.flatMap((q, j) => [...q].map((c, i) => c === "." ? null : [xs[i] * 1.14, y0 + j * 6.4, c === "#" ? 9 : +c === 5 ? 1 : +c, c === "5" ? 1 : 0]).filter(Boolean));
   put("gkirp", "kirp", { wide: 20, step: 4, sharp: .15, limit: 7200 }, [
-    { name: "Стенка", wall: wall(["111111", "111111", ".1111."], -30), need: 16, throws: 5, tip: "Сақа отскакивает от войлока. Тапайте, и войлок сдвинется в ту сторону" },
+    { name: "Стенка", wall: wall(["111111", "111111", ".1111."], -30), need: 16, throws: 5, tip: "Сақа отскакивает от войлока. Зажмите экран и ведите палец, войлок поедет за ним" },
     { name: "Двойной обжиг", wall: wall(["1.22.1", "122221", ".2222.", "1.11.1"], -32), need: 16, throws: 7, tip: "Тёмные кирпичи бьются со второго раза" },
     { name: "Четыре окна", gold: 1, wall: wall(["511115", "1#11#1", "11#1#1".replace("#1#", "1#1"), "5.11.5"], -32), need: 4, throws: 6, tip: "Разбейте четыре светлых окна. Чёрные кирпичи не бьются" },
     { name: "Кірпіш", foe: "Кірпіш", duel: 1, sd: 2, tries: 3, slip: .3, wall: wall(["112211", "121121", "112211", "111111"], -34), tip: "Стена одна на двоих. Кто разобьёт больше" },
   ]);
   put("gjyl", "jyl", { wide: 24, step: 8, sharp: 0, limit: 8900 }, [
-    { name: "Первый хвост", need: 12, throws: 4, tip: "Сақа бежит сама. Тап слева поворачивает влево, тап справа вправо" },
+    { name: "Первый хвост", need: 12, throws: 4, tip: "Сақа бежит сама. Зажмите экран и ведите палец туда, куда ей повернуть" },
     { name: "Камни на пути", need: 14, throws: 4, stones: [[2, 4], [2, 5], [2, 6], [6, 4], [6, 5], [6, 6], [4, 9], [4, 10]], tip: "Камни стоят внутри. Планируйте поворот заранее" },
     { name: "Без стен", wrap: 1, need: 18, throws: 4, stones: [[4, 6], [4, 7], [4, 8]], tip: "Стен нет: ушли за край и вышли с другой стороны" },
     { name: "Гирлянда", foe: "Гирлянда", duel: 3, sd: 1, tries: 1, slip: .8, tip: "По три забега. Кто соберёт больше ламп" },

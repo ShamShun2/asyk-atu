@@ -297,7 +297,7 @@
     if (Online && M.turn === me() && !M.told9 && level >= 0 && !rep && !net && !day && !bot && !trek) { M.told9 = 1; Online.tried(level); }
     if (M.turn === me()) { M.mine = true; if (Online && !rep) Online.mark(day ? "day" : trek ? "trek" : bot ? "bot" : net ? net.view.cup ? "cup" : net.view.team ? "team" : "duel" : "lv"); } goalCard(false); guide = null; if (l && M.turn === me() && !save.tips.lob) { save.tips.lob = 1; keep(); }
     if (locked || teach) $("say").classList.remove("on"); lesson = locked = false; show("left", false); show("right", false); state = "fly"; knob();
-    if (M.tk && M.used[M.turn].length < 2) save.tips.tk = 1; const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; const beat = M.L.beat && !M.near, taps = M.L.game && M.turn !== me() && !net && M.T.G.auto ? M.T.simulate(sx, M.near, a, p, c, l, { sd: .03, miss: M.L.slip || 0, rnd: Math.random }).last.tap : null; M.T.launch(sx, M.near, a, p, c, l); saka = M.T.saka; if (beat) Fx.beat(M.T.pulse > 1, M.turn === me()); saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1; if (M.L.game) { saka.dumb = Oyin.dumb(); Oyin.flown(); if (M.turn !== me() && taps) M.T.queue = taps; else if (M.turn !== me() && ai && ai.a && ai.a.tap) M.T.queue = ai.a.tap.slice(); }
+    if (M.tk && M.used[M.turn].length < 2) save.tips.tk = 1; const roll = saka.roll, dye = saka.dye; pre = M.turn === me() ? { m: M.dump(), r: where() } : null; const beat = M.L.beat && !M.near, taps = M.L.game && M.turn !== me() && !net && M.T.G.auto ? M.T.simulate(sx, M.near, a, p, c, l, { sd: .03, miss: M.L.slip || 0, rnd: Math.random, led: M.T.G.lead ? 1 : 0 }).last : null; M.T.launch(sx, M.near, a, p, c, l); if (M.L.game && M.T.G.lead) M.T.leads(taps ? taps.way : undefined); saka = M.T.saka; if (beat) Fx.beat(M.T.pulse > 1, M.turn === me()); saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1; if (M.L.game) { saka.dumb = Oyin.dumb(); Oyin.flown(); if (M.turn !== me() && taps) M.T.queue = taps.tap; else if (M.turn !== me() && ai && ai.a && ai.a.tap) M.T.queue = ai.a.tap.slice(); }
     t0 = clock; acc = 0; Snd.throw(p); M.log.push(Object.assign(M.T.last, { k: M.kinds[M.turn] }, M.tk ? { tr: M.tk } : {})); if (day) day.shots.push(M.T.last); if (trek) Online.marched(); if (net && M.turn === me() && (!ai || ai.own)) { if (!swept()) Online.sent(M.T.last); else if (!ai) Online.begun(M.T.last); }
     halted = false; if (M.turn === me()) buzz(12);
   }
@@ -363,7 +363,7 @@
   }
   let acc = 0;
   function fly(dt) {
-    acc += dt; const T = M.T;
+    acc += dt; const T = M.T; if (M.L.game) Oyin.lead9(dt);
     while (acc > 1 / 240) {
       acc -= 1 / 240; if (!T.tick()) { acc = 0; break; } if (M.L.game) { for (const e of T.events.splice(0)) Oyin.event(e); continue; }                                     // exactly the same steps as on the server
       for (const e of T.events) {
@@ -482,19 +482,21 @@
     const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy), m = dy >= 0 ? -1 : 1;
     pow = d < 16 ? 0 : Math.min(1, (d - 16) / (full() - 16) * .94 + .06); if (M.L.free) { if (d > 5) ang = Math.atan2(-dx, dy / K || 1e-6); dirty = true; return; } if (d > 5) ang = Math.max(-lim, Math.min(lim, Math.atan2(dx * m * (M.L.mirror && !net ? -1 : 1), -dy * m || 1e-6))); if (pow > .15) warn(); dirty = true;
   }
-  cv.addEventListener("pointerdown", e => { Snd.wake(); if (!$("emos").hidden) return void show("emos", false); if (Fx.staged()) { e.preventDefault(); return void Fx.skip(); } if (state === "fest") return void (t0 = -99); if (state === "fly" && M && M.L.game && M.turn === me()) { const q = cv.getBoundingClientRect(); M.T.press(e.clientX - q.left < q.width / 2 ? -1 : 1); e.preventDefault(); return; } if (state !== "aim" || (e.button || 0) > 0) return; if (M && M.L.pick && M.turn === me()) { const q = cv.getBoundingClientRect(); Oyin.touch(((e.clientX - q.left) * D - V.cx) / V.s, ((e.clientY - q.top) * D - V.cy) / V.s / K); } drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!teach && $("say").classList.contains("ata")) $("say").classList.remove("on"); if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
-  cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); });
-  cv.addEventListener("pointerup", e => { if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); else { const r = cv.getBoundingClientRect(); Fx.tap((e.clientX - r.left) * D, (e.clientY - r.top) * D); } dirty = true; });
-  cv.addEventListener("pointercancel", () => { drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
+  cv.addEventListener("pointerdown", e => { Snd.wake(); if (!$("emos").hidden) return void show("emos", false); if (Fx.staged()) { e.preventDefault(); return void Fx.skip(); } if (state === "fest") return void (t0 = -99); if (state === "fly" && M && M.L.game && M.turn === me()) { e.preventDefault(); if (Oyin.grab(e)) { try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; } const q = cv.getBoundingClientRect(); M.T.press(e.clientX - q.left < q.width / 2 ? -1 : 1); return; } if (state !== "aim" || (e.button || 0) > 0) return; if (M && M.L.pick && M.turn === me()) { const q = cv.getBoundingClientRect(); Oyin.touch(((e.clientX - q.left) * D - V.cx) / V.s, ((e.clientY - q.top) * D - V.cy) / V.s / K); } drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!teach && $("say").classList.contains("ata")) $("say").classList.remove("on"); if (locked) cur = 0; else pow = cur = 0; ctrlKeys = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  cv.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) setAim(e.clientX, e.clientY); else if (M && M.L.game) Oyin.drawn(e); });
+  cv.addEventListener("pointerup", e => { Oyin.drop(e); if (!drag || e.pointerId !== drag.id) return; setAim(e.clientX, e.clientY); drag = null; if (state === "aim" && pow > 0) { if (locked) { if (Math.abs(cur) > .12) fire(); else cur = 0; } else if (twist) lock(true); else fire(); } else if (teach && state === "aim") teacher(); else { const r = cv.getBoundingClientRect(); Fx.tap((e.clientX - r.left) * D, (e.clientY - r.top) * D); } dirty = true; });
+  cv.addEventListener("pointercancel", e => { Oyin.drop(e); drag = null; cur = 0; if (!locked) pow = 0; dirty = true; });
   cv.addEventListener("contextmenu", e => e.preventDefault());
   function fire() { shoot(ang + (teach ? 0 : 1) * Asyk.gauss(Math.random) * spread(pow) * .8 * M.sharp * (lob ? 1.5 : 1), pow, cur, lob); }
   $("lob").onclick = () => { Snd.tap(); if (state === "aim" && !locked) setLob(!lob); };
   $("curl").onclick = () => { Snd.tap(); twist = wish2 = !twist; lob = wish3 = false; if (twist) say(tr("Прицельтесь и отпустите, как обычно. Потом закрутите"), 3200); else cur = 0; knob(); dirty = true; };
   $("cgo").onclick = () => { Snd.wake(); if (state === "aim" && locked && pow > 0) fire(); }; $("cno").onclick = () => { Snd.tap(); if (state === "aim") lock(false); };
+  addEventListener("keyup", e => { Oyin.key(e.key.toLowerCase(), false); }); addEventListener("blur", () => ["a", "d"].forEach(k => Oyin.key(k, false)));
   addEventListener("keydown", e => {
     if (!$("tale").hidden || !$("scene").hidden || !$("net").hidden || rep || mode !== "game" || !$("sheet").hidden || !$("over").hidden) { if (e.key === "Escape") rise(); return; }
     const k = e.key.toLowerCase(), big = e.shiftKey ? 3 : 1; Snd.wake();
     if (k === "escape") return rise(); if ((k === "r" || k === "к") && level >= 0) return start(level);
+    if (state === "fly" && M.L.game && M.turn === me() && Oyin.key(k, true)) return void e.preventDefault();
     if (state === "fly" && M.L.game && M.turn === me() && !e.repeat && ["arrowleft", "arrowright", "a", "d", "ф", "в", " "].includes(k)) { e.preventDefault(); return M.T.press(["arrowleft", "a", "ф"].includes(k) ? -1 : 1); } if (state !== "aim" || !$("how").hidden) return;
     if (canLob() && !locked && (k === "w" || k === "ц")) return setLob(!lob);
     if (canTwist() && !lob && (k === "q" || k === "й" || k === "e" || k === "у")) return turnBy(k === "q" || k === "й" ? -.25 : .25);
