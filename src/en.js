@@ -1190,7 +1190,7 @@ const EN = Object.assign(Object.create(null), {
   "Забейте три мяча. Мяч должен вылететь между штангами на дальней стороне круга": "Score three balls. A ball has to fly out between the posts on the far side of the circle",
   "Вратарь": "The goalkeeper",
   "Вратарь бегает от штанги к штанге. Бейте в пустой угол": "The goalkeeper runs from post to post. Strike at the empty corner",
-  "Стенка": "The free-kick wall",
+  "Стенка": "The wall",
   "Перед мячами стоят каменные защитники. Обведите их закруткой": "Stone defenders stand in front of the balls. Curve around them",
   "Форвард": "The striker",
   "Дуэль до 7. Среди асыков лежат мячи, они катятся дальше всех": "A duel to 7. There are balls among the asyks, and they roll the farthest",
