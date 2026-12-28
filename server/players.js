@@ -26,7 +26,7 @@
     return { day: today, span, days: Object.values(days).filter(q => q.d >= from).sort((x, y) => x.d < y.d ? 1 : -1), all: seen.length, stay: cnt("stay"), gone: cnt("gone"), early: cnt("early"), kinds: many(seen, (v, q) => v.l.some(r => r.d >= week && r.k.includes(q))),
       back: { next: again(1, 1), week: again(1, 7), later: again(8, 30) }, time: { since, n: S.length, mid: S.length ? S[S.length >> 1] : 0, avg: S.length ? Math.round(sum(T) / S.length) : 0, now: sum(now1), who: now1.length },
       src: Object.entries(src).filter(q => q[0]).sort((a, b) => b[1][0] - a[1][0]).slice(0, 20).map(([k, v]) => [k, ...v]), old: (src[""] || [0])[0],
-      lv: { n: tries.length, list: tries.slice().sort((a, b) => b.s - a.s || b.no - a.no || b.q - a.q || b.t - a.t).filter(q => q.no || q.q || q.t > q.w).slice(0, 12) },
+      lv: { n: tries.length, list: tries.slice().sort((a, b) => b.no - a.no || b.s - a.s || b.q - a.q || b.t - a.t).filter(q => q.no || q.q || q.t > q.w).slice(0, 12) },
       list: seen.sort((x, y) => x.at < y.at ? 1 : -1).slice(0, 60).map(v => ({ n: v.n, s: v.s, first: v.first, last: v.last, days: v.days, k: v.k })) };
   };
   if (typeof module !== "undefined") module.exports = P;
