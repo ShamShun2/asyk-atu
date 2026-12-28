@@ -1,9 +1,9 @@
 // every screen and state of the game in a real browser with real layout: what lies on what, what is cut, what is too small for a finger. The server runs inside the page, in memory, so nothing goes to the real one.
-// tools/audit.html?run             measure all states at all sizes, both languages (&w=360&h=640 one size, &l=kk one language, &s=duel,cup only states whose name begins so)
+// tools/audit.html?run             measure all states at all sizes, three languages (&w=360&h=640 one size, &l=kk one language, &s=duel,cup only states whose name begins so)
 // &bar=48                         an Android phone whose buttons lie over the page and which reports no safe area: nothing may stand under them
 // tools/audit.html?see=a,b&w=360&h=640&l=ru    the same states standing side by side, to be looked at (&list shows the names)
 const Q = new URLSearchParams(location.search), out = t => { document.getElementById("o").textContent += t + "\n"; }, rest = ms => new Promise(r => setTimeout(r, ms));
-const SIZES = Q.get("w") ? [[+Q.get("w"), +Q.get("h")]] : [[320, 568], [360, 640], [360, 780], [412, 915]], LANGS = Q.get("l") ? [Q.get("l")] : ["ru", "kk"], ONLY = (Q.get("s") || "").split(",").filter(Boolean), PAGE = Q.get("p") || "index.html", BAR = +Q.get("bar") || 0;
+const SIZES = Q.get("w") ? [[+Q.get("w"), +Q.get("h")]] : [[320, 568], [360, 640], [360, 780], [412, 915]], LANGS = Q.get("l") ? [Q.get("l")] : ["ru", "kk", "en"], ONLY = (Q.get("s") || "").split(",").filter(Boolean), PAGE = Q.get("p") || "index.html", BAR = +Q.get("bar") || 0;
 const LONG = ["Нұрмұхаммедұлы", "Абдрахмановшщи", "Жұмабекқызыымм", "Шшшшшшшшшшшшш", "Мырзағалиевааа", "Қошқарбайұлыы"];
 
 /* ----- the server in memory ----- */
@@ -59,7 +59,7 @@ const RICH = { stars: Array(112).fill(2), best: Array(112).fill(3), tales: Array
 /* ----- all the states: name: [player, save, id, steps] ----- */
 const rich = f => [1, RICH, {}, f], lvl = (n, f) => rich(async F => { for (let i = 0; i < 60 && !F.ui("Art.has('kese0')"); i++) await rest(100); F.ui(`start(${n})`); for (let i = 0; i < 99 && F.ui("!M"); i++) await rest(60); F.step(4); await rest(60); if (f) await f(F); }), net0 = f => rich(f), bot = (hard, f) => rich(async F => { F.on(`id.hard = ${hard}; keepId(); arena = "live"; fight("mergen")`); F.step(6); await rest(40); for (let i = 0; i < 40 && F.ui("state") !== "aim"; i++) { F.step(30); await rest(1); } if (f) await f(F); });
 const inRoom = (n, make, f, ready) => [n, RICH, {}, async F => { const code = await make(); F.on(`id.key = "${keyOf(n)}"; id.room = "${code}"; keepId(); back()`); await F.wait(ready ? () => ready(F) : (() => F.$("net").hidden && F.ui("state") !== "idle" && F.ui("mode") !== "menu"), "room"); F.step(10); await rest(120); if (f) await f(F, code); }];
-const card = F => F.$("nb").children.length > 1 && !/Загружаю|Ищу|Жүктеп|Іздеп/.test(F.$("nb").textContent), netTap = (...l) => rich(async F => { for (const x of l) { await F.tap(x); await F.wait(() => F.$("net").hidden || card(F), "card " + x); await rest(60); } });
+const card = F => F.$("nb").children.length > 1 && !/Загружаю|Ищу|Жүктеп|Іздеп|Loading|Looking/.test(F.$("nb").textContent), netTap = (...l) => rich(async F => { for (const x of l) { await F.tap(x); await F.wait(() => F.$("net").hidden || card(F), "card " + x); await rest(60); } });
 const mood = async (F, k) => { F.ui(`M.L = Object.assign({}, M.L, { wind: M.L.wind || 0 }); M.ev = "${k}"; M.breeze = 3; air(); chip(); kindBtn()`); F.step(3); };
 let uid = 20; const three = () => [++uid, ++uid, ++uid, ++uid];
 const STATES = {
@@ -121,6 +121,7 @@ function measure(F, name) {
     if (press && !e.closest("#tabs") && (full.height < 40 || full.width < 40)) bad(label(e), `small ${Math.round(full.width)}x${Math.round(full.height)}`);
     if (text) { const s = parseFloat(cs(e).fontSize); if (s < 12) bad(`text «${text.slice(0, 30)}»`, `font ${s}`); }
   }
+  if (F.lang === "en") for (const root of new Set(roots)) { const w = F.doc.createTreeWalker(root, 4); let n; while (n = w.nextNode()) { const t = n.data.trim(), p = n.parentElement; if (/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/.test(t) && p.offsetParent && solid(p) && !p.closest("[lang=kk],[lang=ru]") && !LONG.some(x => t.includes(x)) && t !== "Тіл, язык, language") bad(t.slice(0, 40), "not English"); } }
   for (const root of new Set(roots)) for (const e of root.querySelectorAll("*")) { if (/^(svg|path|circle|canvas|input|select)$/i.test(e.tagName) || !e.clientWidth || !solid(e)) continue; const s = cs(e); if (e.scrollWidth > e.clientWidth + 1 && s.overflowX !== "auto" && s.overflowX !== "scroll" && s.display !== "inline") bad(label(e), `${s.textOverflow === "ellipsis" ? "dots" : s.overflowX === "visible" ? "SPILL" : "CUT"} ${e.scrollWidth - e.clientWidth}`); if (s.overflowY === "hidden" && e.scrollHeight > e.clientHeight + 2 && e.textContent.trim() && !e.closest("#app>canvas") && e.id !== "app") bad(label(e), `CUT down ${e.scrollHeight - e.clientHeight}`); }
   if (!top) for (const e of root0(F)) if (e.scrollHeight > e.clientHeight + 3 && e.textContent.trim()) bad(label(e), `TWO LINES ${e.scrollHeight - e.clientHeight}`);
   for (const { e, press, r } of items) { if (!press || e.disabled) continue; const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; if (x < 0 || y < 0 || x > W || y > H) continue; const z = doc.elementFromPoint(x, y); if (z && z !== e && !e.contains(z) && !z.contains(e) && !e.closest("#tabs")) bad(label(e), "COVERED by " + label(z)); }

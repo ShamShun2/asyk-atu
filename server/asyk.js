@@ -347,7 +347,7 @@
       const slot = await store.mailSlot((await store.hash("mail:" + m)).slice(0, 24), (await store.hash("ip:" + today + ":" + ip)).slice(0, 24), now);
       if (slot === "soon") return err("Письмо уже отправлено. Новое можно попросить через минуту"); if (slot !== "ok") return err("Слишком много писем. Попробуйте позже");
       const c = store.digits(); await store.codeSet(raw, m, await store.hash(`code:${raw}:${m}:${c}`), now + 6e5);
-      if (!await store.send(m, c, b.lang === "kk" ? "kk" : "ru")) return err("Письмо не отправилось. Попробуйте позже"); return ok({ sent: true });
+      if (!await store.send(m, c, ["kk", "en"].includes(b.lang) ? b.lang : "ru")) return err("Письмо не отправилось. Попробуйте позже"); return ok({ sent: true });
     }
     if (a === "code") {
       if (pid !== raw) return ok({ cab: await cabinet(pid) });

@@ -19,7 +19,7 @@
     const roll = saka.roll, dye = saka.dye; M.T.clk = s.clk; M.T.launch(s.x, M.near, s.ang, s.pow, s.cur, s.lob); saka = M.T.saka; saka.way = saka.fly || 0; saka.roll = roll; saka.dye = dye; saka.ph = 0; saka.z = 0; saka.air = 1; state = "fly"; t0 = clock; acc = 0; Snd.throw(s.pow); pow = 0;
   }
   const pace = () => { if (!M.T.saka) return 1; if (M.T.saka.touched && !rep.hot) rep.hot = clock; return !rep.hot ? .55 : clock - rep.hot < .55 ? .2 : .42; };      // slowest right after the hit
-  function shown1() { const n = M.T.bones.filter(b => b.out && !b.white).length; state = "held"; rep.done = true; $("reps").textContent = (rep.friend && rep.b.w ? rep.b.w + ". " : "") + tr("Выбито одним броском: {0}", n); $("ragain").hidden = false; dirty = true; if (n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: (n > 2 ? "Керемет!" : "Жақсы!") + " ×" + n, c: "#ffd76a" }); }
+  function shown1() { const n = M.T.bones.filter(b => b.out && !b.white).length; state = "held"; rep.done = true; $("reps").textContent = (rep.friend && rep.b.w ? rep.b.w + ". " : "") + tr("Выбито одним броском: {0}", n); $("ragain").hidden = false; dirty = true; if (n > 1) floats.push({ x: 0, y: -4, l: 1.25, big: 1, text: tr(n > 2 ? "Керемет!" : "Жақсы!") + " ×" + n, c: "#ffd76a" }); }
   function repStop() { rep = null; show("rep", false); }
   function repClose() {                                  // back to where the button was pressed
     const { from, was, friend, b } = rep; repStop(); Snd.hush(); if (!was.M) { menu(friend ? "solo" : pane); return friend ? b : null; }

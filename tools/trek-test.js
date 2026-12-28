@@ -26,7 +26,7 @@ const playField = (seed, k, n, sd, kind) => { const M = new A.Match(A.trek(seed,
 
   /* ---- the page ---- */
   store = require("../server/memory.js")(); let down = false, sent = 0; const fetch = async (u, o) => { if (down) throw Error("offline"); const r = await S.handle(JSON.parse(o.body), store); sent++; return { status: r.status, json: async () => JSON.parse(JSON.stringify(r.json)) }; }, URL0 = "https://example.test/asyk-atu/";
-  for (const lang of process.argv[3] ? [process.argv[3]] : ["ru", "kk"]) {
+  for (const lang of process.argv[3] ? [process.argv[3]] : ["ru", "kk", "en"]) {
     const LS = {}; const make = url => boot(PAGE, 390, 700, url || URL0, { hook: 1, fetch, setup: w => { w.localStorage.setItem("asyk-atu-1", LS.a || JSON.stringify({ stars: Array(100).fill(2), lang })); w.localStorage.setItem("asyk-net-1", LS.n || JSON.stringify({ key: (lang === "ru" ? "a" : "b").repeat(32), name: "Проба" })); } });
     let p = await make(), ui = p.win.__ui; const T = t => ui(`tr(${JSON.stringify(t)})`), btn = t => [...p.doc.querySelectorAll("#nb button")].find(b => b.textContent === T(t)), press = async t => { const b = btn(t); assert(b, "no button " + t + " in " + p.$("nb").textContent); b.click(); await p.wait(25); p.step(3); };
     const throwIt = sd => { const q = JSON.parse(ui(`JSON.stringify(Asyk.think(M.T,M.near,${sd},Math.random,8))`)); ui(`sx=${q.x};saka.x=sx;shoot(${q.ang},${q.pow},0,${q.lob ? 1 : 0})`); }, field = async sd => { await p.until(() => { if (ui("state") === "aim") throwIt(sd); return ui("state") === "done"; }, "field", 40000); await p.wait(20); p.step(2); };

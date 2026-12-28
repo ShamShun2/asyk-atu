@@ -68,7 +68,7 @@
     const link = (k, c) => location.origin + location.pathname + `?${k}=${c}`;
     function invite(url, text) {
       const say2 = el("p", { cls: "mid", role: "status" }), copy = act(soft("Скопировать ссылку"), async () => { try { await navigator.clipboard.writeText(url); say2.textContent = tr("Ссылка скопирована"); } catch (e) { say2.textContent = url; } });
-      const send = navigator.share ? act(soft("Отправить"), async () => { try { await navigator.share({ title: "Асық ату", text: tr(text), url }); } catch (e) {} }) : null;
+      const send = navigator.share ? act(soft("Отправить"), async () => { try { await navigator.share({ title: tr("Асық ату"), text: tr(text), url }); } catch (e) {} }) : null;
       return [el("div", { cls: "two" }, copy, send), say2];
     }
 
@@ -135,7 +135,7 @@
         list.length ? el("ul", {}, ...list.map((p, i) => el("li", { cls: p.me ? "me" : "" }, el("i", { text: String(1 + list.filter(z => z.points > p.points).length) }), el("span", { text: p.name + (p.me ? ` (${tr("вы")})` : "") }), el("em", { text: RANKS[rank(p.points)][1] }), el("b", { text: String(p.points) })))) : el("p", { cls: "mid gap", text: was ? "В прошлом месяце партий не было." : "Пока никто не сыграл. Станьте первым!" }),
         el("p", { cls: "gap" }), big("Сложная дуэль", () => { Snd.tap(); id.hard = true; keepId(); duel(); deeper(season); }),
         el("p", { cls: "or ask", text: tr("Очки приносит победа над другом в сложной дуэли: чем сильнее соперник, тем больше. За поражение снимается вдвое меньше. С одним и тем же соперником считаются {0} партий в день, партии с ботами не считаются. Первого числа счёт начинается заново.", q.pair) }),
-        el("p", { cls: "ask", text: tr("Звания: {0}.", RANKS.slice(1).map(x => save.lang === "kk" ? `${tr(x[1])} ${x[0]}+` : `${x[1]} (${x[2]}) от ${x[0]}`).join(", ")) })]);
+        el("p", { cls: "ask", text: tr("Звания: {0}.", RANKS.slice(1).map(x => save.lang !== "ru" ? `${tr(x[1])} ${x[0]}+` : `${x[1]} (${x[2]}) от ${x[0]}`).join(", ")) })]);
     }
     function gained(tag) {                               // fills itself when the server has counted the points
       const p = el("p", { cls: "mid", role: "status", text: "Считаю очки сезона…" });

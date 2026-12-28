@@ -112,7 +112,7 @@
       }
       function chip4(e) {
         const L = M.L, set = (k, t) => { e.hidden = false; e.dataset.k = k; e.textContent = t; return true; };
-        if (L.crew) return set("crew", Cast.CAST[MATE[M.tag]].name[kk()] + " " + tr(HELP[M.tag])); if (L.turbo) return set("pipe", tr("Полосы разгоняют")); if (L.dishes) return set("tower", tr("Тарелка шлёт в цель")); if (L.trail) return set("vote", tr("След станет стеной"));
+        if (L.crew) return set("crew", two(Cast.CAST[MATE[M.tag]].name) + " " + tr(HELP[M.tag])); if (L.turbo) return set("pipe", tr("Полосы разгоняют")); if (L.dishes) return set("tower", tr("Тарелка шлёт в цель")); if (L.trail) return set("vote", tr("След станет стеной"));
         return false;
       }
       Object.assign(STONE, {

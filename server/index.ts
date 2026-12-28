@@ -98,12 +98,12 @@ const store = {
   async unlink(raw: string) { must(await db.from("asyk_devices").delete().eq("raw", raw)); },
   async wipe(pid: string) { must(await db.rpc("asyk_wipe", { p: pid })); },
   async send(to: string, code: string, lang: string) {
-    const b = BOX(), kk = lang === "kk";
+    const b = BOX(), pick = (ru: string, kk: string, en: string) => lang === "en" ? en : lang === "kk" ? kk : ru;
     try {
       const { default: mailer } = await import("npm:nodemailer@6.9.16");
       await mailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: b, connectionTimeout: 9000, greetingTimeout: 9000, socketTimeout: 12000 }).sendMail({
-        from: { name: "Асық ату", address: b.user }, to, subject: kk ? `${code}: «Асық ату» ойынына кіру коды` : `${code}: код для входа в «Асық ату»`,
-        text: kk ? `Сіздің кодыңыз: ${code}\n\nОны «Асық ату» ойынына енгізіңіз. Код 10 минут жарамды.\n\nЕгер кодты сұрамаған болсаңыз, бұл хатты өшіріп тастаңыз және сандарды ешкімге айтпаңыз.\n` : `Ваш код: ${code}\n\nВведите его в игре «Асық ату». Код действует 10 минут.\n\nЕсли вы не просили код, просто удалите это письмо и никому не сообщайте цифры.\n` });
+        from: { name: pick("Асық ату", "Асық ату", "Asyk Atu"), address: b.user }, to, subject: pick(`${code}: код для входа в «Асық ату»`, `${code}: «Асық ату» ойынына кіру коды`, `${code} is your Asyk Atu sign-in code`),
+        text: pick(`Ваш код: ${code}\n\nВведите его в игре «Асық ату». Код действует 10 минут.\n\nЕсли вы не просили код, просто удалите это письмо и никому не сообщайте цифры.\n`, `Сіздің кодыңыз: ${code}\n\nОны «Асық ату» ойынына енгізіңіз. Код 10 минут жарамды.\n\nЕгер кодты сұрамаған болсаңыз, бұл хатты өшіріп тастаңыз және сандарды ешкімге айтпаңыз.\n`, `Your code: ${code}\n\nEnter it in the game Asyk Atu. The code works for 10 minutes.\n\nIf you didn't ask for a code, just delete this email and don't share the digits with anyone.\n`) });
       return true;
     } catch (e) { console.error("asyk mail not sent", (e as any)?.code, (e as any)?.responseCode); return false; }     // no address in the log
   },

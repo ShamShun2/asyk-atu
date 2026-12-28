@@ -3,7 +3,7 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), bo
 const open = (d, w = 360, h = 740) => boot(page, w, h, SITE, { hook: 1, tales: 1, fetch: async () => ({ status: 200, json: async () => ({ ok: false, error: "off" }) }), setup: x => x.localStorage.setItem("asyk-atu-1", JSON.stringify(Object.assign({ best: [], quiet: true, stat: { throws: 9 }, tips: { mail: 1 } }, d))) });
 const clean = (s, kk) => { assert(!/undefined|NaN|\{\d\}|null/.test(s), s); if (kk) assert(!/[а-я](ите|ать|ого|ется)\b|ожно|роски|вёзд|Уровн|здесь/i.test(s), s); };
 (async () => {
-  for (const lang of ["ru", "kk"]) {
+  for (const lang of ["ru", "kk", "en"]) {
     const p = await open({ stars: Array(112).fill(2).map((x, i) => i === 40 ? 3 : i === 60 ? 0 : x), skip: [60], lang }), ui = p.win.__ui, L = p.$("levels"), at = i => L.querySelector(`[data-l="${i}"]`);
     p.$("go1").click(); assert.equal(ui("pane"), "solo"); const all = [...L.querySelectorAll("button")]; assert.deepEqual(all.map(b => +b.dataset.l), [...Array(512).keys()], "every level once and in order"); assert.equal(L.querySelectorAll(".bd").length, 128);
     for (const i of [0, 40, 60, 111, 112, 113, 116, 311, 312, 316, 412, 511]) assert.equal(!at(i).disabled, ui(`opened(${i})`), "open " + (i + 1)); assert.equal(at(40).querySelectorAll("path.on").length, 3); assert.equal(at(0).querySelectorAll("path.on").length, 2); assert(at(60).classList.contains("free") && !at(60).querySelector("span"), "passed by: open, no stars"); assert(at(3).classList.contains("duel")); assert(at(113).classList.contains("off") && at(113).querySelector(".lk"));

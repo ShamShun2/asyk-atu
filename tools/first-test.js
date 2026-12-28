@@ -4,7 +4,7 @@ const fetch = async (u, o) => { const b = JSON.parse(o.body); sent.push(b); cons
 const open = (d, net, q = "") => boot(page, 360, 640, SITE + q, { hook: 1, tales: 1, fetch, setup: w => { if (d) w.localStorage.setItem("asyk-atu-1", JSON.stringify(d)); if (net) w.localStorage.setItem("asyk-net-1", JSON.stringify(net)); } });
 const KEY = c => c.repeat(32), btn = (p, t) => { const b = [...p.doc.querySelectorAll("#net button")].filter(b => !b.closest("[hidden]")).find(b => b.textContent.trim().startsWith(t)); assert(b, `no "${t}" in ${p.$("nt").textContent}: ${p.$("nb").textContent}`); return b; };
 (async () => {
-  for (const lang of ["ru", "kk"]) {
+  for (const lang of ["ru", "kk", "en"]) {
     const p = await open({ stars: [], best: [], lang }), ui = p.win.__ui, T = t => ui(`tr(${JSON.stringify(t)})`), clean = s => { assert(!/undefined|NaN|\{\d\}/.test(s), s); if (lang === "kk") assert(!/[а-я](ите|ать|ого|ется)\b|ожно|роски/i.test(s.replace(/Русский/g, "")), s); };
     await p.wait(40); assert(ui("fresh9()") && !p.$("first").hidden && p.$("hm").classList.contains("first")); assert(p.$("fgo").textContent.startsWith(T("Начать"))); clean(p.$("first").textContent);
     p.$("fgo").click(); assert(ui("teach") && ui("level") === 0 && p.$("tale").hidden, "straight into the lesson"); p.$("home").click(); p.$("up").click(); assert(ui("fresh9()"), "looked and left: still one button");
