@@ -15,7 +15,7 @@
     let off = 0, ping = null, synced = 0;                               // how far this phone's clock is from the server's, from the quickest answer
     async function call(a, o) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), t0 = Date.now();
-      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, Q.get("me") ? { t: 1 } : {}, o)), signal: c.signal }); const j = await r.json(); if (j && Array.isArray(j.clock)) { const t1 = Date.now(), [a1, a2] = j.clock, d = t1 - t0 - (a2 - a1); if (ping == null || d < ping + 15 || t1 - synced > 3e5) { ping = d; synced = t1; off = (a1 - t0 + a2 - t1) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
+      try { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: id.key, a }, Q.get("me") ? { t: 1 } : {}, o)), signal: c.signal, keepalive: a === "beat" }); const j = await r.json(); if (j && Array.isArray(j.clock)) { const t1 = Date.now(), [a1, a2] = j.clock, d = t1 - t0 - (a2 - a1); if (ping == null || d < ping + 15 || t1 - synced > 3e5) { ping = d; synced = t1; off = (a1 - t0 + a2 - t1) / 2; } } return typeof j.ok === "boolean" && !(r.status >= 500 || r.status === 409 || r.status === 429) ? j : { ok: false, lost: true, busy: true, error: "Сервер занят. Попробуйте ещё раз через минуту" }; }      // the platform answers in its own words when it is overloaded
       catch (e) { return { ok: false, lost: true, error: "Нет связи. Проверьте интернет и попробуйте ещё раз" }; } finally { clearTimeout(t); }
     }
     const rest = ms => new Promise(r => setTimeout(r, ms));
@@ -23,9 +23,28 @@
     let told9 = 0; const day9 = () => new Date(Date.now() + skew).toISOString().slice(0, 10);
     async function mark(k) {
       if (!id.mk || id.mk[0] !== day9()) { id.mk = [day9()]; told9 = 0; } if (k ? id.mk.includes(k) : Date.now() - told9 < 18e5) return; if (k) { id.mk.push(k); keepId(); } else told9 = Date.now();
-      const r = await call("seen", { k, name: id.name }); if (!r.lost) return; if (k) { id.mk = id.mk.filter(x => x !== k); keepId(); } else told9 = 0;
+      const r = await call("seen", { k, name: id.name, f: FROM9 }); if (!r.lost) return; if (k) { id.mk = id.mk.filter(x => x !== k); keepId(); } else told9 = 0;
     }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) mark(""); });
+    /* where the page was opened from: the tag of the link (?from=tiktok), a friend's invitation, or the app or site it was opened in. One word goes to the server and nothing else about the phone */
+    const APPS9 = { tt: "tiktok", ig: "instagram", insta: "instagram", tg: "telegram", wa: "whatsapp", yt: "youtube", fb: "facebook" }, FROM9 = (() => {
+      const t = (Q.get("from") || Q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 16), u = navigator.userAgent || ""; if (t) return APPS9[t] || t; if (["d", "t", "c", "p"].some(k => Q.get(k)) || /^#[rs]=/.test(location.hash)) return "friend";
+      let h = ""; try { h = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {} if (h === location.hostname) h = "";
+      for (const [k, r] of [["tiktok", /tiktok|musical_ly|bytedance/i], ["instagram", /instagram/i], ["facebook", /facebook|fb\.com|FBAN|FBAV/i], ["telegram", /telegram|(^|\.)t\.me$/i], ["whatsapp", /whatsapp/i], ["youtube", /youtu/i], ["vk", /(^|\.)vk\.(com|ru)$/i], ["google", /(^|\.)google\./i], ["yandex", /(^|\.)(yandex|ya)\./i]]) if (r.test(h) || /tiktok|instagram|facebook|telegram/.test(k) && r.test(u)) return k; return h ? "site" : "none";
+    })();
+    /* how long the game is played and what became of the levels, counted here by the day and sent now and then, and when the page is left. Only seconds with a finger on the game within the last minute count */
+    let hand9 = 0, sending9 = false; const today9 = () => { const l = id.bt = Array.isArray(id.bt) ? id.bt.filter(q => q && q.l && q.d >= new Date(Date.now() + skew - 7 * 864e5).toISOString().slice(0, 10)).slice(-7) : []; let q = l[l.length - 1]; if (!q || q.d !== day9()) l.push(q = { d: day9(), s: 0, l: {} }); return q; };
+    for (const t of ["pointerdown", "pointermove", "keydown"]) addEventListener(t, () => { hand9 = Date.now(); }, { passive: true, capture: true });
+    let count9 = 0; setInterval(() => { if (document.hidden || Q.get("me") || Date.now() - hand9 > 6e4) return; today9().s += 5; if (!(++count9 % 6)) keepId(); if (!(count9 % 60)) beat9(); }, 5000);
+    function tried(i, won) {                             // won: undefined, a game has begun; true or false, how it ended
+      if (Q.get("me")) return; const q = today9(), x = q.l[i] || (q.l[i] = [0, 0, 0]); x[won === undefined ? 0 : won ? 1 : 2]++; keepId();
+    }
+    async function beat9() {
+      if (sending9 || Q.get("me") || !id.bt) return; sending9 = true;
+      try { for (;;) { const at = id.bt.findIndex(q => q.s > 9 || Object.keys(q.l).length); if (at < 0) return; const q = id.bt.splice(at, 1)[0], some = Object.keys(q.l).slice(0, 60); keepId();
+        const r = await call("beat", { d: q.d, s: q.s, l: some.map(i => [+i, ...q.l[i], save.stars[i] > 0 ? 1 : 0]) }); if (!r.lost) { for (const i of some) delete q.l[i]; q.s = 0; if (!Object.keys(q.l).length) continue; }
+        const same = id.bt.find(z => z.d === q.d); if (same) { same.s += q.s; for (const i in q.l) same.l[i] = same.l[i] ? same.l[i].map((v, k) => v + q.l[i][k]) : q.l[i]; } else { id.bt.push(q); id.bt.sort((a, b) => a.d < b.d ? -1 : 1); } keepId(); if (r.lost) return; } } finally { sending9 = false; }
+    }
+    document.addEventListener("visibilitychange", () => { if (document.hidden) beat9(); else mark(""); });
     async function sure(a, o, alive) { for (let i = 0; ; i++) { const r = await call(a, o); if (!r.lost || !alive()) return r; if (mode !== "menu") say(tr(r.busy ? "Сервер занят, пробую ещё раз" : "Нет связи, пробую ещё раз"), 2500); await rest(Math.min(6000, 1200 + i * 800)); } }
 
     /* small helper: elements are built from text, never from markup, because names come from other people */
@@ -251,13 +270,13 @@
 /*pals.js*/
     /* ----- invitations and stars brought from the first page ----- */
     function arrive() {
-      mark("");
+      mark(""); beat9();
       const th = /^#r=([\w-]{40,4000})$/.exec(location.hash), st = /^#s=([0-3]{24,199})([a-z]*)$/.exec(location.hash), pc = Q.get("p"), d = Q.get("d"), t = Q.get("t"), q = Q.get("c"), g = Object.prototype.hasOwnProperty.call(Arc.names, Q.get("g")) ? Arc.names[Q.get("g")] : null; if (st) { load({ stars: [...st[1]].map(Number), dye: st[2], mute: save.mute }); keep(); page = -1; menu(); }
-      if (st || d || t || q || th || pc) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
+      if (st || d || t || q || th || pc || Q.get("from") || Q.get("utm_source")) try { history.replaceState(history.state, "", location.pathname + (Q.get("me") ? "?me=" + Q.get("me") : "")); } catch (e) {}
       if (th) return watchThrow(th[1]); if (pc) return void profile({ who: pc.toUpperCase().slice(0, 6) }); if (d && d.toUpperCase() !== id.room) card(g ? tr("Вас зовут в «{0}»", tr(g[0])) : Q.get("m") === "2" ? "Вас зовут играть двое на двое" : "Вас зовут в дуэль", [...nameBox(), ...(g ? g[2] : Q.get("m") === "2" ? ["Две команды, каждый со своего телефона. Друзья из одной команды бросают по очереди. До 8 асыков на команду."] : ["Бросаете по очереди. До скольких играть и какое правило, скажем перед началом."]).map((x, i) => el("p", { cls: i ? "" : "gap", text: x })), ...(!g && Q.get("m") !== "2" ? [...bring(), el("p", { cls: "gap" })] : []), act(big("Играть"), async () => { if (named()) await join(d); })]);
       else if (d) duel(); else if (q) called(q); else if (t) card("Вас зовут в таблицу", [...nameBox(), el("p", { cls: "gap", text: "Каждый день новый уровень, один на всех. В таблице видно, кто выбил больше." }), act(big("Войти в таблицу"), async () => { if (named()) await intoTable(t); })]);
     }
     for (const [b, f] of [["bfind", () => find("")], ["bduel", duel], ["bteam", team], ["bpals", () => friends()], ["bday", () => daily("solo")], ["btab", () => { when = "today"; daily("pals"); }], ["bbat", () => rival("batyr")], ["bmer", () => rival("mergen")], ["bsea", season], ["bcup", tourney], ["btrek", trekHome]]) $(b).onclick = () => { press1(); f(); };
     $("nx").onclick = () => { Snd.tap(); shut(); }; $("tcoin").hidden = false; $("tcoin").onclick = () => $("bdye").click();
-    return { mailTip, pump, mark, known: () => !!(id.name || id.room || id.cup || id.acc || id.open), settings: setup, arcade, find, seat4, sideNames, pulse: now1 => { if (now1) popped = 0; return pulse4(); }, quitTeam: () => { forget(); leave(); }, festCard, festChip, sync, ask, shot3, sure3, late3, end3: g => duelEnd(g), now: () => Date.now() + off, quick: q => { if (net && net.tell) net.tell(q); }, unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, begun, duo, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, dug, buy, buyFx, today, shut: () => shut() };
+    return { mailTip, pump, mark, tried, beat: beat9, known: () => !!(id.name || id.room || id.cup || id.acc || id.open), settings: setup, arcade, find, seat4, sideNames, pulse: now1 => { if (now1) popped = 0; return pulse4(); }, quitTeam: () => { forget(); leave(); }, festCard, festChip, sync, ask, shot3, sure3, late3, end3: g => duelEnd(g), now: () => Date.now() + off, quick: q => { if (net && net.tell) net.tell(q); }, unlook, openCup, boxRow, boxCard, marched, marchTip, trekEnd, trekChip, sendThrow, tryIt, dyeOf, kinds: () => !!(net && !net.watch && net.view && net.view.kn), sent, begun, duo, next, late, botEnd, duelEnd, dayEnd, close, arrive, saved, pull, chips, fresh, tell, dug, buy, buyFx, today, shut: () => shut() };
   })();

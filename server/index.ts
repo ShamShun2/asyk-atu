@@ -89,7 +89,9 @@ const store = {
   async callDel(dst: string, id: number) { if (Number.isInteger(id)) must(await db.from("asyk_calls").delete().eq("id", id).eq("dst", dst)); },
   async socialWipe(p: string) { must(await db.rpc("asyk_social_wipe", { p })); must(await db.rpc("asyk_rival_wipe", { p })); must(await db.rpc("asyk_paid_wipe", { p })); },
   // who comes (players.sql). The count never stands in the way of the game
-  visit(d: string, p: string, o: number, k: string, n: string) { later((async () => { const r = await db.rpc("asyk_visit", { d, p, o, k, n }); if (r.error) console.error("asyk visit", r.error.code); })()); },
+  visit(d: string, p: string, o: number, k: string, n: string, f: string) { later((async () => { const r = await db.rpc("asyk_come", { d, p, o, k, n, f }); if (r.error) console.error("asyk visit", r.error.code); })()); },
+  beat(d: string, p: string, s: number, l: any[]) { later((async () => { const r = await db.rpc("asyk_beat", { d, p, s, l }); if (r.error) console.error("asyk beat", r.error.code); })()); },
+  async tried(since: string, gone: string) { return must(await db.rpc("asyk_try_sum", { since, gone })); },
   async visits(since: string) { return must(await db.rpc("asyk_visit_list", { since })); },
   async owner(pid: string) { return !!(await db.from("asyk_owner").select("pid").eq("pid", pid).maybeSingle()).data; },
   async unvisit(p: string) { must(await db.rpc("asyk_visit_wipe", { p })); },
@@ -113,6 +115,7 @@ const store = {
     await db.from("asyk_pairs").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_quests").delete().lt("day", new Date(now - 3 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_cups").delete().lt("updated_at", new Date(now - 14 * 864e5).toISOString());
+    await db.from("asyk_tries").delete().lt("at", new Date(now - 180 * 864e5).toISOString());
     await db.from("asyk_visits").delete().lt("day", new Date(now - 180 * 864e5).toISOString().slice(0, 10));
     await db.from("asyk_season").delete().lt("season", new Date(now - 100 * 864e5).toISOString().slice(0, 7));
   })()); },

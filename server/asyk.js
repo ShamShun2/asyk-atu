@@ -60,9 +60,10 @@
     const today = day(now), seat = async () => { const [r, fx] = await Promise.all([store.season(month(today), pid), looks()]); return { pid, name: clean(b.name), pts: r ? r.points : 0, dye: dye(b.dye), fx }; };
 
     /* ---- who comes: a page tells that it was opened (k empty) and what was played first today. Test pages and robots aren't counted ---- */
-    const visit = (k, n) => robot || b.t ? null : store.visit(Players.day(now), pid, k ? 0 : n, k, clean(b.name) === "Игрок" ? "" : clean(b.name));
+    const visit = (k, n) => robot || b.t ? null : store.visit(Players.day(now), pid, k ? 0 : n, k, clean(b.name) === "Игрок" ? "" : clean(b.name), Players.from(b.f));
     if (a === "seen") { const k = b.k || ""; if (k && !Players.KINDS.includes(k)) return err("Неверный запрос", 400); await visit(k, 1); return ok({}); }
-    if (a === "players") return pid !== raw && await store.owner(pid) ? ok({ players: Players.sum(await store.visits(Players.day(now - Players.KEEP * 864e5)), Players.day(now)) }) : err("Этот раздел видит только автор игры");
+    if (a === "beat") { const q = Players.beat(b, Players.day(now), KEYS); if (!q) return err("Неверный запрос", 400); if (!robot && !b.t && (q.s || q.l.length)) store.beat(q.d, pid, q.s, q.l); return ok({}); }      // how long the game was played and what became of the levels; sent now and then and when the page is left
+    if (a === "players") { if (pid === raw || !await store.owner(pid)) return err("Этот раздел видит только автор игры"); const d = Players.day(now), since = Players.day(now - Players.KEEP * 864e5), [l, t] = await Promise.all([store.visits(since), store.tried(since, Players.back(d, 1))]); return ok({ players: Players.sum(l, d, 30, t) }); }
 
     if (Social.ACTS.includes(a)) return await Social.handle({ a, b, store, now, pid, own, ok, err, clean, dye, month: month(today) });
 
