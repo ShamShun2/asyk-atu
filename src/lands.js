@@ -763,6 +763,11 @@
     tjaltar: room("#cf9658", "#a86c3c", "#4a2412", ["#ffe6bc", "#8a4a24"], () => {}),
     ttoqta: room("#5a4660", "#3a2c48", "#140a1c", ["#ffd23f", "#ff8a4a"], () => {}),
     tqait: room("#c48896", "#8a5a84", "#2e1838", ["#ffe0c8", "#c88ad0"], () => {}),
+    tmonshaq: room("#5a2f56", "#3a1f44", "#160a20", ["#ffd98a", "#c89ad0"], () => {}),
+    tqosu: room("#6a4630", "#4a2f22", "#1e100a", ["#9ff0dc", "#e0a860"], () => {}),
+    ttekemet: room("#c8a06a", "#a87a48", "#4a2e18", ["#ffe8bc", "#c23a2c"], () => {}),
+    taina: room("#6a3a34", "#4a2a30", "#160c18", ["#ffd98a", "#ff9a4a"], () => {}),
+    tmuz: room("#a8dcf4", "#5a86b0", "#1c3a60", ["#ffffff", "#bfe8ff"], () => {}),
     gbirge: room("#c99a66", "#a87a4c", "#4a2f18", ["#ffe6c0", "#c09060"], () => {}),
   });
   floors();

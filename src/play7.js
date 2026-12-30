@@ -167,4 +167,5 @@
     { name: "Жаңғырық", foe: "Жаңғырық", duel: 6, sd: 2.6, tries: 3, on: [[-16, -12], [-5, -18], [7, -18], [17, -11], [-20, 0], [20, 1], [-8, -4], [8, -4], [0, 6, 2], [-10, 15, 1], [10, 15, 1]], tip: "До шести. Жаңғырық это эхо, оно повторяет всё, что слышит, но бросает само" },
   ]);
 /*levels end*/
+  if (typeof module !== "undefined") require("./play8.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

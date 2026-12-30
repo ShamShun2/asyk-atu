@@ -76,8 +76,32 @@ def hamr():
     def bump(p): i=pick(fs,p); return np.where(i==0,.22*fbm(p*V(.5,2.6,2.6),4),.08*fbm(p*2.4,3))
     def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(.4,2,2),4); T=[(.58,.34,.17),(.34,.36,.42),(.62,.64,.70),(.40,.42,.48)]; a=np.stack([V(*t) for t in T])[i]; return a*(1+.7*(f-.5))[:,None],np.where(i==0,.16,.7),34,a*.10
     return render(D,mat,190,140,20.,se=.6,off=(0,3.4),bump=bump,relax=.8,**SKY)
+GLASS=[((.86,.10,.12),(1,.42,.30)),((.05,.52,.60),(.35,.95,.95)),((.95,.62,.06),(1,.90,.40)),((.36,.20,.78),(.72,.55,1)),((.10,.55,.22),(.55,.95,.40)),((.42,.42,.46),(.62,.62,.66))]
+def bead(n):
+    """a glass bead with a silver collar; the last one is a stone"""
+    c0,c1=GLASS[n]; ball=lambda p:np.linalg.norm((p-V(0,0,4))*V(1,1,1.03),axis=1)-3.9; col=lambda p:np.minimum(np.maximum(np.abs(np.hypot(p[:,1],p[:,2]-4)-1.2)-.42,np.abs(np.abs(p[:,0])-3.75)-.42),99)
+    rough=n==5
+    def b1(p): d=ball(p); return d+(.55*(vnoise(p*.9+3)-.5)+.25*(vnoise(p*2.2)-.5) if rough else 0)
+    fs=[b1,col] if not rough else [b1]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8
+    def bump(p): i=pick(fs,p); return np.where(i==0,(.22*(fbm(p*1.8,4)-.5) if rough else 0*p[:,0]),.05*fbm(p*3,2))
+    def mat(p,N,ao):
+        i=pick(fs,p); q=p-V(0,0,4)
+        if rough: f=fbm(p*.8+5,4); a=mixc(W(c0)*.8,W(c1),ss(.35,.65,f)); return a*(1+.5*(f-.5))[:,None],.12+0*f,18,0*a
+        sw=.5+.5*np.sin(q[:,0]*1.5+np.arctan2(q[:,1],q[:,2])*2+1.4*fbm(p*.5,3)); band=ss(.80,.94,sw); low=ss(1.5,-3.2,q[:,2]); a=mixc(W(c0)*np.ones((len(p),1),F),W(c1),.55*band+.45*low); a=np.where((i==1)[:,None],W((.78,.80,.86)),a); e=np.where((i==0)[:,None],W(c1)*(.10+.30*low)[:,None],a*.08); return a,np.where(i==0,1.0,.8),np.where(i==0,110,40),e
+    return render(D,mat,96,96,9.6,se=.60,off=(0,3.2),bump=bump,relax=.85,**SKY)
+def mirr(o,cr=0):
+    """a round bronze mirror on a stand, turned one way or the other; cr: a crystal that lets half of the light through"""
+    n=V(.7071,-.7071,0) if o==0 else V(-.7071,-.7071,0); t=V(.7071,.7071,0) if o==0 else V(-.7071,.7071,0)*-1; C=V(0,0,8.2)
+    u=lambda p:(p-C)@t; v=lambda p:p[:,2]-8.2; w=lambda p:(p-C)@n; rr=lambda p:np.hypot(u(p),v(p))
+    glass=lambda p:np.maximum(rr(p)-4.6,np.abs(w(p))-.42) if not cr else np.maximum(np.maximum.reduce([np.abs(u(p)*np.cos(a)+v(p)*np.sin(a))-4.5 for a in np.arange(4)*np.pi/4]),np.abs(w(p))-1.3+.25*rr(p))
+    rim=lambda p:np.hypot(rr(p)-5.0,w(p))-.72; knob=lambda p:np.minimum.reduce([np.linalg.norm(p-(C+t*np.cos(a)*5.7+V(0,0,np.sin(a)*5.7)),axis=1)-.62 for a in np.arange(12)*np.pi/6]); post=lambda p:np.minimum(capsule(p,(0,0,.6),(0,0,2.8),.8,.7),np.maximum(np.hypot(p[:,0],p[:,1])-3.4+.5*p[:,2],np.abs(p[:,2]-.7)-.7))
+    fs=[glass,rim,knob,post]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8
+    def bump(p): i=pick(fs,p); return np.where(i==1,.10*np.sin(np.arctan2(v(p),u(p))*24),np.where(i==3,.12*fbm(p*2,3),0))
+    def mat(p,N,ao):
+        i=pick(fs,p); g=ss(-4.6,4.6,v(p)*.8+u(p)*.6); c=mixc(W((.30,.52,.72))*np.ones((len(p),1),F),W((.96,.98,1)),g) if not cr else mixc(W((.20,.72,.86))*np.ones((len(p),1),F),W((.92,1,1)),g); st=ss(.35,.10,np.abs(u(p)*.7-v(p)*.7+1.2)); c=mixc(c,W((1,1,1)),st*.8); T=[(1,1,1),(.86,.56,.16),(.96,.76,.30),(.40,.24,.14)]; a=np.stack([V(*x) for x in T])[i]; a=np.where((i==0)[:,None],c,a); return a,np.where(i==3,.2,.95),np.where(i==0,90,40),np.where((i==0)[:,None],c*(.32 if not cr else .42),a*.10)
+    return render(D,mat,150,170,15.,se=.56,off=(0,6.4),bump=bump,relax=.8,**SKY)
 FURC={'q':((.44,.45,.50),(.34,.35,.41),(.78,.77,.75)),'v':((.20,.20,.25),(.80,.82,.88),(.52,.53,.60))}
-JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr}
+JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr,**{f"bead{i}":(lambda i=i:bead(i)) for i in range(6)},"mirr0":lambda:mirr(0),"mirr1":lambda:mirr(1),"crys0":lambda:mirr(0,1),"crys1":lambda:mirr(1,1)}
 if __name__=="__main__":
     from PIL import Image
     out=sys.argv[1]
