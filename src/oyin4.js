@@ -35,17 +35,21 @@
 
       /* ---------- a finger that is held and led, in place of taps: the felt goes along with it from wherever it was put down, so the hand never lies on what it steers; the garland turns to where the finger moves ----------
          Arrows and A, D, W, S do the same. A finger that is lifted leaves everything as it is */
-      const LEAD = 1.25; let grip = null; const kept9 = {}, ways = () => M.T.G.lead ? 1 : M.T.G.side ? 2 : 0;
-      const wish9 = x => { const T = M.T, e = P.WALL.x - P.WALL.w; T.wish = Math.max(-e, Math.min(e, x)); }, turn9 = d => { const T = M.T; if (T.saka.turn && T.saka.next || T.queue.length > T.qi) return false; if (T.G.side(T, d)) T.press(11 + d); return true; };
-      function grab(e) { if (M.T.G.snip) { grip = { id: e.pointerId, cut: 1 }; slash(e, 0); return true; } if (!ways()) return false; grip = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (ways() === 1) wish9(M.T.wish === null ? M.T.g.px : M.T.wish); return true; }
+      const LEAD = 1.25; let grip = null; const kept9 = {}, ways = () => M.T.G.lead ? 1 : M.T.G.side ? 2 : M.T.G.two ? 3 : 0;
+      /* two ways at once: the finger leads to all sides */
+      const lead2 = (dx, dy) => { const T = M.T, w = T.wish || [0, 0], R = 19.5; let x = w[0] + dx, y = w[1] + dy; const d = Math.hypot(x, y); if (d > R) { x *= R / d; y *= R / d; } T.wish = [x, y]; };
+      const wish9 = x => { const T = M.T, e = T.G.span ? 22.5 : P.WALL.x - P.WALL.w; T.wish = Math.max(-e, Math.min(e, x)); }, turn9 = d => { const T = M.T; if (T.saka.turn && T.saka.next || T.queue.length > T.qi) return false; if (T.G.side(T, d)) T.press(11 + d); return true; };
+      function grab(e) { if (M.T.G.snip) { grip = { id: e.pointerId, cut: 1 }; slash(e, 0); return true; } if (!ways()) return false; grip = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (ways() === 3 && !M.T.wish) lead2(0, 0); if (ways() === 1) wish9(M.T.wish === null ? from9() : M.T.wish); return true; }
       function drawn(e) {
         if (!grip || e.pointerId !== grip.id) return; if (grip.cut) { if (state === "fly" && M.turn === me() && M.T.G.snip) slash(e, 1); return; } if (state !== "fly" || M.turn !== me() || !ways()) { grip = null; return; } const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
         if (ways() === 1) { wish9(M.T.wish + dx * D / V.s * LEAD); grip.x = e.clientX; return; }
+        if (ways() === 3) { lead2(dx * D / V.s * LEAD / 1.2, dy * D / V.s / K * LEAD / 1.2); grip.x = e.clientX; grip.y = e.clientY; return; }
         const a = Math.abs(dx), b = Math.abs(dy), far = Math.max(16, Math.min(24, W * .055)); if (Math.max(a, b) < far) return; if (turn9(a > b ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0)) { grip.x = e.clientX; grip.y = e.clientY; }
       }
       const KEY9 = { arrowup: 0, w: 0, "ц": 0, arrowright: 1, d: 1, "в": 1, arrowdown: 2, s: 2, "\u044b": 2, arrowleft: 3, a: 3, "ф": 3 };
       function key9(k, down) { const d = KEY9[k]; if (d === undefined) return down && k === " " && !!ways(); if (!down) { delete kept9[d]; return false; } if (!ways()) return false; if (ways() === 2) turn9(d); else kept9[d] = 1; return true; }
-      function lead9(dt) { if (!M.T.G.lead || M.turn !== me() || !(kept9[1] || kept9[3])) return; const T = M.T; wish9((T.wish === null ? T.g.px : T.wish) + ((kept9[1] || 0) - (kept9[3] || 0)) * 95 * dt); }
+      const from9 = () => M.T.G.span ? M.T.g.to / M.T.G.span : M.T.g.px;
+      function lead9(dt) { if (M.T.G.two && M.turn === me()) { const x = (kept9[1] || 0) - (kept9[3] || 0), y = (kept9[2] || 0) - (kept9[0] || 0); if (x || y) lead2(x * 55 * dt, y * 55 * dt); return; } if (!M.T.G.lead || M.turn !== me() || !(kept9[1] || kept9[3])) return; const T = M.T; wish9((T.wish === null ? from9() : T.wish) + ((kept9[1] || 0) - (kept9[3] || 0)) * 95 * dt); }
 
       /* bricks */
       const SLIM = P.WALL.narrow / P.WALL.w, unled = T => state === "fly" && M.turn === me() && !(T.last.way || "").replace(/!/g, "");

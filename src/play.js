@@ -47,7 +47,7 @@
     /* a finger that is held and led: SLOT steps apart one letter is written down, where the finger wants the thing to be, "!" when it has not come yet. The same letters play the throw again */
     leads(trail) { this.last.way = ""; this.trail = trail === undefined ? null : trail; if (this.G.led) this.G.led(this); }
     tick() {
-      if (this.done || !this.saka) return false; if (this.last.way !== undefined && this.n % SLOT === 0) { const c = this.trail === null ? letter(this.wish) : this.trail[this.n / SLOT] || "!"; this.last.way += c; if (c !== "!") this.G.lead(this, place(c)); }
+      if (this.done || !this.saka) return false; if (this.last.way !== undefined && this.n % (this.G.two ? SLOT * 2 : SLOT) === 0) if (this.G.two) { const i = this.n / SLOT, w = this.wish, c = this.trail === null ? w ? letter(w[0]) + letter(w[1]) : "!!" : this.trail.slice(i, i + 2) || "!!"; this.last.way += c; if (c.length === 2 && c[0] !== "!" && c[1] !== "!") this.G.lead2(this, place(c[0]), place(c[1])); } else { const c = this.trail === null ? letter(this.wish) : this.trail[this.n / SLOT] || "!"; this.last.way += c; if (c !== "!") this.G.lead(this, place(c)); }
       while (this.qi < this.queue.length && this.queue[this.qi][0] <= this.n) { const k = this.queue[this.qi++][1]; this.last.tap.push([this.n, k]); if (this.G.tap) this.G.tap(this, k); }
       this.n++; this.step(DT); if (this.n >= this.limit) this.done = true; return true;
     }
@@ -59,7 +59,7 @@
     fold() {}
     pose() { return 0; }
     /* plays a throw on a copy; auto: somebody taps along, for the opponent, the hints and the tests */
-    simulate(x, near, ang, pow, cur, lob, auto, draw) { const t = this.copy(); t.launch(x, near, ang, pow, cur, 0, draw); if (auto && auto.led) t.leads(); if (Array.isArray(auto)) t.queue = auto; for (;;) { if (auto && !Array.isArray(auto) && t.G.auto) { const k = t.G.auto(t, auto); if (k && auto.led) t.wish = t.g.to + k * t.G.pace; else if (k) t.press(k); } if (!t.tick()) break; } return t; }
+    simulate(x, near, ang, pow, cur, lob, auto, draw) { const t = this.copy(); t.launch(x, near, ang, pow, cur, 0, draw); if (auto && auto.led) t.leads(); if (Array.isArray(auto)) t.queue = auto; for (;;) { if (auto && !Array.isArray(auto) && t.G.auto) { const k = t.G.auto(t, auto); if (k && auto.led) t.wish = t.g.to / (t.G.span || 1) + k * t.G.pace; else if (k) t.press(k); } if (!t.tick()) break; } return t; }
     speed(pow) { return this.G.speed ? this.G.speed(this, pow) : 60 + 140 * pow; }
     stops(near, pow) { return this.G.stops ? this.G.stops(this, pow) : 0; }
     reach(near, pow) { return this.G.reach ? this.G.reach(this, pow) : 0; }
@@ -78,7 +78,7 @@
       const T = this.T, who = this.turn, r = Object.assign({ game: 1, n: 0, got: [], who, style: "", alarm: false, bonus: false, prey: false, taken: null, set: false, gone: [], wrong: 0, spoilt: false, steal: 0, again: false }, T.G.finish(this, T, T.saka) || {});
       T.saka = null; T.done = true; for (const b of T.b) { b.x = fix(b.x); b.y = fix(b.y); b.vx = b.vy = 0; } this.count++; this.shots++; if (!who) this.best = Math.max(this.best, r.n); if (this.over === "win" && !this.L.duel) this.points += this.throws * 150; this.air(); return r;
     }
-    play(s) { this.T.clk = s.clk; this.T.launch(s.x, false, s.ang, s.pow, s.cur, 0, s.draw); this.T.queue = (s.tap || []).map(q => q.slice()); if (s.way !== undefined && this.T.G.lead) this.T.leads(s.way); while (this.T.tick()); return this.finish(); }
+    play(s) { this.T.clk = s.clk; this.T.launch(s.x, false, s.ang, s.pow, s.cur, 0, s.draw); this.T.queue = (s.tap || []).map(q => q.slice()); if (s.way !== undefined && (this.T.G.lead || this.T.G.two)) this.T.leads(s.way); while (this.T.tick()); return this.finish(); }
     /* the usual end of a level with a number of throws */
     end(done) { if (done) this.over = "win"; else if (this.throws <= 0) this.over = "lose"; }
     stars() { const L = this.L; if (this.over !== "win") return 0; if (this.T.G.stars) return this.T.G.stars(this); if (L.st) return this.score[0] >= L.st[1] ? 3 : this.score[0] >= L.st[0] ? 2 : 1; if (L.duel) { const d = this.score[0] - this.score[1], q = L.lead || [2, 4]; return d >= q[1] ? 3 : d >= q[0] ? 2 : 1; } return this.throws >= 2 ? 3 : this.throws >= 1 ? 2 : 1; }

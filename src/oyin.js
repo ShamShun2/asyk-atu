@@ -20,7 +20,7 @@
       const thing = (x, y, sh, draw) => ({ n: "feather", x: fl ? -x : x, y: fy(y), u: .01, sh, draw }), sway = (w, p = 0) => calm ? 0 : Math.sin(clock * w + p), hue = who => who === me() ? save.dye : net && !rep ? Online.dyeOf(who) : foeDye();
 
       /* what a game keeps on the page only: the turn of the balls, what has just been touched, how long ago */
-      let G9 = null, spin = {}, hot = {}, fallen = [], last9 = null; const fresh = () => { spin = {}; hot = {}; fallen = []; last9 = null; fresh2(); fresh3(); fresh4(); fresh6(); };
+      let G9 = null, spin = {}, hot = {}, fallen = [], last9 = null; const fresh = () => { spin = {}; hot = {}; fallen = []; last9 = null; fresh2(); fresh3(); fresh4(); fresh6(); fresh7(); };
       const since = k => hot[k] === undefined ? 9 : clock - hot[k];
 
       /* ---------- the boards, painted once ---------- */
@@ -101,14 +101,14 @@
       }
       const showing1 = () => saka && (state === "aim" || state === "foe") && pow > 0;
       function aimLine(g) {
-        if (!showing1()) return; const kind = M.L.game; if (["dart", "mem", "chess", "bestas", "nash", "jyl", "lab", "shan", "arkan", "qos"].includes(kind)) return; const q = trace(), n = q.o.length, foe = M.turn !== me(); on(g, () => { q.o.forEach(([x, y], i) => { if (i < 2) return; const a = ["bil", "flick", "hok"].includes(kind) ? .95 : Math.max(.12, 1 - i / n * .8), r = .95 - Math.min(.45, i * .008); disc(g, x, y, r + .42, "#12080a", a * .5); disc(g, x, y, r, foe ? "#9ff0ea" : "#fff3c8", a); });
+        if (!showing1()) return; const kind = M.L.game; if (["dart", "mem", "chess", "bestas", "nash", "jyl", "lab", "shan", "arkan", "qos", "tusu", "jaltar", "qait"].includes(kind)) return; const q = trace(), n = q.o.length, foe = M.turn !== me(); on(g, () => { q.o.forEach(([x, y], i) => { if (i < 2) return; const a = ["bil", "flick", "hok"].includes(kind) ? .95 : Math.max(.12, 1 - i / n * .8), r = .95 - Math.min(.45, i * .008); disc(g, x, y, r + .42, "#12080a", a * .5); disc(g, x, y, r, foe ? "#9ff0ea" : "#fff3c8", a); });
           if (["bil", "flick", "hok"].includes(kind)) { ring(g, q.x, q.y, kind === "bil" ? 3.4 : 4.1, "#fff3c8", .5, .95); }
           if (q.end && (kind === "kerl" && M.L.ask === "in" || kind === "golf" && !M.L.duel) && kind === "kerl") { ring(g, q.x, q.y, 5.2, "#12080a", 1.6, .4); ring(g, q.x, q.y, 5.2, "#ffd23f", .9); } });
       }
       /* the free games: what hits the сақа stands behind it and is drawn back with the finger, so nobody has to guess which way it goes */
       function stick(g) {
         if (!saka || state !== "aim" && state !== "foe" || !M.L.free || M.L.game === "chess" || M.L.game === "arqan" || M.L.game === "blin" || M.L.game === "qudyq") return; const p = pow, a = p ? ang : 0, [bx, by] = M.T.G.from(M.T, 0), u = Math.sin(a), v = -Math.cos(a), back = 5 + p * 15, foe = M.turn !== me(); if (!p && !drag) { on(g, () => { const t = calm ? .5 : .5 + .5 * Math.sin(clock * 3.4); ring(g, bx, by, 6.4 + t * 1.6, "#fff3c8", .6, .85 - t * .5); for (let i = 0; i < 4; i++) { const b = i * 1.5708 + .785, x = bx + Math.cos(b) * (9 + t), y = by + Math.sin(b) * (9 + t); poly(g, [[x + Math.cos(b) * 1.9, y + Math.sin(b) * 1.9], [x - Math.sin(b) * 1.3, y + Math.cos(b) * 1.3], [x + Math.sin(b) * 1.3, y - Math.cos(b) * 1.3]], "#fff3c8", .8); } }); return; }
-        if (M.L.game === "flick" || M.L.game === "lab") return; const L1 = M.L.game === "bil" ? 58 : 40, P0 = [bx - u * back, by - v * back], P1 = [bx - u * (back + L1), by - v * (back + L1)], [x0, y0] = at(...P0, 1.6), [x1, y1] = at(...P1, 4.5), [q0, r0] = at(...P0), [q1, r1] = at(...P1), s = V.s, d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d; g.save(); g.lineCap = "round"; g.globalAlpha = .4; g.strokeStyle = "#000"; g.lineWidth = 1.9 * s; g.beginPath(); g.moveTo(q0 + s, r0 + s); g.lineTo(q1 + s, r1 + 2 * s); g.stroke(); g.globalAlpha = 1;
+        if (M.L.game === "flick" || M.L.game === "lab" || M.L.game === "bori") return; const L1 = M.L.game === "bil" ? 58 : 40, P0 = [bx - u * back, by - v * back], P1 = [bx - u * (back + L1), by - v * (back + L1)], [x0, y0] = at(...P0, 1.6), [x1, y1] = at(...P1, 4.5), [q0, r0] = at(...P0), [q1, r1] = at(...P1), s = V.s, d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d; g.save(); g.lineCap = "round"; g.globalAlpha = .4; g.strokeStyle = "#000"; g.lineWidth = 1.9 * s; g.beginPath(); g.moveTo(q0 + s, r0 + s); g.lineTo(q1 + s, r1 + 2 * s); g.stroke(); g.globalAlpha = 1;
         const body = (a0, b0, w0, w1, c) => { const X = k => x0 + (x1 - x0) * k, Y = k => y0 + (y1 - y0) * k; g.fillStyle = Array.isArray(c) ? (() => { const l = g.createLinearGradient(x0 - nx * w1, y0 - ny * w1, x0 + nx * w1, y0 + ny * w1); c.forEach((z, i) => l.addColorStop(i / (c.length - 1), z)); return l; })() : c; g.beginPath(); g.moveTo(X(a0) + nx * w0, Y(a0) + ny * w0); g.lineTo(X(b0) + nx * w1, Y(b0) + ny * w1); g.lineTo(X(b0) - nx * w1, Y(b0) - ny * w1); g.lineTo(X(a0) - nx * w0, Y(a0) - ny * w0); g.fill(); };
         if (M.L.game === "bil") { body(0, .02, .62 * s, .64 * s, "#3aa0e8"); body(.02, .06, .64 * s, .68 * s, ["#fff", "#e8e0d0", "#a89a80"]); body(.06, .64, .68 * s, 1.0 * s, ["#ffe0a8", "#e2ac64", "#8a5422"]); body(.64, .97, 1.0 * s, 1.25 * s, foe ? ["#6aa8ff", "#1f5fc4", "#0b2a66"] : ["#d8543f", "#8f1f18", "#3a0a08"]); body(.64, .66, 1.02 * s, 1.04 * s, "#ffd98a"); body(.80, .815, 1.12 * s, 1.14 * s, "#ffd98a"); body(.97, 1, 1.25 * s, 1.2 * s, "#1c120c"); }
         else { const m = (P0[0] + u * 1.2), n = (P0[1] + v * 1.2), [hx, hy] = at(m, n, 1.6); body(.0, 1, .4 * s, .5 * s, ["#ffffff", "#c8ccd8", "#6a7080"]); body(.7, 1, .9 * s, 1.0 * s, ["#d8543f", "#8f1f18", "#3a0a08"]); g.translate(hx, hy); g.transform(-v, u * K, u, v * K, 0, 0); g.fillStyle = "#30343e"; g.beginPath(); g.roundRect(-4.2 * s, -1.3 * s, 8.4 * s, 2.6 * s, .9 * s); g.fill(); g.fillStyle = "#dfe4ee"; g.beginPath(); g.roundRect(-4 * s, -1.2 * s, 8 * s, 1.5 * s, .7 * s); g.fill(); }
@@ -264,7 +264,7 @@
 
       /* ---------- the hint after three lost tries: a throw that works, as a golden line ---------- */
       function lead1() {
-        const T = M.T, g = guide; for (const t = performance.now(); g.n < 70 && performance.now() - t < 6; g.n++) { const a = Asyk.idea(T, Math.random); if (!g.best || a.v > g.best.v) g.best = a; } if (g.n < 70) return; const q = g.best, c = T.copy(); c.launch(q.x, false, q.ang, q.pow, q.cur); if (!T.G.auto) c.queue = (q.tap || []).slice(); g.path = []; if (M.L.game === "bestas") for (let i = 0; i < c.saka.D; i += 3) g.path.push([c.saka.x + c.saka.ux * i, c.saka.y + c.saka.uy * i, 0]); else for (let i = 0; i < 2400 && c.tick() && !c.met; i++) if (i % 10 === 0) g.path.push([c.saka.x, c.saka.y, c.saka.fly > 0 ? 1 : 0]); g.done = true; say(tr("Повторите золотую линию"), 5000); dirty = true;
+        const T = M.T, g = guide; if (T.G.two || T.G.span) { g.done = true; g.path = []; return; } for (const t = performance.now(); g.n < 70 && performance.now() - t < 6; g.n++) { const a = Asyk.idea(T, Math.random); if (!g.best || a.v > g.best.v) g.best = a; } if (g.n < 70) return; const q = g.best, c = T.copy(); c.launch(q.x, false, q.ang, q.pow, q.cur); if (!T.G.auto) c.queue = (q.tap || []).slice(); g.path = []; if (M.L.game === "bestas") for (let i = 0; i < c.saka.D; i += 3) g.path.push([c.saka.x + c.saka.ux * i, c.saka.y + c.saka.uy * i, 0]); else for (let i = 0; i < 2400 && c.tick() && !c.met; i++) if (i % 10 === 0) g.path.push([c.saka.x, c.saka.y, c.saka.fly > 0 ? 1 : 0]); g.done = true; say(tr("Повторите золотую линию"), 5000); dirty = true;
       }
       function golden(g) { if (!guide || !guide.done || state !== "aim") return; on(g, () => { guide.path.forEach(([x, y], i) => { if (i % 2 === 0) disc(g, x, y, .8, "#ffd23f", .9); }); }); }
 
@@ -276,6 +276,7 @@
 /*oyin3.js*/
 /*oyin4.js*/
 /*oyin6.js*/
+/*oyin7.js*/
       /* ---------- where it is joined to the page ---------- */
       const live = () => { const k = M.L.game; return state === "fly" || state === "back" || k === "dart" || k === "pin" || k === "golf" || k === "bil" || fallen.length > 0 || !!LIVE2[k] && LIVE2[k](); };
       return {

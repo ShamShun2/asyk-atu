@@ -46,7 +46,38 @@ def post():
     def bump(p): i=pick(fs,p); return np.where(i<3,.16*fbm(p*V(3,3,.5),4),.14*fbm(p*2,3))
     def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(1.6,1.6,.35),4); T=[(.52,.32,.17),(.60,.38,.20),(.93,.74,.36),(.70,.12,.08),(.46,.40,.33)]; a=np.stack([V(*t) for t in T])[i]; a=np.where(((i==3)&(np.abs(np.sin(np.arctan2(p[:,1],p[:,0])*5))<.4))[:,None],W((.95,.78,.36)),a); return a*(1+.7*(f-.5))[:,None],np.where(i==2,.7,.16),30,0*a
     return render(D,mat,170,300,15.,se=.55,off=(0,8.6),bump=bump,relax=.8,**SKY)
-JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post}
+def wolf(ph,c0,c1,c2):
+    """a wolf on the run: long, low, the tail straight behind"""
+    G=legs(ph,(-5.0,4.8,(0,.12,.5,.62)),1.4,6.6,7.0,.95,.72,.62); hop=abs(np.sin(ph*2*np.pi))*.9; O=V(0,0,hop); G=[(a+O*(a[2]>6.4),b,c,d) for a,b,c,d in G]
+    def body(p): q=p-O; d=smin(ell(q,(-.6,0,8.4),(6.6,2.1,2.2)),ell(q,(4.2,0,8.9),(3.6,2.4,2.9)),1.4); d=smin(d,ell(q,(-5.2,0,8.6),(2.9,2.0,2.4)),1.3); d=smin(d,capsule(q,(5.6,0,9.8),(8.6,0,11.8),2.3,1.7),1.4); d=smin(d,ell(q,(9.6,0,12.0),(2.2,1.75,1.75)),.8); d=smin(d,capsule(q,(10.6,0,11.6),(14.0,0,10.6),1.05,.62),.6); e=np.minimum(capsule(q,(8.8,.95,13.2),(8.3,1.15,15.4),.62,.12),capsule(q,(8.8,-.95,13.2),(8.3,-1.15,15.4),.62,.12)); return smin(d,e,.25)
+    fur=lambda p:np.minimum(ell((p-O-V(5.6,0,10.2)),(0,0,0),(3.1,2.45,2.9))+.5*(vnoise(p*V(1.0,3.2,3.2))-.45),smin(capsule(p-O,(-7.4,0,8.8),(-11.2,0,8.2),.9,1.5),capsule(p-O,(-11.2,0,8.2),(-15.4,0,7.4),1.5,.35),.8)+.55*(vnoise(p*V(1.0,2.6,2.6))-.5))
+    def leg(p):
+        m=np.full(len(p),99.,F)
+        for a,b,r1,r2 in G: m=np.minimum(m,capsule(p,a,b,r1,r2))
+        return m
+    eye=lambda p:np.minimum(np.linalg.norm(p-O-V(10.7,1.1,12.5),axis=1),np.linalg.norm(p-O-V(10.7,-1.1,12.5),axis=1))-.42; nose=lambda p:np.linalg.norm(p-O-V(14.4,0,10.9),axis=1)-.55
+    fs=[body,fur,leg,eye,nose]; D=lambda p:np.minimum.reduce([smin(body(p),leg(p),.6),fur(p),eye(p),nose(p)])*.7
+    def bump(p): i=pick(fs,p); return np.where(i<3,.30*(fbm(p*V(1.2,3.2,3.2),3)-.5),0)
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*V(.8,2,2),4); T=[c0,c1,tuple(x*.85 for x in c0),(1,.78,.16),(.03,.03,.03)]; a=np.stack([V(*t) for t in T])[i]; low=(i<3)*ss(8.2,6.4,p[:,2]-hop); a=mixc(a,W(c2),low*(i==0)*.8); a=mixc(a,W((.06,.05,.06)),(i<2)*ss(10.4,11.6,p[:,2]-hop)*(p[:,0]<6)*.45); e=np.where((i==3)[:,None],W((1,.74,.14))*1.1,a*.10); return a*(1+.6*(f-.5))[:,None],np.where(i==3,.9,.16),24,e
+    return render(D,mat,240,150,34.,se=.5,off=(-.4,7.2),bump=bump,relax=.8,**SKY)
+def mcar():
+    """a cart of the mountain people: boards, iron bands, lumps of ore"""
+    box=lambda p:np.maximum(rbox(p,(0,0,6.6),(8.6+.18*0,4.2,3.2),.4),-rbox(p,(0,0,8.2),(7.7,3.4,3.4),.3)); bands=lambda p:np.minimum.reduce([np.maximum(rbox(p,(x,0,6.6),(.55,4.55,3.5),.15),-rbox(p,(x,0,8.2),(9,3.4,3.6),.1)) for x in (-6.4,0,6.4)]); rim=lambda p:np.maximum(rbox(p,(0,0,9.9),(9.1,4.7,.42),.2),-rbox(p,(0,0,9.9),(7.8,3.5,2),.2))
+    wheels=lambda p:np.minimum.reduce([np.maximum(np.hypot(p[:,0]-x,p[:,2]-1.9)-1.9,np.abs(p[:,1]-y)-.55) for x in (-5.2,5.2) for y in (-3.6,3.6)]); ore=lambda p:np.minimum.reduce([ell(p,c,r)+.9*(vnoise(p*.9+i)-.5) for i,(c,r) in enumerate([((-4.6,0,10.2),(3.0,2.6,2.2)),((0,.3,10.8),(3.2,2.8,2.5)),((4.6,-.2,10.1),(3.0,2.6,2.1))])])
+    fs=[box,bands,rim,wheels,ore]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8
+    def bump(p): i=pick(fs,p); return np.where(i==0,.12*np.abs(np.sin(p[:,2]*2.4))+.1*fbm(p*V(.7,1,5),3),.10*fbm(p*2.2,3))
+    def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(.5,1,2.4)+2,4); T=[(.55,.32,.16),(.30,.32,.38),(.38,.40,.46),(.24,.25,.30),(.36,.34,.42)]; a=np.stack([V(*t) for t in T])[i]; g=(i==4)*ss(.60,.66,fbm(p*1.3+9,4)); a=mixc(a,W((1,.76,.20)),g); return a*(1+.6*(f-.5))[:,None],np.where((i==1)|(i==2)|(i==3),.6,.16)+g*.6,30,a*.12
+    return render(D,mat,230,190,26.,se=.55,off=(0,5.6),bump=bump,relax=.8,**SKY)
+def hamr():
+    """a hammer of the mountain people seen along the way it swings: a log with iron on both ends"""
+    log=lambda p:cy(p[:,(1,2,0)],(0,3.6,0),3.1,6.4) if 0 else np.maximum(np.hypot(p[:,1],p[:,2]-3.6)-3.1,np.abs(p[:,0])-6.2); iron=lambda p:np.maximum(np.hypot(p[:,1],p[:,2]-3.6)-3.55,np.abs(np.abs(p[:,0])-5.6)-1.25)-.12; stud=lambda p:np.minimum(np.linalg.norm((p-V(7.2,0,3.6))*V(1.4,1,1),axis=1),np.linalg.norm((p-V(-7.2,0,3.6))*V(1.4,1,1),axis=1))-1.5; ring_=lambda p:np.maximum(np.abs(np.hypot(p[:,0],p[:,2]-7.4)-1.3)-.42,np.abs(p[:,1])-.5)
+    fs=[log,iron,stud,ring_]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.8
+    def bump(p): i=pick(fs,p); return np.where(i==0,.22*fbm(p*V(.5,2.6,2.6),4),.08*fbm(p*2.4,3))
+    def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(.4,2,2),4); T=[(.58,.34,.17),(.34,.36,.42),(.62,.64,.70),(.40,.42,.48)]; a=np.stack([V(*t) for t in T])[i]; return a*(1+.7*(f-.5))[:,None],np.where(i==0,.16,.7),34,a*.10
+    return render(D,mat,190,140,20.,se=.6,off=(0,3.4),bump=bump,relax=.8,**SKY)
+FURC={'q':((.44,.45,.50),(.34,.35,.41),(.78,.77,.75)),'v':((.20,.20,.25),(.80,.82,.88),(.52,.53,.60))}
+JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr}
 if __name__=="__main__":
     from PIL import Image
     out=sys.argv[1]

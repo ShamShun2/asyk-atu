@@ -180,4 +180,5 @@
     { name: "Жалмауыз", foe: "Жалмауыз", duel: 5, sd: 4, tries: 3, hang: [0, -2], ropes9: [[-16, -44, 46], [16, -44, 46]], ledges: [[-22, -9, 36], [9, 22, 36], [-12, 12, 62]], on: row9(0, -19, -12, 2).concat(row9(1, 12, 19, 2), [[-9, 2], [-3, 2], [3, 2, 1], [9, 2]]), tip: "До пяти. Жалмауыз кемпір режет верёвки чем попало" },
   ]);
 /*levels end*/
+  if (typeof module !== "undefined") require("./play7.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

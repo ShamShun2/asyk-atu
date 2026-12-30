@@ -758,6 +758,11 @@
     tblin: room("#c8a878", "#8f7450", "#3a2c1c", ["#e8fbff", "#8fd0ee"], () => {}),
     tqos: room("#d0a070", "#a87848", "#4a2e18", ["#fff0cc", "#c89a5c"], (g, e, T) => { T.dust(.7, ["#ffe8c0", "#7a4c26"], .1, .3, .35); T.grass(.35, ["#c8b060", "#7a7a30", "#a89a4c"], 1, 2); }),
     tqudyq: room("#4a4048", "#2c2430", "#0e0a14", ["#dcfbff", "#6fc8d8"], () => {}),
+    ttusu: room("#eef6fd", "#b8d6ee", "#5c86b0", ["#ffffff", "#9cc6e6"], () => {}),
+    tbori: room("#2c4640", "#1a2f3a", "#08101e", ["#ffd98a", "#7fb6a0"], () => {}),
+    tjaltar: room("#cf9658", "#a86c3c", "#4a2412", ["#ffe6bc", "#8a4a24"], () => {}),
+    ttoqta: room("#5a4660", "#3a2c48", "#140a1c", ["#ffd23f", "#ff8a4a"], () => {}),
+    tqait: room("#c48896", "#8a5a84", "#2e1838", ["#ffe0c8", "#c88ad0"], () => {}),
     gbirge: room("#c99a66", "#a87a4c", "#4a2f18", ["#ffe6c0", "#c09060"], () => {}),
   });
   floors();
