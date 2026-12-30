@@ -40,7 +40,7 @@
     all() { return this.saka ? [this.saka] : []; }
     lineY() { return this.L.line; }
     launch(x, near, ang, pow, cur, lob, draw) {
-      ang = fix(ang, 1e4); pow = fix(pow); cur = this.L.curl ? fix(cur || 0, 100) : 0; this.clk = fix(this.clk); this.last = { x, ang, pow, clk: this.clk, cur, lob: 0, tap: [] }; if (this.G.draw) this.last.draw = draw || ""; this.n = 0; this.t = 0; this.qi = 0; this.queue = []; this.done = false; this.hold = 0; this.events.length = 0; this.met = false; this.wish = null; this.trail = null;
+      ang = fix(ang, 1e4); pow = fix(pow); cur = this.L.curl ? fix(cur || 0, 100) : 0; this.clk = fix(this.clk); this.last = { x, ang, pow, clk: this.clk, cur, lob: 0, tap: [] }; if (this.G.draw || this.G.kit) this.last.draw = draw || ""; this.n = 0; this.t = 0; this.qi = 0; this.queue = []; this.done = false; this.hold = 0; this.events.length = 0; this.met = false; this.wish = null; this.trail = null;
       const p = this.G.from(this, x); this.saka = { saka: true, id: -1, x: p[0], y: p[1], a: ang * .6 + .5, vx: 0, vy: 0, w: 0, m: 2.3, k: 1.22, q: 5, e: 1, r: 1, rol: 0, c: 0, s: 0, out: false, curl: cur, fly: 0 }; this.G.launch(this, this.saka, ang, pow, cur);
     }
     press(k) { if (this.last && this.last.way !== undefined) return; if (this.moving() && this.G.tap && this.last.tap.length + this.queue.length - this.qi < TAPS) this.queue.push([this.n, k]); }

@@ -62,7 +62,7 @@
       function pen(e, how) {
         const T = M.T, G1 = T.G; if (how === 0) { pen9 = [spot9(e)]; dirty = true; return true; } if (!pen9) return null; const q = spot9(e), l = pen9[pen9.length - 1], d = Math.hypot(q[0] - l[0], q[1] - l[1]); dirty = true;
         if (d > 1.7 && pen9.length < 138) { const n = Math.min(6, Math.ceil(d / 4)); for (let i = 1; i <= n; i++) { const z = [l[0] + (q[0] - l[0]) * i / n, l[1] + (q[1] - l[1]) * i / n]; if (pen9.length > 138 || G1.room && !G1.room(T, pen9, z)) break; pen9.push(z); } hud(); }
-        if (how === 1) { if (!G1.shut9 || !G1.shut9(pen9)) return null; } const p = pen9; pen9 = null; if (!G1.fine(T, p)) { if (how === 2 && p.length > 3) say(tr(G1.poor), 2200); hud(); return null; } return Asyk.toy.ink(p);
+        if (how === 1) { if (!G1.shut9 || !G1.shut9(pen9, T)) return null; } const p = pen9; pen9 = null; if (!G1.fine(T, p)) { if (how === 2 && p.length > 3) say(tr(G1.poor), 2200); hud(); return null; } return Asyk.toy.ink(p);
       }
 
       /* the lake: everything goes by as the сақа flies; the hills go slower */

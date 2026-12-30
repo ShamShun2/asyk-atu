@@ -20,7 +20,7 @@
       const thing = (x, y, sh, draw) => ({ n: "feather", x: fl ? -x : x, y: fy(y), u: .01, sh, draw }), sway = (w, p = 0) => calm ? 0 : Math.sin(clock * w + p), hue = who => who === me() ? save.dye : net && !rep ? Online.dyeOf(who) : foeDye();
 
       /* what a game keeps on the page only: the turn of the balls, what has just been touched, how long ago */
-      let G9 = null, spin = {}, hot = {}, fallen = [], last9 = null; const fresh = () => { spin = {}; hot = {}; fallen = []; last9 = null; fresh2(); fresh3(); fresh4(); fresh6(); fresh7(); fresh8(); };
+      let G9 = null, spin = {}, hot = {}, fallen = [], last9 = null; const fresh = () => { spin = {}; hot = {}; fallen = []; last9 = null; fresh2(); fresh3(); fresh4(); fresh6(); fresh7(); fresh8(); fresh9(); };
       const since = k => hot[k] === undefined ? 9 : clock - hot[k];
 
       /* ---------- the boards, painted once ---------- */
@@ -96,12 +96,12 @@
       /* ---------- the line of the throw: dots along the way the сақа will really go, as far as the player may see ---------- */
       const TR2 = {}, EV2 = {}, LAND2 = {}, RES2 = {}, LOSE2 = {}, LIVE2 = {}, SPIN2 = {}; let lineKey = "", dots = null; const FAR = { bowl: () => 78, bil: () => 400, kerl: () => M.L.ask === "in" ? 400 : 66, golf: p => 26 + 74 * p, pin: () => 66 };
       function trace() {
-        const T = M.T, balls = ["bil", "flick", "hok"].includes(M.L.game), key = [sx, ang.toFixed(4), pow.toFixed(3), cur, M.count, M.shots, M.turn, M.L.game === "golf" && T.h.mills ? Math.floor(clock * 20) : 0].join(); if (key === lineKey) return dots; lineKey = key; const t = T.copy(), most = FAR[M.L.game](pow), kind = M.L.game; t.clk = T.clk; if (!balls && kind !== "domi") t.b = []; if (TR2[kind]) TR2[kind](t); t.launch(sx, false, ang, pow, cur); const o = [], s0 = t.saka; let px = s0.x, py = s0.y, d = 0, D = 0, ball = null; o.push([px, py]);
+        const T = M.T, balls = ["bil", "flick", "hok"].includes(M.L.game), key = [kit9, sx, ang.toFixed(4), pow.toFixed(3), cur, M.count, M.shots, M.turn, M.L.game === "golf" && T.h.mills ? Math.floor(clock * 20) : 0].join(); if (key === lineKey) return dots; lineKey = key; const t = T.copy(), most = FAR[M.L.game](pow), kind = M.L.game; t.clk = T.clk; if (!balls && kind !== "domi") t.b = []; if (TR2[kind]) TR2[kind](t); t.launch(sx, false, ang, pow, cur, 0, t.G.kit ? kitWord(M.turn !== me()) : undefined); const o = [], s0 = t.saka; let px = s0.x, py = s0.y, d = 0, D = 0, ball = null; o.push([px, py]);
         while (t.tick()) { const s = t.saka, q = Math.hypot(s.x - px, s.y - py); d += q; D += q; px = s.x; py = s.y; if (d > 3.1) { d = 0; o.push([px, py]); } if (kind === "domi" && t.met) break; if (balls && t.met) { const b = t.b.find(b => b.id === t.g.first); if (b) ball = [T.b.find(q => q.id === b.id), Math.atan2(b.vx, -b.vy)]; break; } if (kind === "bil" && t.banked && D > 190 || D > most || s.sunk || s.gut) break; } o.push([px, py]); dots = { o, ball, end: !t.moving() || t.done, x: px, y: py }; return dots;
       }
       const showing1 = () => saka && (state === "aim" || state === "foe") && pow > 0;
       function aimLine(g) {
-        if (!showing1()) return; const kind = M.L.game; if (["dart", "mem", "chess", "bestas", "nash", "jyl", "lab", "shan", "arkan", "qos", "tusu", "jaltar", "qait", "tekemet", "muz9"].includes(kind)) return; const q = trace(), n = q.o.length, foe = M.turn !== me(); on(g, () => { q.o.forEach(([x, y], i) => { if (i < 2) return; const a = ["bil", "flick", "hok"].includes(kind) ? .95 : Math.max(.12, 1 - i / n * .8), r = .95 - Math.min(.45, i * .008); disc(g, x, y, r + .42, "#12080a", a * .5); disc(g, x, y, r, foe ? "#9ff0ea" : "#fff3c8", a); });
+        if (!showing1()) return; const kind = M.L.game; if (["dart", "mem", "chess", "bestas", "nash", "jyl", "lab", "shan", "arkan", "qos", "tusu", "jaltar", "qait", "tekemet", "muz9", "aryq", "syzba", "juk", "muzbaliq"].includes(kind)) return; const q = trace(), n = q.o.length, foe = M.turn !== me(); on(g, () => { q.o.forEach(([x, y], i) => { if (i < 2) return; const a = ["bil", "flick", "hok"].includes(kind) ? .95 : Math.max(.12, 1 - i / n * .8), r = .95 - Math.min(.45, i * .008); disc(g, x, y, r + .42, "#12080a", a * .5); disc(g, x, y, r, foe ? "#9ff0ea" : "#fff3c8", a); });
           if (["bil", "flick", "hok"].includes(kind)) { ring(g, q.x, q.y, kind === "bil" ? 3.4 : 4.1, "#fff3c8", .5, .95); }
           if (q.end && (kind === "kerl" && M.L.ask === "in" || kind === "golf" && !M.L.duel) && kind === "kerl") { ring(g, q.x, q.y, 5.2, "#12080a", 1.6, .4); ring(g, q.x, q.y, 5.2, "#ffd23f", .9); } });
       }
@@ -278,11 +278,12 @@
 /*oyin6.js*/
 /*oyin7.js*/
 /*oyin8.js*/
+/*oyin9.js*/
       /* ---------- where it is joined to the page ---------- */
       const live = () => { const k = M.L.game; return state === "fly" || state === "back" || k === "dart" || k === "pin" || k === "golf" || k === "bil" || fallen.length > 0 || !!LIVE2[k] && LIVE2[k](); };
       return {
         fresh, how, asked: asked1, card: card1, event, spin: spinOn, flown, landed, hud: hud1, chip: chip1, result, lose: lose1, lead: lead1, live, back(g, L) { if (BOARD[L.game]) BOARD[L.game](g, L, new Match(L).T); }, board() { const L = M.L; fl = 0; if (BOARD[L.game]) BOARD[L.game](bg.getContext("2d"), L, M.T); lineKey = ""; },
-        base: () => M.T.G.from(M.T, sx), facing, seen: o => facing() ? Object.assign({}, o, { x: -o.x, y: fl - o.y, a: o.a + Math.PI }) : o, half: () => M.L.face && M.turn === 1 ? -1 : 1, wide: () => M.L.wide || 24, step: () => M.L.step || 8, dumb: () => ["kerl", "dart", "flick", "chess", "monshaq", "qosu"].includes(M.L.game), slide: () => !M.L.free || !!M.L.pick, shift: d => shift1(d), touch: (x, y) => touch1(x, y), from: m => { const T = M.T; return T.G.from(T, m); }, taps: () => !!M.T.G.tap, grab, drawn, drop: e => { if (grip && grip.id === e.pointerId) grip = null; cut9 = null; }, pen: (e, how) => pen(e, how), draws: () => !!M.T.G.draw, penned: () => !!pen9, unpen() { pen9 = null; dirty = true; }, easy: () => !!M.L.easy, side: x => M.L.two ? x < W / 2 ? -.3 : .3 : 0, key: key9, swipe: (e, d) => swipe9(e, d), push: k => push9(k), lead9: lead9,
+        base: () => M.T.G.from(M.T, sx), facing, seen: o => facing() ? Object.assign({}, o, { x: -o.x, y: fl - o.y, a: o.a + Math.PI }) : o, half: () => M.L.face && M.turn === 1 ? -1 : 1, wide: () => M.L.wide || 24, step: () => M.L.step || 8, dumb: () => ["kerl", "dart", "flick", "chess", "monshaq", "qosu"].includes(M.L.game), slide: () => !M.L.free || !!M.L.pick, shift: d => shift1(d), touch: (x, y) => touch1(x, y), from: m => { const T = M.T; return T.G.from(T, m); }, taps: () => !!M.T.G.tap, grab, drawn, drop: e => { if (grip && grip.id === e.pointerId) grip = null; cut9 = null; if (M && M.T.G.hold) M.T.wish = null; }, pen: (e, how) => pen(e, how), draws: () => !!M.T.G.draw, penned: () => !!pen9, unpen() { pen9 = null; dirty = true; }, easy: () => !!M.L.easy, side: x => M.L.two ? x < W / 2 ? -.3 : .3 : 0, key: key9, kit: f => kitWord(f), kitTap: e => kitTap(e), swipe: (e, d) => swipe9(e, d), push: k => push9(k), lead9: lead9,
         under(g) { facing(); UNDER[M.L.game](g, M.T); golden(g); aimLine(g); }, over(g) { facing(); stick(g); if (OVER[M.L.game]) OVER[M.L.game](g, M.T); fallen = fallen.filter(f => clock - f.t0 < .5); }, props(o) { facing(); PROPS[M.L.game](o, M.T); },
       };
     })();

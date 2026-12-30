@@ -768,6 +768,11 @@
     ttekemet: room("#c8a06a", "#a87a48", "#4a2e18", ["#ffe8bc", "#c23a2c"], () => {}),
     taina: room("#6a3a34", "#4a2a30", "#160c18", ["#ffd98a", "#ff9a4a"], () => {}),
     tmuz: room("#a8dcf4", "#5a86b0", "#1c3a60", ["#ffffff", "#bfe8ff"], () => {}),
+    taryq: room("#a8b45c", "#7a8c40", "#33481c", ["#f0f0a0", "#4fb4e0"], () => {}),
+    tsheber: room("#a06c3c", "#7a4e28", "#2e1808", ["#ffe0a0", "#c89a5a"], () => {}),
+    tsyzba: room("#7fc0c4", "#c98a5c", "#3a1c24", ["#fff4d8", "#ff5a6a"], () => {}),
+    tjuk: room("#d8b060", "#b98a44", "#5a3a18", ["#fff0b8", "#c23a2c"], () => {}),
+    tbaliq: room("#5a6aa8", "#2f8ab4", "#061c38", ["#ffffff", "#8fdcf4"], () => {}),
     gbirge: room("#c99a66", "#a87a4c", "#4a2f18", ["#ffe6c0", "#c09060"], () => {}),
   });
   floors();

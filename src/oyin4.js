@@ -47,7 +47,7 @@
         const a = Math.abs(dx), b = Math.abs(dy), far = Math.max(16, Math.min(24, W * .055)); if (Math.max(a, b) < far) return; if (turn9(a > b ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0)) { grip.x = e.clientX; grip.y = e.clientY; }
       }
       const KEY9 = { arrowup: 0, w: 0, "ц": 0, arrowright: 1, d: 1, "в": 1, arrowdown: 2, s: 2, "\u044b": 2, arrowleft: 3, a: 3, "ф": 3 };
-      function key9(k, down) { const d = KEY9[k]; if (d === undefined) return down && k === " " && !!ways(); if (!down) { delete kept9[d]; return false; } if (!ways()) return false; if (ways() === 2) turn9(d); else kept9[d] = 1; return true; }
+      function key9(k, down) { const d = KEY9[k]; if (d === undefined) { if (k === " " && M && M.T.G.hold && M.turn === me()) { M.T.wish = down ? 0 : null; return true; } return down && k === " " && !!ways(); } if (!down) { delete kept9[d]; if (M && M.T.G.hold) M.T.wish = null; return false; } if (!ways()) return false; if (ways() === 2) turn9(d); else kept9[d] = 1; return true; }
       const from9 = () => M.T.G.span ? M.T.g.to / M.T.G.span : M.T.g.px;
       function lead9(dt) { if (M.T.G.two && M.turn === me()) { const x = (kept9[1] || 0) - (kept9[3] || 0), y = (kept9[2] || 0) - (kept9[0] || 0); if (x || y) lead2(x * 55 * dt, y * 55 * dt); return; } if (!M.T.G.lead || M.turn !== me() || !(kept9[1] || kept9[3])) return; const T = M.T; wish9((T.wish === null ? from9() : T.wish) + ((kept9[1] || 0) - (kept9[3] || 0)) * 95 * dt); }
 

@@ -100,8 +100,86 @@ def mirr(o,cr=0):
     def mat(p,N,ao):
         i=pick(fs,p); g=ss(-4.6,4.6,v(p)*.8+u(p)*.6); c=mixc(W((.30,.52,.72))*np.ones((len(p),1),F),W((.96,.98,1)),g) if not cr else mixc(W((.20,.72,.86))*np.ones((len(p),1),F),W((.92,1,1)),g); st=ss(.35,.10,np.abs(u(p)*.7-v(p)*.7+1.2)); c=mixc(c,W((1,1,1)),st*.8); T=[(1,1,1),(.86,.56,.16),(.96,.76,.30),(.40,.24,.14)]; a=np.stack([V(*x) for x in T])[i]; a=np.where((i==0)[:,None],c,a); return a,np.where(i==3,.2,.95),np.where(i==0,90,40),np.where((i==0)[:,None],c*(.32 if not cr else .42),a*.10)
     return render(D,mat,150,170,15.,se=.56,off=(0,6.4),bump=bump,relax=.8,**SKY)
+def camel(ph):
+    """a Bactrian-looking pack camel from the side at a walk, a flat pack saddle on its back; the top of the saddle is at 30"""
+    G=legs(ph,(-9.2,9.0,(0,.5,.25,.75)),2.6,17.0,16.6,1.75,.36,1.45); br=.25*np.sin(ph*4*np.pi)
+    def body(p): d=smin(ell(p,(0,0,20.5),(13.6,5.4,5.9)),ell(p,(-9.6,0,20.0),(5.6,4.9,6.0)),2); d=smin(d,ell(p,(9.6,0,19.6),(5.4,4.9,6.4)),2); d=smin(d,capsule(p,(13.0,0,20.0),(18.6,0,17.6),3.3,2.6),2.2); d=smin(d,capsule(p,(18.6,0,17.6),(22.6,0,27.6+br),2.5,1.9),1.8); d=smin(d,capsule(p,(22.4,0,28.8+br),(27.4,0,27.4+br),2.1,1.35),1.0); return smin(d,np.minimum(ell(p,(21.4,1.5,31.0+br),(.6,.5,1.2)),ell(p,(21.4,-1.5,31.0+br),(.6,.5,1.2))),.4)
+    fur=lambda p:np.minimum.reduce([ell(p,(20.0,0,19.6),(2.4,2.0,4.6))+.7*(vnoise(p*V(1.6,1.6,.6))-.45),ell(p,(21.0,0,30.4+br),(2.2,1.9,1.2))+.6*(vnoise(p*1.8)-.5),capsule(p,(-14.6,0,21.5),(-16.6,0,13.0),.7,.45),ell(p,(-16.8,0,12.4),(.9,.8,1.6))+.4*(vnoise(p*2.2)-.5)])
+    def leg(p):
+        m=np.full(len(p),99.,F)
+        for a,b,r1,r2 in G: m=np.minimum(m,capsule(p,a,b,r1,r2))
+        return m
+    pad=lambda p:np.minimum(rbox(p,(0,0,27.4),(15.6,6.0,1.5),1.0),rbox(p,(0,0,22.0),(10.2,6.5,5.2),1.2)); top=lambda p:np.minimum(rbox(p,(0,0,29.3),(16.6,5.4,.55),.3),np.minimum(capsule(p,(-14.6,6.1,24),(-12.0,6.1,30),.55,.55),capsule(p,(14.6,6.1,24),(12.0,6.1,30),.55,.55)))
+    tas=lambda p:np.minimum.reduce([ell(p,(x,6.7,15.8),(.75,.6,1.7)) for x in (-9,-4.5,0,4.5,9)]); eye=lambda p:np.minimum(np.linalg.norm(p-V(24.0,1.75,29.6+br),axis=1),np.linalg.norm(p-V(24.0,-1.75,29.6+br),axis=1))-.5
+    fs=[body,fur,leg,pad,top,tas,eye]; D=lambda p:np.minimum.reduce([smin(body(p),leg(p),1.0),fur(p),pad(p),top(p),tas(p),eye(p)])*.72
+    def bump(p): i=pick(fs,p); return np.where(i<3,.34*(fbm(p*V(1.6,1.6,1.0),3)-.5),np.where(i==3,.10*np.abs(np.sin(p[:,0]*3)),.08*fbm(p*2,3)))
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*V(.4,.6,.8)+4,4); T=[(.74,.50,.27),(.42,.24,.11),(.66,.43,.22),(.68,.10,.09),(.50,.30,.15),(.96,.72,.20),(.04,.03,.03)]; a=np.stack([V(*t) for t in T])[i]; a=np.where(((i==2)&(p[:,2]<1.6))[:,None],W((.24,.15,.09)),a)
+        u=np.abs(((p[:,0]+2.25)/4.5)%1-.5)+np.abs((p[:,2]-21.6)/7.4); pat=(i==3)&(p[:,2]<26)&(u<.42)&(u>.20); rim_=(i==3)&(p[:,2]<26)&((p[:,2]<17.9)|(np.abs(p[:,0])>9.4)); a=np.where((pat|rim_)[:,None],W((.98,.80,.38)),a); a=np.where(((i==3)&(p[:,2]>=26)&(np.sin(p[:,0]*2.2)>.6))[:,None],W((.10,.50,.52)),a)
+        return a*(1+.42*(f-.5))[:,None],np.where(i==6,.9,.18),24,a*.05
+    return render(D,mat,330,270,50.,se=.16,off=(5.0,15.6),bump=bump,relax=.85,**SKY)
+def goods(n):
+    """the load: a chest, a roll of felt, a cauldron, a sack, a small painted chest. Seen from the side, as wide as the rules say"""
+    w,h=[(15,8.6),(20,5.4),(12,8.4),(11,10),(10,7)][n]; h=h*.84; a=w/2; z=h/2
+    if n in (0,4):
+        d_=4.2; b=lambda p:rbox(p,(0,0,z),(a-.25,d_,z-.15),.35); bands=lambda p:np.minimum(np.maximum(rbox(p,(0,0,z),(a-.02,d_+.22,z+.02),.35),np.abs(np.abs(p[:,0])-a*.72)-.5),np.maximum(rbox(p,(0,0,z),(a,d_+.18,z+.02),.35),np.abs(p[:,2]-h*.70)-.28)); lock=lambda p:np.minimum(rbox(p,(0,d_+.3,h*.62),(.95,.4,1.1),.2),np.linalg.norm(p-V(0,d_+.6,h*.34),axis=1)-.55)
+        fs=[b,bands,lock]; C0=(.70,.15,.10) if n==0 else (.08,.46,.48); C1=(1,.78,.34)
+        def mat(p,N,ao):
+            i=pick(fs,p); f=fbm(p*V(.5,1,2)+n,4); A=np.stack([V(*t) for t in [C0,(.88,.62,.24),(.96,.80,.40)]])[i]; q=np.abs(p[:,0])-a*.36; r=np.hypot(q,(p[:,2]-h*.38)*1.15); k=(i==0)&(N[:,1]>.4)&(((r<1.75)&(r>1.15))|(r<.5)); A=np.where(k[:,None],W(C1),A); return A*(1+.4*(f-.5))[:,None],np.where(i==0,.35,.8),34,A*.06
+    elif n==1:
+        z=h/2; b=lambda p:np.maximum(np.hypot(p[:,1],p[:,2]-z)-z+.12,np.abs(p[:,0])-a+.1); rope=lambda p:np.maximum(np.hypot(p[:,1],p[:,2]-z)-z,np.abs(np.abs(p[:,0])-a*.5)-.42)-.10; core=lambda p:np.maximum(np.abs(((np.hypot(p[:,1],p[:,2]-z)*1.9+np.arctan2(p[:,2]-z,p[:,1])/6.283)%1)-.5)-.28,np.maximum(np.hypot(p[:,1],p[:,2]-z)-z+.5,np.abs(p[:,0])-a-.02))
+        fs=[b,rope,core]
+        def mat(p,N,ao): i=pick(fs,p); f=fbm(p*1.1+3,4); A=np.stack([V(*t) for t in [(.93,.87,.74),(.55,.34,.16),(.70,.60,.46)]])[i]; s=np.abs(((p[:,0]+10)/5)%1-.5); k=(i==0)&(s<.16); A=np.where(k[:,None],W((.72,.14,.12)),A); A=np.where(((i==0)&(s>.42))[:,None],W((.10,.42,.46)),A); return A*(1+.5*(f-.5))[:,None],.08+0*f,16,A*.05
+    elif n==2:
+        bowl=lambda p:np.maximum(ell(p,(0,0,h*.92),(a-.5,a-1.2,h*.90)),p[:,2]-h*.92); b=lambda p:np.maximum(bowl(p),-p[:,2]+.02); rim=lambda p:np.hypot(np.hypot(p[:,0],p[:,1]*1.12)-a+.72,p[:,2]-h*.92)-.52; ear=lambda p:np.minimum(np.hypot(np.hypot(p[:,0]-a+.75,p[:,2]-h*.62)-.95,p[:,1])-.34,np.hypot(np.hypot(p[:,0]+a-.75,p[:,2]-h*.62)-.95,p[:,1])-.34); foot=lambda p:rbox(p,(0,0,.5),(a*.62,2.8,.5),.25)
+        fs=[b,rim,ear,foot]
+        def mat(p,N,ao): i=pick(fs,p); f=fbm(p*.9+3,4); A=np.stack([V(*t) for t in [(.30,.31,.36),(.62,.64,.70),(.52,.54,.60),(.50,.31,.16)]])[i]; return A*(1+.5*(f-.5))[:,None],np.where(i==3,.2,.75),40,A*.10
+    else:
+        b=lambda p:rbox(p*np.stack([1+.09*np.clip((p[:,2]-z)/z,0,1),np.ones(len(p),F),np.ones(len(p),F)],1),(0,0,z-.2),(a-.35,3.9,z-.2),1.9)+.35*(vnoise(p*.55+1)-.5); knot=lambda p:np.minimum(ell(p,(0,0,h-.35),(2.4,1.5,.55)),np.maximum(np.abs(np.hypot(p[:,0],p[:,1])-2.0)-.3,np.abs(p[:,2]-h+1.0)-.3)); fs=[b,knot]
+        def mat(p,N,ao): i=pick(fs,p); f=fbm(p*V(2.2,2.2,2.2),4); A=np.stack([V(*t) for t in [(.80,.62,.36),(.60,.36,.16)]])[i]; k=(i==0)&(np.abs(p[:,2]-h*.46)<.9); A=np.where(k[:,None],W((.20,.44,.30)),A); return A*(1+.5*(f-.5))[:,None],.08+0*f,16,A*.05
+    D=lambda p:np.minimum.reduce([f(p) for f in fs])*.75
+    def bump(p): return .10*fbm(p*2.2,3)+(.10*np.abs(np.sin(p[:,0]*4)*np.sin(p[:,2]*4)) if n in (1,3) else 0)
+    return render(D,mat,int(w*11),int((h+2.2)*11),w+.6,se=.07,off=(0,h/2),bump=bump,relax=.8,**SKY)
+FISH=[((.72,.80,.86),(.30,.44,.56),(.90,.42,.20),1),((.62,.66,.22),(.22,.34,.12),(.86,.34,.14),1.0),((.36,.33,.36),(.14,.13,.18),(.40,.34,.38),1.0)]
+def fish_(n):
+    """a fish from the side: a silver one, a sly pike, the huge catfish"""
+    c0,c1,c2,_=FISH[n]; L,H,B=[(8,3.3,1.5),(10.5,2.3,1.5),(12.5,3.6,3.0)][n]
+    if n==2: bd=lambda p:smin(smin(ell(p,(5.2,0,0),(6.4,B,H)),ell(p,(9.2,0,-.5),(3.9,3.3,2.8)),1.6),capsule(p,(2,0,0),(-12.4,0,.6),2.9,.8),1.8)
+    elif n==1: bd=lambda p:smin(ell(p,(0,0,0),(L,B,H)),capsule(p,(6,0,-.1),(11.6,0,-.4),1.5,.65),1.2)
+    else: bd=lambda p:ell(p,(0,0,0),(L,B,H))
+    tl=-L*.94 if n<2 else -11.4; tail=lambda p:np.maximum(np.maximum(np.abs(p[:,1])-.22-.03*np.abs(p[:,0]-tl),np.abs(p[:,2])-(.7+.78*np.clip(tl-p[:,0]+.8,0,9))),np.maximum(p[:,0]-tl-.6,-(p[:,0]-tl+4.4-.30*np.abs(p[:,2]))))
+    fx=[(1,3.4,H*.62),(-5,3.6,H*.7),(6,1.8,H*.5)][n]; fins=lambda p:np.minimum(np.maximum(ell(p,(fx[0]-.8,0,fx[2]),(fx[1],.26,H*.95)),-p[:,2]),np.minimum(ell(p,(fx[0]-1.4,0,-H*.86),(1.9,.24,1.6)),ell(p,((3.2,3.6,6.4)[n],B*.96,-H*.32),(1.9,.35,.95))))
+    if n==2: fins0=fins; fins=lambda p:np.minimum(fins0(p),np.maximum(ell(p,(-4.8,0,-1.6),(8.4,.28,2.4)),p[:,2]))
+    ex=(5.2,8.2,10.4)[n]; ez=(.7,.75,.9)[n]; eb=(1.12,.95,2.72)[n]; eye=lambda p:np.linalg.norm(p-V(ex,eb,ez),axis=1)-(.78,.62,.62)[n]; pup=lambda p:np.linalg.norm(p-V(ex+.08,eb+.45,ez),axis=1)-(.50,.40,.42)[n]
+    def wh(p):
+        if n<2: return np.full(len(p),99.,F)
+        return np.minimum.reduce([capsule(p,(12.2,1.9,-.6),(15.6,3.0,1.8),.30,.16),capsule(p,(15.6,3.0,1.8),(18.6,3.2,.2),.16,.07),capsule(p,(11.0,1.6,-2.6),(11.8,2.2,-5.0),.22,.08),capsule(p,(9.6,1.4,-2.8),(9.6,2.0,-5.2),.22,.08)])
+    fs=[bd,tail,fins,eye,pup,wh]; D=lambda p:np.minimum.reduce([smin(bd(p),np.minimum(tail(p),fins(p)),.35),eye(p),pup(p),wh(p)])*.7
+    def bump(p): i=pick(fs,p); return np.where(i==0,(.0 if n==2 else .10)*np.abs(np.sin(p[:,0]*2.6+np.floor(p[:,2]*1.6)*1.57)),np.where((i==1)|(i==2),.12*np.sin(p[:,0]*3+p[:,2]*2),0))
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*.7+n*5,4); g=ss(-H*.7,H*.6,p[:,2]); A=mixc(W(c0)*np.ones((len(p),1),F),W(c1),g); spot=ss(.56,.62,fbm(p*V(.9,.9,1.1)+9,3))
+        if n==1: A=mixc(A,W((.92,.86,.42)),spot*.75)
+        if n==2: A=mixc(A,W((.52,.48,.44)),spot*.55); 
+        A=mixc(A,W((.96,.94,.88)),ss(-H*.35,-H*.9,p[:,2])*.8); T=np.stack([V(*t) for t in [(1,1,1),c2,c2,(.98,.84,.30),(.03,.03,.04),c1]])[i]; A=np.where((i==0)[:,None],A,T); mouth=(i==0)&(p[:,0]>(6.0,9.4,9.8)[n])&(np.abs(p[:,2]+(.7,.55,1.5)[n]-.12*(p[:,0]-9))<.16); A=np.where(mouth[:,None],W((.08,.05,.06)),A); return A*1.35*(1+.4*(f-.5))[:,None],np.where(i<5,.7 if n<2 else .55,.3),40,A*.30
+    U=(21,27,36)[n]; return render(D,mat,(190,240,330)[n],(110,100,150)[n],U,se=.05,off=((-1.6,-.6,1.8)[n],0),bump=bump,relax=.75,**SKY)
+def atree(k):
+    """an apple tree: thirsty and yellow, or green with red apples"""
+    rng=np.random.RandomState(5); trunk=lambda p:np.minimum.reduce([capsule(p,(0,0,0),(.4,0,6.5),1.35,1.0),capsule(p,(.4,0,6),(-3.6,-.4,11),.8,.5),capsule(p,(.4,0,6.4),(4.0,.3,11.4),.8,.5),capsule(p,(.4,0,6.4),(.3,.8,13),.8,.5)])
+    B=[(-3.9,-.6,11.6,3.7),(3.9,-.2,11.8,3.8),(0,1.0,14.6,4.2),(-1.8,2.4,13.4,3.3),(2.4,2.6,13.6,3.2),(0,2.6,10.6,3.0)]; s=.82 if k==0 else 1
+    crown=lambda p:np.minimum.reduce([np.linalg.norm(p-V(x,y,z),axis=1)-r*s for x,y,z,r in B])+1.5*(vnoise(p*1.15+2)-.5)+.8*(vnoise(p*2.6)-.5)
+    ap=[]; 
+    for x,y,z,r in B:
+        for _i in range(4):
+            a=rng.uniform(.4,2.74); e=rng.uniform(-.5,.8); ap.append((x+np.cos(a)*np.cos(e)*r*1.1,y+np.sin(a)*np.cos(e)*r*1.1,z+np.sin(e)*r*1.1))
+    app=lambda p:np.minimum.reduce([np.linalg.norm(p-V(*q),axis=1) for q in ap])-.86 if k else np.full(len(p),99.,F)
+    mound=lambda p:ell(p,(0,0,-.4),(5.2,4.6,1.3))+.3*(vnoise(p*1.3)-.5)
+    fs=[trunk,crown,app,mound]; D=lambda p:np.minimum.reduce([f(p) for f in fs])*.62
+    def bump(p): i=pick(fs,p); return np.where(i==1,.5*(fbm(p*2.4,3)-.5),.12*fbm(p*V(3,3,.6),3))
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*.9+3,4); lo=(.40,.34,.10) if k==0 else (.09,.34,.08); hi=(.86,.70,.24) if k==0 else (.52,.80,.22); A=mixc(W(lo)*np.ones((len(p),1),F),W(hi),np.clip(ss(8,17,p[:,2])*.7+.8*(f-.4),0,1)); T=np.stack([V(*t) for t in [(.44,.28,.16),(1,1,1),(.93,.10,.07),(.45,.29,.16)]])[i]; A=np.where((i==1)[:,None],A,T); return A*(1+.5*(f-.5))[:,None],np.where(i==2,.85,.1),36,A*.07
+    return render(D,mat,190,230,18.5,se=.45,off=(0,8.6),bump=bump,relax=.7,**SKY)
 FURC={'q':((.44,.45,.50),(.34,.35,.41),(.78,.77,.75)),'v':((.20,.20,.25),(.80,.82,.88),(.52,.53,.60))}
-JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr,**{f"bead{i}":(lambda i=i:bead(i)) for i in range(6)},"mirr0":lambda:mirr(0),"mirr1":lambda:mirr(1),"crys0":lambda:mirr(0,1),"crys1":lambda:mirr(1,1)}
+JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr,**{f"bead{i}":(lambda i=i:bead(i)) for i in range(6)},"mirr0":lambda:mirr(0),"mirr1":lambda:mirr(1),"crys0":lambda:mirr(0,1),"crys1":lambda:mirr(1,1),**{f"cam{i}":(lambda i=i:camel(i/4)) for i in range(4)},**{f"gd{i}":(lambda i=i:goods(i)) for i in range(5)},**{f"fi{i}":(lambda i=i:fish_(i)) for i in range(3)},"atree0":lambda:atree(0),"atree1":lambda:atree(1)}
 if __name__=="__main__":
     from PIL import Image
     out=sys.argv[1]

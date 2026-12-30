@@ -152,4 +152,5 @@
     { name: "Мұзбала", foe: "Мұзбала", duel: 16, best: 8, tries: 2, map: ["...#..E", ".#.....", ".#.....", "#.....#", ".##....", "...#...", "....#..", ".......", "...S.#."], need: 1, tip: "У каждого свой каток, и он одинаковый. Доберитесь до огонька не позже соперника" },
   ]);
 /*levels end*/
+  if (typeof module !== "undefined") require("./play9.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);
