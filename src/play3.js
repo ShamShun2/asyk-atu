@@ -23,7 +23,7 @@
       if (!w) M.points += h.n * 60; if (L.duel) { g.k += w ? -h.n : h.n; M.turn = 1 - w; if (T.b.every(b => b.own !== w || b.used)) { for (const b of T.b) if (b.own === w) b.used = 0; r.fresh = 1; } if (g.k >= L.need) M.over = "win"; else if (g.k <= -L.need) M.over = "lose"; else if (M.count >= 23) M.over = g.k > 0 ? "win" : "lose"; M.score = [Math.max(0, g.k), Math.max(0, -g.k)]; return r; }
       M.throws--; g.k += h.n + g.help - (r.friend ? 1 : 0); if (g.k < L.need) { r.pulled = this.pull(L, M.count); g.k -= r.pulled; } M.score[0] = Math.max(0, g.k); if (g.k <= -L.need) M.over = "lose"; else M.end(g.k >= L.need); return r;
     },
-    stars: M => M.L.duel ? M.count <= 8 ? 3 : M.count <= 14 ? 2 : 1 : byThrows(M),
+    stars: M => M.L.duel ? M.count <= 15 ? 3 : M.count <= 19 ? 2 : 1 : byThrows(M),      // eight throws of one's own and ten
     value(t, T) { const s = t.saka, w = T.who; if (this.wrong(w, s)) return -3; const h = this.hold(T, s, w); return h.n + (h.b && h.b.kind === 9 && T.L.pull ? 2.6 : 0); },
     idea(T, rnd) { const w = T.who, l = T.b.filter(b => b.own === w && !b.used), b = l[Math.floor(rnd() * l.length)], [x, y] = this.from(T); if (!b) return { x: 0, ang: w ? (rnd() - .5) : PI + (rnd() - .5), pow: .3 + rnd() * .5, cur: 0 }; return { x: 0, ang: aimAt(x, y, b.x + (rnd() - .5) * 4, b.y + (rnd() - .5) * 4), pow: clamp((len(b.x - x, b.y - y) - 9) / 57, .02, 1), cur: 0 }; },
   };
@@ -156,7 +156,7 @@
     { name: "Белая кость", need: 2, throws: 9, tip: "Кость спрятана в темноте. Круг покажет, как далеко она от сақа" },
     { name: "Саксаул", need: 2, throws: 10, trees: [[-16, 34, 3.4], [15, 24, 3.4], [-4, -2, 3.4], [20, -16, 3.4]], tip: "Кость там же, на круге. Только дорогу закрывает саксаул" },
     { name: "Две кости", two: 1, need: 2, throws: 8, tip: "Костей две, и отвечает та, что ближе" },
-    { name: "Жапалақ", foe: "Жапалақ", duel: 2, sd: 6, tries: 1, tip: "Круги видят оба. Кто первым найдёт две кости" },
+    { name: "Жапалақ", foe: "Жапалақ", duel: 2, lead: [1, 2], sd: 6, tries: 1, tip: "Круги видят оба. Кто первым найдёт две кости" },
   ]);
   put("gbestas", "bestas", { wide: 24, step: 4, sharp: .1, limit: 1200 }, [
     { name: "Бірлік", list: [[1, 1, 1, 1]], need: 4, throws: 7, ease: 1.25, tip: "Подбросьте сақа, подберите один камень и поймайте её, когда круг сойдётся" },
@@ -168,7 +168,7 @@
     { name: "Качни его", need: 1, throws: 8, men: [[0, 0, 1.4]], calm: .95, push: 1.6, tip: "Балуан качается. Толкайте вбок, когда он сам идёт в ту сторону" },
     { name: "Крепкий", need: 2, throws: 11, up: 1.2, calm: .93, push: 1.15, men: [[0, 0, 1.7]], tip: "Положите его дважды. После первого раза он качается быстрее" },
     { name: "Двое", need: 2, throws: 12, calm: .94, push: 1.15, men: [[-17, -6, 1.5], [17, 4, 1.9]], tip: "У каждого свой ритм. Пока толкаете одного, второй успокаивается" },
-    { name: "Балуан", foe: "Аю", duel: 2, calm: .95, push: 1.4, sd: 3, tries: 4, men: [[14, -8, 1.8, 1], [-15, 44, 1.8, 0]], tip: "Ваш борец внизу. Аю толкает его, вы толкаете Аю" },
+    { name: "Балуан", foe: "Аю", duel: 2, lead: [1, 2], calm: .95, push: 1.4, sd: 3, tries: 4, men: [[14, -8, 1.8, 1], [-15, 44, 1.8, 0]], tip: "Ваш борец внизу. Аю толкает его, вы толкаете Аю" },
   ]);
   put("ghantal", "hantal", { wide: 24, step: 4, sharp: .3, limit: 3600 }, [
     { name: "Хан талапай!", many: 26, hands: 3, need: 17, throws: 4, tip: "Всё, чего коснётся сақа, ваше. Остальное хватают другие" },

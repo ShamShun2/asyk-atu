@@ -65,7 +65,7 @@
       if (l.some(b => b.gone)) B.l = l.filter(b => !b.gone); if (!B.l.some(b => b.k === 9) && T.t > .2) s.out = s.out || 3; T.rest(!!s.out && B.l.every(b => !b.vx && !b.vy), dt, .45);
     },
     finish(M, T, s) { const L = M.L, w = M.turn, B = mine(T); for (const b of B.l) { b.x = fix(b.x); b.y = fix(b.y); b.vx = b.vy = 0; } B.n++; const r = { n: s.got, broke: s.broke, near: s.near < 6 && !s.got ? 1 : 0 }, left = B.l.some(b => b.k === 9); M.score[w] += s.got; if (!w) M.points += s.got * 120 + s.broke * 15; if (L.duel) { const all = T.g.B.map(b => !b.l.some(q => q.k === 9)); if (w && (all[0] || all[1] || M.count >= 2 * L.duel - 1)) { r.tie = M.score[0] === M.score[1] ? 1 : 0; M.over = r.tie ? T.g.B[0].l.length <= T.g.B[1].l.length ? "win" : "lose" : over(M); } else M.turn = 1 - w; } else { M.throws--; M.end(!left); } return r; },
-    stars: M => M.L.duel ? byLead(M, 1, 3) : byThrows(M), value(t) { const s = t.saka; return s.got * 5 + s.broke * .4 - s.near * .04; },
+    stars: M => M.L.duel ? byLead(M, 0, 1) : byThrows(M), value(t) { const s = t.saka; return s.got * 5 + s.broke * .4 - s.near * .04; },
     idea(T, rnd) { const l = mine(T).l.filter(b => b.k === 9 || rnd() < .4), b = l[Math.floor(rnd() * l.length)] || { x: 10, y: 60, h: 4 }, p = .35 + rnd() * .65, v = this.speed(T, p), X = b.x - FORT.x, Y = FORT.y - (b.y - b.h / 2), g = FORT.g, D = v * v * v * v - g * (g * X * X + 2 * Y * v * v), a = D < 0 ? 1 : Math.atan((v * v + (rnd() < .35 ? 1 : -1) * Math.sqrt(D)) / (g * X)); return { x: 0, ang: clamp(PI / 2 - a + (rnd() - .5) * .05, -.2, 2.2), pow: p, cur: 0 }; },
   };
 

@@ -56,7 +56,7 @@
       const L = M.L, w = M.turn, B = mine(T), l = s.gone ? T.b : T.b.concat(Object.assign({}, s)), out = l.filter(b => b.y > PAIR9.y1), r = { n: s.n9, top: s.top, out9: out.map(b => ({ x: fix(b.x), y: fix(b.y), v: b.v })) }; B.id++; B.l = l.filter(b => b.y <= PAIR9.y1).map(b => ({ id: b.id, x: fix(b.x), y: fix(b.y), v: b.v })); B.q = [B.q[1], this.next(T, B, w)]; const top = B.l.reduce((m, b) => Math.max(m, b.v), 0); r.all = B.l.length; if (!w) M.points += s.n9 * 40 + s.top * 10; M.score[w] = Math.max(M.score[w], top);
       if (L.full && B.l.length > L.full && !(M.score[0] >= M.need)) { M.over = "lose"; r.full = 1; return r; } if (L.duel) { if (w && M.count >= 2 * L.duel - 1) { const sum = q => q.l.reduce((n, b) => n + Math.pow(2, b.v), 0); r.tie = M.score[0] === M.score[1] ? 1 : 0; M.over = r.tie ? over(M, sum(T.g.B[0]), sum(T.g.B[1])) : over(M); } else M.turn = 1 - w; } else { M.throws--; M.end(M.score[0] >= M.need); } return r;
     },
-    stars: M => M.L.duel ? byLead(M, 1, 2) : byThrows(M),
+    stars: M => M.L.duel ? byLead(M, 0, 1) : byThrows(M),
     value(t, T) { const s = t.saka, l = s.gone ? t.b : t.b.concat(s); let k = s.n9 * 2 + s.top; for (const b of l) { if (b.y > PAIR9.y1) k -= 2; for (const o of l) if (o.id < b.id && o.v === b.v) k += Math.max(0, 1 - len(o.x - b.x, o.y - b.y) / 60) * .7; } return k; },
     idea(T, rnd) { const B = mine(T), x = pickX(T, rnd), same = T.b.filter(b => b.v === B.q[0]), l = same.length && rnd() < .75 ? same : T.b, b = l.length ? l[Math.floor(rnd() * l.length)] : { x: 0, y: 0 }; return { x, ang: Math.atan2(b.x - x, T.L.line - b.y) + (rnd() - .5) * .2, pow: .15 + rnd() * .8, cur: 0 }; },
   };
