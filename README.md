@@ -173,6 +173,6 @@
 
 ## Дорога Ер Төстіка, уровни с 513-го
 
-- Старая сказка, которую аташка досказывает до конца. Правила игр: `src/play6.js` и `src/play7.js`, поля и жесты: `src/oyin6.js` и `src/oyin7.js`, герои: `src/cast9.js`, сцены: `src/scenes9.js`, картинки: `tools/gfx/roadart.py` (лист `gfx/jol.webp`).
+- Старая сказка, которую аташка досказывает до конца. Правила игр: `src/play6.js` … `src/play8.js`, поля и жесты: `src/oyin6.js` … `src/oyin8.js`, герои: `src/cast9.js`, сцены: `src/scenes9.js`, картинки: `tools/gfx/roadart.py` (лист `gfx/jol.webp`).
 - Новые жесты: нарисовать петлю (`draw` в правилах, линия идёт на сервер по три знака на точку), разрезать верёвку, тап у самой воды. Проверка пальцем: `node tools/hand-test.js index.html ru`.
 - Вся глава подряд: `node tools/order-test.js index.html ru 513 532`.
