@@ -27,7 +27,7 @@
     copyMore(t, T) { t.sim9 = 1; if (T.L.duel && T.who === 1) t.g.plan = ["", t.g.plan[1]]; },
     launch(T, s) {
       const L = T.L, g = T.g; s.all = []; s.hold = 0; const w = String(T.last.draw || "").slice(0, 3 * L.plan); if (L.duel && T.who === 0 && !T.sim9) { g.plan[0] = w; s.there = 1; s.quiet = 1; return; }
-      const add = (t, who) => plain(t).slice(0, L.plan).forEach(([a, p], i) => { const v = this.speed(T, p), m = who ? -1 : 1; s.all.push({ x: this.spots(L)[i], y: who ? -PLAN.y + 24 : PLAN.y, vx: sin(a) * v, vy: -cos(a) * v * m, q: PLAN.q, m: 1.4, who, i, a: a + .5, id: 50 + who * 10 + i }); }); if (L.duel && T.who) { add(g.plan[0], 0); add(w, 1); } else add(w, 0); const o = s.all[0]; if (o) { s.x = o.x; s.y = o.y; }
+      const add = (t, who) => plain(t).slice(0, L.plan).forEach(([a, p], i) => { const v = this.speed(T, p), m = who ? -1 : 1; s.all.push({ x: this.spots(L)[i], y: who ? -PLAN.y + 40 : PLAN.y, vx: sin(a) * v, vy: -cos(a) * v * m, q: PLAN.q, m: 1.4, who, i, a: a + .5, id: 50 + who * 10 + i }); }); if (L.duel && T.who) { add(g.plan[0], 0); add(w, 1); } else add(w, 0); const o = s.all[0]; if (o) { s.x = o.x; s.y = o.y; }
     },
     step(T, dt, s) {
       const L = T.L; if (s.there) return T.rest(true, dt, .15); const l = s.all.concat(T.b.filter(b => !b.off)); for (const b of l) { if (b.vx || b.vy) { slow(b, b.id >= 50 ? 74 : 82, dt); go(b, dt); } for (const p of L.posts || []) bounce(T, b, [p[0], p[1], p[0], p[1]], p[2], .6); for (const m of [-1, 1]) if (b.x * m > 37 - b.q && b.vx * m > 0) { b.x = m * (37 - b.q); b.vx *= -.55; } }
@@ -40,7 +40,7 @@
       r.n = out.reduce((n, b) => n + val(b), 0); M.score[0] += r.n; M.points += r.n * 90 * Math.max(1, out.length > 3 ? 2 : 1); M.throws--; M.end(M.score[0] >= M.need); return r;
     },
     stars: M => M.L.duel ? byLead(M, 1, 3) : byThrows(M), value(t, T) { const s = t.saka; let k = 0; for (const b of t.b) { if (b.off) k += b.by === (T.L.duel ? T.who : 0) || !T.L.duel ? (b.khan ? 2 : 1) : -.6; else k += Math.min(1, len(b.x, b.y - 6) / PLAN.R) * .12; } return k; },
-    idea(T, rnd) { const L = T.L, o = [], up = L.duel && T.who; for (let i = 0; i < L.plan; i++) { const x = this.spots(L)[i], y = up ? -PLAN.y + 24 : PLAN.y, b = T.b[Math.floor(rnd() * T.b.length)] || { x: 0, y: 0 }; o.push([Math.atan2(b.x - x + (rnd() - .5) * 6, up ? b.y - y : y - b.y), .4 + rnd() * .6]); } return { x: 0, ang: o[0][0], pow: o[0][1], cur: 0, l9: o, draw: o.map(q => code(q[0], q[1])).join("") }; },
+    idea(T, rnd) { const L = T.L, o = [], up = L.duel && T.who; for (let i = 0; i < L.plan; i++) { const x = this.spots(L)[i], y = up ? -PLAN.y + 40 : PLAN.y, b = T.b[Math.floor(rnd() * T.b.length)] || { x: 0, y: 0 }; o.push([Math.atan2(b.x - x + (rnd() - .5) * 6, up ? b.y - y : y - b.y), .4 + rnd() * .6]); } return { x: 0, ang: o[0][0], pow: o[0][1], cur: 0, l9: o, draw: o.map(q => code(q[0], q[1])).join("") }; },
     blur(T, a, sd, rnd) { if (!a.l9) return a; const o = a.l9.map(q => [q[0] + gauss(rnd) * sd * PI / 180, clamp(q[1] + gauss(rnd) * sd * .01, .05, 1)]); return Object.assign({}, a, { l9: o, draw: o.map(q => code(q[0], q[1])).join("") }); },
   };
 
@@ -117,7 +117,7 @@
     { name: "Два сразу", plan: 2, on: [[-12, -8], [12, -8], [0, 4], [-6, -18], [6, -18]], need: 5, throws: 5, tip: "Задайте два броска по очереди. Полетят они вместе, когда готовы оба" },
     { name: "Три сразу", plan: 3, on: [[-16, -6], [0, -12], [16, -6], [-9, 6], [9, 6], [0, -24], [0, 12]], need: 7, throws: 5, tip: "Теперь бросков три. Подумайте, где они встретятся по дороге" },
     { name: "Столбы на пути", plan: 3, on: [[-18, -8], [18, -8], [0, -20], [-8, -2], [8, -2], [-12, 14], [12, 14], [0, -8, 1]], posts: [[-15, 32, 2.8], [15, 32, 2.8], [0, 44, 2.8]], need: 6, throws: 8, tip: "Столбы стоят на прямой. Пусть один бросок отобьётся и поможет другому" },
-    { name: "Батыр теней", foe: "Батыр теней", duel: 5, sd: 6, tries: 2, plan: 2, on: [[-14, 6], [14, 6], [0, 6, 1], [-8, -8], [8, -8], [-8, 20], [8, 20], [-20, 0], [20, 12]], tip: "Вы оба задумали по два броска, и летят они навстречу. Чужой план видно только в полёте" },
+    { name: "Батыр теней", foe: "Батыр теней", duel: 5, sd: 7, tries: 1, plan: 2, on: [[-14, 6], [14, 6], [0, 6, 1], [-8, -8], [8, -8], [-8, 20], [8, 20], [-20, 0], [20, 12]], tip: "Вы оба задумали по два броска, и летят они навстречу. Чужой план видно только в полёте" },
   ].map(L => Object.assign({ need: 1 }, L)));
   /* a tower from words: a letter is a thing; every row stands on the one below. w wood, s stone, i iron, all 7 wide and 9 high; "=" a plank over 14, "a" an asyk */
   const qala = rows => { const o = []; for (const q of rows) o.push(q.slice()); return o; }, G9 = FORT.ground;
@@ -127,7 +127,7 @@
     { name: "Крепость с мостом", fort: qala([[-6, G9, 7, 22, 1], [32, G9, 7, 22, 1], [-6, G9 - 22, 6, 5.4, 9], [13, G9, 5, 18, 0], [13, G9 - 18, 26, 4, 0], [6, G9 - 22, 6, 5.4, 9], [20, G9 - 22, 6, 5.4, 9], [32, G9 - 22, 5, 9, 0], [32, G9 - 31, 6, 5.4, 9], [22, G9, 6, 5.4, 9]]), throws: 4, tip: "Мост держится на одном столбе. Кого оставите внизу, того он и накроет" },
     { name: "Темірші", foe: "Темірші", duel: 6, sd: 1.5, tries: 5, fort: qala([[4, G9, 6, 14, 0], [18, G9, 6, 14, 1], [32, G9, 6, 14, 0], [11, G9 - 14, 20, 4, 0], [29.6, G9 - 14, 11.6, 4, 2], [11, G9, 6, 5.4, 9], [25, G9, 6, 5.4, 9], [8, G9 - 18, 5, 9, 0], [8, G9 - 27, 6, 5.4, 9], [16, G9 - 18, 6, 5.4, 9], [29, G9 - 18, 6, 5.4, 9]]), tip: "У каждого своя крепость, и они одинаковые. Кто раньше собьёт всех пятерых" },
   ].map(L => Object.assign({ need: L.fort.filter(q => q[4] === 9).length }, L)));
-  put("tdos", "dos", { wide: 24, step: 8, sharp: .2, limit: 2400, line: 81 }, [
+  put("tdos", "dos", { wide: 24, step: 8, sharp: .2, limit: 2400, line: 80 }, [
     { name: "Два друга", pals: [3, 4], rocks9: [[-30, 22, 6], [-17, 22, 6]], pools: [[10, 8, 36, 24]], on: [[-18, 2], [-18, -14], [20, -4], [22, -18]], throws: 6, tip: "Коснитесь друга и бросайте. Таусоғар поднимет камни, Көлтаусар выпьет воду. Каждый придёт один раз" },
     { name: "Кто там прячется", pals: [1, 2, 4], pools: [[-36, 4, 0, 16]], rocks9: [[-14, 44, 5], [14, 30, 5]], on: [[24, -26], [24, -39], [-18, -6], [-18, -20], [-24, 32, 1], [4, 26, 1]], need: 5, throws: 10, tip: "Кто-то прячется в траве, Саққұлақ услышит. А Желаяқ донесёт сақа до самого края" },
     { name: "Все четверо", pals: [1, 2, 3, 4], rocks9: [[-30, 28, 6], [-17, 28, 6]], pools: [[8, 20, 36, 34]], on: [[-24, 8], [-24, -8], [24, 8], [22, -8], [-6, 46, 1], [28, 50, 1], [0, -26], [0, -40]], throws: 10, tip: "Четыре друга, десять бросков. Решите заранее, кого и когда позвать" },
@@ -135,12 +135,12 @@
   ].map(L => Object.assign({ need: L.on.length }, L)));
   const beads = l => l.map(r => r.split("").map(c => c === "." ? 0 : c === "o" ? 9 : "abcde".indexOf(c) + 1)), horses = [[-16, -14, 0, [10, 5, .8, 0]], [10, -18, 0, [12, 5, .7, 2]], [-4, 8, 0, [14, 6, .75, 4]], [16, 14, 0, [9, 7, .9, 1]]];
   const PART = {
-    herd: L => Object.assign({ game: "arkan", limit: 1200, herd: horses, rope: 92, need: 4, throws: 5, tip: "Кони Шойынқұлақа. Обведите всех верёвкой" }, L), beads: L => Object.assign({ game: "monshaq", wide: 0, step: 4, sharp: .15, limit: 2400, rows9: beads(["aabbccaa", "abbccab", "bccaabbc"]), need: 14, throws: 12, tip: "Бусины держат замок. Снимите их по три" }, L),
+    herd: L => Object.assign({ game: "arkan", limit: 1200, fixed: 1, herd: horses, rope: 92, need: 4, throws: 5, tip: "Кони Шойынқұлақа. Обведите всех верёвкой" }, L), beads: L => Object.assign({ game: "monshaq", wide: 0, step: 4, sharp: .15, limit: 2400, rows9: beads(["aabbccaa", "abbccab", "bccaabbc"]), need: 14, throws: 12, tip: "Бусины держат замок. Снимите их по три" }, L),
     fort: L => Object.assign({ game: "qamal", free: 1, sharp: .15, limit: 3600, fort: qala([[8, G9, 5, 13, 0], [24, G9, 5, 13, 1], [16, G9 - 13, 24, 4, 0], [16, G9, 6, 5.4, 9], [16, G9 - 17, 7, 10, 2], [16, G9 - 27, 6, 5.4, 9]]), need: 2, throws: 5, tip: "За стеной сундук. Разбейте крепость" }, L),
     sun: L => Object.assign({ game: "aina", wide: 24, step: 8, sharp: .25, limit: 3000, sun: [1, -1, 2], mirrors: [[1, 3, 0], [4, 3, 1]], hearths: [[4, 0]], rocks9: [[4, 5]], need: 1, throws: 7, tip: "В его доме темно. Доведите луч до очага" }, L),
     felt: L => Object.assign({ game: "tekemet", wide: 24, step: 8, sharp: .2, limit: 2400, n9: 3, want: ["101", "010", "101"], press: [0, 4, 5], need: 9, throws: 9, tip: "На двери узор. Соберите его, и она откроется" }, L),
     plan: L => Object.assign({ game: "jospar", fixed: 1, sharp: .18, limit: 2400, line: 86, plan: 3, on: [[-16, -6], [0, -12], [16, -6], [-9, 6], [9, 6]], need: 5, throws: 7, tip: "Стража смотрит в три стороны. Бейте сразу втроём" }, L),
-    pals: L => Object.assign({ game: "dos", wide: 24, step: 8, sharp: .2, limit: 2400, line: 81, pals: [1, 2, 3, 4], rocks9: [[-28, 26, 6], [-15, 26, 6]], pools: [[10, 18, 36, 32]], on: [[-22, 6], [-22, -8], [24, 6], [22, -8], [-6, 44, 1], [0, -38]], need: 5, throws: 11, tip: "Зовите друзей, без них не пройти" }, L),
+    pals: L => Object.assign({ game: "dos", wide: 24, step: 8, sharp: .2, limit: 2400, line: 80, pals: [1, 2, 3, 4], rocks9: [[-28, 26, 6], [-15, 26, 6]], pools: [[10, 18, 36, 32]], on: [[-22, 6], [-22, -8], [24, 6], [22, -8], [-6, 44, 1], [0, -38]], need: 5, throws: 11, tip: "Зовите друзей, без них не пройти" }, L),
   };
   put("tshoiyn", "parts9", { free: 1, limit: 3600 }, [
     { name: "Первая защита", spare9: [3, 7], parts: [PART.herd(), PART.beads(), PART.fort()], tip: "Три игры подряд. Шойынқұлақа не ранить, пока не найдёте, где спрятана его жизнь" },
