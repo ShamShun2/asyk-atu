@@ -135,7 +135,7 @@
   /* a mountain: gates that wander from side to side, trees that leave a way between them */
   const hill = (n, step, wide, seed, trees) => { const g = [], t = []; let x = 0; for (let i = 0; i < n; i++) { const d = 95 + i * step; x = clamp((dice(seed, i) - .5) * 2 * wide, -24, 24); g.push([d, fix(x, 1)]); for (let j = 0; j < trees; j++) { const u = dice(seed, 100 + i * 9 + j), X = fix((dice(seed, 400 + i * 9 + j) - .5) * 62, 1), D = Math.round(d + 16 + u * (step - 32)); if (t.every(q => len(q[0] - D, q[1] - X) > 17)) t.push([D, X, 3.2]); } } return [g, t]; };
   const [g1, t1] = hill(10, 78, 20, 11, 1), [g2, t2] = hill(12, 72, 24, 23, 2), [g3, t3] = hill(16, 84, 22, 37, 2), [g4, t4] = hill(24, 80, 22, 53, 2);
-  put("ttusu", "tusu", { wide: 0, step: 8, sharp: 0, limit: 7200, line: 62 }, [
+  put("ttusu", "tusu", { wide: 0, fixed: 1, step: 8, sharp: 0, limit: 7200, line: 62 }, [
     { name: "Первые ворота", v: 92, doors: g1, trees: t1, run: 860, need: 7, throws: 4, tip: "Бросьте сақа вниз с горы, потом зажмите экран и ведите палец вбок. Нужно семь ворот за один спуск" },
     { name: "Ельник", v: 104, doors: g2, trees: t2, ramps: [[175, 0], [392, -8], [610, 10], [820, 0]], run: 960, need: 9, throws: 5, tip: "Ёлки стоят густо. С трамплина сақа летит над ними" },
     { name: "Лавина", v: 112, doors: g3, trees: t3, ramps: [[300, 6], [720, -6], [1130, 0]], snow: [60, 104], run: 1420, need: 1, throws: 4, tip: "Сзади идёт лавина. Ворота разгоняют сақа, ёлки тормозят. Доберитесь до низа" },
@@ -147,7 +147,7 @@
     { name: "Вожак", sheep: 3, pace: 7, gap: 6, dark: 1, waves: [[[180, 48, 3, .4, 1.1], [40], [300]], [[90, 46], [350, 50], [230, 44]]], need: 6, throws: 11, tip: "Вожака надо задеть трижды. А далеко от костра видны только глаза" },
     { name: "Две отары", foe: "Желаяқ", duel: 8, sheep: 9, pace: 4.5, sd: 5, tries: 1, waves: [[[10, 50, 1, .34, 1.5], [70, 48, 1, .3, 1.8], [130, 47, 1, .34, 1.4], [190, 50, 1, .3, 1.7], [250, 48, 1, .36, 1.5], [310, 47, 1, .3, 1.9]], [[40, 50, 1, .36, 1.6], [100, 48, 1, .32, 1.8], [160, 47, 1, .36, 1.5], [220, 49, 1, .32, 1.7], [280, 50, 1, .36, 1.6], [340, 48, 1, .3, 1.8]]], tip: "Бросаете по очереди. Кто первым прогонит восьмерых" },
   ]);
-  put("tjaltar", "jaltar", { wide: 0, step: 4, sharp: 0, limit: 14400, easy: 1, line: 50 }, [
+  put("tjaltar", "jaltar", { wide: 0, fixed: 1, step: 4, sharp: 0, limit: 14400, easy: 1, line: 50 }, [
     { name: "Уворачивайтесь", need: 8, throws: 4, most: 12, v0: 58, vi: 3, tip: "Теперь асык это вы. Тапните, потом зажмите экран и ведите палец. Полоса покажет, откуда летит сақа" },
     { name: "Сразу три", need: 8, throws: 4, most: 12, pack: [1, 3, 2, 3], fan: .62, v0: 56, vi: 2.5, tip: "Летят по две и по три. Ищите просвет между полосами" },
     { name: "С закруткой", need: 9, throws: 5, most: 13, pack: [1, 2, 1, 3], bend: .75, v0: 62, vi: 2, tip: "Эти сақа заворачивают в полёте. Полоса показывает только начало пути" },
