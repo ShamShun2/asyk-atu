@@ -4722,7 +4722,7 @@ Object.assign(EN, {
   "Теперь бросков три. Подумайте, где они встретятся по дороге": "Now there are three throws. Think where they will meet on the way",
   "Столбы на пути": "Posts in the way",
   "Столбы стоят на прямой. Пусть один бросок отобьётся и поможет другому": "The posts stand right on the line. Let one throw bounce off and help another",
-  "Батыр теней": "The shadow warrior",
+  "Батыр теней": "The Shadow",
   "Вы оба задумали по два броска, и летят они навстречу. Чужой план видно только в полёте": "You have both planned two throws, and they fly at each other. The rival's plan shows only in flight",
   "Деревянная башня": "The wooden tower",
   "Тяните назад и бросайте в башню. Выбейте опору, и всё, что стояло выше, рухнет": "Pull back and throw at the tower. Knock out a support, and all that stood above comes down",
@@ -4890,4 +4890,5 @@ Object.assign(EN, {
   "Вот так они и жили, балам. Долго и дружно. Всё. Я рассказал её до конца! Слышишь, Аружан?": "And so they lived, balam, long and happily. That's it. I told it to the end! Do you hear, Aruzhan?",
   "Тише, ата. Апа уснула.": "Hush, ata. Apa has fallen asleep.",
   "Вот те раз... Ничего. Завтра расскажу ей сначала.": "Well, well... Never mind. I'll tell her from the beginning tomorrow.",
+  "Железное сердце": "The iron heart",
 });
