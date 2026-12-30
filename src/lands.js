@@ -773,6 +773,11 @@
     tsyzba: room("#7fc0c4", "#c98a5c", "#3a1c24", ["#fff4d8", "#ff5a6a"], () => {}),
     tjuk: room("#d8b060", "#b98a44", "#5a3a18", ["#fff0b8", "#c23a2c"], () => {}),
     tbaliq: room("#5a6aa8", "#2f8ab4", "#061c38", ["#ffffff", "#8fdcf4"], () => {}),
+    tjospar: room("#c79a62", "#9a6e44", "#4a2c18", ["#ffe6b0", "#c0392b"], () => {}),
+    tqamal: room("#c8605a", "#7a4058", "#241a2a", ["#ffd690", "#e0a068"], () => {}),
+    tdos: room("#7fae5a", "#558a40", "#234a22", ["#d8f090", "#5ab8e0"], () => {}),
+    tshoiyn: room("#5a4a5c", "#3a2c40", "#120a18", ["#ff9a5a", "#aeb8cc"], () => {}),
+    tushu: room("#5fa0d0", "#3a5a9c", "#1a1a48", ["#fff4d0", "#ff9a4a"], () => {}),
     gbirge: room("#c99a66", "#a87a4c", "#4a2f18", ["#ffe6c0", "#c09060"], () => {}),
   });
   floors();

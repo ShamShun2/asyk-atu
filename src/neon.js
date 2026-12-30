@@ -2,7 +2,7 @@
     const CITY = HOMEL + 100, inCity = l => l > CITY && l < 900, GAMES0 = CITY + 100, ROAD = CITY + 200, AFTER = { 336: 902, 360: 903, 384: 904, 412: 905, 436: 906, 460: 907, 484: 908, 512: 909, 532: 910, 552: 911, 572: 912, 592: 913, 612: 914 }; for (const a in AFTER) if (!Scenes.S[AFTER[a]]) delete AFTER[a];
     const Neon = (() => {
       const at = (x, y, z) => [V.cx + x * V.s, V.cy + y * V.s * K - (z || 0) * V.s], S = Scenes, C = Cast, INK = ["#ff3fb4", "#35d6ff"];
-      const speaker = l => { const p = LEVELS[l - 1] && LEVELS[l - 1].place; return S.BY[p] || "ersin"; };
+      const speaker = l => { if (S.WHO && S.WHO[l]) return S.WHO[l]; const p = LEVELS[l - 1] && LEVELS[l - 1].place; return S.BY[p] || "ersin"; };
       function face(c, who, look) { const g = c.getContext("2d"), k = c.height / 150, f = C.figure(who, look, k); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(f, (c.width - f.width) / 2, 0); }
       const pick = (l, n) => two(l[n % l.length]), of = l => l > ROAD ? S.CH3 : l > GAMES0 ? S.CH2 : S, greet = (l, n) => S.LINES[l] ? two(S.LINES[l]) : pick(of(l).OPEN, l + n), foe = l => S.FOE[l] || "";
       const word = (l, how, n) => { const f = foe(l), q = f && S.SAYS[l]; return q ? two(q[how.win ? 0 : 1]) : pick(how.win ? how.stars === 3 ? of(l).BEST : of(l).WON : of(l).LOST, l * 3 + n); };

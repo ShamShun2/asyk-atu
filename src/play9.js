@@ -191,4 +191,5 @@
     { name: "Көлтаусар", foe: "Көлтаусар", duel: 4, sd: .1, tries: 5, slip: .5, pond: [[-20, 20, 3, .5, 1.2, .4], [20, 28, 5, .6, 1.1, .4], [-14, 38, 8, .7, 1, .38], [18, 48, 11, .78, 1, .36], [-20, 60, 15, .86, .9, .34], [12, 70, 20, .92, .9, .34], [-4, 82, 30, 1.0, .9, .34]], tip: "Озеро одно на двоих. Самую тяжёлую рыбу достать труднее, но и весит она больше" },
   ].map(L => Object.assign({ need: L.duel || 1 }, L)));
 /*levels end*/
+  if (typeof module !== "undefined") require("./play10.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

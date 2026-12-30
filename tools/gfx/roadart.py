@@ -179,7 +179,50 @@ def atree(k):
         i=pick(fs,p); f=fbm(p*.9+3,4); lo=(.40,.34,.10) if k==0 else (.09,.34,.08); hi=(.86,.70,.24) if k==0 else (.52,.80,.22); A=mixc(W(lo)*np.ones((len(p),1),F),W(hi),np.clip(ss(8,17,p[:,2])*.7+.8*(f-.4),0,1)); T=np.stack([V(*t) for t in [(.44,.28,.16),(1,1,1),(.93,.10,.07),(.45,.29,.16)]])[i]; A=np.where((i==1)[:,None],A,T); return A*(1+.5*(f-.5))[:,None],np.where(i==2,.85,.1),36,A*.07
     return render(D,mat,190,230,18.5,se=.45,off=(0,8.6),bump=bump,relax=.7,**SKY)
 FURC={'q':((.44,.45,.50),(.34,.35,.41),(.78,.77,.75)),'v':((.20,.20,.25),(.80,.82,.88),(.52,.53,.60))}
-JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr,**{f"bead{i}":(lambda i=i:bead(i)) for i in range(6)},"mirr0":lambda:mirr(0),"mirr1":lambda:mirr(1),"crys0":lambda:mirr(0,1),"crys1":lambda:mirr(1,1),**{f"cam{i}":(lambda i=i:camel(i/4)) for i in range(4)},**{f"gd{i}":(lambda i=i:goods(i)) for i in range(5)},**{f"fi{i}":(lambda i=i:fish_(i)) for i in range(3)},"atree0":lambda:atree(0),"atree1":lambda:atree(1)}
+def bird(ph,kid=0):
+    """Самұрық from above, flying up the picture; ph is the beat of the wings. A chick is rounder and has short wings"""
+    a=np.sin(ph*2*np.pi); wl=(1.0,.60)[kid]; up=(3.4 if kid else 5.2)*a
+    def wing(p,s):
+        q=p*V(s,1,1); x=q[:,0]; k=np.clip((x-1.2)/(17.5*wl),0,1); z=q[:,2]-(1.0+up*k**1.4); y=q[:,1]-(-2.6+ (3.2*k+5.6*k**3)); ch=(4.6-1.0*k-2.4*k**4)*(.80 if kid else 1); f=.55*np.abs(np.sin(x*1.15))*ss(.25,.9,k); return np.maximum(np.maximum(np.abs(z)-(.62-.34*k),np.abs(y-ch*.35)-ch+f),np.maximum(-(x-.6),x-1.2-17.5*wl))*.55
+    wg=lambda p:np.minimum(wing(p,1),wing(p,-1))
+    body=lambda p:smin(ell(p,(0,0,1.2),((2.7,3.3)[kid],(5.6,4.4)[kid],(2.3,2.7)[kid])),ell(p,(0,(-6.4,-4.4)[kid],1.9),((1.75,2.5)[kid],(2.2,2.4)[kid],(1.7,2.3)[kid])),1.2)
+    def tail(p):
+        m=np.full(len(p),99.,F)
+        for i in range(-2,3):
+            c=np.cos(i*.17); s=np.sin(i*.17); x=p[:,0]*c-(p[:,1]-3)*s; y=p[:,0]*s+(p[:,1]-3)*c; L=(5.2-.35*abs(i))*(1 if not kid else .5); m=np.minimum(m,np.maximum(np.maximum(np.abs(x)-1.0-.10*y,np.abs(p[:,2]-.7+.06*abs(i))-.24),np.abs(y-L)-L))
+        return m*.7
+    hy=(-8.8,-6.6)[kid]; beak=lambda p:capsule(p,(0,hy+.6,2.0),(0,hy-1.3,1.4),(.72,.7)[kid],.20); eye=lambda p:np.minimum(np.linalg.norm(p-V((.95,1.4)[kid],hy+1.5,3.0+.3*kid),axis=1),np.linalg.norm(p-V(-(.95,1.4)[kid],hy+1.5,3.0+.3*kid),axis=1))-(.40,.62)[kid]; crest=lambda p:np.minimum.reduce([capsule(p,(i*.6,hy+3.0,3.2),(i*1.5,hy+6.4-abs(i),4.4),.42,.16) for i in (-1,0,1)])
+    fs=[body,wg,tail,beak,eye,crest]; D=lambda p:np.minimum.reduce([smin(body(p),wg(p),.8),tail(p),beak(p),eye(p),crest(p)])*.8
+    def bump(p): i=pick(fs,p); return np.where(i==1,.16*np.abs(np.sin(p[:,0]*1.15)),np.where(i==2,.1*np.sin(p[:,0]*4),.10*np.abs(np.sin(p[:,1]*2.4)*np.sin(p[:,0]*2.4+np.floor(p[:,1]*.76)*1.57))))
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*.9+5,4); x=np.abs(p[:,0]); T=[(.93,.50,.10),(.88,.34,.08),(.80,.20,.09),(1,.80,.22),(.03,.03,.04),(1,.84,.30)] if not kid else [(1,.80,.34),(1,.68,.24),(.94,.52,.18),(.98,.46,.14),(.03,.03,.04),(1,.60,.24)]; a=np.stack([V(*t) for t in T])[i]
+        yb=p[:,1]-(-2.6+(3.2*np.clip((x-1.2)/(17.5*wl),0,1)+5.6*np.clip((x-1.2)/(17.5*wl),0,1)**3)); w=(i==1); a=mixc(a,W((1,.80,.28)),w*ss(-1.0,-2.6,yb)*.9); a=mixc(a,W((.10,.42,.58)) if not kid else W((.96,.48,.16)),w*ss(2.6,3.6,yb)*.85); a=mixc(a,W((1,.86,.42)),(i==2)*ss(8.5,11,p[:,1])*.9); a=mixc(a,W((1,.72,.24)),(i==0)*ss(-3,-6,p[:,1])*.8); return a*(1+.36*(f-.5))[:,None],np.where(i==4,.9,.34),26,a*.20
+    return render(D,mat,(330,190)[kid],(230,150)[kid],(40.,25.)[kid],se=.90,off=(0,(-1.2,.2)[kid]),bump=bump,relax=.7,**SKY)
+def aijy(n):
+    """the айдаһар: 0 the head with an open mouth, it looks to the right; 1 a ring of its body; 2 the head with the mouth shut"""
+    G0,G1,Y=(.14,.46,.30),(.05,.22,.20),(.93,.76,.34)
+    if n==1:
+        b=lambda p:np.hypot(p[:,1],p[:,2]-0)-5.0-.35*np.cos(p[:,0]*1.0); b2=lambda p:np.maximum(b(p),np.abs(p[:,0])-6.6); fin=lambda p:np.maximum(np.maximum(np.abs(p[:,1])-.35,p[:,2]-5.0-2.6*(1-np.abs(((p[:,0]+3.1)/3.14)%2-1))),np.maximum(3-p[:,2],np.abs(p[:,0])-6.6))*.6; fs=[b2,fin]
+    else:
+        o=(.42,0,.10)[n]; c,s=np.cos(o),np.sin(o)
+        def rot(p,k): q=p-V(-3,0,0); return np.stack([q[:,0]*c+k*q[:,2]*s,q[:,1],q[:,2]*c-k*q[:,0]*s],1)+V(-3,0,0)
+        up=lambda p:(lambda q:smin(smin(ell(q,(-3.0,0,2.6),(6.0,4.9,4.6)),ell(q,(5.0,0,2.2),(6.6,3.1,2.4)),1.8),np.minimum(ell(q,(10.0,1.3,3.8),(1.4,1.1,1.1)),ell(q,(10.0,-1.3,3.8),(1.4,1.1,1.1))),.9))(rot(p,1)); lo=lambda p:(lambda q:smin(ell(q,(-3.4,0,-1.2),(5.2,4.0,3.2)),ell(q,(4.0,0,-1.6),(6.4,2.6,1.5)),1.6))(rot(p,-1)); neck=lambda p:capsule(p,(-5,0,.8),(-15,0,0),4.7,5.0)
+        def teeth(p):
+            q=rot(p,1); r=rot(p,-1); m=np.full(len(p),99.,F)
+            for i in range(5):
+                x=9.6-i*2.1; w=2.0+.25*i; l=(2.9,1.6,2.1,1.5,1.3)[i]*(1 if n==0 else .45)
+                for sg in (1,-1): m=np.minimum(m,capsule(q,(x,sg*w,.7),(x-.3,sg*w,.7-l),.46,.06)); m=np.minimum(m,capsule(r,(x-.8,sg*(w-.35),-.8),(x-1.0,sg*(w-.35),-.8+l*.8),.40,.06))
+            return m
+        horn=lambda p:(lambda q:np.minimum.reduce([smin(capsule(q,(-4.4,sg*2.6,6.4),(-9.4,sg*4.0,9.8),1.05,.75),capsule(q,(-9.4,sg*4.0,9.8),(-13.6,sg*4.2,9.6),.75,.14),.3) for sg in (1,-1)]))(rot(p,1)); eye=lambda p:(lambda q:np.linalg.norm(q-V(1.4,3.35,5.0),axis=1)-1.35)(rot(p,1)); pup=lambda p:(lambda q:np.linalg.norm((q-V(1.75,4.35,5.05))*V(1.9,1,.8),axis=1)-.62)(rot(p,1)); mane=lambda p:np.minimum.reduce([ell(p,(-7.6-i*2.2,0,5.6-i*.25),(1.9,.7,3.0-.2*i)) for i in range(4)])+.5*(vnoise(p*V(2.4,2,.8))-.5); tong=lambda p:np.minimum(capsule(p,(0,0,-.4),(9.0,0,-.2),.95,.6),np.minimum(capsule(p,(9,0,-.2),(12.6,1.2,.9),.5,.14),capsule(p,(9,0,-.2),(12.6,-1.2,.7),.5,.14))) if n==0 else np.full(len(p),99.,F); brow=lambda p:(lambda q:capsule(q,(-.6,3.4,6.6),(3.8,3.2,5.7),.75,.3))(rot(p,1)); whisk=lambda p:(lambda q:np.minimum(capsule(q,(9.4,2.2,1.8),(12.6,4.0,3.8),.32,.2),capsule(q,(12.6,4.0,3.8),(11.0,5.0,7.4),.2,.06)))(rot(p,1))
+        fs=[up,lo,neck,teeth,horn,eye,pup,mane,tong,brow,whisk]
+    D=lambda p:np.minimum.reduce([f(p) for f in fs])*.75 if n==1 else np.minimum.reduce([smin(smin(up(p),neck(p),1.6),lo(p),.8)]+[f(p) for f in fs[3:]])*.7
+    def scale(p): u=p[:,0]*.75; v=np.arctan2(p[:,1],p[:,2])*3.0; r=np.floor(v); return np.abs(((u+.5*(r%2))%1)-.5),v-r
+    def bump(p): i=pick(fs,p); a,b=scale(p); sc=(i<3) if n!=1 else (i==0); return np.where(sc,.30*(1-ss(.18,.5,a))*(1-.5*b),.05*fbm(p*2,3))
+    def mat(p,N,ao):
+        i=pick(fs,p); f=fbm(p*.6+2,4); T=[G0,Y,G0,(.97,.94,.84),(.94,.72,.30),(1,.72,.10),(.05,.02,.02),(.86,.20,.09),(.86,.12,.16),G1,(.94,.72,.30)] if n!=1 else [G0,(.86,.20,.09)]; a=np.stack([V(*t) for t in T])[i]; sk=(i==0)|((i==2)&(n!=1)); a=mixc(a,W(Y),sk*ss(-1.6,-3.2,p[:,2])*.95); a=mixc(a,W(G1),sk*ss(.52,.62,fbm(p*V(.32,.5,.5)+8,3))*.7); q=(p[:,2]<.8)&(i==0)&(n!=1)&(p[:,0]>-1)&(N[:,2]<-.4); a=np.where(q[:,None],W((.55,.08,.10)),a); e=np.where((((i==5) if n!=1 else (i==9)))[:,None],W((1,.66,.08))*.8,a*.16); return a*1.15*(1+.5*(f-.5))[:,None],np.where((i==5)|(i==6),.9,.55),30,e
+    if n==1: return render(D,mat,132,150,13.2,se=.10,off=(0,.9),bump=bump,relax=.7,**SKY)
+    return render(D,mat,330,270,33.,se=.14,off=(-1.2,2.6),bump=bump,relax=.7,**SKY)
+JOBS={**{f"h{c}{i}":(lambda c=c,i=i:horse(i/4,*COAT[c],foal=0)) for c in "bgrkw" for i in range(4)},"boat":boat,"hpost":post,**{f"w{c}{i}":(lambda c=c,i=i:wolf(i/4,*FURC[c])) for c in "qv" for i in range(4)},"mcar":mcar,"hamr":hamr,**{f"bead{i}":(lambda i=i:bead(i)) for i in range(6)},"mirr0":lambda:mirr(0),"mirr1":lambda:mirr(1),"crys0":lambda:mirr(0,1),"crys1":lambda:mirr(1,1),**{f"cam{i}":(lambda i=i:camel(i/4)) for i in range(4)},**{f"gd{i}":(lambda i=i:goods(i)) for i in range(5)},**{f"fi{i}":(lambda i=i:fish_(i)) for i in range(3)},"atree0":lambda:atree(0),"atree1":lambda:atree(1),**{f"sam{i}":(lambda i=i:bird(i/4)) for i in range(4)},**{f"kid{i}":(lambda i=i:bird(i/4,1)) for i in range(4)},"aj0":lambda:aijy(0),"aj1":lambda:aijy(1),"aj2":lambda:aijy(2)}
 if __name__=="__main__":
     from PIL import Image
     out=sys.argv[1]

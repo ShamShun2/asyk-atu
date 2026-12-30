@@ -1,5 +1,5 @@
 <!DOCTYPE html><meta charset="utf-8"><title>live cup</title><meta name="robots" content="noindex"><body style="font:14px monospace;white-space:pre-wrap;background:#fff;color:#111">
-<script>for (const n of ["engine", "play", "play2", "play3", "play4", "play5", "play6", "play7", "play8", "play9"]) document.write('<script src="../src/' + n + '.js?' + Date.now() + '"><\/script>')</script>
+<script>for (const n of ["engine", "play", "play2", "play3", "play4", "play5", "play6", "play7", "play8", "play9", "play10"]) document.write('<script src="../src/' + n + '.js?' + Date.now() + '"><\/script>')</script>
 <script>
 // three throw-away players play a whole tournament in one of the five games over the real server; the page repeats every throw. ?g=hok,bil,flick,kerl,arqan
 const API = "https://kzbiskmpmswegnovvpno.supabase.co/functions/v1/asyk", A = Asyk, out = t => { document.body.append(t + "\n"); }, hex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join(""), wire = x => JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => a[0] < b[0] ? -1 : 1)) : v);      // the database keeps the parts of an object in an order of its own
