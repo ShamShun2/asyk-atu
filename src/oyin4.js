@@ -37,9 +37,9 @@
          Arrows and A, D, W, S do the same. A finger that is lifted leaves everything as it is */
       const LEAD = 1.25; let grip = null; const kept9 = {}, ways = () => M.T.G.lead ? 1 : M.T.G.side ? 2 : 0;
       const wish9 = x => { const T = M.T, e = P.WALL.x - P.WALL.w; T.wish = Math.max(-e, Math.min(e, x)); }, turn9 = d => { const T = M.T; if (T.saka.turn && T.saka.next || T.queue.length > T.qi) return false; if (T.G.side(T, d)) T.press(11 + d); return true; };
-      function grab(e) { if (!ways()) return false; grip = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (ways() === 1) wish9(M.T.wish === null ? M.T.g.px : M.T.wish); return true; }
+      function grab(e) { if (M.T.G.snip) { grip = { id: e.pointerId, cut: 1 }; slash(e, 0); return true; } if (!ways()) return false; grip = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (ways() === 1) wish9(M.T.wish === null ? M.T.g.px : M.T.wish); return true; }
       function drawn(e) {
-        if (!grip || e.pointerId !== grip.id) return; if (state !== "fly" || M.turn !== me() || !ways()) { grip = null; return; } const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
+        if (!grip || e.pointerId !== grip.id) return; if (grip.cut) { if (state === "fly" && M.turn === me() && M.T.G.snip) slash(e, 1); return; } if (state !== "fly" || M.turn !== me() || !ways()) { grip = null; return; } const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
         if (ways() === 1) { wish9(M.T.wish + dx * D / V.s * LEAD); grip.x = e.clientX; return; }
         const a = Math.abs(dx), b = Math.abs(dy), far = Math.max(16, Math.min(24, W * .055)); if (Math.max(a, b) < far) return; if (turn9(a > b ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0)) { grip.x = e.clientX; grip.y = e.clientY; }
       }

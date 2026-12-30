@@ -39,8 +39,8 @@
     copy() { const t = super.copy(); t.G = this.G; t.b = this.b.map(o => Object.assign({}, o)); t.g = deep(this.g); t.who = this.who; t.seed = this.seed; t.queue = []; t.qi = 0; t.done = true; t.hold = 0; return t; }
     all() { return this.saka ? [this.saka] : []; }
     lineY() { return this.L.line; }
-    launch(x, near, ang, pow, cur) {
-      ang = fix(ang, 1e4); pow = fix(pow); cur = this.L.curl ? fix(cur || 0, 100) : 0; this.clk = fix(this.clk); this.last = { x, ang, pow, clk: this.clk, cur, lob: 0, tap: [] }; this.n = 0; this.t = 0; this.qi = 0; this.queue = []; this.done = false; this.hold = 0; this.events.length = 0; this.met = false; this.wish = null; this.trail = null;
+    launch(x, near, ang, pow, cur, lob, draw) {
+      ang = fix(ang, 1e4); pow = fix(pow); cur = this.L.curl ? fix(cur || 0, 100) : 0; this.clk = fix(this.clk); this.last = { x, ang, pow, clk: this.clk, cur, lob: 0, tap: [] }; if (this.G.draw) this.last.draw = draw || ""; this.n = 0; this.t = 0; this.qi = 0; this.queue = []; this.done = false; this.hold = 0; this.events.length = 0; this.met = false; this.wish = null; this.trail = null;
       const p = this.G.from(this, x); this.saka = { saka: true, id: -1, x: p[0], y: p[1], a: ang * .6 + .5, vx: 0, vy: 0, w: 0, m: 2.3, k: 1.22, q: 5, e: 1, r: 1, rol: 0, c: 0, s: 0, out: false, curl: cur, fly: 0 }; this.G.launch(this, this.saka, ang, pow, cur);
     }
     press(k) { if (this.last && this.last.way !== undefined) return; if (this.moving() && this.G.tap && this.last.tap.length + this.queue.length - this.qi < TAPS) this.queue.push([this.n, k]); }
@@ -59,7 +59,7 @@
     fold() {}
     pose() { return 0; }
     /* plays a throw on a copy; auto: somebody taps along, for the opponent, the hints and the tests */
-    simulate(x, near, ang, pow, cur, lob, auto) { const t = this.copy(); t.launch(x, near, ang, pow, cur); if (auto && auto.led) t.leads(); if (Array.isArray(auto)) t.queue = auto; for (;;) { if (auto && !Array.isArray(auto) && t.G.auto) { const k = t.G.auto(t, auto); if (k && auto.led) t.wish = t.g.to + k * t.G.pace; else if (k) t.press(k); } if (!t.tick()) break; } return t; }
+    simulate(x, near, ang, pow, cur, lob, auto, draw) { const t = this.copy(); t.launch(x, near, ang, pow, cur, 0, draw); if (auto && auto.led) t.leads(); if (Array.isArray(auto)) t.queue = auto; for (;;) { if (auto && !Array.isArray(auto) && t.G.auto) { const k = t.G.auto(t, auto); if (k && auto.led) t.wish = t.g.to + k * t.G.pace; else if (k) t.press(k); } if (!t.tick()) break; } return t; }
     speed(pow) { return this.G.speed ? this.G.speed(this, pow) : 60 + 140 * pow; }
     stops(near, pow) { return this.G.stops ? this.G.stops(this, pow) : 0; }
     reach(near, pow) { return this.G.reach ? this.G.reach(this, pow) : 0; }
@@ -78,7 +78,7 @@
       const T = this.T, who = this.turn, r = Object.assign({ game: 1, n: 0, got: [], who, style: "", alarm: false, bonus: false, prey: false, taken: null, set: false, gone: [], wrong: 0, spoilt: false, steal: 0, again: false }, T.G.finish(this, T, T.saka) || {});
       T.saka = null; T.done = true; for (const b of T.b) { b.x = fix(b.x); b.y = fix(b.y); b.vx = b.vy = 0; } this.count++; this.shots++; if (!who) this.best = Math.max(this.best, r.n); if (this.over === "win" && !this.L.duel) this.points += this.throws * 150; this.air(); return r;
     }
-    play(s) { this.T.clk = s.clk; this.T.launch(s.x, false, s.ang, s.pow, s.cur, 0); this.T.queue = (s.tap || []).map(q => q.slice()); if (s.way !== undefined && this.T.G.lead) this.T.leads(s.way); while (this.T.tick()); return this.finish(); }
+    play(s) { this.T.clk = s.clk; this.T.launch(s.x, false, s.ang, s.pow, s.cur, 0, s.draw); this.T.queue = (s.tap || []).map(q => q.slice()); if (s.way !== undefined && this.T.G.lead) this.T.leads(s.way); while (this.T.tick()); return this.finish(); }
     /* the usual end of a level with a number of throws */
     end(done) { if (done) this.over = "win"; else if (this.throws <= 0) this.over = "lose"; }
     stars() { const L = this.L; if (this.over !== "win") return 0; if (this.T.G.stars) return this.T.G.stars(this); if (L.st) return this.score[0] >= L.st[1] ? 3 : this.score[0] >= L.st[0] ? 2 : 1; if (L.duel) { const d = this.score[0] - this.score[1], q = L.lead || [2, 4]; return d >= q[1] ? 3 : d >= q[0] ? 2 : 1; } return this.throws >= 2 ? 3 : this.throws >= 1 ? 2 : 1; }
@@ -283,8 +283,8 @@
 
   /* ---------- the opponent and the hints ---------- */
   /* one more try of the opponent: an idea of the game, played to its end on a copy */
-  function idea(T, rnd) { if (T.at) T = T.copy(); const a = T.G.idea(T, rnd), t = T.simulate(a.x, false, a.ang, a.pow, a.cur, 0, T.G.auto ? { sd: .03, rnd } : null); a.lob = 0; a.tap = t.last.tap; a.v = T.G.value(t, T) + rnd() * .01; return a; }
-  const waver = (T, a, sd, rnd) => Object.assign({}, a, { ang: a.ang + gauss(rnd) * sd * PI / 180, pow: clamp(a.pow + gauss(rnd) * sd * .008, .02, 1) }, T.L.slip && a.tap && a.tap.length && rnd() < T.L.slip ? { tap: a.tap.slice(0, -1) } : null);
+  function idea(T, rnd) { if (T.at) T = T.copy(); const a = T.G.idea(T, rnd), t = T.simulate(a.x, false, a.ang, a.pow, a.cur, 0, T.G.auto ? { sd: .03, rnd } : a.tap || null, a.draw); a.lob = 0; a.tap = t.last.tap; a.v = T.G.value(t, T) + rnd() * .01; return a; }
+  const waver = (T, a, sd, rnd) => T.G.blur ? T.G.blur(T, a, sd, rnd) : Object.assign({}, a, { ang: a.ang + gauss(rnd) * sd * PI / 180, pow: clamp(a.pow + gauss(rnd) * sd * .008, .02, 1) }, T.L.slip && a.tap && a.tap.length && rnd() < T.L.slip ? { tap: a.tap.slice(0, -1) } : null);
   Match.Game = Play; Object.assign(A, { Play, Field, GAMES, idea, waver, toy: { slow, go, tell, knock, bounce, still, aimAt, near, cross, clamp, fix, pickX, PI }, games: { PIN, LANE, TALL, frames, BX, B0, B1, MID, HOLES, HOUSE, RING, SHEET, HOG, CUP, FACE, BOARD, DR, PX, P0, PWALL, SLING, FL } });
 
   /* ---------- the places ---------- */

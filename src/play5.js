@@ -6,7 +6,7 @@
   const A = typeof module !== "undefined" ? require("./engine.js").Asyk : root.Asyk, { GAMES, LEVELS, Field, Match } = A, { len, sin, cos } = A, { PI, fix, clamp, aimAt, pickX } = A.toy, G = A.games;
   const turned = T => !!T.L.face && T.who === 1, win = w => w ? "lose" : "win", ahead = (a, b) => a === b ? null : a > b ? "win" : "lose";
   /* the other side of the field: everything goes round by half a turn */
-  const go0 = Field.prototype.launch; Field.prototype.launch = function (x, near, ang, pow, cur) { if (!turned(this)) return go0.call(this, x, near, ang, pow, cur); const G1 = this.G, way = Object.create(G1); way.launch = (T, s, a, p, c) => { G1.launch(T, s, a + PI, p, c); s.a += PI; }; this.G = way; try { go0.call(this, x, near, ang, pow, cur); } finally { this.G = G1; } };
+  const go0 = Field.prototype.launch; Field.prototype.launch = function (x, near, ang, pow, cur, lob, draw) { if (!turned(this)) return go0.call(this, x, near, ang, pow, cur, lob, draw); const G1 = this.G, way = Object.create(G1); way.launch = (T, s, a, p, c) => { G1.launch(T, s, a + PI, p, c); s.a += PI; }; this.G = way; try { go0.call(this, x, near, ang, pow, cur, lob, draw); } finally { this.G = G1; } };
   const back1 = a => { a -= PI; return a < -PI ? a + 2 * PI : a; };
   /* rules of its own for a live game; without L.net everything stays as it was on the levels */
   const own = (name, o) => { const g = GAMES[name]; for (const k in o) { const was = g[k]; if (!was) { g[k] = o[k]; continue; } g[k] = function (...a) { const T = a[0] && a[0].T && a[0].score ? a[1] : a[0]; return (T.L.net ? o[k] : was).apply(this, a); }; g[k].was = was; } };
@@ -76,4 +76,5 @@
     arqan: Object.assign(base("arqan"), { name: "Арқан тартыс", net: 1, face: 1, need: 4, mark: [2.2, .9], most: 18, tip: "Каждый тянет узел к себе. В самую середину опоры, и рывок сильнее на один" }),
   };
   A.duo = (k, first) => Object.prototype.hasOwnProperty.call(A.DUO, k) ? new Match(Object.assign({}, A.DUO[k], { first: first ? 1 : 0 })) : null;
+  if (typeof module !== "undefined") require("./play6.js");
 })(typeof module !== "undefined" ? module.exports : globalThis);

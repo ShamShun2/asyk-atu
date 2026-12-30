@@ -38,6 +38,8 @@ if sys.argv[3:]==["oyin"]:                                 # the land of games
     try: S.update(eval(open(SRC+"/more.txt").read()))
     except FileNotFoundError: pass
 if sys.argv[3:]==["city"]: S=eval(open(SRC+"/more.txt").read())      # the night city, sizes come from cityart.py
+if sys.argv[3:]==["jol"]:                                  # the road of Er Tostik: horses and what comes later (roadart.py)
+    S=eval(open(SRC+"/more.txt").read())
 NAME=sys.argv[3] if len(sys.argv)>3 else "things"
 W=1500; I={n:Image.open(f"{SRC}/{n}.png").convert("RGBA") for n in S}; I={n:(i if i.width<=S[n][3] else i.resize((S[n][3],round(i.height*S[n][3]/i.width)),Image.LANCZOS)) for n,i in I.items()}
 def gain(i,k,b=0): c=i.split(); return Image.merge("RGBA",[q.point(lambda v:min(255,int(255*(v/255)**(1-b)*k))) for q in c[:3]]+[c[3]])
@@ -48,6 +50,8 @@ for n in I:                                                # what stands far fro
     elif n.startswith(("ice0","ice1","balbal","doll","fish")) or n=="ram": I[n]=gain(I[n],1.25,.28)
     elif n=="reed": I[n]=gain(I[n],1.3,.2)
     elif n.startswith("clay"): I[n]=gain(I[n],1.12,.12)
+    elif n=="hpost": I[n]=gain(I[n],1.45,.34)
+    elif n[:2] in("hb","hk","hr") and n!="hpost": I[n]=gain(I[n],1.12,.14)
     elif n in("barrel","weight"): I[n]=gain(I[n],1.2,.25)
     elif n in("apple","loco","wagon","rocket") or n.startswith(("ram","rider")): I[n]=gain(I[n],1.1,.15)
 x=y=h=0; M={}
